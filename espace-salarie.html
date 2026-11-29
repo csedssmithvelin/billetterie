@@ -538,7 +538,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var IT = [['accueil', '🏠', 'Accueil', 'Accueil']].concat(grpListe().map(function (g) { return [g[0], g[1], g[2], g[3]]; })).concat([['reglages', '⚙️', 'Réglages', 'Réglages']]);
     el.innerHTML = IT.map(function (g) {
       var k = g[0], n = 0; if (k !== 'accueil' && k !== 'reglages') { (k === 'elus' ? ['deleg'] : grpTabs(k).map(function (t) { return t[0]; })).forEach(function (t) { n += B.nb[t] || 0; }); }
-      return '<button data-t="' + (k === 'accueil' || k === 'reglages' ? k : 'g-' + k) + '" data-l="' + E(g[2]) + '" class="' + (k === cur ? 'on' : '') + (k === 'infos' && IT.length > 6 && k !== cur ? ' nbar' : '') + '"><i>' + g[1] + '</i><span class="lg">' + E(g[2]) + '</span><span class="sm">' + E(g[3]) + '</span>' + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+      return '<button data-t="' + (k === 'accueil' || k === 'reglages' ? k : 'g-' + k) + '" data-l="' + E(g[2]) + '" class="' + (k === cur ? 'on' : '') + '' + '"><i>' + g[1] + '</i><span class="lg">' + E(g[2]) + '</span><span class="sm">' + E(g[3]) + '</span>' + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
     }).join('');
     el.querySelectorAll('button').forEach(function (b) { b.onclick = function (ev) {
       // Sur ordinateur, une rubrique ouvre un petit menu avec ses pages ; sur téléphone, sa page.
@@ -2821,7 +2821,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.10.4', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.10.5', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
