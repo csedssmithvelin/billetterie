@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.2";
+        const APP_VERSION = "V.11.10.3";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21439,6 +21439,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.3', date: '2026-11-29', items: ['Tableau de bord : la carte « Budget utilisé » lit enfin les enveloppes saisies (ASC et Fonctionnement) au lieu d\'afficher « budget non saisi ».'] },
             { v: 'V.11.10.2', date: '2026-11-28', items: ['Événements familiaux mis à jour avec la loi actuelle (L3142-4) : décès d\'un enfant 12 jours (14 si moins de 25 ans) + 8 jours de deuil, annonce d\'un handicap chez un enfant 10 jours. « Décès d\'un enfant » n\'est plus présenté comme un avantage de la convention.'] },
             { v: 'V.11.10.1', date: '2026-11-28', items: ['Convention et entreprise : pour chaque avantage, comparaison « Loi ou convention → Chez nous » (modifiable), montrée aux salariés.'] },
             { v: 'V.11.10', date: '2026-11-28', items: ['Communication › nouvel onglet « Convention et entreprise » : avantages de la convention collective et de l\'entreprise (modifiables, masquables, supprimables), montants (nuit, paniers, prime de vacances, ancienneté) et calculs publiés dans l\'espace.', 'Événements familiaux : décès d\'un enfant 12 jours (convention), annonce d\'un handicap du conjoint 2 jours.'] },
@@ -47421,7 +47422,7 @@ var qrcode = function() {
   function budAlertes(y) {
     var B = bud(y), D = budDep(y), L = [];
     Object.keys(B).forEach(function (k) { var p = Number(B[k]) || 0; if (!(p > 0)) return; var r = (D[k] || 0) / p; if (r >= 0.8) L.push({ k: k, r: r, dep: D[k] || 0, p: p }); });
-    ['ASC', 'AEP'].forEach(function (env) { try { var f = budgetForecastCalc(env, Number(y)); if (f && f.hasAlloc && f.alloc > 0) { var r = f.committed / f.alloc; if (r >= 0.8) L.push({ k: 'Enveloppe ' + env, r: r, dep: f.committed, p: f.alloc }); } } catch (e) { } });
+    ['ASC', 'FCT'].forEach(function (env) { try { var f = budgetForecastCalc(env, Number(y)); if (f && f.hasAlloc && f.alloc > 0) { var r = f.committed / f.alloc; if (r >= 0.8) L.push({ k: 'Enveloppe ' + env, r: r, dep: f.committed, p: f.alloc }); } } catch (e) { } });
     return L.sort(function (a, b) { return b.r - a.r; });
   }
   window.cseBudSet = function (k, v) { var y = String(new Date().getFullYear()), B = bud(y), n = parseFloat(String(v).replace(',', '.')); if (n > 0) B[k] = Math.round(n * 100) / 100; else delete B[k]; save(); budCard(true); };
@@ -47867,7 +47868,7 @@ var qrcode = function() {
     var cb = $('nav-colis-badge'), colis = cb && cb.style.display !== 'none' ? parseInt(cb.textContent, 10) || 0 : 0;
     var pr = (db.loans || []).filter(function (l) { return l.pickedUp && !l.returned; }), prR = pr.filter(function (l) { return dIso(l.endDate) < t; }).length;
     var msg = msNonLus(), imp = 0, impN = 0, cvR = 0; try { dus().forEach(function (x) { if (x.kind === 'cv') { if (x.due < t) cvR += Number(x.montant) || 0; return; } imp += Number(x.montant) || 0; impN++; }); } catch (e) { }
-    var bu = 0, al = 0; try { ['ASC', 'AEP'].forEach(function (env) { var r = budgetForecastCalc(env, t.slice(0, 4)); if (r && r.hasAlloc) { bu += Number(r.committed) || 0; al += Number(r.alloc) || 0; } }); } catch (e) { }
+    var bu = 0, al = 0; try { ['ASC', 'FCT'].forEach(function (env) { var r = budgetForecastCalc(env, Number(t.slice(0, 4))); if (r && r.hasAlloc) { bu += Number(r.committed) || 0; al += Number(r.alloc) || 0; } }); } catch (e) { }
     var pc = al > 0 ? Math.round(bu / al * 100) : null;
     var T = [
       { k: 'sales-summary', ic: '🎟️', l: 'Ventes du mois', v: eur(vT), s: V.length + ' vente(s)', c: '#2563eb' },
