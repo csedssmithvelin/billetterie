@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.9.3";
+        const APP_VERSION = "V.11.10.2";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21439,6 +21439,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.2', date: '2026-11-28', items: ['Événements familiaux mis à jour avec la loi actuelle (L3142-4) : décès d\'un enfant 12 jours (14 si moins de 25 ans) + 8 jours de deuil, annonce d\'un handicap chez un enfant 10 jours. « Décès d\'un enfant » n\'est plus présenté comme un avantage de la convention.'] },
+            { v: 'V.11.10.1', date: '2026-11-28', items: ['Convention et entreprise : pour chaque avantage, comparaison « Loi ou convention → Chez nous » (modifiable), montrée aux salariés.'] },
+            { v: 'V.11.10', date: '2026-11-28', items: ['Communication › nouvel onglet « Convention et entreprise » : avantages de la convention collective et de l\'entreprise (modifiables, masquables, supprimables), montants (nuit, paniers, prime de vacances, ancienneté) et calculs publiés dans l\'espace.', 'Événements familiaux : décès d\'un enfant 12 jours (convention), annonce d\'un handicap du conjoint 2 jours.'] },
             { v: 'V.11.9.3', date: '2026-11-28', items: ['Commandes chèques vacances : bouton « Supprimer les modèles » (efface les modèles ANCV gardés sur cet appareil).'] },
             { v: 'V.11.9.2', date: '2026-11-28', items: ['Commandes chèques vacances : les fichiers Connect et papier sont remplis dans les modèles d\'origine de l\'ANCV (couleurs, mise en page et onglets intacts), à choisir une fois par appareil ; adresses ajoutées aussi dans le fichier « envoi sur site ».'] },
             { v: 'V.11.9.1', date: '2026-11-28', items: ['Commandes chèques vacances : la fenêtre tient dans l\'écran (le haut n\'est plus coupé), la liste « Pas encore payés » défile et se replie quand elle est longue.'] },
@@ -47959,7 +47962,7 @@ var qrcode = function() {
   // 19) V.10.3 : MES DROITS (fiches, calculs, affichage obligatoire, PV) ET AIDE (signalements, contacts, FAQ)
   // =====================================================================
   var FICHES_T = [['conges-payes', 'Congés payés'], ['jours-feries', 'Jours fériés'], ['evenements', 'Congés pour événements familiaux'], ['paternite', 'Naissance : congé de paternité'], ['maladie', 'Arrêt maladie'], ['accident', 'Accident du travail'], ['heures-sup', 'Heures supplémentaires'], ['nuit', 'Travail de nuit'], ['pauses', 'Pauses et temps de repos'], ['retrait', 'Droit d\'alerte et de retrait'], ['harcelement', 'Harcèlement moral et sexuel'], ['medecine', 'Visites médicales'], ['cpf', 'Compte personnel de formation (CPF)'], ['entretien-pro', 'Entretien professionnel'], ['demission', 'Démission'], ['rupture', 'Rupture conventionnelle']];
-  var EVTS_T = [['mariage', 'Mariage ou PACS du salarié', 4], ['mariage-enfant', 'Mariage d\'un enfant', 1], ['naissance', 'Naissance ou adoption', 3], ['deces-enfant', 'Décès d\'un enfant', 5], ['deces-conjoint', 'Décès du conjoint, partenaire de PACS ou concubin', 3], ['deces-parent', 'Décès du père, de la mère, d\'un beau-parent, d\'un frère ou d\'une sœur', 3], ['handicap-enfant', 'Annonce d\'un handicap, d\'une maladie chronique ou d\'un cancer chez un enfant', 5]];
+  var EVTS_T = [['mariage', 'Mariage ou PACS du salarié', 4], ['mariage-enfant', 'Mariage d\'un enfant', 1], ['naissance', 'Naissance ou adoption', 3], ['deces-enfant', 'Décès d\'un enfant', 12], ['deces-conjoint', 'Décès du conjoint, partenaire de PACS ou concubin', 3], ['deces-parent', 'Décès du père, de la mère, d\'un beau-parent, d\'un frère ou d\'une sœur', 3], ['handicap-enfant', 'Annonce d\'un handicap, d\'une maladie chronique ou d\'un cancer chez un enfant', 10]];
   var CATS_P = [['ouvrier', 'Ouvriers'], ['etam', 'Employés, techniciens, agents de maîtrise'], ['cadre', 'Cadres']];
   function IF() { db.infos = db.infos && typeof db.infos === 'object' ? db.infos : {}; var I = db.infos; I.on = I.on || {}; I.chez = I.chez || {}; I.evts = I.evts || {}; I.preavis = I.preavis || {}; I.contacts = I.contacts || []; I.affichage = I.affichage || []; I.faq = I.faq || []; I.referents = I.referents || []; return I; }
   var INF = { tab: '', open: '', sig: null, sigSel: '', faqPre: null };
@@ -49720,6 +49723,142 @@ var qrcode = function() {
   function cvcBouton() { var b = document.querySelector('button[onclick="exportCVExcel()"]'); if (b && !$('v12-cvc-btn')) b.insertAdjacentHTML('afterend', '<button id="v12-cvc-btn" type="button" onclick="cseCvcOuvrir()" title="Fichiers de commande Swile, Connect et papier" class="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-box text-amber-600"></i> Commandes</button>'); }
   setTimeout(cvcBouton, 1500); setInterval(cvcBouton, 4000);
 
+  // =====================================================================
+  // 36) V.11.10 : CONVENTION COLLECTIVE ET AVANTAGES DE L'ENTREPRISE (« Ce que nous avons en plus »)
+  //     Tout est modifiable par le CSE : liste d'avantages (ajouter, modifier, masquer, supprimer, ordre)
+  //     et montants utilisés par les calculs de l'espace (nuit, paniers, prime de vacances, ancienneté).
+  //     Dans les textes, {nuit} {pj} {pn} {pv} {anc} sont remplacés par les montants ci-dessous.
+  // =====================================================================
+  var CC_DEF = [
+    ['entreprise', '🌙', 'Prime de nuit à {nuit} %', 'Chaque heure de nuit est majorée de {nuit} % du taux horaire réel. La convention collective ne prévoit que 17 % d\'une base minimale.'],
+    ['entreprise', '🎖️', 'Prime d\'ancienneté plus élevée', 'Barème de l\'entreprise : {anc}. La convention s\'arrête à 15 % après 15 ans. Un « complément prime ancienneté » peut s\'ajouter sur la fiche de paie.'],
+    ['entreprise', '🍽️', 'Paniers de jour et de nuit', 'Panier de jour : {pj} € (la convention prévoit 2,57 €). Panier de nuit : {pn} €.'],
+    ['entreprise', '🏖️', 'Prime de vacances : {pv} €', 'Pour les non-cadres ayant au moins 6 mois d\'ancienneté. Elle est réduite selon les absences des 12 derniers mois, sauf congés payés, accident du travail, maternité, formation et heures de délégation.'],
+    ['entreprise', '💶', '13e mois', 'Prévu par l\'accord d\'entreprise sur les 35 heures.'],
+    ['entreprise', '✅', 'Prime d\'assiduité', 'Versée chaque mois. Le montant figure sur la fiche de paie.'],
+    ['entreprise', '🔄', 'Prime de marche continue', 'Versée pour chaque poste travaillé en marche continue.'],
+    ['entreprise', '👕', 'Indemnités d\'habillage et de transport', 'Habillage : 1 € par jour travaillé. Transport : 1,50 € par jour travaillé.'],
+    ['entreprise', '🩺', 'Mutuelle prise en charge en grande partie', 'L\'employeur paie environ les deux tiers de la cotisation de la mutuelle.'],
+    ['entreprise', '📅', '5x8 : jours fériés mieux payés', 'Un jour férié travaillé compte pour 2 postes et il est majoré à 100 %. La convention prévoit 50 %. Si vous repassez en 3x8 pour les besoins du service, la prime 5x8 est gardée 3 mois.'],
+    ['entreprise', '🧓', 'Fin de carrière (accord pénibilité 2024)', 'À 57 ans sur un poste pénible : 1 jour de congé en plus. À partir de 58 ans : possibilité de demander à quitter le 3x8, avec la prime de nuit maintenue à 75 %, puis 50 %, puis 25 % pendant 3 ans. Temps partiel de fin de carrière à 80 % dès 58 ans, avec les cotisations retraite payées en entier les 12 derniers mois. Entretien de fin de carrière sur demande.'],
+    ['entreprise', '🏦', 'Compte épargne temps (CET)', 'Après 1 an d\'ancienneté, vous pouvez mettre de côté jusqu\'à 10 jours par an (dont 5 jours de congés payés) pour un congé plus tard, un passage à temps partiel ou une fin de carrière. Demande au service RH avant le 15 juin.'],
+    ['entreprise', '📈', 'Intéressement, participation et épargne retraite', 'Des accords d\'intéressement, de participation et un plan d\'épargne retraite collectif (PERECOL) existent dans l\'entreprise.'],
+    ['convention', '🕊️', 'Décès d\'un enfant : comme la loi', '12 jours, ou 14 jours si l\'enfant avait moins de 25 ans, plus 8 jours de congé de deuil. La convention (avenant n°13 de 2025) reprend la loi : ce n\'est pas un avantage en plus. Masqué par défaut.'],
+    ['convention', '♿', 'Handicap du conjoint : 2 jours', 'Annonce d\'un handicap chez le conjoint ou le partenaire de PACS : 2 jours de congé payés. La loi ne prévoit rien.'],
+    ['convention', '👶', 'Maternité et paternité payées à 100 %', 'Après 1 an d\'ancienneté, le salaire net est maintenu à 100 % pendant le congé de maternité ou de paternité.'],
+    ['convention', '💼', 'Indemnité de licenciement plus élevée', 'Employés, ouvriers, techniciens et agents de maîtrise : 1/4 de mois par année, plus 2/15 de mois par année au-delà de 10 ans. Cadres : 1/2 mois par année dès 5 ans (15 mois au plus). +15 % à partir de 55 ans avec 5 ans d\'ancienneté.'],
+    ['convention', '🎉', 'Indemnité de départ à la retraite', '1 mois de salaire après 5 ans, 2 mois après 10 ans, 3 après 15, 4 après 20, 4,5 après 25, 5 après 30, 5,5 après 35, 6 après 40 et 6,5 après 42 ans. La loi ne donne rien avant 10 ans.'],
+    ['convention', '🏅', 'Médaille du travail', 'Après 10 ans dans l\'entreprise, pour chaque médaille : 1 jour de congé ou 1 journée de salaire.'],
+    ['convention', '🌞', 'Dimanches et jours fériés', 'Les heures travaillées un dimanche ou un jour férié sont majorées de 50 %.'],
+    ['convention', '☕', 'Pause payée en équipes', 'En travail posté, la pause de 20 minutes est payée.'],
+    ['convention', '🤰', 'Grossesse', 'À partir du 5e mois, sortie 10 minutes avant la fin du poste. Les visites prénatales obligatoires sont payées.'],
+    ['convention', '🔎', 'Préavis : 2 heures par jour pour chercher un emploi', 'Pendant le préavis, tant que vous n\'avez pas retrouvé de travail.'],
+    ['convention', '⏳', 'Préavis de démission', 'Ouvriers, employés et techniciens : 1 mois. Agents de maîtrise : 2 mois (2,5 mois à partir du coefficient 285). Cadres : 2 ou 3 mois selon la position et l\'ancienneté.']
+  ];
+  var CC_CMP = [["17 % d'une base minimale", "{nuit} % du taux horaire réel"], ["3 % à 15 % (maximum après 15 ans)", "jusqu'à 18 % (après 18 ans), sur une base plus haute"], ["Panier de jour 2,57 €", "Panier de jour {pj} €"], ["Rien", "{pv} € par an"], ["Rien", "13e mois"], ["Rien", "Prime chaque mois"], ["Rien", "Prime pour chaque poste"], ["Rien", "1 € + 1,50 € par jour travaillé"], ["Loi : l'employeur paie au moins 50 %", "Environ les deux tiers"], ["Jour férié majoré de 50 %", "Compte pour 2 postes et majoré de 100 %"], ["Loi : rien de tout cela", "1 jour en plus à 57 ans, sortie du 3x8 avec prime de nuit maintenue 3 ans, temps partiel 80 %"], ["Loi : pas obligatoire", "Jusqu'à 10 jours par an"], ["Loi : seule la participation est obligatoire", "Intéressement + participation + PERECOL"], ["12 jours (14 si moins de 25 ans) + 8 jours de deuil", "Pareil que la loi"], ["Rien", "2 jours payés"], ["Indemnités de la Sécurité sociale seulement (plafonnées)", "100 % du salaire net après 1 an"], ["1/4 de mois par an, 1/3 au-delà de 10 ans", "OETAM : 1/4 + 2/15 de mois par an au-delà de 10 ans. Cadres : 1/2 mois par an dès 5 ans. +15 % dès 55 ans"], ["Rien avant 10 ans, puis 1/2 mois à 10 ans … 2 mois à 30 ans", "1 mois dès 5 ans … jusqu'à 6,5 mois à 42 ans"], ["Rien", "1 jour de congé ou 1 journée de salaire"], ["Pas de majoration obligatoire (sauf le 1er mai)", "+50 %"], ["20 minutes de pause, pas forcément payée", "Pause payée en équipes"], ["Visites prénatales payées", "En plus : sortie 10 minutes plus tôt dès le 5e mois"], ["Rien dans le Code du travail", "2 heures par jour pendant le préavis"], ["Rien de fixé par la loi", "1 mois (ouvriers, employés, techniciens), 2 à 2,5 mois (maîtrise), 2 à 3 mois (cadres)"]];
+  function ccDefAv() { return CC_DEF.map(function (d, i) { var c = CC_CMP[i] || ['', '']; return { id: 'cc' + (i + 1), src: d[0], ic: d[1], t: d[2], txt: d[3], ref: c[0], nous: c[1], on: i !== 13 }; }); }
+  var CC_BAR = '3:3, 6:6, 9:9, 12:12, 15:15, 18:18';
+  function CCX() {
+    var I = IF(); I.cc = I.cc && typeof I.cc === 'object' ? I.cc : {}; var C = I.cc;
+    if (!C.init) {
+      C.init = '2026-11-28'; C.on = true;
+      C.av = ccDefAv();
+      if (C.pj == null) C.pj = 3.75; if (C.pn == null) C.pn = 6.26; if (C.pv == null) C.pv = 1000;
+      C.anc = C.anc || { base: 655.48, bar: CC_BAR }; C.lic = true; C.ret = true; C.ancOn = true;
+      if (!I.evts['deces-enfant']) I.evts['deces-enfant'] = 12; if (!I.evts['handicap-conjoint']) I.evts['handicap-conjoint'] = 2;
+      [['ouvrier', 1], ['etam', 1], ['cadre', 3]].forEach(function (p) { if (!I.preavis[p[0]] || !I.preavis[p[0]].n) I.preavis[p[0]] = { n: p[1], u: 'mois' }; });
+      I.nuit = I.nuit || {}; if (!I.nuit.val) { I.nuit.mode = 'pct'; I.nuit.val = 30; }
+      try { var V = v7(); V.liens = V.liens || {}; if (!V.liens.cc || !V.liens.cc.url) V.liens.cc = { nom: 'Convention collective de la production et de la transformation des papiers et cartons (IDCC 3238)', url: 'https://code.travail.gouv.fr/convention-collective/3238-production-et-transformation-des-papiers-et-cartons' }; } catch (e) { }
+      try { save(); } catch (e) { }
+    }
+    C.av = C.av || []; C.anc = C.anc || { base: '', bar: '' };
+    if (!C.v3) { C.v3 = 1; C.av.forEach(function (a) { if (a.id === 'cc14' && /Décès d.un enfant/.test(a.t || '')) { var d = CC_DEF[13], c = CC_CMP[13]; a.t = d[2]; a.txt = d[3]; a.ref = c[0]; a.nous = c[1]; a.on = false; } }); try { save(); } catch (e) { } }
+    if (!C.v2) { C.v2 = 1; C.av.forEach(function (a) { var m = /^cc(\d+)$/.exec(a.id || ''), c = m && CC_CMP[Number(m[1]) - 1]; if (c && a.ref == null && a.nous == null) { a.ref = c[0]; a.nous = c[1]; } }); try { save(); } catch (e) { } }
+    return C;
+  }
+  if (typeof EVTS_T !== 'undefined' && !EVTS_T.some(function (x) { return x[0] === 'handicap-conjoint'; })) EVTS_T.push(['handicap-conjoint', 'Annonce d\'un handicap chez le conjoint ou partenaire de PACS', 0]);
+  function ccBar(s) { return String(s || '').split(/[,;]/).map(function (p) { var m = /(\d+)\s*[:=]\s*(\d+(?:[.,]\d+)?)/.exec(p); return m ? [Number(m[1]), Number(m[2].replace(',', '.'))] : null; }).filter(Boolean).sort(function (a, b) { return a[0] - b[0]; }); }
+  function ccNum(v) { return String(v == null ? '' : v).replace('.', ','); }
+  function ccTok(s, C) {
+    var I = IF(), n = (I.nuit || {}).mode === 'pct' && I.nuit.val ? I.nuit.val : '…', B = ccBar(C.anc.bar);
+    return String(s || '').replace(/\{nuit\}/g, ccNum(n)).replace(/\{pj\}/g, C.pj ? ccNum(C.pj) : '…').replace(/\{pn\}/g, C.pn ? ccNum(C.pn) : '…').replace(/\{pv\}/g, C.pv ? String(C.pv) : '…')
+      .replace(/\{anc\}/g, B.length ? B.map(function (b) { return ccNum(b[1]) + ' % après ' + b[0] + ' ans'; }).join(', ') : '…');
+  }
+  var CCU = { edit: '' };
+  function rCc() {
+    var C = CCX(), I = IF(), N = I.nuit || {};
+    var num = function (k, v, w, st) { return '<input type="number" step="' + (st || '0.01') + '" min="0" class="p-1 border rounded text-xs" style="width:' + (w || 80) + 'px" value="' + (v == null ? '' : E(v)) + '" onchange="cseCcSet(\'' + k + '\',this.value)">'; };
+    var h = '<div class="' + BOX + '"><label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox"' + (C.on ? ' checked' : '') + ' onchange="cseCcSet(\'on\',this.checked)"> ⭐ Publier « Ce que nous avons en plus » dans l\'espace (Mes droits)</label>'
+      + '<p class="text-[11px] text-slate-500">Ce qui est mieux que la loi grâce à la convention collective (papiers-cartons, IDCC 3238) et aux accords de l\'entreprise. Tout est modifiable : textes, ordre, masquer ou supprimer. Sous chaque avantage, la comparaison « Loi ou convention → Chez nous » est montrée aux salariés. Dans les textes, <b>{nuit}</b>, <b>{pj}</b>, <b>{pn}</b>, <b>{pv}</b> et <b>{anc}</b> sont remplacés par les montants ci-dessous.</p></div>';
+    h += '<div class="' + BOX + '"><b class="text-sm">💶 Montants (utilisés aussi par les calculs de l\'espace)</b><div class="grid sm:grid-cols-2 gap-2 text-xs text-slate-600">'
+      + '<label class="flex items-center gap-2">Prime de nuit (%) ' + num('nuit', N.mode === 'pct' ? N.val : '', 70, '1') + '</label>'
+      + '<label class="flex items-center gap-2">Prime de vacances (€) ' + num('pv', C.pv, 90, '1') + '</label>'
+      + '<label class="flex items-center gap-2">Panier de jour (€) ' + num('pj', C.pj) + '</label>'
+      + '<label class="flex items-center gap-2">Panier de nuit (€) ' + num('pn', C.pn) + '</label>'
+      + '<label class="flex items-center gap-2">Base prime d\'ancienneté pour le coefficient 100 (€) ' + num('base', C.anc.base, 90) + '</label>'
+      + '<label class="flex items-center gap-2">Barème (années:%) <input class="p-1 border rounded text-xs flex-1" value="' + E(C.anc.bar || '') + '" placeholder="' + CC_BAR + '" onchange="cseCcSet(\'bar\',this.value)"></label></div>'
+      + '<p class="text-[11px] text-slate-500">Base proposée d\'après une fiche de paie d\'octobre 2026 (1 048,76 € pour le coefficient 160). À vérifier avec le service paie. Laissez une case vide pour ne pas l\'afficher.</p>'
+      + '<p class="text-xs font-bold text-slate-700">Calculs proposés aux salariés</p><div class="flex flex-wrap gap-3 text-xs">'
+      + [['lic', 'Licenciement : comparer loi et convention'], ['ret', 'Indemnité de départ à la retraite'], ['ancOn', 'Prime d\'ancienneté']].map(function (x) { return '<label class="flex items-center gap-1"><input type="checkbox"' + (C[x[0]] ? ' checked' : '') + ' onchange="cseCcSet(\'' + x[0] + '\',this.checked)"> ' + x[1] + '</label>'; }).join('')
+      + '</div><p class="text-[11px] text-slate-500">Les jours pour événements familiaux et les préavis de démission se règlent dans l\'onglet « Mes droits » (déjà remplis avec la convention : décès d\'un enfant 12 jours, handicap du conjoint 2 jours, préavis 1 / 1 / 3 mois).</p></div>';
+    var G = [['entreprise', '🏭 Accords et usages de l\'entreprise'], ['convention', '📘 Convention collective']];
+    h += G.map(function (g) {
+      var L = C.av.map(function (a, i) { return [a, i]; }).filter(function (x) { return (x[0].src || 'entreprise') === g[0]; });
+      return '<div class="' + BOX + '"><div class="flex items-center gap-2"><b class="text-sm flex-1">' + g[1] + ' (' + L.filter(function (x) { return x[0].on; }).length + ' affiché(s) sur ' + L.length + ')</b><button type="button" class="' + BTN + '" onclick="cseCcAdd(\'' + g[0] + '\')"><i class="fa-solid fa-plus mr-1"></i>Ajouter</button></div>'
+        + (L.length ? L.map(function (x) {
+          var a = x[0], i = x[1], ed = CCU.edit === a.id;
+          if (ed) return '<div class="border-t border-slate-100 pt-2 space-y-1"><div class="flex gap-1"><input id="cc-ic" class="w-12 p-2 bg-slate-50 border rounded-lg text-xs text-center" value="' + E(a.ic || '') + '" placeholder="⭐"><input id="cc-t" class="flex-1 p-2 bg-slate-50 border rounded-lg text-xs font-bold" value="' + E(a.t || '') + '" placeholder="Titre"></div><textarea id="cc-txt" rows="3" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" placeholder="Explication pour les salariés">' + E(a.txt || '') + '</textarea><div class="grid sm:grid-cols-2 gap-1"><label class="text-[11px] text-slate-600">' + (a.src === 'convention' ? 'Ce que prévoit la loi' : 'Ce que prévoit la convention (ou la loi)') + '<input id="cc-ref" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" value="' + E(a.ref || '') + '" placeholder="Ex. : Rien"></label><label class="text-[11px] text-slate-600">Chez nous<input id="cc-nous" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" value="' + E(a.nous || '') + '" placeholder="Ex. : 2 jours payés"></label></div><div class="flex flex-wrap gap-2 items-center"><select id="cc-src" class="p-1 border rounded text-xs"><option value="entreprise"' + (a.src !== 'convention' ? ' selected' : '') + '>Entreprise</option><option value="convention"' + (a.src === 'convention' ? ' selected' : '') + '>Convention collective</option></select><button type="button" class="' + BTNP + '" onclick="cseCcSave(\'' + a.id + '\')">Enregistrer</button><button type="button" class="' + BTN + '" onclick="cseCcEdit(\'\')">Annuler</button></div></div>';
+          return '<div class="border-t border-slate-100 pt-2 flex items-start gap-2' + (a.on ? '' : ' opacity-50') + '"><input type="checkbox" class="mt-1" title="Afficher dans l\'espace"' + (a.on ? ' checked' : '') + ' onchange="cseCcOn(\'' + a.id + '\',this.checked)"><div class="flex-1 min-w-0"><div class="text-sm font-bold">' + E(a.ic || '⭐') + ' ' + E(ccTok(a.t, C)) + '</div><div class="text-[11px] text-slate-600">' + E(ccTok(a.txt, C)) + '</div>' + (a.ref || a.nous ? '<div class="text-[11px] mt-0.5"><span class="text-slate-500">' + (a.src === 'convention' ? 'Loi' : 'Convention') + ' : ' + E(ccTok(a.ref || '—', C)) + '</span> <b class="text-emerald-700">→ Chez nous : ' + E(ccTok(a.nous || '—', C)) + '</b></div>' : '') + '</div><div class="flex gap-1 shrink-0"><button type="button" class="text-xs px-1.5 border rounded" title="Monter" onclick="cseCcMove(\'' + a.id + '\',-1)">↑</button><button type="button" class="text-xs px-1.5 border rounded" title="Descendre" onclick="cseCcMove(\'' + a.id + '\',1)">↓</button><button type="button" class="text-xs px-1.5 border rounded text-indigo-700" title="Modifier" onclick="cseCcEdit(\'' + a.id + '\')"><i class="fa-solid fa-pen"></i></button><button type="button" class="text-xs px-1.5 border rounded text-rose-700" title="Supprimer" onclick="cseCcDel(\'' + a.id + '\')"><i class="fa-solid fa-trash"></i></button></div></div>';
+        }).join('') : '<p class="text-xs text-slate-400">Aucun avantage.</p>') + '</div>';
+    }).join('');
+    h += '<div class="' + BOX + ' flex flex-wrap items-center gap-2"><span class="text-[11px] text-slate-500 flex-1">Sources : convention collective du 29/01/2021 et avenants (Drive « 2. Convention Collective Papier Carton »), accords d\'entreprise (35 h, 5x8, pénibilité 2024, CET). À faire relire par un élu.</span><button type="button" class="' + BTN + '" onclick="cseCcReset()">↺ Remettre la liste proposée</button></div>';
+    return h;
+  }
+  window.cseCcSet = function (k, v) {
+    var C = CCX(), I = IF();
+    if (k === 'on' || k === 'lic' || k === 'ret' || k === 'ancOn') C[k] = !!v;
+    else if (k === 'nuit') { var n = Number(String(v).replace(',', '.')); I.nuit = I.nuit || {}; if (n > 0) { I.nuit.mode = 'pct'; I.nuit.val = n; } else delete I.nuit.val; }
+    else if (k === 'bar') C.anc.bar = String(v || '').trim();
+    else { var x = Number(String(v).replace(',', '.')); if (k === 'base') { if (x > 0) C.anc.base = x; else C.anc.base = ''; } else { if (x > 0) C[k] = x; else C[k] = ''; } }
+    save(); infRender();
+  };
+  window.cseCcOn = function (id, on) { var a = CCX().av.filter(function (x) { return x.id === id; })[0]; if (a) { a.on = !!on; save(); infRender(); } };
+  window.cseCcEdit = function (id) { CCU.edit = id; infRender(); var z = $('cc-t'); if (z) z.focus(); };
+  window.cseCcSave = function (id) {
+    var a = CCX().av.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    var t = String(($('cc-t') || {}).value || '').trim(); if (!t) { say('Indiquez un titre.', 'warning'); return; }
+    a.t = t; a.txt = String(($('cc-txt') || {}).value || '').trim(); a.ic = String(($('cc-ic') || {}).value || '').trim(); a.ref = String(($('cc-ref') || {}).value || '').trim(); a.nous = String(($('cc-nous') || {}).value || '').trim(); a.src = ($('cc-src') || {}).value === 'convention' ? 'convention' : 'entreprise';
+    CCU.edit = ''; save(); infRender(); say('✔ Enregistré.', 'success');
+  };
+  window.cseCcAdd = function (src) { var C = CCX(), a = { id: 'cc' + uid(), src: src, ic: '⭐', t: '', txt: '', on: true }; var last = -1; C.av.forEach(function (x, i) { if ((x.src || 'entreprise') === src) last = i; }); C.av.splice(last + 1, 0, a); CCU.edit = a.id; save(); infRender(); var z = $('cc-t'); if (z) z.focus(); };
+  window.cseCcDel = async function (id) {
+    var C = CCX(), a = C.av.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    if (!(await uiConfirm('Supprimer « ' + (a.t || 'cet avantage') + ' » ? Vous pouvez aussi simplement le décocher pour le masquer.', { title: 'Supprimer', okLabel: 'Supprimer', tone: 'danger' }))) return;
+    C.av = C.av.filter(function (x) { return x.id !== id; }); if (CCU.edit === id) CCU.edit = ''; save(); infRender();
+  };
+  window.cseCcMove = function (id, d) {
+    var C = CCX(), i = -1; C.av.forEach(function (x, k) { if (x.id === id) i = k; }); if (i < 0) return;
+    var src = C.av[i].src || 'entreprise', j = i + d; while (j >= 0 && j < C.av.length && (C.av[j].src || 'entreprise') !== src) j += d;
+    if (j < 0 || j >= C.av.length) return; var t = C.av[i]; C.av[i] = C.av[j]; C.av[j] = t; save(); infRender();
+  };
+  window.cseCcReset = async function () {
+    if (!(await uiConfirm('Remettre la liste d\'avantages proposée ? Vos modifications de textes seront perdues (les montants sont gardés).', { title: 'Remettre la liste', okLabel: 'Remettre' }))) return;
+    var C = CCX(); C.av = ccDefAv(); CCU.edit = ''; save(); infRender();
+  };
+  (function () { var i = -1; INF_TABS.forEach(function (t, k) { if (t[0] === 'droits') i = k; }); INF_TABS.splice(i + 1, 0, ['convention', 'fa-star', 'Convention et entreprise', rCc]); })();
+  // Publication vers l'espace (enregistré après tous les autres blocs, qui recréent P.infos)
+  setTimeout(function () { var prev = window.cseEspacePubExtra; window.cseEspacePubExtra = function (P) {
+    if (prev) { try { prev(P); } catch (er) { } }
+    try {
+      var I = IF(); if (!I.cc || !I.cc.init) return; var C = I.cc; P.infos = P.infos || {};
+      P.infos.evts = I.evts; P.infos.preavis = I.preavis; P.infos.nuit = I.nuit || {};
+      P.infos.cc = { on: !!C.on, pj: Number(C.pj) || 0, pn: Number(C.pn) || 0, pv: Number(C.pv) || 0, nuit: (I.nuit || {}).mode === 'pct' ? Number(I.nuit.val) || 0 : 0,
+        anc: { base: Number(C.anc && C.anc.base) || 0, bar: ccBar(C.anc && C.anc.bar) }, lic: !!C.lic, ret: !!C.ret, ancOn: !!C.ancOn,
+        av: C.on ? C.av.filter(function (a) { return a.on && a.t; }).map(function (a) { return { src: a.src || 'entreprise', ic: a.ic || '', t: a.t, txt: a.txt || '', ref: a.ref || '', nous: a.nous || '' }; }) : [] };
+    } catch (er) { console.warn('[espace 11.10]', er); }
+  }; }, 60);
+  // Premier remplissage (une seule fois) dès que les données sont chargées
+  (function ccInit(n) { setTimeout(function () { try { if (db && (db.employees || []).length) { CCX(); return; } } catch (e) { } if (n < 20) ccInit(n + 1); }, 3000); })(0);
   // =====================================================================
   //  BRANCHEMENTS REGROUPÉS (rangement V.11.2) : chaque bloc ajoute sa part, dans l'ordre des versions.
   // =====================================================================
