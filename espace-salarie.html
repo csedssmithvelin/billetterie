@@ -1527,8 +1527,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var t = TG[d.type] || TG.saisie, st = d.vu ? '<span class="tag ok">Vue le ' + fd(d.vu) + '</span>' : '<span class="tag ' + t[0] + '">' + t[1] + '</span>';
       return '<div class="row"><div class="l"><b>' + (d.au && d.au !== d.du ? 'Du ' + fd(d.du) + ' au ' + fd(d.au) : fd(d.du)) + (d.de && (d.heures > 0 || !(d.absence > 0)) ? ' · ' + dgPlTxt(d) : '') + '</b><div class="mute">' + [d.equipe ? E(dgEqTxt(d.equipe, d.du)) : '', d.absence > 0 ? '<b>Absence autorisée ' + hFr(d.absence) + '</b>' + (d.absDe ? ' (' + E(d.absDe) + ' – ' + E(d.absA) + ')' : '') + ', non déduite' : '', E(d.motif || '')].filter(Boolean).join(' · ') + '</div>' + v116Envoi(d) + '</div><div class="r">' + (d.type === 'cede' ? '−' : d.type === 'recu' ? '+' : '') + hFr(d.heures) + '<br>' + st + '</div></div>';
     }).join('') : '<p class="empty">Aucune délégation pour le moment.</p>') + '</div>';
-    var TO = (D.fiche.deleg || {}).tous || [];
-    if (TO.length) h += '<div class="card"><h2>👥 Compteurs des élus</h2><p class="mute">Pour information : chacun ne pose que ses propres heures.</p>' + TO.map(function (x) {
+    // 11.10.4 : votre ligne reprend les mêmes chiffres qu'en haut (feuilles envoyées d'ici comprises) ; les autres élus = dernière publication de l'appli
+    var TO = ((D.fiche.deleg || {}).tous || []).map(function (x) { if (!x.moi) return x; var y = Object.assign({}, x); y.mois = c.mo; y.an = c.an; if (x.credit) { y.reste = c.base - c.mo; y.reste33 = c.plafond - c.mo; y.etat = c.mo <= c.base + 1e-9 ? 'ok' : c.mo <= c.plafond + 1e-9 ? 'report' : 'trop'; } return y; });
+    if (TO.length) h += '<div class="card"><h2>👥 Compteurs des élus</h2><p class="mute">Pour information : chacun ne pose que ses propres heures. Votre ligne est à jour ; celles des autres élus sont mises à jour quand le CSE publie l\'espace depuis l\'appli.</p>' + TO.map(function (x) {
       return '<div class="row"' + (x.moi ? ' style="background:#eef2ff;border-radius:10px;padding-left:6px"' : '') + '><div class="l"><b>' + E(x.nom) + (x.moi ? ' (vous)' : '') + '</b><div class="mute">Ce mois : <b style="color:' + (x.etat === 'trop' ? 'var(--bad)' : x.etat === 'report' ? '#ea580c' : 'inherit') + '">' + hFr(x.mois) + '</b>' + (x.credit ? ' sur ' + hFr(x.credit) : '') + ' · depuis le 1er juillet : ' + hFr(x.an) + '</div></div><div class="r">' + (x.credit ? '<span class="tag ' + (x.reste < 0 ? 'warn' : 'ok') + '">reste ' + hFr(x.reste) + '</span>' + (x.plafond != null ? '<br><span class="tag" style="background:#ede9fe;color:#6d28d9;margin-top:4px">avec report ' + hFr(x.reste33) + '</span>' : '') : '') + '</div></div>';
     }).join('') + '</div>';
     var RE = D.fiche.reunions || [];
@@ -2820,7 +2821,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.10.3', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.10.4', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
