@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"lbdHVLhrH+k6539Fk3gt3g==","iv":"Jhjb0tdregQNOuu7","rev":"boot","lastModified":"2026-11-30T11:14:45.834Z","by":"Michaël GROSJEAN","data":"tCaBRrPygnDnhYCvnOqn+iGy9G9DwbB2VhhF+Tlh0SY6pI15neqG/IO4n9w6vefwSxNrYKX89z8XMS3wwqA9WA=="},"at":"2026-11-30T11:14:45.869Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"Ek/Hw8SxRnzg198l2bjCsw==","iv":"B9mTyQhyP0QBQcL3","rev":"boot","lastModified":"2026-11-30T11:56:55.541Z","by":"Michaël GROSJEAN","data":"kZd2V1zAEUKIL/rQRjB2ojJ3scrYmQp7FBYPvr2LYCvSXoEUJHUk+QNQmrfGyAaxxM5/TctnOAEun/y9yjNJcg=="},"at":"2026-11-30T11:56:55.616Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.5";
+        const APP_VERSION = "V.11.10.6";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21439,6 +21439,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.6', date: '2026-11-30', items: ['Remises de chèques : une remise enregistrée reste modifiable (chèques, date) tant que le bordereau n\'est pas imprimé. Les remises en cours sont en haut de la fenêtre « Préparer une remise de chèques » et rappelées dans Aujourd\'hui.', 'Imprimer le bordereau rend la remise définitive et envoie à chaque salarié un e-mail avec la date d\'encaissement de son chèque (le premier est montré avant de partir).'] },
             { v: 'V.11.10.5', date: '2026-11-30', items: ['E-mail automatique « Chèques vacances : versement reçu » : il part aussi pour les échéances sans date et même si les relances ne suivent pas les chèques vacances.'] },
             { v: 'V.11.10.4', date: '2026-11-30', items: ['Planning des élus : le jour de la permanence, dès l\'heure de fin passée (13h30), le planning et « Élus de service » passent au vendredi suivant. Les dates passées n\'apparaissent jamais.'] },
             { v: 'V.11.10.3', date: '2026-11-29', items: ['Tableau de bord : la carte « Budget utilisé » lit enfin les enveloppes saisies (ASC et Fonctionnement) au lieu d\'afficher « budget non saisi ».'] },
@@ -30992,29 +30993,30 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             saveDB(); remitRender(false);
         }
         // Chèques reçus et pas encore remis en banque.
+        let __remitEdit = null;   // V.11.10.6 : id de la remise en cours de modification
         function remitEligible() {
-            const out = [];
+            const out = [], ed = __remitEdit, pris = o => !!(o.remitId && o.remitId !== ed);
             const who = id => { const e = (db.employees || []).find(x => x.id === id); return e ? empFullName(e) : ''; };
             (db.chequesVacances || []).forEach(c => (c.installments || []).forEach((i0, idx) => {
                 const i = cvNormalizeInstallment(i0);
-                if (i.method !== 'Chèque' || !(i.status === 'recu' || i.status === 'paye') || i0.bankReconciledId || i0.remitId || !(Number(i.amount) > 0)) return;
-                out.push({ ref: { t: 'cv', id: c.id, idx }, amount: remitR2(i.amount), who: who(c.employeeId), kind: 'Chèques vacances', date: ccIso(i.receivedDate || i.paidDate) || '', note: `échéance ${idx + 1}/${c.installments.length}${i.status === 'recu' ? ' · reçu, pas encore encaissé' : ''}` });
+                if (i.method !== 'Chèque' || !(i.status === 'recu' || i.status === 'paye') || i0.bankReconciledId || pris(i0) || !(Number(i.amount) > 0)) return;
+                out.push({ ref: { t: 'cv', id: c.id, idx }, empId: c.employeeId, inR: !!(ed && i0.remitId === ed), amount: remitR2(i.amount), who: who(c.employeeId), kind: 'Chèques vacances', date: ccIso(i.receivedDate || i.paidDate) || '', note: `échéance ${idx + 1}/${c.installments.length}${i.status === 'recu' ? ' · reçu, pas encore encaissé' : ''}` });
             }));
             (db.sales || []).forEach(s => {
-                if (s.paymentMethod === SALE_UNPAID || !remitIsChq(s.paymentMethod) || s.bankReconciledId || s.remitId) return;
+                if (s.paymentMethod === SALE_UNPAID || !remitIsChq(s.paymentMethod) || s.bankReconciledId || pris(s)) return;
                 const a = remitR2((Number(s.totalPaid) || 0) - planPaidSum(s)); if (!(a > 0.004)) return;
-                out.push({ ref: { t: 'sale', id: s.id }, amount: a, who: who(s.employeeId), kind: 'Billetterie', date: ccIso(s.settledDate || s.date) || '', note: s.ref || '' });
+                out.push({ ref: { t: 'sale', id: s.id }, empId: s.employeeId, inR: !!(ed && s.remitId === ed), amount: a, who: who(s.employeeId), kind: 'Billetterie', date: ccIso(s.settledDate || s.date) || '', note: s.ref || '' });
             });
             regsActive().forEach(r => {
                 // Les inscriptions avec une « date de dépôt » restent gérées par l'ancien regroupement.
-                if (!r.paid || !remitIsChq(r.paymentMethod) || r.bankReconciledId || r.remitId || r.depositDate) return;
+                if (!r.paid || !remitIsChq(r.paymentMethod) || r.bankReconciledId || pris(r) || r.depositDate) return;
                 const a = remitR2(computeRegistrationAmount(r.outingId, r.guests || [], r.employeePrice) - planPaidSum(r)); if (!(a > 0.004)) return;
                 const o = (db.outings || []).find(x => x.id === r.outingId);
-                out.push({ ref: { t: 'reg', id: r.id }, amount: a, who: who(r.employeeId), kind: 'Sorties', date: ccIso(r.paidDate) || '', note: o ? (o.name || '') : '' });
+                out.push({ ref: { t: 'reg', id: r.id }, empId: r.employeeId, inR: !!(ed && r.remitId === ed), amount: a, who: who(r.employeeId), kind: 'Sorties', date: ccIso(r.paidDate) || '', note: o ? (o.name || '') : '' });
             });
             const ip = (k, rec, kind) => (rec.installPlan || []).forEach((x, idx) => {
-                if (!x.paidAt || !remitIsChq(x.method) || x.bankReconciledId || x.remitId || !(Number(x.amount) > 0)) return;
-                out.push({ ref: { t: 'ip', k, id: rec.id, idx }, amount: remitR2(x.amount), who: who(rec.employeeId), kind, date: ccIso(x.paidAt) || '', note: `versement ${idx + 1}/${rec.installPlan.length}` });
+                if (!x.paidAt || !remitIsChq(x.method) || x.bankReconciledId || pris(x) || !(Number(x.amount) > 0)) return;
+                out.push({ ref: { t: 'ip', k, id: rec.id, idx }, empId: rec.employeeId, inR: !!(ed && x.remitId === ed), amount: remitR2(x.amount), who: who(rec.employeeId), kind, date: ccIso(x.paidAt) || '', note: `versement ${idx + 1}/${rec.installPlan.length}` });
             });
             (db.sales || []).forEach(s => ip('sale', s, 'Billetterie'));
             regsActive().forEach(r => ip('reg', r, 'Sorties'));
@@ -31023,16 +31025,20 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             // seulement ceux reçus à partir de la date de départ, ou dont l'échéance tombe après.
             const from = remitFromDate();
             const kept = out.filter(x => {
-                if ((x.date || '') >= from) return true;
+                if (x.inR || (x.date || '') >= from) return true;
                 if (x.ref.t === 'cv') { const o = reconPaymentRef(x.ref); return !!(o && o.status === 'recu' && o.dueDate && ccIso(o.dueDate) >= from); }
                 return false;
             });
             return kept.sort((a, b) => a.kind.localeCompare(b.kind) || a.who.localeCompare(b.who) || (a.date || '').localeCompare(b.date || ''));
         }
         let __remitSel = new Set();
-        function remitOpen() {
+        function remitKey(ref) { return [ref.t, ref.k || '', ref.id, ref.idx ?? ''].join(':'); }
+        function remitOpen(editId) {
             if (!reconCanEdit()) { rbacToast('Votre rôle ne permet pas de modifier le budget.'); return; }
-            __remitSel = new Set();
+            const RE = typeof editId === 'string' ? remitFind(editId) : null;
+            if (RE && (RE.printedAt || RE.bankEntryId)) { toast('Le bordereau de cette remise est imprimé : elle ne peut plus être modifiée.', 'warning'); return; }
+            __remitEdit = RE ? RE.id : null;
+            __remitSel = new Set(RE ? RE.items.map(x => remitKey(x.ref)) : []);
             let m = document.getElementById('modal-remit');
             if (!m) {
                 m = document.createElement('div');
@@ -31047,16 +31053,17 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
                     <div class="p-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
                         <div id="remit-total" class="font-bold text-slate-800 text-sm mr-auto"></div>
                         <button type="button" onclick="remitClose()" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">Annuler</button>
-                        <button type="button" onclick="remitSave(false)" class="px-3 py-2 bg-white border border-indigo-300 hover:bg-slate-100 text-indigo-700 rounded-lg text-xs font-bold">Enregistrer la remise</button>
+                        <button type="button" onclick="remitSave(false)" title="La remise reste modifiable tant que le bordereau n'est pas imprimé" class="px-3 py-2 bg-white border border-indigo-300 hover:bg-slate-100 text-indigo-700 rounded-lg text-xs font-bold">Enregistrer (modifiable)</button>
                         <button type="button" onclick="remitSave(true)" class="px-3 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-lg text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-1"></i>Enregistrer et imprimer le bordereau</button>
                     </div></div>`;
                 m.addEventListener('click', e => { if (e.target === m) remitClose(); });
                 document.body.appendChild(m);
             }
             m.classList.remove('hidden');
+            const tt = document.getElementById('remit-title'); if (tt) tt.innerHTML = '<i class="fa-solid fa-money-check-dollar text-indigo-600 mr-1"></i> ' + (RE ? 'Modifier la remise du ' + uiEsc(formatDateDisplay(RE.date)) : 'Préparer une remise de chèques');
             remitRender(true);
         }
-        function remitClose() { const m = document.getElementById('modal-remit'); if (m) m.classList.add('hidden'); }
+        function remitClose() { const m = document.getElementById('modal-remit'); if (m) m.classList.add('hidden'); __remitEdit = null; }
         function remitToggle(key, on) { if (on) __remitSel.add(key); else __remitSel.delete(key); remitTotal(); }
         function remitToggleGroup(kind, on) {
             remitEligible().filter(x => x.kind === kind && remitMatch(x)).forEach(x => { if (on) __remitSel.add(x.key); else __remitSel.delete(x.key); });
@@ -31076,7 +31083,8 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             const body = document.getElementById('remit-body'); if (!body) return;
             const all = remitEligible(), list = all.filter(remitMatch);
             const qv = first ? '' : ((document.getElementById('remit-q') || {}).value || '');
-            const dv = first ? todayLocalISO() : ((document.getElementById('remit-date') || {}).value || todayLocalISO());
+            const RE0 = __remitEdit ? remitFind(__remitEdit) : null;
+            const dv = first ? (RE0 ? RE0.date : todayLocalISO()) : ((document.getElementById('remit-date') || {}).value || todayLocalISO());
             const kinds = [...new Set(list.map(x => x.kind))];
             const groups = kinds.map(k => {
                 const L = list.filter(x => x.kind === k), allOn = L.every(x => __remitSel.has(x.key));
@@ -31092,8 +31100,17 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
                         <span class="font-bold text-slate-800 whitespace-nowrap">${formatEuro(x.amount)}</span></label>`).join('')}
                 </div>`;
             }).join('');
-            const past = (db.chequeRemits || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
-            body.innerHTML = `<p class="text-xs text-slate-500">Cochez les chèques que vous déposez à la banque. Quand la ligne « Remise de chèque » arrivera sur le relevé, l'appli la rapprochera toute seule avec tous ces chèques : plus besoin de garder le bordereau de la banque.</p>
+            const remBrouillon = R => !R.printedAt && !R.bankEntryId;
+            const enCours = __remitEdit ? [] : (db.chequeRemits || []).filter(remBrouillon).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+            const past = __remitEdit ? [] : (db.chequeRemits || []).filter(R => !remBrouillon(R)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
+            const enCoursHtml = enCours.length ? `<div class="border-2 border-amber-300 bg-amber-50 rounded-xl overflow-hidden"><div class="px-3 py-2 text-xs font-bold text-amber-900">📝 Remises en cours : modifiables tant que le bordereau n'est pas imprimé (${enCours.length})</div>
+                    ${enCours.map(R => `<div class="flex flex-wrap items-center gap-2 px-3 py-2 border-t border-amber-200 text-xs bg-white">
+                        <span class="font-semibold text-slate-800">Dépôt du ${formatDateDisplay(R.date)}</span><span class="text-slate-500">${pluralFr(R.items.length, 'chèque')}</span><span class="font-bold">${formatEuro(R.total)}</span>
+                        <button type="button" onclick="remitOpen('${R.id}')" class="ml-auto px-2 py-1 text-indigo-700 hover:bg-slate-100 rounded-lg font-semibold"><i class="fa-solid fa-pen mr-1"></i>Modifier</button>
+                        <button type="button" onclick="remitImprimer('${R.id}')" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold"><i class="fa-solid fa-print mr-1"></i>Imprimer le bordereau</button>
+                        <button type="button" onclick="remitDelete('${R.id}')" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg font-semibold"><i class="fa-solid fa-trash-can mr-1"></i>Supprimer</button>
+                    </div>`).join('')}</div>` : '';
+            body.innerHTML = enCoursHtml + `<p class="text-xs text-slate-500">Cochez les chèques que vous déposez à la banque. Quand la ligne « Remise de chèque » arrivera sur le relevé, l'appli la rapprochera toute seule avec tous ces chèques : plus besoin de garder le bordereau de la banque.</p>
                 <div class="flex flex-col sm:flex-row gap-2">
                     <label class="text-xs font-semibold text-slate-600 flex items-center gap-2">Date de dépôt <input type="date" id="remit-date" value="${uiEsc(dv)}" class="p-2 bg-slate-50 border border-slate-300 rounded-lg text-sm"></label>
                     <div class="relative flex-1"><i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
@@ -31101,10 +31118,10 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
                 </div>
                 <p class="text-[11px] text-slate-500 flex flex-wrap items-center gap-2">Chèques proposés : reçus à partir du <input type="date" value="${uiEsc(remitFromDate())}" onchange="remitSetFrom(this.value)" class="p-1 bg-slate-50 border border-slate-300 rounded text-[11px]"> (ou à encaisser après cette date). Les plus anciens ne sont pas affichés.</p>
                 ${all.length ? (groups || '<p class="text-sm text-slate-500 text-center py-4">Aucun chèque ne correspond à la recherche.</p>') : '<p class="text-sm text-slate-500 text-center py-6"><i class="fa-solid fa-circle-check text-emerald-500 text-xl block mb-2"></i>Aucun chèque en attente de remise pour l\'instant.</p>'}
-                ${past.length ? `<details class="border border-slate-200 rounded-xl"><summary class="px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer select-none">Remises déjà préparées (${(db.chequeRemits || []).length})</summary>
+                ${past.length ? `<details class="border border-slate-200 rounded-xl"><summary class="px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer select-none">Remises imprimées (${(db.chequeRemits || []).filter(R => !remBrouillon(R)).length})</summary>
                     ${past.map(R => `<div class="flex flex-wrap items-center gap-2 px-3 py-2 border-t border-slate-100 text-xs">
                         <span class="font-semibold text-slate-800">${formatDateDisplay(R.date)}</span><span class="text-slate-500">${pluralFr(R.items.length, 'chèque')}</span>
-                        <span class="font-bold">${formatEuro(R.total)}</span>
+                        <span class="font-bold">${formatEuro(R.total)}</span>${R.printedAt ? `<span class="text-slate-500">imprimé le ${formatDateDisplay(String(R.printedAt).slice(0, 10))}</span>` : ''}
                         ${R.bankEntryId ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold"><i class="fa-solid fa-check"></i> Rapprochée</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">En attente du relevé</span>'}
                         <button type="button" onclick="remitPrint('${R.id}')" class="ml-auto px-2 py-1 text-indigo-700 hover:bg-slate-100 rounded-lg font-semibold"><i class="fa-solid fa-print mr-1"></i>Bordereau</button>
                         ${R.bankEntryId ? '' : `<button type="button" onclick="remitDelete('${R.id}')" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg font-semibold"><i class="fa-solid fa-trash-can mr-1"></i>Supprimer</button>`}
@@ -31117,9 +31134,12 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             const items = remitEligible().filter(x => __remitSel.has(x.key));
             if (!items.length) { toast('Cochez au moins un chèque.', 'warning'); return; }
             const date = (document.getElementById('remit-date') || {}).value || todayLocalISO();
-            const R = { id: String(generateUniqueId()), date, envelope: 'ASC',
-                items: items.map(x => ({ ref: x.ref, amount: x.amount, who: x.who, kind: x.kind, note: String(x.note || '').replace(/ · reçu, pas encore encaissé$/, '') })),
-                total: remitR2(items.reduce((a, x) => a + x.amount, 0)), at: new Date().toISOString(), by: getCurrentUserName() || '' };
+            const RE = __remitEdit ? remitFind(__remitEdit) : null;
+            if (RE) remitDefaire(RE);   // on remet d'abord les anciens chèques comme avant, puis on applique la nouvelle sélection
+            const R = RE || { id: String(generateUniqueId()), envelope: 'ASC', at: new Date().toISOString(), by: getCurrentUserName() || '' };
+            Object.assign(R, { date, items: items.map(x => ({ ref: x.ref, empId: x.empId, amount: x.amount, who: x.who, kind: x.kind, note: String(x.note || '').replace(/ · reçu, pas encore encaissé$/, '') })),
+                total: remitR2(items.reduce((a, x) => a + x.amount, 0)) });
+            if (RE) R.modifAt = new Date().toISOString();
             items.forEach(x => {
                 const o = reconPaymentRef(x.ref); if (!o) return;
                 o.remitId = R.id;
@@ -31127,24 +31147,43 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
                 if (x.ref.t === 'cv' && o.status === 'recu') { o.remitPrevStatus = 'recu'; o.status = 'paye'; o.paid = true; o.paidDate = remitFr(date); }
             });
             if (!Array.isArray(db.chequeRemits)) db.chequeRemits = [];
-            db.chequeRemits.push(R);
-            logAction('Ajout', 'budget', `Remise de chèques du ${formatDateDisplay(date)} : ${pluralFr(items.length, 'chèque')}, ${formatEuro(R.total)}`);
+            if (!RE) db.chequeRemits.push(R);
+            logAction(RE ? 'Modification' : 'Ajout', 'budget', `Remise de chèques du ${formatDateDisplay(date)} : ${pluralFr(items.length, 'chèque')}, ${formatEuro(R.total)}`);
             const n = reconAuto();   // relevé déjà importé (remise passée) : rapprochement immédiat
             saveDB();
             remitClose();
             toast(`Remise enregistrée : ${pluralFr(items.length, 'chèque')}, ${formatEuro(R.total)}.${R.bankEntryId ? ' Elle est déjà rapprochée avec le relevé.' : ' Elle sera rapprochée dès que la ligne arrivera sur le relevé.'}`, 'success', { ms: 6000 });
             if (n && !R.bankEntryId) toast(`${pluralFr(n, 'autre opération')} rapprochée(s) au passage.`, 'info');
-            if (print) remitPrint(R.id);
+            if (print) remitImprimer(R.id); else if (!R.bankEntryId) toast('La remise reste modifiable : Rapprochement bancaire › « Préparer une remise de chèques » › Remises en cours.', 'info', { ms: 8000 });
         }
-        async function remitDelete(id) {
-            const R = remitFind(id); if (!R) return;
-            if (R.bankEntryId) { toast('Cette remise est rapprochée avec le relevé : annulez d\'abord le rapprochement.', 'warning'); return; }
-            if (!(await uiConfirm(`Supprimer la remise du ${formatDateDisplay(R.date)} (${pluralFr(R.items.length, 'chèque')}, ${formatEuro(R.total)}) ?\n\nLes chèques redeviendront disponibles pour une autre remise.`, { tone: 'warning', okLabel: 'Supprimer' }))) return;
+        // Remet les chèques d'une remise comme avant (pour la modifier ou la supprimer).
+        function remitDefaire(R) {
             R.items.forEach(x => {
                 const o = reconPaymentRef(x.ref); if (!o || o.remitId !== R.id) return;
                 delete o.remitId;
                 if (o.remitPrevStatus) { o.status = o.remitPrevStatus; o.paid = false; o.paidDate = ''; delete o.remitPrevStatus; }
             });
+        }
+        // V.11.10.6 : imprimer le bordereau rend la remise définitive et prévient chaque salarié de la date d'encaissement.
+        async function remitImprimer(id) {
+            const R = remitFind(id); if (!R) return;
+            if (!R.printedAt) {
+                const nb = new Set(R.items.map(x => String(x.empId ?? x.who))).size;
+                if (!(await uiConfirm(`Imprimer le bordereau du ${formatDateDisplay(R.date)} (${pluralFr(R.items.length, 'chèque')}, ${formatEuro(R.total)}) ?\n\nLa remise devient définitive : elle ne pourra plus être modifiée.\nChaque salarié concerné (${nb}) reçoit un e-mail lui disant que son chèque est encaissé à partir du ${formatDateDisplay(R.date)}.`, { okLabel: 'Imprimer et prévenir' }))) return;
+                R.printedAt = new Date().toISOString();
+                logAction('Modification', 'budget', `Bordereau de remise du ${formatDateDisplay(R.date)} imprimé (${formatEuro(R.total)})`);
+                saveDB();
+                let n = 0; try { n = window.cseAmRemise ? window.cseAmRemise(R) : 0; } catch (e) { console.warn(e); }
+                if (n) toast(`📧 ${pluralFr(n, 'salarié')} ${n > 1 ? 'vont être prévenus' : 'va être prévenu'} de la date d'encaissement.`, 'info');
+                if (!document.getElementById('modal-remit')?.classList.contains('hidden')) remitRender(false);
+            }
+            remitPrint(id);
+        }
+        async function remitDelete(id) {
+            const R = remitFind(id); if (!R) return;
+            if (R.bankEntryId) { toast('Cette remise est rapprochée avec le relevé : annulez d\'abord le rapprochement.', 'warning'); return; }
+            if (!(await uiConfirm(`Supprimer la remise du ${formatDateDisplay(R.date)} (${pluralFr(R.items.length, 'chèque')}, ${formatEuro(R.total)}) ?\n\nLes chèques redeviendront disponibles pour une autre remise.`, { tone: 'warning', okLabel: 'Supprimer' }))) return;
+            remitDefaire(R);
             db.chequeRemits = db.chequeRemits.filter(x => x.id !== id);
             logAction('Suppression', 'budget', `Remise de chèques du ${formatDateDisplay(R.date)} supprimée (${formatEuro(R.total)})`);
             saveDB();
@@ -47126,7 +47165,7 @@ var qrcode = function() {
   // ---------- 15b) E-mails automatiques au salarié ----------
   var AM_TYPES = [
     ['vente', '🎟️ Vente de billets (avec le reçu PDF)'], ['inscription', '🎭 Inscription à une sortie confirmée'], ['colis', '🎁 Colis récupéré'],
-    ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu'], ['prestation', '🤝 Demande de prestation (reçue, acceptée, versée, refusée)'], ['demande', '📨 Réponse à une demande de l\'espace']];
+    ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu'], ['prestation', '🤝 Demande de prestation (reçue, acceptée, versée, refusée)'], ['remise', '🏦 Chèques déposés en banque (date d\'encaissement)'], ['demande', '📨 Réponse à une demande de l\'espace']];
   function amOn(k) { var c = cfg(); return c.amOn !== false && !(c.amOff || {})[k]; }
   function amLog() { db.amLog = Array.isArray(db.amLog) ? db.amLog : []; return db.amLog; }
   function regAmount(r) { try { return computeRegistrationAmount(r.outingId, r.guests || [], r.employeePrice) || 0; } catch (e) { return 0; } }
@@ -47208,11 +47247,13 @@ var qrcode = function() {
     if (x.type === 'paiement') { var mk = amCle(x), mdp = modePaie(x.ref); if (mk === 'paiement-cv') return { subject: 'Chèques vacances : versement reçu', body: bj + 'Le CSE a bien reçu votre versement de ' + eur(x.montant || 0) + (mdp ? ' (' + String(mdp).toLowerCase() + ')' : '') + ' pour : ' + (x.lib || 'vos chèques vacances') + '.\n\nMerci !' + fin };
       if (mk === 'paiement-virement') return { subject: 'Virement reçu par le CSE', body: bj + 'Le CSE a bien reçu votre virement de ' + eur(x.montant || 0) + ' pour : ' + (x.lib || 'votre achat') + '.\n\nMerci !' + fin };
       return { subject: 'Paiement reçu par le CSE', body: bj + 'Le CSE a bien reçu votre paiement de ' + eur(x.montant || 0) + (mdp ? ' (' + String(mdp).toLowerCase() + ')' : '') + ' pour : ' + (x.lib || 'votre achat') + '.\n\nMerci !' + fin }; }
+    if (x.type === 'remise') { var Lr = x.lignes || [], n1 = Lr.length === 1;
+      return { subject: (n1 ? 'Votre chèque' : 'Vos chèques') + ' au CSE : encaissement à partir du ' + fd(x.date), body: bj + 'Le CSE dépose à la banque le ' + fd(x.date) + (n1 ? ' votre chèque :' : ' vos chèques :') + '\n' + Lr.map(function (l) { return '- ' + l.t + ' : ' + eur(l.m); }).join('\n') + (n1 ? '' : '\n\nTotal : ' + eur(x.montant || 0)) + '\n\n' + (n1 ? 'Il sera encaissé' : 'Ils seront encaissés') + ' à partir de cette date : pensez à avoir la somme sur votre compte.' + fin }; }
     return { subject: 'CSE', body: bj };
   }
   // V.10.5.4 : textes des e-mails modifiables, type par type ({prenom}, {montant}…)
-  var AM_TPL = [['vente', '🎟️ Vente de billets'], ['inscription', '🎭 Inscription à une sortie'], ['colis', '🎁 Colis récupéré'], ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu (CB, espèces, chèque…)'], ['paiement-virement', '🏦 Virement reçu'], ['paiement-cv', '🏖️ Chèques vacances : versement reçu'], ['prest-enreg', '🤝 Prestation : demande reçue'], ['prest-valid', '🤝 Prestation : demande acceptée'], ['prest-paye', '🤝 Prestation : versée ou remise'], ['prest-refus', '🤝 Prestation : demande refusée']];
-  var AM_VARS = [['prenom', 'prénom du salarié'], ['nom', 'nom complet'], ['montant', 'montant'], ['pour', 'ce qui est payé'], ['mode', 'mode de paiement'], ['details', 'liste (billets, matériel…)'], ['sortie', 'nom de la sortie'], ['date_sortie', 'date de la sortie'], ['lieu', 'lieu'], ['rendre', 'date de retour du matériel'], ['colis', 'nom du colis'], ['beneficiaire', 'bénéficiaire (enfant…)'], ['motif', 'motif du refus'], ['date', 'date du jour'], ['permanence', 'horaires de permanence']];
+  var AM_TPL = [['vente', '🎟️ Vente de billets'], ['inscription', '🎭 Inscription à une sortie'], ['colis', '🎁 Colis récupéré'], ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu (CB, espèces, chèque…)'], ['paiement-virement', '🏦 Virement reçu'], ['paiement-cv', '🏖️ Chèques vacances : versement reçu'], ['prest-enreg', '🤝 Prestation : demande reçue'], ['prest-valid', '🤝 Prestation : demande acceptée'], ['prest-paye', '🤝 Prestation : versée ou remise'], ['prest-refus', '🤝 Prestation : demande refusée'], ['remise', '🏦 Chèques déposés en banque']];
+  var AM_VARS = [['prenom', 'prénom du salarié'], ['nom', 'nom complet'], ['montant', 'montant'], ['pour', 'ce qui est payé'], ['mode', 'mode de paiement'], ['details', 'liste (billets, matériel…)'], ['sortie', 'nom de la sortie'], ['date_sortie', 'date de la sortie'], ['lieu', 'lieu'], ['rendre', 'date de retour du matériel'], ['colis', 'nom du colis'], ['beneficiaire', 'bénéficiaire (enfant…)'], ['motif', 'motif du refus'], ['date', 'date du jour'], ['permanence', 'horaires de permanence'], ['date_depot', 'date de dépôt des chèques en banque']];
   function prReq(id) { return (db.socialRequests || []).filter(function (r) { return String(r.id) === String(id); })[0] || null; }
   function prNom(q) { var b = q && (db.socialBenefits || []).filter(function (y) { return String(y.id) === String(q.benefitId); })[0]; return (b && b.name) || 'prestation'; }
   function amCle(x) { if (x.type === 'prestation') return 'prest-' + (x.etape || 'enreg'); if (x.type !== 'paiement') return x.type; var r = String(x.ref || ''), m = modePaie(r); if (r.indexOf('c:') === 0) return 'paiement-cv'; if (/virement/i.test(m)) return 'paiement-virement'; return 'paiement'; }
@@ -47224,6 +47265,7 @@ var qrcode = function() {
       if (x.type === 'prestation') { var q = prReq(x.ref) || {}; V.pour = prNom(q); V.montant = q.cseAmount ? eur(q.cseAmount) : ''; V.mode = String(q.paymentMethod || '').toLowerCase(); V.beneficiaire = q.beneficiary || ''; V.motif = q.refusedReason || ''; }
       if (x.type === 'colis') { var d = (db.distributions || []).filter(function (y) { return String(y.id) === String(x.ref); })[0] || {}; V.colis = (d.name || 'colis du CSE') + (x.enfant ? ' de ' + x.enfant : ''); }
       if (x.type === 'pret' || x.type === 'retour') { var l = (db.loans || []).filter(function (y) { return String(y.id) === String(x.ref); })[0] || {}; V.details = (l.items || []).map(function (i) { return '- ' + (i.qty || 1) + ' × ' + (i.equipmentName || 'matériel'); }).join('\n'); V.rendre = l.endDate ? fd(l.endDate) : ''; }
+      if (x.type === 'remise') { V.details = (x.lignes || []).map(function (l) { return '- ' + l.t + ' : ' + eur(l.m); }).join('\n'); V.montant = eur(x.montant || 0); V.date_depot = fd(x.date); V.pour = 'chèques déposés en banque'; }
     } catch (er) { }
     return V;
   }
@@ -47240,6 +47282,7 @@ var qrcode = function() {
     var ex = { type: ty, empId: e.id, ref: '', lib: k === 'paiement-cv' ? 'Chèques vacances 2027 : échéance 2' : 'Sortie : exemple du 12/12', montant: 25 };
     if (k === 'paiement-cv') { var cv = (db.chequesVacances || [])[0]; ex.ref = 'c:' + (cv ? cv.id : 'x') + ':0'; }
     if (k === 'paiement-virement') ex.ref = 'z:virement';
+    if (k === 'remise') { ex = { type: 'remise', empId: e.id, ref: '', date: today(), lignes: [{ t: 'Chèques vacances · échéance 1/3', m: 200 }], montant: 200 }; return ex; }
     if (k === 'vente') ex.ref = ((db.sales || [])[(db.sales || []).length - 1] || {}).id; if (k === 'inscription') ex.ref = ((db.registrations || [])[0] || {}).id; if (k === 'colis') ex.ref = ((db.distributions || [])[0] || {}).id; if (k === 'pret' || k === 'retour') ex.ref = ((db.loans || [])[0] || {}).id;
     return ex;
   }
@@ -47376,6 +47419,14 @@ var qrcode = function() {
     } catch (er) { if (horsLigne(er)) { cseAmAttente(x); say('📴 Pas de connexion : l\'e-mail à ' + nom(e) + ' partira au retour du réseau.', 'warning'); } else say('E-mail au salarié non envoyé : ' + er.message, 'warning'); }
     AM.busy = false; if (AM.q.length) setTimeout(amSuivant, 800);
   }
+  // V.11.10.6 : bordereau de remise imprimé → un e-mail par salarié avec la date d'encaissement
+  window.cseAmRemise = function (R) {
+    if (!R || !amOn('remise')) return 0; var G = {};
+    (R.items || []).forEach(function (it) { if (it.empId == null) return; var k = String(it.empId); (G[k] = G[k] || []).push({ t: it.kind + (it.note ? ' · ' + it.note : ''), m: Number(it.amount) || 0 }); });
+    var ev = Object.keys(G).filter(function (k) { return emp(k); }).map(function (k) { return { type: 'remise', empId: emp(k).id, ref: R.id, date: R.date, lignes: G[k], montant: Math.round(G[k].reduce(function (s, l) { return s + l.m; }, 0) * 100) / 100 }; });
+    if (ev.length) { AM.q = AM.q.concat(ev); setTimeout(amSuivant, 800); }
+    return ev.length;
+  };
   function amModal() {
     var m = $('v99-am-modal'); if (m) return m;
     m = document.createElement('div'); m.id = 'v99-am-modal'; m.className = 'fixed inset-0 hidden bg-slate-900/60 flex items-center justify-center p-3'; m.style.zIndex = '78';
@@ -47387,7 +47438,7 @@ var qrcode = function() {
       var m = amModal(), b = $('v99-am-box'), lab = (AM_TYPES.filter(function (k) { return k[0] === x.type; })[0] || [0, x.type])[1];
       b.innerHTML = '<h3 class="font-extrabold text-slate-800 text-base">📧 Premier e-mail automatique : ' + E(lab) + '</h3><p class="text-xs text-slate-600">C\'est le premier de ce type : vérifiez le texte. Les suivants partiront tout seuls (vous pouvez les couper dans Paramètres › carte « E-mails automatiques au salarié »).</p>'
         + '<p class="text-xs"><b>À :</b> ' + E(nom(e)) + ' &lt;' + E(e.email) + '&gt;</p><label class="text-xs text-slate-600 block">Objet<input id="v99-am-sub" class="' + INP + '" value="' + E(t.subject) + '"></label><label class="text-xs text-slate-600 block">Message<textarea id="v99-am-body" rows="10" class="' + INP + '">' + E(t.body) + '</textarea></label>'
-        + (x.type === 'vente' ? '<p class="text-[11px] text-slate-500">📎 Le reçu de billetterie en PDF est joint et rangé sur le Drive (1 - Paiements et caisse › Reçus de billetterie).</p>' : x.type !== 'demande' && cfg().justifOn !== false ? '<p class="text-[11px] text-slate-500">📎 Un justificatif PDF est joint, rangé sur le Drive du CSE et mis dans « Mes documents » de son espace (sauf s\'il a déjà un document signé : prêt, retour, espèces).</p>' : '')
+        + (x.type === 'vente' ? '<p class="text-[11px] text-slate-500">📎 Le reçu de billetterie en PDF est joint et rangé sur le Drive (1 - Paiements et caisse › Reçus de billetterie).</p>' : x.type !== 'demande' && x.type !== 'remise' && cfg().justifOn !== false ? '<p class="text-[11px] text-slate-500">📎 Un justificatif PDF est joint, rangé sur le Drive du CSE et mis dans « Mes documents » de son espace (sauf s\'il a déjà un document signé : prêt, retour, espèces).</p>' : '')
         + '<div class="flex flex-wrap gap-2"><button type="button" class="' + BTNP + '" id="v99-am-ok"><i class="fa-solid fa-paper-plane"></i> Envoyer (et les suivants automatiquement)</button><button type="button" class="' + BTN + '" id="v99-am-non">Pas celui-ci</button><button type="button" class="' + BTN + '" id="v99-am-jamais">Ne jamais envoyer ce type</button></div>';
       m.classList.remove('hidden');
       var fin = function (v) { m.classList.add('hidden'); res(v); };
@@ -49867,6 +49918,12 @@ var qrcode = function() {
   }; }, 60);
   // Premier remplissage (une seule fois) dès que les données sont chargées
   (function ccInit(n) { setTimeout(function () { try { if (db && (db.employees || []).length) { CCX(); return; } } catch (e) { } if (n < 20) ccInit(n + 1); }, 3000); })(0);
+  // V.11.10.6 : remises de chèques pas encore imprimées, rappelées dans « Aujourd'hui »
+  (function () { var prev = window.cseTodayExtra; window.cseTodayExtra = function (G) { G = (prev ? prev(G) : G) || G; try {
+    var R = (db.chequeRemits || []).filter(function (r) { return !r.printedAt && !r.bankEntryId; });
+    if (R.length) G.push({ ic: '🧾', t: 'Remise de chèques en cours', l: R.slice(0, 3).map(function (r) { return 'Dépôt du <b>' + fd(r.date) + '</b> : ' + (r.items || []).length + ' chèque(s), ' + eur(r.total) + ' · bordereau pas encore imprimé'; }), go: 'fn:remitOpen', b: 'Ouvrir', warn: true });
+  } catch (e) { } return G; }; })();
+
   // =====================================================================
   //  BRANCHEMENTS REGROUPÉS (rangement V.11.2) : chaque bloc ajoute sa part, dans l'ordre des versions.
   // =====================================================================
