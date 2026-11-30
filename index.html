@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"ELNyxjvHCpTGWMvmvXmPGw==","iv":"5VqEpWEl9QlCdnMm","rev":"boot","lastModified":"2026-11-30T12:39:00.637Z","by":"Michaël GROSJEAN","data":"ZWEy4pmjbgHcpyHn99ikTZkxqxYgcGh1jz0Fe7ESpQMydDI3bAdB4mXyB8wjbTXl3sF4UCkIpIU+THYkx1EbRA=="},"at":"2026-11-30T12:39:00.748Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"uHC3JyyE833dW94WXqvsrg==","iv":"ClVehMbUbcki0n3P","rev":"boot","lastModified":"2026-11-30T13:28:09.066Z","by":"Michaël GROSJEAN","data":"YuHBxVwPtjPiEL4pXW6jUFOGl1QgV2FG/hibT5WXq1F/WjwAnxCrtXSMD1m8rL40K3BOI7+hwEsWGSzDNLs30w=="},"at":"2026-11-30T13:28:09.103Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.8";
+        const APP_VERSION = "V.11.10.9";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21439,6 +21439,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.9', date: '2026-11-30', items: ['Heures de délégation : case « 2e e-mail des RH » (facultative) dans le profil de chaque élu ; la feuille part aux deux adresses des RH et au responsable. Script v100 nécessaire.'] },
             { v: 'V.11.10.8', date: '2026-11-30', items: ['E-mails automatiques : les versements et chèques reçus pour les chèques vacances ont leur propre case, pour les couper sans couper les autres paiements.'] },
             { v: 'V.11.10.7', date: '2026-11-30', items: ['Chèques vacances : e-mail + notification au salarié quand son inscription est enregistrée (montants et échéances), quand le CSE a reçu son chèque (« pas encore encaissé »), puis à l\'impression du bordereau de remise avec la date d\'encaissement. Chaque premier e-mail est montré avant de partir.'] },
             { v: 'V.11.10.6', date: '2026-11-30', items: ['Remises de chèques : une remise enregistrée reste modifiable (chèques, date) tant que le bordereau n\'est pas imprimé. Les remises en cours sont en haut de la fenêtre « Préparer une remise de chèques » et rappelées dans Aujourd\'hui.', 'Imprimer le bordereau rend la remise définitive et envoie à chaque salarié un e-mail avec la date d\'encaissement de son chèque (le premier est montré avant de partir).'] },
@@ -44514,7 +44515,7 @@ var qrcode = function() {
       + '<p class="text-[11px] text-slate-500"><b class="text-emerald-700">Vert</b> : dans le crédit du mois. <b class="text-orange-600">Orange</b> : crédit dépassé, pris sur les heures non utilisées des mois d\'avant (report). <b class="text-rose-700">Rouge</b> : au-delà de 1,5 × le crédit (ex. 33 h pour 22 h) ou du report disponible. « Depuis le 1er juillet » : heures utilisées sur le crédit cumulé de l\'année (remis à zéro le 1er juillet). Tout le monde voit les compteurs ; chacun ne saisit que pour lui-même.</p>';
     if (!sel) h += '<p class="text-sm text-slate-600 rounded-xl border border-slate-200 p-3">' + (moiEmp() ? 'Vous n\'êtes pas dans la liste des élus : vous voyez les compteurs, sans pouvoir saisir.' : 'Identifiez-vous (« Qui êtes-vous ? ») pour poser vos heures.') + '</p>';
     else {
-      var ok = sEmp && sEmp.espaceToken, dest = [pr.rh, pr.resp].filter(Boolean);
+      var ok = sEmp && sEmp.espaceToken, dest = [pr.rh, pr.rh2, pr.resp].filter(Boolean);
       h += '<div class="grid md:grid-cols-2 gap-4"><div class="rounded-xl border border-indigo-200 p-3 space-y-2"><div class="flex flex-wrap items-center gap-2"><p class="text-xs font-bold text-slate-700">✍️ Poser des heures</p>'
         + (adm && D.elus.length > 1 ? '<select class="p-1 border rounded text-xs" onchange="cseDgSel(this.value)">' + D.elus.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sel.id ? ' selected' : '') + '>' + E(x.name) + (me && x.id === me.id ? ' (vous)' : '') + '</option>'; }).join('') + '</select>' : '<b class="text-xs text-indigo-700">' + E(sel.name) + '</b>') + '</div>'
         + '<div class="grid grid-cols-2 gap-2"><label class="' + lab + '">Le<input type="date" id="dg2-du" value="' + today() + '" class="' + inp + '" onchange="cseDgCalc()"></label><label class="' + lab + '">Jusqu\'au (plusieurs jours)<input type="date" id="dg2-au" class="' + inp + '" onchange="cseDgCalc()"></label>'
@@ -44531,7 +44532,7 @@ var qrcode = function() {
         + '<p class="text-[11px] ' + (ok && pr.sig && dest.length ? 'text-slate-500' : 'text-amber-700') + '">' + (!ok ? 'Pour envoyer la feuille, il faut d\'abord le lien d\'espace salarié de ' + E(sel.name) + '.' : !pr.sig ? 'Pour envoyer la feuille : faites d\'abord la signature (à droite).' : !dest.length ? 'Pour envoyer la feuille : indiquez l\'e-mail des RH et du responsable (à droite).' : '📧 Envoyée depuis la boîte du CSE à ' + E(dest.join(', ')) + ([pr.mail, pr.resp2].filter(Boolean).length ? ', copie à ' + E([pr.mail, pr.resp2].filter(Boolean).join(', ')) : '') + ' ; rangée sur le Drive.') + ' « Ajouter sans feuille » sert aux délégations déjà prises (ce mois-ci ou avant) : rien n\'est envoyé.</p>'
         + '<details class="text-[11px]"><summary class="cursor-pointer text-slate-600">Céder des heures à un autre élu (mutualisation)</summary><div class="flex gap-2 mt-1"><input id="dg2-ch" type="number" min="0.25" step="0.25" placeholder="Heures" class="w-24 p-1 border rounded"><select id="dg2-to" class="p-1 border rounded flex-1">' + D.elus.filter(function (x) { return x.id !== sel.id; }).map(function (x) { return '<option value="' + x.id + '">' + E(x.name) + '</option>'; }).join('') + '</select><button type="button" class="px-2 border rounded" onclick="cseDgCede()">Céder</button></div></details></div>';
       h += '<div class="rounded-xl border border-slate-200 p-3 space-y-2"><p class="text-xs font-bold text-slate-700">⚙️ Envoi de la feuille : ' + E(sel.name) + '</p>'
-        + (ok ? '<div class="grid grid-cols-2 gap-2"><label class="' + lab + ' col-span-2">E-mail personnel (copie et réponses)<input id="dg2-m" class="' + inp + '" value="' + E(pr.mail || sEmp.email || '') + '"></label><label class="' + lab + ' col-span-2">E-mail des RH<input id="dg2-rh" class="' + inp + '" value="' + E(pr.rh || cfg().delegRh || '') + '"></label><label class="' + lab + '">Responsable / contremaître<input id="dg2-rn" class="' + inp + '" value="' + E(pr.respNom || '') + '"></label><label class="' + lab + '">Son e-mail<input id="dg2-r" class="' + inp + '" value="' + E(pr.resp || '') + '"></label><label class="' + lab + '">2e responsable / contremaître (en copie)<input id="dg2-rn2" class="' + inp + '" value="' + E(pr.resp2Nom || '') + '" placeholder="facultatif"></label><label class="' + lab + '">Son e-mail<input id="dg2-r2" class="' + inp + '" value="' + E(pr.resp2 || '') + '"></label></div>'
+        + (ok ? '<div class="grid grid-cols-2 gap-2"><label class="' + lab + ' col-span-2">E-mail personnel (copie et réponses)<input id="dg2-m" class="' + inp + '" value="' + E(pr.mail || sEmp.email || '') + '"></label><label class="' + lab + ' col-span-2">E-mail des RH<input id="dg2-rh" class="' + inp + '" value="' + E(pr.rh || cfg().delegRh || '') + '"></label><label class="' + lab + '">2e e-mail des RH (facultatif)<input id="dg2-rh2" class="' + inp + '" value="' + E(pr.rh2 || '') + '"></label><label class="' + lab + '">Responsable / contremaître<input id="dg2-rn" class="' + inp + '" value="' + E(pr.respNom || '') + '"></label><label class="' + lab + '">Son e-mail<input id="dg2-r" class="' + inp + '" value="' + E(pr.resp || '') + '"></label><label class="' + lab + '">2e responsable / contremaître (en copie)<input id="dg2-rn2" class="' + inp + '" value="' + E(pr.resp2Nom || '') + '" placeholder="facultatif"></label><label class="' + lab + '">Son e-mail<input id="dg2-r2" class="' + inp + '" value="' + E(pr.resp2 || '') + '"></label></div>'
           + '<button type="button" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-lg" onclick="cseDgProfil()">Enregistrer</button>'
           + '<div class="pt-2 border-t border-slate-100"><p class="' + lab + ' font-semibold">Signature</p>' + (pr.sig && !DG.sig ? '<p class="text-emerald-700 text-xs">✔ Signature enregistrée <button type="button" class="underline text-slate-500 ml-2" onclick="cseDgSigRefaire()">la refaire</button></p>'
             : '<canvas id="dg2-sig" style="width:100%;max-width:360px;aspect-ratio:5/2;border:2px dashed #cbd5e1;border-radius:10px;background:#fff;touch-action:none;display:block"></canvas><div class="flex gap-2 mt-1"><button type="button" class="px-2 py-1 border rounded text-xs" onclick="cseDgSigEfface()">Effacer</button><button type="button" class="px-2 py-1 border rounded text-xs bg-indigo-600 text-white" onclick="cseDgSigGarde()">Enregistrer la signature</button></div><p class="text-[11px] text-slate-500">Signez au doigt ou à la souris. Elle est mise sur chaque feuille.</p>') + '</div>'
@@ -44634,7 +44635,7 @@ var qrcode = function() {
   };
   window.cseDgProfil = async function () {
     var el = selOk(); if (!el) return; var e = empOfElu(el); if (!e || !e.espaceToken) return;
-    try { await cseEspacePost('deleg-profil-appli', { t: e.espaceToken, profil: { mail: gv('dg2-m'), rh: gv('dg2-rh'), respNom: gv('dg2-rn'), resp: gv('dg2-r'), resp2Nom: gv('dg2-rn2'), resp2: gv('dg2-r2') } }); DG.at = 0; await dgSync(true); dgRender(); say('✔ Réglages enregistrés.', 'success'); }
+    try { await cseEspacePost('deleg-profil-appli', { t: e.espaceToken, profil: { mail: gv('dg2-m'), rh: gv('dg2-rh'), rh2: gv('dg2-rh2'), respNom: gv('dg2-rn'), resp: gv('dg2-r'), resp2Nom: gv('dg2-rn2'), resp2: gv('dg2-r2') } }); DG.at = 0; await dgSync(true); dgRender(); say('✔ Réglages enregistrés.', 'success'); }
     catch (er) { say(er.message, 'error'); }
   };
   var SG = { on: false, vide: true };
@@ -47029,7 +47030,7 @@ var qrcode = function() {
   // 15) V.9.9 : MESSAGERIE SALARIÉ ↔ CSE, E-MAILS AUTOMATIQUES AU SALARIÉ, SERVICES EN LIGNE (santé),
   //     ALERTES URSSAF / BUDGET PAR ACTIVITÉ, RAPPEL DÉLÉGATION DU 15
   // =====================================================================
-  var SCRIPT_ATTENDU = 98;
+  var SCRIPT_ATTENDU = 100;
   function pushPret() { return !!(cfg().pushCfg && cfg().pushVapid); }
   function empTok(t) { return (db.employees || []).filter(function (e) { return e.espaceToken && e.espaceToken === t; })[0] || null; }
   function hrel(iso) { if (!iso) return ''; var d = new Date(iso), m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 && d.getDate() === new Date().getDate() ? 'à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }

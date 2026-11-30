@@ -1372,7 +1372,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { $('dg-jour').textContent = du ? '📅 ' + new Date(du + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (au && au !== du ? ' → ' + new Date(au + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '') : ''; } catch (e) { }
     if ((force || !hEl.dataset.edit) && PL.length && unJour) hEl.value = dgFmtH(PL.reduce(function (s, x) { return s + dgPlMin(x); }, 0));
     try { dgAlerte(); } catch (e) { }
-    var G = D.deleg || {}, p = G.profil || {}, dest = [p.rh, p.resp].filter(Boolean);
+    var G = D.deleg || {}, p = G.profil || {}, dest = [p.rh, p.rh2, p.resp].filter(Boolean);
     var cc = [p.mail, p.resp2].filter(Boolean);
     $('dg-resume').innerHTML = dest.length ? '📧 Sera envoyé depuis la boîte du CSE à : <b>' + E(dest.join(', ')) + '</b>' + (cc.length ? ', en copie : ' + E(cc.join(', ')) : '') + '. La feuille PDF est aussi rangée dans votre dossier sur le Drive du CSE.' : '⚠️ Indiquez d\'abord l\'e-mail des RH et de votre responsable dans « Mes réglages » ci-dessous.';
   };
@@ -1398,18 +1398,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var r = await api('POST', { action: 'deleg', data: x });
       if (r.deja) { if (!(G.liste || []).some(function (y) { return r.deleg && y.id === r.deleg.id; })) G.liste = [r.deleg].concat(G.liste || []); render(); return say('dg-msg', '✔ Cette feuille avait déjà été envoyée, elle n\'est pas renvoyée une 2e fois.', 'ok'); }
       if (r.avert) { G.liste = [r.deleg].concat(G.liste || []); render(); return say('dg-msg', '⚠️ ' + r.avert, 'bad'); }
-      G.liste = [r.deleg || Object.assign({ id: 'n' + Date.now(), at: new Date().toISOString(), le: today(), statut: sans ? 'enregistrée' : 'envoyée', par: sans ? 'ancienne' : 'espace', envoye: [p.rh, p.resp].filter(Boolean) }, x)].concat(G.liste || []);
-      render(); say('dg-msg', (DEMO ? '(Exemple) ' : '') + (sans ? '✔ Ajoutée à votre compteur. Aucune feuille n\'est envoyée.' : '✔ Feuille signée et envoyée à ' + [p.rh, p.resp].filter(Boolean).join(' et ') + '. Vous la recevez en copie.'), 'ok');
+      G.liste = [r.deleg || Object.assign({ id: 'n' + Date.now(), at: new Date().toISOString(), le: today(), statut: sans ? 'enregistrée' : 'envoyée', par: sans ? 'ancienne' : 'espace', envoye: [p.rh, p.rh2, p.resp].filter(Boolean) }, x)].concat(G.liste || []);
+      render(); say('dg-msg', (DEMO ? '(Exemple) ' : '') + (sans ? '✔ Ajoutée à votre compteur. Aucune feuille n\'est envoyée.' : '✔ Feuille signée et envoyée à ' + [p.rh, p.rh2, p.resp].filter(Boolean).join(', ') + '. Vous la recevez en copie.'), 'ok');
     } catch (e) {
       // 11.10.3 : la réponse a pu se perdre alors que la feuille est partie : on relit la liste avant d'afficher une erreur
-      if (!DEMO) { try { say('dg-msg', 'Vérification…', 'info'); var J = await api('GET'); if (J && J.fiche) { var trouve = ((J.deleg || {}).liste || []).some(function (y) { return pareil(y) && (Date.now() - new Date(y.at).getTime()) < 30 * 60000; }); if (trouve) { D = J; try { cachePut(J); } catch (e2) { } render(); return say('dg-msg', '✔ La feuille est bien enregistrée' + (sans ? '.' : ' et envoyée à ' + [p.rh, p.resp].filter(Boolean).join(' et ') + '.') + ' (La connexion avait coupé pendant la réponse.)', 'ok'); } } } catch (e3) { } }
+      if (!DEMO) { try { say('dg-msg', 'Vérification…', 'info'); var J = await api('GET'); if (J && J.fiche) { var trouve = ((J.deleg || {}).liste || []).some(function (y) { return pareil(y) && (Date.now() - new Date(y.at).getTime()) < 30 * 60000; }); if (trouve) { D = J; try { cachePut(J); } catch (e2) { } render(); return say('dg-msg', '✔ La feuille est bien enregistrée' + (sans ? '.' : ' et envoyée à ' + [p.rh, p.rh2, p.resp].filter(Boolean).join(', ') + '.') + ' (La connexion avait coupé pendant la réponse.)', 'ok'); } } } catch (e3) { } }
       b.disabled = false; say('dg-msg', e.message + (sans ? '' : ' Avant de renvoyer, fermez et rouvrez l\'espace pour vérifier que la feuille n\'est pas déjà dans la liste.'), 'bad');
     }
   };
   window.cseDgProfil = async function () {
     var o = { mail: $('dg-mail').value.trim(), rh: $('dg-rh').value.trim(), respNom: $('dg-respnom').value.trim(), resp: $('dg-resp').value.trim() };
-    o.resp2Nom = $('dg-resp2nom').value.trim(); o.resp2 = $('dg-resp2').value.trim();
-    var bad = ['mail', 'rh', 'resp', 'resp2'].filter(function (k) { return o[k] && !/^[^@\s<>,;]+@[^@\s<>,;]+\.[a-z]{2,}$/i.test(o[k]); });
+    o.resp2Nom = $('dg-resp2nom').value.trim(); o.resp2 = $('dg-resp2').value.trim(); o.rh2 = ($('dg-rh2') || { value: '' }).value.trim();
+    var bad = ['mail', 'rh', 'rh2', 'resp', 'resp2'].filter(function (k) { return o[k] && !/^[^@\s<>,;]+@[^@\s<>,;]+\.[a-z]{2,}$/i.test(o[k]); });
     if (bad.length) return say('dg-pmsg', 'Adresse e-mail incorrecte : ' + o[bad[0]], 'bad');
     say('dg-pmsg', 'Enregistrement…', 'info');
     try { await api('POST', { action: 'deleg-profil', profil: o }); Object.assign(D.deleg.profil, o); dgRender(); say('dg-pmsg', '✔ Réglages enregistrés.', 'ok'); } catch (e) { say('dg-pmsg', e.message, 'bad'); }
@@ -1545,7 +1545,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         : '<img src="' + E(p.sig) + '" alt="Ma signature" style="max-height:80px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px"><div><button class="btn s" style="margin-top:6px" onclick="cseSigRefaire()">Refaire ma signature</button></div>') + '<div id="dg-smsg"></div>'
       + '<h3 style="margin-top:14px">Envoi de la feuille</h3>'
       + '<label>Mon adresse e-mail personnelle (copie et réponses)</label><input id="dg-mail" type="email" value="' + E(p.mail || '') + '">'
-      + '<label>E-mail des RH</label><input id="dg-rh" type="email" value="' + E(p.rh || '') + '">'
+      + '<div class="grid2"><div><label>E-mail des RH</label><input id="dg-rh" type="email" value="' + E(p.rh || '') + '"></div><div><label>2e e-mail des RH (facultatif)</label><input id="dg-rh2" type="email" value="' + E(p.rh2 || '') + '"></div></div>'
       + '<div class="grid2"><div><label>Mon responsable de service ou contremaître</label><input id="dg-respnom" value="' + E(p.respNom || '') + '" placeholder="Nom"></div><div><label>Son e-mail</label><input id="dg-resp" type="email" value="' + E(p.resp || '') + '"></div></div>'
       + '<div class="grid2"><div><label>2e responsable / contremaître (en copie, facultatif)</label><input id="dg-resp2nom" value="' + E(p.resp2Nom || '') + '" placeholder="Nom"></div><div><label>Son e-mail</label><input id="dg-resp2" type="email" value="' + E(p.resp2 || '') + '"></div></div>'
       + '<button class="btn" style="margin-top:10px" onclick="cseDgProfil()">Enregistrer mes réglages</button><div id="dg-pmsg"></div>'
@@ -2821,7 +2821,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.10.5', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.10.6', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
