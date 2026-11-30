@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.7";
+        const APP_VERSION = "V.11.10.8";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21439,6 +21439,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.8', date: '2026-11-30', items: ['E-mails automatiques : les versements et chèques reçus pour les chèques vacances ont leur propre case, pour les couper sans couper les autres paiements.'] },
             { v: 'V.11.10.7', date: '2026-11-30', items: ['Chèques vacances : e-mail + notification au salarié quand son inscription est enregistrée (montants et échéances), quand le CSE a reçu son chèque (« pas encore encaissé »), puis à l\'impression du bordereau de remise avec la date d\'encaissement. Chaque premier e-mail est montré avant de partir.'] },
             { v: 'V.11.10.6', date: '2026-11-30', items: ['Remises de chèques : une remise enregistrée reste modifiable (chèques, date) tant que le bordereau n\'est pas imprimé. Les remises en cours sont en haut de la fenêtre « Préparer une remise de chèques » et rappelées dans Aujourd\'hui.', 'Imprimer le bordereau rend la remise définitive et envoie à chaque salarié un e-mail avec la date d\'encaissement de son chèque (le premier est montré avant de partir).'] },
             { v: 'V.11.10.5', date: '2026-11-30', items: ['E-mail automatique « Chèques vacances : versement reçu » : il part aussi pour les échéances sans date et même si les relances ne suivent pas les chèques vacances.'] },
@@ -47166,7 +47167,9 @@ var qrcode = function() {
   // ---------- 15b) E-mails automatiques au salarié ----------
   var AM_TYPES = [
     ['vente', '🎟️ Vente de billets (avec le reçu PDF)'], ['inscription', '🎭 Inscription à une sortie confirmée'], ['colis', '🎁 Colis récupéré'],
-    ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu'], ['prestation', '🤝 Demande de prestation (reçue, acceptée, versée, refusée)'], ['remise', '🏦 Chèques déposés en banque (date d\'encaissement)'], ['cv', '🏖️ Chèques vacances : inscription enregistrée'], ['demande', '📨 Réponse à une demande de l\'espace']];
+    ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu'], ['prestation', '🤝 Demande de prestation (reçue, acceptée, versée, refusée)'], ['remise', '🏦 Chèques déposés en banque (date d\'encaissement)'], ['cv', '🏖️ Chèques vacances : inscription enregistrée'], ['cvpaie', '🏖️ Chèques vacances : versement ou chèque reçu'], ['demande', '📨 Réponse à une demande de l\'espace']];
+  // V.11.10.8 : les versements de chèques vacances se coupent à part des autres paiements
+  function amOffCle(x) { return x.type === 'paiement' && String(x.ref || '').indexOf('c:') === 0 ? 'cvpaie' : x.type; }
   function amOn(k) { var c = cfg(); return c.amOn !== false && !(c.amOff || {})[k]; }
   function amLog() { db.amLog = Array.isArray(db.amLog) ? db.amLog : []; return db.amLog; }
   function regAmount(r) { try { return computeRegistrationAmount(r.outingId, r.guests || [], r.employeePrice) || 0; } catch (e) { return 0; } }
@@ -47212,7 +47215,7 @@ var qrcode = function() {
       });
     }
     AM.base = S;
-    ev = ev.filter(function (x) { return amOn(x.type) && emp(x.empId); });
+    ev = ev.filter(function (x) { return amOn(amOffCle(x)) && emp(x.empId); });
     if (ev.length) { AM.q = AM.q.concat(ev); setTimeout(amSuivant, 1500); }
   }
   function amTexte0(x) {
@@ -47289,6 +47292,7 @@ var qrcode = function() {
     var V = amVars(x); return { subject: T.subject ? amRemplir(T.subject, V) : t.subject, body: T.body ? amRemplir(T.body, V) : t.body };
   }
   function amExemple(k) {
+    if (k === 'cvpaie') k = 'paiement-cv';
     var e = (db.employees || []).filter(function (x) { return x.active !== false; })[0] || { id: 0, firstname: 'Camille' }, ty = k.indexOf('paiement') === 0 ? 'paiement' : k.indexOf('prest-') === 0 ? 'prestation' : k;
     if (ty === 'prestation') { var q0 = (db.socialRequests || [])[(db.socialRequests || []).length - 1]; return { type: 'prestation', etape: k.slice(6), empId: q0 ? q0.employeeId : e.id, ref: q0 ? q0.id : '' }; }
     var ex = { type: ty, empId: e.id, ref: '', lib: k === 'paiement-cv' ? 'Chèques vacances 2027 : échéance 2' : 'Sortie : exemple du 12/12', montant: 25 };
@@ -47425,7 +47429,7 @@ var qrcode = function() {
     try {
       if (!c.amVu[amCle(x)] && e && e.email) {
         var ok = await amApercu(x, t, e); if (ok === 'non') { AM.busy = false; setTimeout(amSuivant, 500); return; }
-        if (ok === 'jamais') { c.amOff = c.amOff || {}; c.amOff[x.type] = true; save(); AM.busy = false; setTimeout(amSuivant, 500); return; }
+        if (ok === 'jamais') { c.amOff = c.amOff || {}; c.amOff[amOffCle(x)] = true; save(); AM.busy = false; setTimeout(amSuivant, 500); return; }
         t = ok; c.amVu[amCle(x)] = today();
       }
       var r = await amEnvoyer(x, t); save();
