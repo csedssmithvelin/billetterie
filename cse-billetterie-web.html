@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.12";
+        const APP_VERSION = "V.11.10.15";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -17835,7 +17835,13 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             if (!cvInstallments[index]) return;
             if (field === 'amount') cvInstallments[index].amount = parseFloat(value) || 0;
             else if (field === 'method') cvInstallments[index].method = value;
-            else if (field === 'dueDate') cvInstallments[index].dueDate = value;
+            else if (field === 'dueDate') {
+                cvInstallments[index].dueDate = value;
+                const manque = !value && (cvInstallments[index].status || 'attente') === 'attente';
+                const pil = document.getElementById('cv-inst-nodate-' + index), inp = document.getElementById('cv-inst-date-' + index);
+                if (pil) pil.classList.toggle('hidden', !manque);
+                if (inp) { inp.classList.toggle('border-amber-400', manque); inp.classList.toggle('ring-2', manque); inp.classList.toggle('ring-amber-300', manque); inp.classList.toggle('border-slate-300', !manque); }
+            }
         }
 
         async function toggleCVInstallmentPaid(index) {
@@ -17913,7 +17919,8 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                         </select>
                     </div>
                     <div class="w-36">
-                        <input type="date" value="${inst.dueDate || ''}" oninput="updateCVInstallment(${idx}, 'dueDate', this.value)" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs" title="Date prévue">
+                        <input type="date" id="cv-inst-date-${idx}" value="${inst.dueDate || ''}" oninput="updateCVInstallment(${idx}, 'dueDate', this.value)" class="w-full p-2 bg-white border rounded-lg text-xs ${!inst.dueDate && inst.status === 'attente' ? 'border-amber-400 ring-2 ring-amber-300' : 'border-slate-300'}" title="Date prévue">
+                        <span id="cv-inst-nodate-${idx}" class="${!inst.dueDate && inst.status === 'attente' ? '' : 'hidden '}mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-bold" title="Pas de date prévue pour cette échéance : mettez-en une">📅 date à mettre</span>
                     </div>
                     <button type="button" onclick="toggleCVInstallmentPaid(${idx})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${info.btn}" title="${title}">
                         <i class="fa-solid ${info.icon}"></i> ${info.short}${isCheque ? ' <span class="opacity-60 font-normal">(clic)</span>' : ''}
@@ -18175,6 +18182,18 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             if (cvHomeFilter === 'home') enriched = enriched.filter(o => o.cv.homeDelivery);
             else if (cvHomeFilter === 'tosend') enriched = enriched.filter(o => o.cv.homeDelivery && !o.cv.homeSentDate);
             else if (cvHomeFilter === 'hand') enriched = enriched.filter(o => !o.cv.homeDelivery);
+            // V.11.10.13 : échéances pas encore payées sans date → repère + filtre
+            const sansDate = cv => (cv.installments || []).some(i => (i.status || (i.paid ? 'paye' : 'attente')) !== 'paye' && !String(i.dueDate || '').trim());
+            const nbSansDate = db.chequesVacances.filter(sansDate).length;
+            if (window.__cvSansDate) enriched = enriched.filter(o => sansDate(o.cv));
+            {
+                let bx = document.getElementById('cv-sans-date');
+                if (!bx) { const tb = tbody.closest('table'); const host = tb && (tb.closest('.overflow-x-auto') || tb.parentElement); if (host) { bx = document.createElement('div'); bx.id = 'cv-sans-date'; host.parentElement.insertBefore(bx, host); } }
+                if (bx) {
+                    if (!nbSansDate && window.__cvSansDate) window.__cvSansDate = false;
+                    bx.innerHTML = nbSansDate ? `<div class="m-2 flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs text-amber-900"><span>📅 <b>${nbSansDate}</b> dossier(s) ont une échéance <b>sans date</b> : mettez-en une (crayon ✏️ du dossier).</span><button type="button" onclick="window.__cvSansDate=!window.__cvSansDate;renderCVTable()" class="ml-auto px-2 py-1 rounded-lg bg-white border border-amber-300 font-bold">${window.__cvSansDate ? 'Voir tous les dossiers' : 'Voir seulement ceux-là'}</button></div>` : '';
+                }
+            }
             enriched = cvSortList(enriched);
             updateCVToolbar(paidCount);
 
@@ -18240,7 +18259,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     : `
                         <div class="text-xs space-y-1.5 min-w-[190px]">
                             <div class="flex items-center justify-between">
-                                <span class="font-bold ${fullyPaid ? 'text-emerald-700' : 'text-slate-700'}">${paidCount}/${installments.length} réglée(s)</span>
+                                <span class="font-bold ${fullyPaid ? 'text-emerald-700' : 'text-slate-700'}">${paidCount}/${installments.length} réglée(s)${installments.some(i => i.status !== 'paye' && !String(i.dueDate || '').trim()) ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold" title="Une échéance n\'a pas de date : cliquez sur le crayon pour en mettre une">📅 date à mettre</span>' : ''}</span>
                                 <span class="text-slate-500">${formatEuro(paidAmount)} / ${formatEuro(totalInstallmentsAmount)}</span>
                             </div>
                             <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
@@ -21454,6 +21473,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.15', date: '2026-11-30', items: ['Fiche d\'un dossier Chèques vacances : pastille orange « 📅 date à mettre » et cadre orange sur chaque échéance non payée qui n\'a pas de date. Elle disparaît dès que la date est mise.'] },
+            { v: 'V.11.10.14', date: '2026-11-30', items: ['Relances : texte type enregistré une fois pour toutes pour chaque relance (chèques vacances, billets, sorties, matériel, fournisseurs), avec les mots {prenom}, {details}, {total}, {reste}… Bouton « ✏️ Modifier le texte type » dans la fenêtre Relances, et « Textes des relances » dans Paramètres › E-mails automatiques.'] },
+            { v: 'V.11.10.13', date: '2026-11-30', items: ['Page Chèques vacances : repère « 📅 date à mettre » sur les dossiers dont une échéance non payée n\'a pas de date, avec un bandeau qui les compte et un bouton pour n\'afficher qu\'eux.'] },
             { v: 'V.11.10.12', date: '2026-11-30', items: ['Page Chèques vacances : la colonne « Reste à régler (Salarié) » montre ce que le salarié doit encore donner (en rouge), sur sa part totale, avec les chèques reçus pas encore encaissés ; « Tout réglé » quand c\'est fini.'] },
             { v: 'V.11.10.11', date: '2026-11-30', items: ['E-mails chèques vacances (versement reçu, chèque reçu, remise en banque) : ajout de « Reste à régler » avec la prochaine échéance, ou « Vous avez tout réglé ».', 'Export Excel des chèques vacances : colonnes « Reste à régler par le salarié », « Chèques reçus pas encore encaissés » et « Prochaine échéance ».'] },
             { v: 'V.11.10.10', date: '2026-11-30', items: ['Profil d\'envoi de la feuille de délégation : les deux e-mails des RH côte à côte, chaque responsable en face de son e-mail.'] },
@@ -47512,7 +47534,7 @@ var qrcode = function() {
     var h = '<h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-envelope-circle-check text-brand-600"></i> E-mails automatiques au salarié</h3>'
       + '<label class="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="cseAmSet(\'on\',this.checked)"> Envoyer un e-mail au salarié à chaque saisie faite sur cet appareil</label>'
       + '<div class="grid sm:grid-cols-2 gap-1 pl-6' + (on ? '' : ' opacity-50') + '">' + AM_TYPES.map(function (k) { return '<div class="flex items-center gap-2 text-xs"><label class="flex items-center gap-2 flex-1"><input type="checkbox"' + (amOn(k[0]) ? ' checked' : '') + (on ? '' : ' disabled') + ' onchange="cseAmSet(\'' + k[0] + '\',this.checked)"> ' + E(k[1]) + '</label>' + (k[0] !== 'demande' ? '<button type="button" class="text-indigo-700 underline" onclick="cseAmApercu(\'' + k[0] + '\')">aperçu</button>' : '') + '</div>'; }).join('') + '</div>'
-      + '<p class="text-[11px] text-slate-500">Depuis la boîte du CSE, avec votre signature et le logo. Le premier e-mail de chaque type vous est montré en entier avant de partir. <button type="button" class="text-indigo-700 underline font-semibold" onclick="cseAmTextes()">✏️ Modifier les textes</button> · <button type="button" class="text-indigo-700 underline font-semibold" onclick="cseAmHisto()">📜 Historique des envois</button>' + (Object.keys(C.amTxt || {}).length ? ' (' + Object.keys(C.amTxt).length + ' modifié' + (Object.keys(C.amTxt).length > 1 ? 's' : '') + ')' : '') + '. Sans adresse e-mail dans la fiche : notification sur son téléphone seulement. ' + (n30 ? n30 + ' envoi(s) ces 30 derniers jours.' : '') + '</p>'
+      + '<p class="text-[11px] text-slate-500">Depuis la boîte du CSE, avec votre signature et le logo. Le premier e-mail de chaque type vous est montré en entier avant de partir. <button type="button" class="text-indigo-700 underline font-semibold" onclick="cseAmTextes()">✏️ Modifier les textes</button> · <button type="button" class="text-indigo-700 underline font-semibold" onclick="cseRelTextes()">✏️ Textes des relances</button> · <button type="button" class="text-indigo-700 underline font-semibold" onclick="cseAmHisto()">📜 Historique des envois</button>' + (Object.keys(C.amTxt || {}).length ? ' (' + Object.keys(C.amTxt).length + ' modifié' + (Object.keys(C.amTxt).length > 1 ? 's' : '') + ')' : '') + '. Sans adresse e-mail dans la fiche : notification sur son téléphone seulement. ' + (n30 ? n30 + ' envoi(s) ces 30 derniers jours.' : '') + '</p>'
       + '<label class="flex items-center gap-2 text-xs text-slate-700' + (on ? '' : ' opacity-50') + '"><input type="checkbox"' + (C.justifOn !== false ? ' checked' : '') + ' onchange="cseAmSet(\'justif\',this.checked)"> 📎 Joindre un justificatif PDF à chaque opération, rangé sur le Drive et dans « Mes documents » du salarié (même sans e-mail). Pas de doublon : le prêt, le retour et les espèces ont déjà leur document signé.</label>'
       + '<hr class="border-slate-100"><label class="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox"' + (C.delegMiMois !== false ? ' checked' : '') + ' onchange="cseAmSet(\'deleg15\',this.checked)"> 🕒 Délégation : notification aux élus le 15 du mois s\'il leur reste plus de la moitié de leur crédit</label>';
     if (force || c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; }
@@ -49969,6 +49991,64 @@ var qrcode = function() {
     var R = (db.chequeRemits || []).filter(function (r) { return !r.printedAt && !r.bankEntryId; });
     if (R.length) G.push({ ic: '🧾', t: 'Remise de chèques en cours', l: R.slice(0, 3).map(function (r) { return 'Dépôt du <b>' + fd(r.date) + '</b> : ' + (r.items || []).length + ' chèque(s), ' + eur(r.total) + ' · bordereau pas encore imprimé'; }), go: 'fn:remitOpen', b: 'Ouvrir', warn: true });
   } catch (e) { } return G; }; })();
+
+  // V.11.10.14 : textes des relances enregistrés une fois pour toutes (chèques vacances, billets, sorties, prêts, fournisseurs)
+  var REL_K = [['cv', 'Chèques vacances en retard'], ['sales', 'Billets non payés'], ['registrations', 'Sorties non réglées'], ['loans', 'Matériel prêté pas rendu'], ['suppliers', 'Factures fournisseurs en retard']];
+  var REL_VARS = [['prenom', 'prénom du salarié'], ['nom', 'nom complet'], ['details', 'la liste (échéances, billets…)'], ['total', 'montant en retard'], ['reste', 'reste à régler sur le dossier (chèques vacances)'], ['dossier', 'le rappel du dossier : part, nombre de fois, déjà réglé (chèques vacances)'], ['nombre', 'nombre de lignes'], ['date', 'date du jour']];
+  var REL = { k: 'cv' };
+  function relVars(kind, en) {
+    var e = en.emp || {}, rest = (en.cvPlans || []).reduce(function (a, p) { return a + (Number(p.rest) || 0); }, 0);
+    var dos = ''; if (kind === 'cv' && relOrig) { try { var bo = relOrig(kind, en).body, i = bo.indexOf('\n\n'), j = bo.indexOf('\n\nVous êtes donc'); if (i >= 0 && j > i) dos = bo.slice(i + 2, j); } catch (er) { } }
+    return { prenom: e.firstname || e.contact || '', nom: en.name || nom(e), details: (en.lines || []).join('\n'), total: remEuro(en.total || 0), reste: remEuro(rest || en.total || 0), nombre: String(en.count || 0), date: fd(today()), dossier: dos };
+  }
+  function relRemplir(t, V) { return String(t || '').replace(/\{([a-z_]+)\}/g, function (a, k) { return V[k] != null ? V[k] : a; }); }
+  var relOrig = null;
+  function relHook() {
+    if (relOrig || typeof window.buildReminderMessage !== 'function') return;
+    relOrig = window.buildReminderMessage;
+    window.buildReminderMessage = function (kind, en) {
+      var m = relOrig(kind, en), T = (cfg().relTxt || {})[kind];
+      if (!T || !(T.subject || T.body)) return m;
+      try { var V = relVars(kind, en); return { subject: T.subject ? relRemplir(T.subject, V) : m.subject, body: T.body ? relRemplir(T.body, V).replace(/\s+$/, '') + '\n\n' + mailClosing() : m.body }; } catch (er) { console.warn('[relances]', er); return m; }
+    };
+  }
+  function relExemple(kind) {
+    var L = []; try { L = getReminderEntries(kind) || []; } catch (er) { }
+    if (L[0]) return L[0];
+    return { emp: { firstname: 'Marie', lastname: 'Exemple' }, name: 'Marie Exemple', count: 1, total: 50, lines: ['- Exemple : 50,00 € (prévu le ' + fd(today()) + ')'], outingDates: [], cvPlans: kind === 'cv' ? [{ rest: 150, total: 300, n: 3, paidN: 1, paidAmt: 100, methods: ['Chèque'], year: today().slice(0, 4) }] : [] };
+  }
+  function relTexteOrigine(kind, en) {
+    var m = relOrig(kind, en), V = relVars(kind, en), clo = mailClosing(), b = m.body;
+    if (b.slice(-clo.length) === clo) b = b.slice(0, -clo.length).replace(/\s+$/, '');
+    if (V.dossier) b = b.split(V.dossier).join('{dossier}');
+    if (V.details) b = b.split(V.details).join('{details}');
+    if (V.prenom) b = b.replace('Bonjour ' + V.prenom + ',', 'Bonjour {prenom},');
+    if (kind === 'cv' && V.reste !== V.total) b = b.split(V.reste).join('{reste}');
+    b = b.split(V.total).join('{total}');
+    return { subject: m.subject, body: b };
+  }
+  window.cseRelTextes = function (k) {
+    relHook(); if (k) REL.k = k;
+    var c = cfg(), T = (c.relTxt || {})[REL.k] || {}, d = relOrig(REL.k, relExemple(REL.k)), m = amModal(), b = $('v99-am-box');
+    b.innerHTML = '<div class="flex items-start justify-between"><h3 class="font-extrabold text-slate-800 text-base">✏️ Textes des relances</h3><button type="button" class="text-slate-400 hover:text-slate-700 text-xl" onclick="document.getElementById(\'v99-am-modal\').classList.add(\'hidden\')">×</button></div>'
+      + '<p class="text-xs text-slate-600">Choisissez la relance, écrivez votre objet et votre message, puis Enregistrer : il servira pour toutes les prochaines relances de ce type. Laissez vide pour garder le texte d\'origine. Les mots entre accolades sont remplacés pour chaque salarié. Vous pourrez toujours retoucher un message avant de l\'envoyer.</p>'
+      + '<select class="' + INP + '" onchange="cseRelTextes(this.value)">' + REL_K.map(function (t) { var p = (c.relTxt || {})[t[0]]; return '<option value="' + t[0] + '"' + (t[0] === REL.k ? ' selected' : '') + '>' + E(t[1]) + (p && (p.subject || p.body) ? ' ✏️ (modifié)' : '') + '</option>'; }).join('') + '</select>'
+      + '<label class="text-xs text-slate-600 block">Objet<input id="v111014-sub" class="' + INP + '" placeholder="' + E(d.subject) + '" value="' + E(T.subject || '') + '"></label>'
+      + '<label class="text-xs text-slate-600 block">Message<textarea id="v111014-body" rows="12" class="' + INP + '" placeholder="Texte d\'origine (cliquez « Partir du texte d\'origine » pour le modifier)">' + E(T.body || '') + '</textarea></label>'
+      + '<div class="flex flex-wrap gap-1">' + REL_VARS.filter(function (v) { return (v[0] !== 'reste' && v[0] !== 'dossier') || REL.k === 'cv'; }).map(function (v) { return '<button type="button" class="text-[11px] px-2 py-0.5 rounded-full border border-slate-300 bg-slate-50" title="' + E(v[1]) + '" onclick="cseRelVar(\'' + v[0] + '\')">{' + v[0] + '}</button>'; }).join('') + '</div>'
+      + '<p class="text-[11px] text-slate-500">Cliquez sur un mot pour l\'insérer. {details} = la liste de ce qui est en retard. Votre signature est ajoutée à la fin toute seule.</p>'
+      + '<div id="v111014-ap" class="text-xs whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded-lg p-3" style="display:none"></div>'
+      + '<div class="flex flex-wrap gap-2"><button type="button" class="' + BTNP + '" onclick="cseRelSave()"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button><button type="button" class="' + BTN + '" onclick="cseRelAp()">👁️ Aperçu</button><button type="button" class="' + BTN + '" onclick="cseRelCopie()">📋 Partir du texte d\'origine</button><button type="button" class="' + BTN + '" onclick="cseRelReset()">↺ Revenir au texte d\'origine</button></div><p id="v111014-msg" class="text-xs"></p>';
+    m.classList.remove('hidden');
+  };
+  window.cseRelVar = function (v) { var a = document.activeElement && /v111014-(sub|body)/.test(document.activeElement.id) ? document.activeElement : $('v111014-body'), p = a.selectionStart != null ? a.selectionStart : a.value.length; a.value = a.value.slice(0, p) + '{' + v + '}' + a.value.slice(a.selectionEnd != null ? a.selectionEnd : p); a.focus(); a.selectionStart = a.selectionEnd = p + v.length + 2; };
+  window.cseRelCopie = function () { relHook(); var d = relTexteOrigine(REL.k, relExemple(REL.k)); $('v111014-sub').value = d.subject; $('v111014-body').value = d.body; };
+  function relApres() { try { if (typeof reminderState !== 'undefined' && reminderState && reminderState.kind === REL.k) { reminderState.drafts = {}; loadReminderEntry(); } } catch (er) { } }
+  window.cseRelSave = function () { var c = cfg(); c.relTxt = c.relTxt || {}; var s = $('v111014-sub').value.trim(), bd = $('v111014-body').value.trim(); if (s || bd) c.relTxt[REL.k] = { subject: s, body: bd }; else delete c.relTxt[REL.k]; save(); cseRelTextes(); $('v111014-msg').textContent = '✔ Enregistré. Les prochaines relances de ce type utiliseront ce texte.'; $('v111014-msg').className = 'text-xs text-emerald-700'; relApres(); };
+  window.cseRelReset = function () { var c = cfg(); if (c.relTxt) delete c.relTxt[REL.k]; save(); cseRelTextes(); $('v111014-msg').textContent = 'Texte d\'origine remis.'; relApres(); };
+  window.cseRelAp = function () { relHook(); var en = relExemple(REL.k), V = relVars(REL.k, en), d = relOrig(REL.k, en), s = $('v111014-sub').value.trim(), bd = $('v111014-body').value.trim(), z = $('v111014-ap'); z.style.display = ''; z.textContent = 'Exemple pour ' + (en.name || '') + '\n\nObjet : ' + (s ? relRemplir(s, V) : d.subject) + '\n\n' + (bd ? relRemplir(bd, V) + '\n\n' + mailClosing() : d.body); };
+  // Bouton dans la fenêtre « Relances »
+  (function relBouton(n) { setTimeout(function () { relHook(); var st = $('reminder-subtitle'); if (st && !$('v111014-btn')) { st.insertAdjacentHTML('afterend', '<button type="button" id="v111014-btn" class="text-[11px] font-semibold text-indigo-700 underline" onclick="cseRelTextes(typeof reminderState!==\'undefined\'&&reminderState?reminderState.kind:\'cv\')">✏️ Modifier le texte type (enregistré pour les prochaines fois)</button>'); return; } if (n < 20) relBouton(n + 1); }, n ? 1500 : 0); })(0);
 
   // =====================================================================
   //  BRANCHEMENTS REGROUPÉS (rangement V.11.2) : chaque bloc ajoute sa part, dans l'ordre des versions.
