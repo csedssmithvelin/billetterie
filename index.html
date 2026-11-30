@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"N48+F+53+/RmSvqTeeb/XQ==","iv":"YsTzMhWCCPrTvyaf","rev":"boot","lastModified":"2026-11-30T13:43:24.163Z","by":"Michaël GROSJEAN","data":"CQTbpM+dsWIOXzbGEJy2j92OEKWkt/P3HuyZaqPcAKUH0DrPLCPijaJyGeqVwEy9JP/lsNj8/ke2u8JxVMEySA=="},"at":"2026-11-30T13:43:24.204Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"oDMGj5z1OaDjh5/h3+4yvw==","iv":"jFnl17IpxjbpHw5p","rev":"boot","lastModified":"2026-11-30T13:50:12.936Z","by":"Michaël GROSJEAN","data":"bgWVSu8EemtgTnOcCjNhr5JdL83irZ2DycEGHkvSGNJddU13kR3crRZqLkM73d2x31v5QSmY416MtOYJQjSLmA=="},"at":"2026-11-30T13:50:12.970Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -2442,7 +2442,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                                     <th class="p-4">Salarié</th>
                                     <th class="p-4 text-right">Valeur Totale</th>
                                     <th class="p-4 text-right">Participation CSE</th>
-                                    <th class="p-4 text-right">Reste à payer (Salarié)</th>
+                                    <th class="p-4 text-right">Reste à régler (Salarié)</th>
                                     <th class="p-4 text-center">Format(s)</th>
                                     <th class="p-4">Paiements</th>
                                     <th class="p-4 text-center">Actions</th>
@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.11";
+        const APP_VERSION = "V.11.10.12";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -18278,7 +18278,14 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                         <td class="p-4 text-slate-800">${empNameLink(emp)}${homeHtml}</td>
                         <td class="p-4 text-right font-semibold text-slate-700">${formatEuro(cv.totalValue)}</td>
                         <td class="p-4 text-right text-emerald-700 font-semibold">${formatEuro(cv.cseAmount)}</td>
-                        <td class="p-4 text-right font-bold text-slate-800">${formatEuro(employeeAmount)}</td>
+                        <td class="p-4 text-right">${(() => {
+                            // V.11.10.12 : ce que le salarié doit encore donner (échéances non reçues), sur sa part totale
+                            const att = installments.filter(i => i.status === 'attente').reduce((s, i) => s + (i.amount || 0), 0);
+                            const rec = installments.filter(i => i.status === 'recu').reduce((s, i) => s + (i.amount || 0), 0);
+                            return (installments.length && att < 0.005 ? '<span class="font-bold text-emerald-700"><i class="fa-solid fa-check"></i> Tout réglé</span>' : `<span class="font-bold ${att > 0 ? 'text-rose-700' : 'text-slate-800'}">${formatEuro(installments.length ? att : employeeAmount)}</span>`)
+                                + `<span class="block text-[11px] text-slate-500">sur ${formatEuro(employeeAmount)}</span>`
+                                + (rec > 0 ? `<span class="block text-[11px] text-amber-700">dont ${formatEuro(rec)} en chèque(s) à encaisser</span>` : '');
+                        })()}</td>
                         <td class="p-4 text-center">${formatsHtml}</td>
                         <td class="p-4">${paymentHtml}</td>
                         <td class="p-4 text-center">
@@ -21447,6 +21454,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.12', date: '2026-11-30', items: ['Page Chèques vacances : la colonne « Reste à régler (Salarié) » montre ce que le salarié doit encore donner (en rouge), sur sa part totale, avec les chèques reçus pas encore encaissés ; « Tout réglé » quand c\'est fini.'] },
             { v: 'V.11.10.11', date: '2026-11-30', items: ['E-mails chèques vacances (versement reçu, chèque reçu, remise en banque) : ajout de « Reste à régler » avec la prochaine échéance, ou « Vous avez tout réglé ».', 'Export Excel des chèques vacances : colonnes « Reste à régler par le salarié », « Chèques reçus pas encore encaissés » et « Prochaine échéance ».'] },
             { v: 'V.11.10.10', date: '2026-11-30', items: ['Profil d\'envoi de la feuille de délégation : les deux e-mails des RH côte à côte, chaque responsable en face de son e-mail.'] },
             { v: 'V.11.10.9', date: '2026-11-30', items: ['Heures de délégation : case « 2e e-mail des RH » (facultative) dans le profil de chaque élu ; la feuille part aux deux adresses des RH et au responsable. Script v100 nécessaire.'] },
