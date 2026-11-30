@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"lMF4DPmSHvnamLN4Yt8C2w==","iv":"qcAXx+pgJ/rCiuVJ","rev":"boot","lastModified":"2026-11-29T16:38:19.833Z","by":"Michaël GROSJEAN","data":"kTG6uzxQsqG/5vRQy/wvDaVBAjrMRZHZEokbgJ0uHDtmpnZxc4aeiWbRxHt0yW0QLe9ssE5XAN0JtX8qXwODpw=="},"at":"2026-11-29T16:38:19.871Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"lbdHVLhrH+k6539Fk3gt3g==","iv":"Jhjb0tdregQNOuu7","rev":"boot","lastModified":"2026-11-30T11:14:45.834Z","by":"Michaël GROSJEAN","data":"tCaBRrPygnDnhYCvnOqn+iGy9G9DwbB2VhhF+Tlh0SY6pI15neqG/IO4n9w6vefwSxNrYKX89z8XMS3wwqA9WA=="},"at":"2026-11-30T11:14:45.869Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.3";
+        const APP_VERSION = "V.11.10.5";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21439,6 +21439,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.5', date: '2026-11-30', items: ['E-mail automatique « Chèques vacances : versement reçu » : il part aussi pour les échéances sans date et même si les relances ne suivent pas les chèques vacances.'] },
+            { v: 'V.11.10.4', date: '2026-11-30', items: ['Planning des élus : le jour de la permanence, dès l\'heure de fin passée (13h30), le planning et « Élus de service » passent au vendredi suivant. Les dates passées n\'apparaissent jamais.'] },
             { v: 'V.11.10.3', date: '2026-11-29', items: ['Tableau de bord : la carte « Budget utilisé » lit enfin les enveloppes saisies (ASC et Fonctionnement) au lieu d\'afficher « budget non saisi ».'] },
             { v: 'V.11.10.2', date: '2026-11-28', items: ['Événements familiaux mis à jour avec la loi actuelle (L3142-4) : décès d\'un enfant 12 jours (14 si moins de 25 ans) + 8 jours de deuil, annonce d\'un handicap chez un enfant 10 jours. « Décès d\'un enfant » n\'est plus présenté comme un avantage de la convention.'] },
             { v: 'V.11.10.1', date: '2026-11-28', items: ['Convention et entreprise : pour chaque avantage, comparaison « Loi ou convention → Chez nous » (modifiable), montrée aux salariés.'] },
@@ -44334,7 +44336,9 @@ var qrcode = function() {
   function permDays(n) {
     var JR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], wd = 5, t = permText();
     JR.forEach(function (j, i) { if (new RegExp(j, 'i').test(t)) wd = i; });
-    var out = [], d = today(); for (var k = 0; k < 7 * n + 7 && out.length < n; k++) { var x = addD(d, k); if (new Date(x + 'T12:00:00').getDay() === wd) out.push(x); }
+    // V.11.10.4 : le jour même, une fois l'heure de fin passée (ex. « à 13h30 »), le planning passe à la permanence suivante
+    var mf = /(?:^|\s)à\s*(\d{1,2})\s*h\s*(\d{2})?/i.exec(t), now = new Date(), fini = mf ? (now.getHours() * 60 + now.getMinutes()) >= (Number(mf[1]) * 60 + Number(mf[2] || 0)) : false;
+    var out = [], d = today(); for (var k = 0; k < 7 * n + 7 && out.length < n; k++) { var x = addD(d, k); if (k === 0 && fini) continue; if (new Date(x + 'T12:00:00').getDay() === wd) out.push(x); }
     return out;
   }
   function ferme(d) { if (['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].indexOf(d.slice(5)) >= 0) return true; try { if (typeof loanClosureOn === 'function' && loanClosureOn(d)) return true; } catch (e) { } return ((db.comm && db.comm.agenda) || []).some(function (x) { return x.type === 'fermeture' && x.date === d; }); }
@@ -47131,6 +47135,9 @@ var qrcode = function() {
     var S = {};
     (db.sales || []).forEach(function (s) { if (s.employeeId != null) S['v:' + s.id] = 1; });
     try { dus().forEach(function (x) { S['d:' + x.key] = x; }); } catch (e) { }
+    // V.11.10.5 : toutes les échéances de chèques vacances en attente, même sans date ou si les relances ne suivent pas les chèques vacances
+    (db.chequesVacances || []).forEach(function (c) { (c.installments || []).forEach(function (i, k) { var st = i.status || (i.paid ? 'paye' : 'attente'), key = 'c:' + c.id + ':' + k; if (st !== 'attente' || !(Number(i.amount) > 0) || S['d:' + key]) return;
+      S['d:' + key] = { key: key, kind: 'cv', empId: c.employeeId, due: String(i.dueDate || '').slice(0, 10), montant: Number(i.amount), lib: 'Chèques vacances' + (function () { try { return ' ' + (cvDossierYear(c) + 1); } catch (e) { return ''; } })() + ' : échéance ' + (k + 1) + (i.dueDate ? ' du ' + fd(i.dueDate) : '') }; }); });
     (db.registrations || []).forEach(function (r) { S['r:' + r.id] = r.cancelled ? 'x' : r.waitlist ? 'w' : 'o'; });
     (db.distributions || []).forEach(function (d) { Object.keys(d.marks || {}).forEach(function (k) { S['k:' + d.id + ':' + k] = 1; }); });
     (db.loans || []).forEach(function (l) { S['l:' + l.id] = (l.pickedUp ? 'p' : '') + (l.returned ? 'r' : ''); });
