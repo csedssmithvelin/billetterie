@@ -6981,7 +6981,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.15";
+        const APP_VERSION = "V.11.10.16";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -7131,11 +7131,15 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     <div>Échéance de <strong>${uiEsc(formatEuro(inst.amount || 0))}</strong> (${uiEsc(inst.method || 'mode ?')})${inst.dueDate ? ` · prévue le ${uiEsc(formatDateDisplay(inst.dueDate))}` : ''}</div>
                     <label class="block text-xs font-bold text-slate-700 pt-1">${uiEsc(step)}</label>
                     <input id="cv-pay-date-input" type="date" value="${todayIso}" max="${todayIso}" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    ${isCheque ? `<label class="block text-xs font-bold text-slate-700 pt-1">N° du chèque <span class="font-normal text-slate-400">(facultatif, repris dans les e-mails et la remise)</span></label>
+                    <input id="cv-pay-num-input" type="text" inputmode="numeric" value="${uiEsc(inst.chequeNum || '')}" placeholder="ex. 1234567" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">` : ''}
                 </div>`;
             const ok = await uiDialog({ kind: 'confirm', tone: 'input', title: nextStatus === 'recu' ? 'Chèque reçu' : 'Valider le paiement', html, okLabel: 'Valider' });
             if (!ok) return null;
             const f = (window.__uiLastForm || []).find(x => x.id === 'cv-pay-date-input');
             const iso = (f && f.value) || todayIso;
+            const fn = (window.__uiLastForm || []).find(x => x.id === 'cv-pay-num-input');
+            if (isCheque && fn) inst.chequeNum = String(fn.value || '').trim();
             const p = parseDateParts(iso);
             return p ? `${String(p.d).padStart(2,'0')}/${String(p.m).padStart(2,'0')}/${p.y}` : null;
         }
@@ -17834,7 +17838,8 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         function updateCVInstallment(index, field, value) {
             if (!cvInstallments[index]) return;
             if (field === 'amount') cvInstallments[index].amount = parseFloat(value) || 0;
-            else if (field === 'method') cvInstallments[index].method = value;
+            else if (field === 'method') { cvInstallments[index].method = value; renderCVInstallmentRows(); }
+            else if (field === 'chequeNum') cvInstallments[index].chequeNum = String(value || '').trim();
             else if (field === 'dueDate') {
                 cvInstallments[index].dueDate = value;
                 const manque = !value && (cvInstallments[index].status || 'attente') === 'attente';
@@ -17878,7 +17883,8 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     dueDate: existing ? existing.dueDate : '',
                     status: existing ? (existing.status || (existing.paid ? 'paye' : 'attente')) : 'attente',
                     paidDate: existing ? existing.paidDate : '',
-                    receivedDate: existing ? (existing.receivedDate || '') : ''
+                    receivedDate: existing ? (existing.receivedDate || '') : '',
+                    chequeNum: existing ? (existing.chequeNum || '') : ''
                 });
             }
             cvInstallments = rows;
@@ -17920,6 +17926,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     </div>
                     <div class="w-36">
                         <input type="date" id="cv-inst-date-${idx}" value="${inst.dueDate || ''}" oninput="updateCVInstallment(${idx}, 'dueDate', this.value)" class="w-full p-2 bg-white border rounded-lg text-xs ${!inst.dueDate && inst.status === 'attente' ? 'border-amber-400 ring-2 ring-amber-300' : 'border-slate-300'}" title="Date prévue">
+ ${isCheque ? `<input type="text" inputmode="numeric" value="${uiEsc(inst.chequeNum || '')}" oninput="updateCVInstallment(${idx}, 'chequeNum', this.value)" placeholder="N° chèque" class="mt-1 w-full p-1.5 bg-white border border-slate-300 rounded-lg text-[11px]" title="Numéro du chèque (facultatif)">` : ''}
                         <span id="cv-inst-nodate-${idx}" class="${!inst.dueDate && inst.status === 'attente' ? '' : 'hidden '}mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-bold" title="Pas de date prévue pour cette échéance : mettez-en une">📅 date à mettre</span>
                     </div>
                     <button type="button" onclick="toggleCVInstallmentPaid(${idx})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${info.btn}" title="${title}">
@@ -18029,7 +18036,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 totalValue: totalValue,
                 cseAmount: cseAmount,
                 formats: { paper: formats.paper, connect: formats.connect, swile: formats.swile },
-                installments: cvInstallments.map(i => ({ method: i.method, amount: i.amount, dueDate: i.dueDate, status: i.status || (i.paid ? 'paye' : 'attente'), paidDate: i.paidDate || '', receivedDate: i.receivedDate || '' })),
+                installments: cvInstallments.map(i => { const o = Object.assign({}, i, { method: i.method, amount: i.amount, dueDate: i.dueDate, status: i.status || (i.paid ? 'paye' : 'attente'), paidDate: i.paidDate || '', receivedDate: i.receivedDate || '', chequeNum: i.method === 'Chèque' ? String(i.chequeNum || '').trim() : '' }); delete o.paid; if (!o.chequeNum) delete o.chequeNum; return o; }),
                 homeDelivery: !!document.getElementById('cv-home-delivery').checked,
                 homeSentDate: document.getElementById('cv-home-delivery').checked ? (document.getElementById('cv-home-sent-date').value || '') : ''
             };
@@ -21473,6 +21480,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.16', date: '2026-12-03', items: ['Chèques vacances : numéro de chèque pour chaque échéance payée par chèque (case « N° chèque » dans le dossier, et demandé quand on clique « Chèque reçu »).', 'Le n° est repris dans les e-mails (chèque reçu, versement, inscription, remise) et dans « Préparer une remise de chèques » (modifiable pour chaque chèque, aussi billetterie et sorties), avec une colonne « N° chèque » sur le bordereau.', 'Modifier un dossier chèques vacances garde maintenant ce qui était attaché aux échéances (remise, n° de chèque).'] },
             { v: 'V.11.10.15', date: '2026-11-30', items: ['Fiche d\'un dossier Chèques vacances : pastille orange « 📅 date à mettre » et cadre orange sur chaque échéance non payée qui n\'a pas de date. Elle disparaît dès que la date est mise.'] },
             { v: 'V.11.10.14', date: '2026-11-30', items: ['Relances : texte type enregistré une fois pour toutes pour chaque relance (chèques vacances, billets, sorties, matériel, fournisseurs), avec les mots {prenom}, {details}, {total}, {reste}… Bouton « ✏️ Modifier le texte type » dans la fenêtre Relances, et « Textes des relances » dans Paramètres › E-mails automatiques.'] },
             { v: 'V.11.10.13', date: '2026-11-30', items: ['Page Chèques vacances : repère « 📅 date à mettre » sur les dossiers dont une échéance non payée n\'a pas de date, avec un bandeau qui les compte et un bouton pour n\'afficher qu\'eux.'] },
@@ -31063,7 +31071,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             });
             (db.sales || []).forEach(s => ip('sale', s, 'Billetterie'));
             regsActive().forEach(r => ip('reg', r, 'Sorties'));
-            out.forEach(x => { x.key = [x.ref.t, x.ref.k || '', x.ref.id, x.ref.idx ?? ''].join(':'); });
+            out.forEach(x => { x.key = [x.ref.t, x.ref.k || '', x.ref.id, x.ref.idx ?? ''].join(':'); const o = reconPaymentRef(x.ref); x.num = (o && o.chequeNum) || ''; });
             // Les anciens chèques (avant la mise en service des remises) ne sont pas proposés :
             // seulement ceux reçus à partir de la date de départ, ou dont l'échéance tombe après.
             const from = remitFromDate();
@@ -31075,6 +31083,9 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             return kept.sort((a, b) => a.kind.localeCompare(b.kind) || a.who.localeCompare(b.who) || (a.date || '').localeCompare(b.date || ''));
         }
         let __remitSel = new Set();
+        let __remitNum = {};   // V.11.10.16 : n° de chèque saisis dans la fenêtre (clé → n°)
+        function remitNumSet(key, v) { __remitNum[key] = String(v || '').trim(); }
+        function remitNumOf(x) { return Object.prototype.hasOwnProperty.call(__remitNum, x.key) ? __remitNum[x.key] : (x.num || ''); }
         function remitKey(ref) { return [ref.t, ref.k || '', ref.id, ref.idx ?? ''].join(':'); }
         function remitOpen(editId) {
             if (!reconCanEdit()) { rbacToast('Votre rôle ne permet pas de modifier le budget.'); return; }
@@ -31082,6 +31093,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             if (RE && (RE.printedAt || RE.bankEntryId)) { toast('Le bordereau de cette remise est imprimé : elle ne peut plus être modifiée.', 'warning'); return; }
             __remitEdit = RE ? RE.id : null;
             __remitSel = new Set(RE ? RE.items.map(x => remitKey(x.ref)) : []);
+            __remitNum = {}; if (RE) RE.items.forEach(x => { if (x.num) __remitNum[remitKey(x.ref)] = x.num; });
             let m = document.getElementById('modal-remit');
             if (!m) {
                 m = document.createElement('div');
@@ -31140,6 +31152,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
                         <input type="checkbox" class="w-4 h-4 accent-emerald-600" ${__remitSel.has(x.key) ? 'checked' : ''} onchange="remitToggle('${x.key}', this.checked)">
                         <span class="flex-1 min-w-0"><span class="font-semibold text-slate-800">${uiEsc(x.who || '—')}</span>
                             <span class="block text-[11px] text-slate-500">${x.date ? 'reçu le ' + formatDateDisplay(x.date) : ''}${x.note ? ' · ' + uiEsc(x.note) : ''}</span></span>
+                        <input type="text" inputmode="numeric" value="${uiEsc(remitNumOf(x))}" oninput="remitNumSet('${x.key}', this.value)" onclick="event.stopPropagation()" placeholder="N° chèque" title="Numéro du chèque (facultatif) : repris sur le bordereau et dans l'e-mail au salarié" class="w-28 p-1.5 bg-white border ${remitNumOf(x) ? 'border-slate-300' : 'border-dashed border-slate-300'} rounded-lg text-xs">
                         <span class="font-bold text-slate-800 whitespace-nowrap">${formatEuro(x.amount)}</span></label>`).join('')}
                 </div>`;
             }).join('');
@@ -31180,12 +31193,13 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             const RE = __remitEdit ? remitFind(__remitEdit) : null;
             if (RE) remitDefaire(RE);   // on remet d'abord les anciens chèques comme avant, puis on applique la nouvelle sélection
             const R = RE || { id: String(generateUniqueId()), envelope: 'ASC', at: new Date().toISOString(), by: getCurrentUserName() || '' };
-            Object.assign(R, { date, items: items.map(x => ({ ref: x.ref, empId: x.empId, amount: x.amount, who: x.who, kind: x.kind, note: String(x.note || '').replace(/ · reçu, pas encore encaissé$/, '') })),
+            Object.assign(R, { date, items: items.map(x => ({ ref: x.ref, empId: x.empId, amount: x.amount, who: x.who, kind: x.kind, num: remitNumOf(x), note: String(x.note || '').replace(/ · reçu, pas encore encaissé$/, '') })),
                 total: remitR2(items.reduce((a, x) => a + x.amount, 0)) });
             if (RE) R.modifAt = new Date().toISOString();
             items.forEach(x => {
                 const o = reconPaymentRef(x.ref); if (!o) return;
                 o.remitId = R.id;
+                const nm = remitNumOf(x); if (nm) o.chequeNum = nm; else delete o.chequeNum;
                 // Un chèque vacances « reçu » qui part à la banque devient « payé » (encaissé) à la date de la remise.
                 if (x.ref.t === 'cv' && o.status === 'recu') { o.remitPrevStatus = 'recu'; o.status = 'paye'; o.paid = true; o.paidDate = remitFr(date); }
             });
@@ -31235,7 +31249,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
         function remitPrint(id) {
             const R = remitFind(id); if (!R) return;
             const cse = uiEsc((db.config && db.config.cseName) || 'CSE');
-            const rows = R.items.map((x, i) => `<tr><td>${i + 1}</td><td>${uiEsc(x.who || '')}</td><td>${uiEsc(x.kind)}${x.note ? ' — ' + uiEsc(x.note) : ''}</td><td class="r">${formatEuro(x.amount)}</td></tr>`).join('');
+            const rows = R.items.map((x, i) => `<tr><td>${i + 1}</td><td>${uiEsc(x.who || '')}</td><td>${uiEsc(x.num || '')}</td><td>${uiEsc(x.kind)}${x.note ? ' — ' + uiEsc(x.note) : ''}</td><td class="r">${formatEuro(x.amount)}</td></tr>`).join('');
             const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Remise de chèques du ${formatDateDisplay(R.date)}</title><style>
                 @page{size:A4;margin:14mm}body{font-family:"Segoe UI",Arial,sans-serif;color:#0f172a;font-size:12px}
                 h1{font-size:18px;margin:0 0 4px}.sub{color:#475569;margin:0 0 14px}table{width:100%;border-collapse:collapse}
@@ -31244,8 +31258,8 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
                 </style></head><body>
                 <h1>Bordereau de remise de chèques</h1>
                 <p class="sub">${cse} · compte Œuvres sociales · remise du <b>${formatDateDisplay(R.date)}</b> · ${pluralFr(R.items.length, 'chèque')} · préparée par ${uiEsc(R.by || '—')}</p>
-                <table><thead><tr><th>N°</th><th>Tireur (salarié)</th><th>Objet</th><th class="r">Montant</th></tr></thead><tbody>${rows}</tbody>
-                <tfoot><tr><td colspan="3">Total de la remise</td><td class="r">${formatEuro(R.total)}</td></tr></tfoot></table>
+                <table><thead><tr><th>N°</th><th>Tireur (salarié)</th><th>N° chèque</th><th>Objet</th><th class="r">Montant</th></tr></thead><tbody>${rows}</tbody>
+                <tfoot><tr><td colspan="4">Total de la remise</td><td class="r">${formatEuro(R.total)}</td></tr></tfoot></table>
                 <div class="sign"><div>Date et signature du déposant</div><div>Cachet de la banque</div></div>
                 </body></html>`;
             const old = document.getElementById('remit-print-frame'); if (old) old.remove();
@@ -47293,15 +47307,15 @@ var qrcode = function() {
       if (x.etape === 'paye') return { subject: 'Prestation du CSE : ' + bn, body: bj + 'Le CSE vous a ' + (/esp[eè]ces|bon|ch[eè]que cadeau/i.test(q.paymentMethod || '') ? 'remis' : 'versé') + ' ' + eur(mt) + ' pour « ' + bn + ' »' + pb + ' le ' + fd(q.paidDate || today()) + (q.paymentMethod ? ' (' + String(q.paymentMethod).toLowerCase() + ')' : '') + '.\n\nMerci et à bientôt.' + fin };
       if (x.etape === 'refus') return { subject: 'Votre demande « ' + bn + ' »', body: bj + 'Après examen, le CSE n\'a pas pu accepter votre demande « ' + bn + ' »' + pb + ' du ' + fd(q.date || today()) + '.' + (q.refusedReason ? '\n\nMotif : ' + q.refusedReason : '') + '\n\nPour toute question, écrivez-nous depuis votre espace CSE (Messages) ou passez à la permanence.' };
     }
-    if (x.type === 'paiement' && x.cheque) return { subject: 'Chèques vacances : chèque bien reçu', body: bj + 'Le CSE a bien reçu votre chèque de ' + eur(x.montant || 0) + ' pour : ' + (x.lib || 'vos chèques vacances') + '.\n\nIl n\'est pas encore encaissé : vous recevrez un message avec la date à laquelle il sera déposé à la banque.' + cvResteTxt(String(x.ref).split(':')[1]) + fin };
-    if (x.type === 'paiement') { var mk = amCle(x), mdp = modePaie(x.ref); if (mk === 'paiement-cv') return { subject: 'Chèques vacances : versement reçu', body: bj + 'Le CSE a bien reçu votre versement de ' + eur(x.montant || 0) + (mdp ? ' (' + String(mdp).toLowerCase() + ')' : '') + ' pour : ' + (x.lib || 'vos chèques vacances') + '.' + cvResteTxt(String(x.ref).split(':')[1]) + fin };
+    if (x.type === 'paiement' && x.cheque) return { subject: 'Chèques vacances : chèque bien reçu', body: bj + 'Le CSE a bien reçu votre chèque' + (cvNumDe(x.ref) ? ' n° ' + cvNumDe(x.ref) : '') + ' de ' + eur(x.montant || 0) + ' pour : ' + (x.lib || 'vos chèques vacances') + '.\n\nIl n\'est pas encore encaissé : vous recevrez un message avec la date à laquelle il sera déposé à la banque.' + cvResteTxt(String(x.ref).split(':')[1]) + fin };
+    if (x.type === 'paiement') { var mk = amCle(x), mdp = modePaie(x.ref); if (mk === 'paiement-cv') return { subject: 'Chèques vacances : versement reçu', body: bj + 'Le CSE a bien reçu votre versement de ' + eur(x.montant || 0) + (mdp ? ' (' + String(mdp).toLowerCase() + (cvNumDe(x.ref) ? ' n° ' + cvNumDe(x.ref) : '') + ')' : '') + ' pour : ' + (x.lib || 'vos chèques vacances') + '.' + cvResteTxt(String(x.ref).split(':')[1]) + fin };
       if (mk === 'paiement-virement') return { subject: 'Virement reçu par le CSE', body: bj + 'Le CSE a bien reçu votre virement de ' + eur(x.montant || 0) + ' pour : ' + (x.lib || 'votre achat') + '.\n\nMerci !' + fin };
       return { subject: 'Paiement reçu par le CSE', body: bj + 'Le CSE a bien reçu votre paiement de ' + eur(x.montant || 0) + (mdp ? ' (' + String(mdp).toLowerCase() + ')' : '') + ' pour : ' + (x.lib || 'votre achat') + '.\n\nMerci !' + fin }; }
     if (x.type === 'cv') {
       var cv = (db.chequesVacances || []).filter(function (y) { return String(y.id) === String(x.ref); })[0] || {}, an = (function () { try { return cvDossierYear(cv) + 1; } catch (er) { return ''; } })(), tv = Number(cv.totalValue) || 0, cs = Number(cv.cseAmount) || 0, ins = cv.installments || [];
       var chq = ins.some(function (i) { return /ch[eè]que/i.test(i.method || ''); });
       return { subject: 'Chèques vacances ' + an + ' : votre inscription est enregistrée', body: bj + 'Votre inscription aux chèques vacances ' + an + ' est bien enregistrée par le CSE.\n\n- Montant des chèques vacances : ' + eur(tv) + '\n- Participation du CSE : ' + eur(cs) + '\n- Votre part : ' + eur(tv - cs)
-        + (ins.length ? '\n\nVos échéances :\n' + ins.map(function (i, k) { return '- ' + (k + 1) + ' : ' + eur(i.amount || 0) + (i.method ? ' par ' + String(i.method).toLowerCase() : '') + (i.dueDate ? ', le ' + fd(i.dueDate) : ''); }).join('\n') : '')
+        + (ins.length ? '\n\nVos échéances :\n' + ins.map(function (i, k) { return '- ' + (k + 1) + ' : ' + eur(i.amount || 0) + (i.method ? ' par ' + String(i.method).toLowerCase() : '') + (i.dueDate ? ', le ' + fd(i.dueDate) : '') + (i.chequeNum ? ' (chèque n° ' + i.chequeNum + ')' : ''); }).join('\n') : '')
         + (chq ? '\n\nPour les chèques : vous recevrez un message quand le CSE les aura reçus, puis un autre avec la date à laquelle chacun sera encaissé.' : '') + fin }; }
     if (x.type === 'remise') { var Lr = x.lignes || [], n1 = Lr.length === 1;
       return { subject: (n1 ? 'Votre chèque' : 'Vos chèques') + ' au CSE : encaissement à partir du ' + fd(x.date), body: bj + 'Le CSE dépose à la banque le ' + fd(x.date) + (n1 ? ' votre chèque :' : ' vos chèques :') + '\n' + Lr.map(function (l) { return '- ' + l.t + ' : ' + eur(l.m); }).join('\n') + (n1 ? '' : '\n\nTotal : ' + eur(x.montant || 0)) + '\n\n' + (n1 ? 'Il sera encaissé' : 'Ils seront encaissés') + ' à partir de cette date : pensez à avoir la somme sur votre compte.' + (x.cvIds || []).map(cvResteTxt).join('') + fin }; }
@@ -47309,7 +47323,7 @@ var qrcode = function() {
   }
   // V.10.5.4 : textes des e-mails modifiables, type par type ({prenom}, {montant}…)
   var AM_TPL = [['vente', '🎟️ Vente de billets'], ['inscription', '🎭 Inscription à une sortie'], ['colis', '🎁 Colis récupéré'], ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu (CB, espèces, chèque…)'], ['paiement-virement', '🏦 Virement reçu'], ['paiement-cv', '🏖️ Chèques vacances : versement reçu'], ['prest-enreg', '🤝 Prestation : demande reçue'], ['prest-valid', '🤝 Prestation : demande acceptée'], ['prest-paye', '🤝 Prestation : versée ou remise'], ['prest-refus', '🤝 Prestation : demande refusée'], ['remise', '🏦 Chèques déposés en banque'], ['cv', '🏖️ Chèques vacances : inscription enregistrée'], ['cv-cheque', '🏖️ Chèques vacances : chèque reçu (pas encore encaissé)']];
-  var AM_VARS = [['prenom', 'prénom du salarié'], ['nom', 'nom complet'], ['montant', 'montant'], ['pour', 'ce qui est payé'], ['mode', 'mode de paiement'], ['details', 'liste (billets, matériel…)'], ['sortie', 'nom de la sortie'], ['date_sortie', 'date de la sortie'], ['lieu', 'lieu'], ['rendre', 'date de retour du matériel'], ['colis', 'nom du colis'], ['beneficiaire', 'bénéficiaire (enfant…)'], ['motif', 'motif du refus'], ['date', 'date du jour'], ['permanence', 'horaires de permanence'], ['date_depot', 'date de dépôt des chèques en banque']];
+  var AM_VARS = [['prenom', 'prénom du salarié'], ['nom', 'nom complet'], ['montant', 'montant'], ['pour', 'ce qui est payé'], ['mode', 'mode de paiement'], ['details', 'liste (billets, matériel…)'], ['sortie', 'nom de la sortie'], ['date_sortie', 'date de la sortie'], ['lieu', 'lieu'], ['rendre', 'date de retour du matériel'], ['colis', 'nom du colis'], ['beneficiaire', 'bénéficiaire (enfant…)'], ['motif', 'motif du refus'], ['date', 'date du jour'], ['permanence', 'horaires de permanence'], ['date_depot', 'date de dépôt des chèques en banque'], ['num_cheque', 'n° du chèque (chèques vacances)']];
   function prReq(id) { return (db.socialRequests || []).filter(function (r) { return String(r.id) === String(id); })[0] || null; }
   function prNom(q) { var b = q && (db.socialBenefits || []).filter(function (y) { return String(y.id) === String(q.benefitId); })[0]; return (b && b.name) || 'prestation'; }
   // V.11.10.11 : ce qu'il reste à régler sur un dossier de chèques vacances (échéances pas encore reçues)
@@ -47321,9 +47335,11 @@ var qrcode = function() {
     var tot = L.reduce(function (s, i) { return s + Number(i.amount); }, 0), n = L[0];
     return '\n\nReste à régler pour vos chèques vacances' + an + ' : ' + eur(tot) + (L.length > 1 ? ' (' + L.length + ' échéances)' : '') + '.\nProchaine échéance : ' + eur(n.amount) + (n.dueDate ? ' le ' + fd(n.dueDate) : '') + (n.method ? ' par ' + String(n.method).toLowerCase() : '') + '.';
   }
+  // V.11.10.16 : n° du chèque d'une échéance de chèques vacances (réf. c:id:k)
+  function cvNumDe(ref) { var k = String(ref || '').split(':'); if (k[0] !== 'c') return ''; var c = (db.chequesVacances || []).filter(function (y) { return String(y.id) === k[1]; })[0], i = c && (c.installments || [])[Number(k[2])]; return i && i.chequeNum ? String(i.chequeNum) : ''; }
   function amCle(x) { if (x.type === 'prestation') return 'prest-' + (x.etape || 'enreg'); if (x.type !== 'paiement') return x.type; var r = String(x.ref || ''), m = modePaie(r); if (r.indexOf('c:') === 0) return x.cheque ? 'cv-cheque' : 'paiement-cv'; if (/virement/i.test(m)) return 'paiement-virement'; return 'paiement'; }
   function amVars(x) {
-    var e = emp(x.empId) || {}, c = cfg(), V = { beneficiaire: '', motif: '', prenom: e.firstname || '', nom: nom(e), montant: x.montant ? eur(x.montant) : '', pour: x.lib || '', mode: String(modePaie(x.ref) || '').toLowerCase(), details: '', sortie: '', date_sortie: '', lieu: '', rendre: '', colis: '', date: fd(today()), permanence: c.espacePermanence || '' };
+    var e = emp(x.empId) || {}, c = cfg(), V = { beneficiaire: '', motif: '', prenom: e.firstname || '', nom: nom(e), montant: x.montant ? eur(x.montant) : '', pour: x.lib || '', mode: String(modePaie(x.ref) || '').toLowerCase(), details: '', sortie: '', date_sortie: '', lieu: '', rendre: '', colis: '', date: fd(today()), permanence: c.espacePermanence || '', num_cheque: cvNumDe(x.ref) };
     try {
       if (x.type === 'vente') { var s = (db.sales || []).filter(function (y) { return String(y.id) === String(x.ref); })[0] || { items: [] }; V.details = (s.items || []).map(function (i) { return '- ' + (i.qty || 1) + ' × ' + (i.ticketTitle || 'billet'); }).join('\n'); V.montant = eur(s.totalPaid || 0); V.mode = String(s.paymentMethod || '').toLowerCase(); }
       if (x.type === 'inscription') { var r = (db.registrations || []).filter(function (y) { return String(y.id) === String(x.ref); })[0] || {}, o = sortieDe(r.outingId) || {}, m = regAmount(r); V.sortie = o.name || ''; V.date_sortie = o.date ? fd(o.date) : ''; V.lieu = o.location || ''; V.montant = m > 0 ? eur(m) : ''; V.details = 'vous' + ((r.guests || []).length ? ' + ' + r.guests.map(function (g) { return g.name; }).filter(Boolean).join(', ') : ''); }
@@ -47490,7 +47506,7 @@ var qrcode = function() {
   // V.11.10.6 : bordereau de remise imprimé → un e-mail par salarié avec la date d'encaissement
   window.cseAmRemise = function (R) {
     if (!R || !amOn('remise')) return 0; var G = {};
-    (R.items || []).forEach(function (it) { if (it.empId == null) return; var k = String(it.empId); (G[k] = G[k] || []).push({ t: it.kind + (it.note ? ' · ' + it.note : ''), m: Number(it.amount) || 0, cv: it.ref && it.ref.t === 'cv' ? String(it.ref.id) : '' }); });
+    (R.items || []).forEach(function (it) { if (it.empId == null) return; var k = String(it.empId); (G[k] = G[k] || []).push({ t: (it.num ? 'chèque n° ' + it.num + ' · ' : '') + it.kind + (it.note ? ' · ' + it.note : ''), m: Number(it.amount) || 0, cv: it.ref && it.ref.t === 'cv' ? String(it.ref.id) : '' }); });
     var ev = Object.keys(G).filter(function (k) { return emp(k); }).map(function (k) { return { type: 'remise', empId: emp(k).id, ref: R.id, date: R.date, lignes: G[k], cvIds: G[k].map(function (l) { return l.cv; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }), montant: Math.round(G[k].reduce(function (s, l) { return s + l.m; }, 0) * 100) / 100 }; });
     if (ev.length) { AM.q = AM.q.concat(ev); setTimeout(amSuivant, 800); }
     return ev.length;
