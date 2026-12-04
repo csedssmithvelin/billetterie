@@ -2842,7 +2842,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.11.1', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.11.2', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3256,17 +3256,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function pop(e) {
     popClose(); var t = e.target, n = textAt(e), card = cardOf(t), bloc = t.closest && t.closest('[data-perso-bloc]');
+    // V.11.11.5 : le « bloc entier » = la grande partie de la page qui contient l'élément (ex. toutes les tuiles du haut, le bandeau Bonjour)
+    var sec = null, R = document.getElementById('app');
+    if (R && R.contains(t)) { for (var q = t; q && q.parentElement && q.parentElement !== R; q = q.parentElement); if (q && q.parentElement === R && q !== card && q.id !== 'perso-blocs' && kidsOf(R).length > 1) sec = q; }
     var p = document.createElement('div'); p.id = 'perso-pop'; p.setAttribute('data-perso-ui', '1');
     var h = '';
     if (n) h += '<button data-a="ren">✏️ Renommer « ' + E((n.__po != null ? n.__po : n.nodeValue).trim().slice(0, 40)) + ' »</button>';
     if (bloc) h += '<button data-a="bloc">📝 Modifier ce bloc</button>';
     if (card) { var hid = card.hasAttribute('data-perso-cache'); h += '<div class="m">' + (bloc ? 'Ce bloc' : 'Cette carte') + ' : « ' + E(orig(card).slice(0, 40)) + ' »</div><button data-a="up">⬆️ Monter</button><button data-a="dn">⬇️ Descendre</button>' + (bloc ? '' : '<button data-a="hide">' + (hid ? '👁️ Afficher de nouveau' : '🙈 Cacher') + '</button>'); }
+    if (sec) { var shid = sec.hasAttribute('data-perso-cache'); h += '<div class="m">Le bloc entier : « ' + E(orig(sec).slice(0, 40)) + ' »</div><button data-a="sup">⏫ Monter le bloc entier</button><button data-a="sdn">⏬ Descendre le bloc entier</button><button data-a="shide">' + (shid ? '👁️ Afficher le bloc entier' : '🙈 Cacher le bloc entier') + '</button>'; }
     h += '<button data-a="go">👆 Cliquer normalement (ouvrir)</button><button data-a="x" style="background:#fff">Fermer</button>';
     p.innerHTML = h; document.body.appendChild(p);
     var x = Math.min(e.clientX, window.innerWidth - p.offsetWidth - 8), y = Math.min(e.clientY + 8, window.innerHeight - p.offsetHeight - 8);
     p.style.left = Math.max(8, x) + 'px'; p.style.top = Math.max(8, y) + 'px';
     p.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var a = b.getAttribute('data-a'); popClose();
-      if (a === 'ren') renommer(n); if (a === 'up') bouger(card, -1); if (a === 'dn') bouger(card, 1); if (a === 'hide') cacher(card);
+      if (a === 'ren') renommer(n); if (a === 'up') bouger(card, -1); if (a === 'dn') bouger(card, 1); if (a === 'hide') cacher(card); if (a === 'sup') bouger(sec, -1); if (a === 'sdn') bouger(sec, 1); if (a === 'shide') cacher(sec);
       if (a === 'bloc') { var s = S(), id = bloc.getAttribute('data-perso-bloc'); blocEdit(s.b.filter(function (x) { return x.id === id; })[0]); }
       if (a === 'go') { PASS = true; try { t.click(); } finally { PASS = false; } }
     }; });

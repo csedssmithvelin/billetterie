@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"pFIHknGmlH1/uka01QGUAQ==","iv":"tsnkgBNvGfkDliYy","rev":"boot","lastModified":"2026-12-04T15:28:09.422Z","by":"Michaël GROSJEAN","data":"nvUIrSf/04PvKDfqsqhzx4XjpOMdHwf8gc7FpJKXvfVZrLxqvX/En06jiS7sqgHHVulwpxXxY6Vz77AhLf8mmQ=="},"at":"2026-12-04T15:28:09.471Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"p4+UuTaZc0Bo3pBtrk2aVw==","iv":"/1VAN+/Q+GhiV9Cf","rev":"boot","lastModified":"2026-12-04T15:44:14.343Z","by":"Michaël GROSJEAN","data":"8N2hMzYqOFnJ6LUvfpy4Rlv8VKXAW0fu/XajtnMkvdYGC3pvmONDMVyB7JeKAmjjwhiGnP6i2EgMRPkv9d9Pjg=="},"at":"2026-12-04T15:44:14.375Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6985,7 +6985,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.11.1";
+        const APP_VERSION = "V.11.11.5";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -7967,7 +7967,11 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             let adopted = null; // 'local' | 'cloud'
 
             const loadBaseData = (localData && cloudData && cloudRev && baseRev && cloudRev !== baseRev && dirty) ? await syncLoadBase() : null;
-            if (loadBaseData) {
+            if (cloudData && !dirty) {
+                // V.11.11.4 : rien en attente sur ce PC → on prend SYSTÉMATIQUEMENT la dernière sauvegarde de GitHub
+                // (la copie du PC ne sert plus que hors connexion, ou pour des modifications pas encore envoyées).
+                db = cloudData; adopted = 'cloud';
+            } else if (loadBaseData) {
                 // V.5.2 : quelqu'un a envoyé une sauvegarde ET ce PC a des modifications non envoyées → fusion automatique.
                 db = localData;
                 syncMergeRemoteIntoDb(loadBaseData, { data: cloudData, rev: cloudRev, meta: cloudMeta });
@@ -7985,6 +7989,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             } else if (localData && cloudData && cloudRev && baseRev && cloudRev === baseRev) {
                 db = (dirty || localTime > cloudTime) ? localData : cloudData;
                 adopted = db === localData ? 'local' : 'cloud';
+            } else if (localData && cloudData && cloudRev && cloudRev !== baseRev && !dirty) {
+                // V.11.11.3 : une sauvegarde plus récente a été envoyée par un autre appareil et ce PC n'a rien en attente :
+                // on prend TOUJOURS celle de GitHub (avant, l'heure de la copie locale pouvait la faire ignorer).
+                db = cloudData; adopted = 'cloud';
             } else if (localData && localTime > cloudTime) {
                 db = localData; adopted = 'local';
             } else if (cloudData) {
@@ -21528,6 +21536,10 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.11.5', date: '2026-12-04', items: ['Personnaliser : quand on touche un élément, on peut aussi déplacer ou cacher « le bloc entier » (ex. toutes les tuiles du haut, le bandeau « Bonjour »), pas seulement une carte.'] },
+            { v: 'V.11.11.4', date: '2026-12-04', items: ['Ouverture : dès que ce PC n\'a rien en attente, l\'appli charge systématiquement la dernière sauvegarde de GitHub. La copie du PC ne sert plus qu\'hors connexion ou pour des modifications pas encore envoyées.', 'Voyant « Tout est en ligne » : nouveau bouton « 🧹 Vider la copie de ce PC et recharger » (refusé s\'il reste des modifications non envoyées).'] },
+            { v: 'V.11.11.3', date: '2026-12-04', items: ['Ouverture de l\'appli : quand un autre appareil a envoyé une sauvegarde plus récente sur GitHub et que ce PC n\'a aucune modification en attente, c\'est TOUJOURS la version GitHub qui est chargée. Avant, la copie gardée sur le PC pouvait passer devant, et il fallait restaurer à la main.'] },
+            { v: 'V.11.11.2', date: '2026-12-04', items: ['E-mails automatiques : une ancienne vente (ex. juillet) qui arrive d\'un autre appareil ne déclenche plus d\'e-mail « Vos billets CSE ». Seules les ventes datées des 3 derniers jours envoient le reçu.'] },
             { v: 'V.11.11.1', date: '2026-12-04', items: ['Personnaliser › Espace salarié : l\'aperçu charge toujours la dernière version de l\'espace (avant, le navigateur pouvait montrer une ancienne copie gardée, impossible à modifier).'] },
             { v: 'V.11.11', date: '2026-12-04', items: ['✏️ Personnaliser (administrateur, avec son code) : bouton ✏️ en haut de l\'écran. Touchez n\'importe quel élément pour le renommer (titres, menus, boutons, onglets…), monter ou descendre une carte, la cacher, ou ajoutez un bloc (texte, tableau, valeur calculée, lien). Tout est enregistré en ligne : les autres appareils se mettent à jour tout seuls. « Tout remettre » revient à l\'origine.', 'Un renommage peut aussi être repris dans les e-mails envoyés (case à cocher).', '👁️ Espace salarié : depuis la barre de personnalisation, l\'aperçu de l\'espace (avec un salarié fictif) se modifie de la même façon (tuiles, titres, blocs d\'information), puis « Publier vers l\'espace ».'] },
             { v: 'V.11.10.23', date: '2026-12-04', items: ['Clôture de caisse : plus de demande de « code d\'un administrateur » juste après une clôture. L\'appli ajoutait toute seule le lien du PDF (Drive) à la clôture, ce qui était pris pour une modification. Seule une vraie modification des montants d\'une clôture déjà faite demande encore l\'autorisation.'] },
@@ -47357,6 +47369,8 @@ var qrcode = function() {
     return S;
   }
   var AM = { base: null, pull: false, q: [], busy: false, last: 0 };
+  // V.11.11.2 : une vente n'envoie un e-mail que si elle est datée des 3 derniers jours (jamais une vieille vente qui arrive d'un autre appareil)
+  function amRecente(d) { try { var x = String(d || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(x)) { var pp = parseDateParts(d); x = pp ? pp.y + '-' + String(pp.m).padStart(2, '0') + '-' + String(pp.d).padStart(2, '0') : ''; } if (!x) return true; var lim = new Date(); lim.setDate(lim.getDate() - 3); return x >= lim.toISOString().slice(0, 10); } catch (e) { return true; } }
   document.addEventListener('pointerdown', function () { AM.last = Date.now(); }, true);
   document.addEventListener('keydown', function () { AM.last = Date.now(); }, true);
   function amScan() {
@@ -47367,7 +47381,7 @@ var qrcode = function() {
     if (cfg().amOn !== false && Date.now() - AM.last <= 20000 && isCse()) {
       Object.keys(S).forEach(function (k) {
         var p = k.split(':'), ty = p[0];
-        if (ty === 'v' && !B[k]) { var s = (db.sales || []).filter(function (x) { return String(x.id) === p[1]; })[0]; if (s) ev.push({ type: 'vente', empId: s.employeeId, ref: s.id }); }
+        if (ty === 'v' && !B[k]) { var s = (db.sales || []).filter(function (x) { return String(x.id) === p[1]; })[0]; if (s && amRecente(s.date)) ev.push({ type: 'vente', empId: s.employeeId, ref: s.id }); }
         if (ty === 'r' && S[k] === 'o' && B[k] !== 'o' && B[k] !== 'x') { var r = (db.registrations || []).filter(function (x) { return String(x.id) === p[1]; })[0]; if (r) ev.push({ type: 'inscription', empId: r.employeeId, ref: r.id }); }
         if (ty === 'k' && !B[k]) { var d = (db.distributions || []).filter(function (x) { return String(x.id) === p[1]; })[0], mk = p.slice(2).join(':'), mm = /^(e|c):([^:]+)(?::(.*))?$/.exec(mk); if (d && mm) ev.push({ type: 'colis', empId: mm[2], ref: d.id, enfant: mm[1] === 'c' ? String(mm[3] || '').split('|')[0] : '' }); }
         if (ty === 'sr') { var sq = (db.socialRequests || []).filter(function (x) { return String(x.id) === p[1]; })[0], et = !B[k] ? (S[k] === 'attente' ? 'enreg' : '') : S[k] !== B[k] ? ({ validee: 'valid', payee: 'paye', refusee: 'refus' })[S[k]] || '' : ''; if (sq && et) ev.push({ type: 'prestation', etape: et, empId: sq.employeeId, ref: sq.id }); }
@@ -47644,6 +47658,8 @@ var qrcode = function() {
     });
   }
   var amB = setInterval(function () { if (window.__dbLoaded && !seed()) { clearInterval(amB); if (!AM.base) AM.base = amEtat(); } }, 500);
+  // V.11.11.2 : ce qui arrive des autres appareils pendant un enregistrement (fusion) n'est pas une nouvelle saisie
+  if (typeof window.syncMergeRemoteIntoDb === 'function') { var smA = window.syncMergeRemoteIntoDb; window.syncMergeRemoteIntoDb = function () { var r = smA.apply(this, arguments); try { if (AM.base) { var S2 = amEtat(); Object.keys(S2).forEach(function (k) { if (!(k in AM.base)) AM.base[k] = S2[k]; }); } } catch (e) { } return r; }; }
   if (typeof window.livePull === 'function') { var lp1 = window.livePull; window.livePull = async function () { AM.pull = true; try { return await lp1.apply(this, arguments); } finally { try { AM.base = amEtat(); } catch (e) { } AM.pull = false; } }; }
   if (typeof window.saveDB === 'function') { var sd1 = window.saveDB, sdW1 = function () { var r = sd1.apply(this, arguments); try { amScan(); } catch (e) { console.warn('[e-mails auto]', e); } return r; }; for (var k1 in sd1) sdW1[k1] = sd1[k1]; window.saveDB = sdW1; }
   // Réponse à une demande de l'espace : la case « prévenir par e-mail » est cochée d'office
@@ -48972,10 +48988,20 @@ var qrcode = function() {
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'
       + (v11Dirty() && v11Tok() ? '<button type="button" class="' + BTN + '" onclick="cseEnvoiMaintenant && cseEnvoiMaintenant(true)">⬆️ Envoyer maintenant</button>' : '')
       + '<button type="button" class="' + BTN + '" onclick="document.getElementById(\'v11-pop\').remove();openGistHistory()">🕘 Versions précédentes</button>'
-      + '<button type="button" class="' + BTN + '" onclick="document.getElementById(\'v11-pop\').remove();switchTab(\'health\')">🩺 Santé</button></div>';
+      + '<button type="button" class="' + BTN + '" onclick="document.getElementById(\'v11-pop\').remove();switchTab(\'health\')">🩺 Santé</button>'
+      + '<button type="button" class="' + BTN + '" onclick="document.getElementById(\'v11-pop\').remove();cseViderCopiePC()">🧹 Vider la copie de ce PC et recharger</button></div>';
     if (p.innerHTML !== h) p.innerHTML = h;
   }
   document.addEventListener('click', function () { if (V11.pop) { V11.pop = false; v11Pop(); } });
+  // V.11.11.4 : efface la copie des données gardée par ce navigateur, puis recharge depuis GitHub
+  window.cseViderCopiePC = async function () {
+    if (v11Dirty()) { alert('⚠️ Ce PC a des modifications pas encore envoyées sur GitHub.\n\nCliquez d\'abord sur « Sauvegarder » (ou « Envoyer maintenant »), puis recommencez.'); return; }
+    if (!v11Tok()) { alert('Ce PC n\'est pas relié à la sauvegarde GitHub : la copie du PC est la seule. Rien n\'a été effacé.'); return; }
+    if (!(await uiConfirm('Effacer la copie des données gardée sur ce PC et recharger la dernière sauvegarde de GitHub ?\n\nRien n\'est perdu : tout est déjà sur GitHub.'))) return;
+    try { localStorage.removeItem(LOCAL_DB_KEY); } catch (e) { }
+    try { await idbSet('db', ''); } catch (e) { }
+    location.reload();
+  };
   window.addEventListener('online', function () { try { v11Voyant(); } catch (e) { } });
   window.addEventListener('offline', function () { try { v11Voyant(); } catch (e) { } });
 
@@ -50651,17 +50677,21 @@ var qrcode = function() {
   }
   function pop(e) {
     popClose(); var t = e.target, n = textAt(e), card = cardOf(t), bloc = t.closest && t.closest('[data-perso-bloc]');
+    // V.11.11.5 : le « bloc entier » = la grande partie de la page qui contient l'élément (ex. toutes les tuiles du haut, le bandeau Bonjour)
+    var sec = null, R = t.closest && t.closest('.tab-content');
+    if (R && R.contains(t)) { for (var q = t; q && q.parentElement && q.parentElement !== R; q = q.parentElement); if (q && q.parentElement === R && q !== card && q.id !== 'perso-blocs' && kidsOf(R).length > 1) sec = q; }
     var p = document.createElement('div'); p.id = 'perso-pop'; p.setAttribute('data-perso-ui', '1');
     var h = '';
     if (n) h += '<button data-a="ren">✏️ Renommer « ' + E((n.__po != null ? n.__po : n.nodeValue).trim().slice(0, 40)) + ' »</button>';
     if (bloc) h += '<button data-a="bloc">📝 Modifier ce bloc</button>';
     if (card) { var hid = card.hasAttribute('data-perso-cache'); h += '<div class="m">' + (bloc ? 'Ce bloc' : 'Cette carte') + ' : « ' + E(orig(card).slice(0, 40)) + ' »</div><button data-a="up">⬆️ Monter</button><button data-a="dn">⬇️ Descendre</button>' + (bloc ? '' : '<button data-a="hide">' + (hid ? '👁️ Afficher de nouveau' : '🙈 Cacher') + '</button>'); }
+    if (sec) { var shid = sec.hasAttribute('data-perso-cache'); h += '<div class="m">Le bloc entier : « ' + E(orig(sec).slice(0, 40)) + ' »</div><button data-a="sup">⏫ Monter le bloc entier</button><button data-a="sdn">⏬ Descendre le bloc entier</button><button data-a="shide">' + (shid ? '👁️ Afficher le bloc entier' : '🙈 Cacher le bloc entier') + '</button>'; }
     h += '<button data-a="go">👆 Cliquer normalement (ouvrir)</button><button data-a="x" style="background:#fff">Fermer</button>';
     p.innerHTML = h; document.body.appendChild(p);
     var x = Math.min(e.clientX, window.innerWidth - p.offsetWidth - 8), y = Math.min(e.clientY + 8, window.innerHeight - p.offsetHeight - 8);
     p.style.left = Math.max(8, x) + 'px'; p.style.top = Math.max(8, y) + 'px';
     p.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var a = b.getAttribute('data-a'); popClose();
-      if (a === 'ren') renommer(n); if (a === 'up') bouger(card, -1); if (a === 'dn') bouger(card, 1); if (a === 'hide') cacher(card);
+      if (a === 'ren') renommer(n); if (a === 'up') bouger(card, -1); if (a === 'dn') bouger(card, 1); if (a === 'hide') cacher(card); if (a === 'sup') bouger(sec, -1); if (a === 'sdn') bouger(sec, 1); if (a === 'shide') cacher(sec);
       if (a === 'bloc') { var s = S(), id = bloc.getAttribute('data-perso-bloc'); blocEdit(s.b.filter(function (x) { return x.id === id; })[0]); }
       if (a === 'go') { PASS = true; try { t.click(); } finally { PASS = false; } }
     }; });
