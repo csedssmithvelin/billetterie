@@ -323,7 +323,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var D = null, TAB = 'accueil', YEAR = String(new Date().getFullYear());
 
   // --- Mode démonstration (#demo) : salarié fictif, rien n'est envoyé ---
-  var DEMO = /(^|[#&?])demo\b/.test(location.hash + location.search);
+  var DEMO = /(^|[#&?])demo\b/.test(location.hash + location.search) || !!window.__cseDemo;
   function demoData() {
     var y = new Date().getFullYear(), t = today();
     function d(m, j, yy) { return (yy || y) + '-' + String(m).padStart(2, '0') + '-' + String(j).padStart(2, '0'); }
@@ -2842,7 +2842,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.11', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.11.1', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3048,8 +3048,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     host: function () { return document.getElementById('app'); },
     valeurs: {}
   };
+  // 11.11.1 : prévient l'appli que l'aperçu est prêt (l'appli envoie alors la présentation à modifier)
+  if (window.parent !== window) { try { window.parent.postMessage({ perso: 'ready' }, '*'); } catch (e) { } }
   window.addEventListener('message', function (e) {
     if (window.parent === window || e.source !== window.parent || !e.data || e.data.perso !== 'init') return;
+    if (window.__persoEditOk) { window.__persoEspS = e.data.S || window.__persoEspS || {}; return; }
     window.__persoEditOk = true; window.__persoEspS = e.data.S || {};
     setTimeout(function () { try { csePersoEdit(true); } catch (er) { } }, 300);
   });
@@ -3270,12 +3273,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   document.addEventListener('click', function (e) {
     if (!ED || PASS) return; var t = e.target;
-    if (t.closest && (t.closest('#perso-bar') || t.closest('#perso-pop') || t.closest('#perso-dlg'))) return;
+    if (t.closest && t.closest('[data-perso-ui]')) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); pop(e);
   }, true);
-  ['mousedown', 'pointerdown', 'submit', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!ED || PASS) return; var t = e.target; if (t.closest && (t.closest('#perso-bar') || t.closest('#perso-pop') || t.closest('#perso-dlg'))) return; if (ev === 'submit' || ev === 'change') { e.preventDefault(); } e.stopPropagation(); }, true); });
+  ['mousedown', 'pointerdown', 'submit', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!ED || PASS) return; var t = e.target; if (t.closest && t.closest('[data-perso-ui]')) return; if (ev === 'submit' || ev === 'change') { e.preventDefault(); } e.stopPropagation(); }, true); });
   var hov = null;
-  document.addEventListener('mouseover', function (e) { if (!ED) return; var c = e.target.closest && (e.target.closest('#perso-bar,#perso-pop,#perso-dlg') ? null : cardOf(e.target)); if (hov && hov !== c) hov.classList.remove('perso-hov'); hov = c; if (c) c.classList.add('perso-hov'); }, true);
+  document.addEventListener('mouseover', function (e) { if (!ED) return; var c = e.target.closest && (e.target.closest('[data-perso-ui]') ? null : cardOf(e.target)); if (hov && hov !== c) hov.classList.remove('perso-hov'); hov = c; if (c) c.classList.add('perso-hov'); }, true);
   function bar() {
     var b = document.createElement('div'); b.id = 'perso-bar'; b.setAttribute('data-perso-ui', '1');
     b.innerHTML = '<span>✏️ Personnalisation : touchez un élément</span><button data-b="add">➕ Bloc</button>' + (C.extraBar || '') + '<button data-b="reset">↺ Tout remettre</button><button class="p" data-b="ok">✔ Terminer</button>';

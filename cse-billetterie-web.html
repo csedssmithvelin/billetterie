@@ -6985,7 +6985,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.11";
+        const APP_VERSION = "V.11.11.1";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21528,6 +21528,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.11.1', date: '2026-12-04', items: ['Personnaliser › Espace salarié : l\'aperçu charge toujours la dernière version de l\'espace (avant, le navigateur pouvait montrer une ancienne copie gardée, impossible à modifier).'] },
             { v: 'V.11.11', date: '2026-12-04', items: ['✏️ Personnaliser (administrateur, avec son code) : bouton ✏️ en haut de l\'écran. Touchez n\'importe quel élément pour le renommer (titres, menus, boutons, onglets…), monter ou descendre une carte, la cacher, ou ajoutez un bloc (texte, tableau, valeur calculée, lien). Tout est enregistré en ligne : les autres appareils se mettent à jour tout seuls. « Tout remettre » revient à l\'origine.', 'Un renommage peut aussi être repris dans les e-mails envoyés (case à cocher).', '👁️ Espace salarié : depuis la barre de personnalisation, l\'aperçu de l\'espace (avec un salarié fictif) se modifie de la même façon (tuiles, titres, blocs d\'information), puis « Publier vers l\'espace ».'] },
             { v: 'V.11.10.23', date: '2026-12-04', items: ['Clôture de caisse : plus de demande de « code d\'un administrateur » juste après une clôture. L\'appli ajoutait toute seule le lien du PDF (Drive) à la clôture, ce qui était pris pour une modification. Seule une vraie modification des montants d\'une clôture déjà faite demande encore l\'autorisation.'] },
             { v: 'V.11.10.22', date: '2026-12-04', items: ['Permanence : un encaissement n\'est plus annulé à cause d\'un e-mail automatique, d\'un justificatif ou d\'une signature. Avant, ces envois notaient un petit mémo dans les réglages, et comme le rôle « permanence » n\'a pas le droit « Paramètres », TOUT l\'enregistrement était refusé (« Action non autorisée »).', 'Droits : en cas de refus, seule la partie interdite est annulée ; le reste (vente, paiement, inscription…) est gardé. Seuls les vrais réglages sensibles (mots de passe, clés, accès, liens Google/GitHub) demandent le droit « Paramètres ».'] },
@@ -50399,10 +50400,15 @@ var qrcode = function() {
       + '<span>👁️ Espace salarié (exemple avec un salarié fictif) : touchez un élément pour le modifier</span>'
       + '<button id="pe-pub" style="border:0;border-radius:10px;padding:7px 11px;font-weight:700;background:#16a34a;color:#fff;cursor:pointer">📤 Publier vers l\'espace</button>'
       + '<button id="pe-x" style="border:0;border-radius:10px;padding:7px 11px;font-weight:700;background:#fff;color:#1e1b4b;cursor:pointer">✕ Fermer</button><span id="pe-msg" style="font-size:12px;opacity:.85"></span></div>'
-      + '<iframe id="pe-if" src="espace-salarie.html#demo&perso" style="flex:1;width:100%;max-width:1100px;border:0;border-radius:16px;background:#fff"></iframe>';
+      + '<iframe id="pe-if" style="flex:1;width:100%;max-width:1100px;border:0;border-radius:16px;background:#fff"></iframe>';
     document.body.appendChild(o);
-    var f = document.getElementById('pe-if');
-    f.onload = function () { try { f.contentWindow.postMessage({ perso: 'init', S: cfg().persoEsp || {} }, '*'); } catch (e) { } };
+    var f = document.getElementById('pe-if'), init = function () { try { f.contentWindow.postMessage({ perso: 'init', S: cfg().persoEsp || {} }, '*'); } catch (e) { } };
+    f.onload = init;
+    // V.11.11.1 : on charge TOUJOURS la dernière version de l'espace (pas la copie gardée par le téléphone / le navigateur)
+    fetch('espace-salarie.html?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+      if (t.indexOf('__PERSO_CFG') < 0) { var m = document.getElementById('pe-msg'); if (m) m.textContent = '⚠ Le fichier espace-salarie.html en ligne est une ancienne version : publiez le zip complet.'; }
+      f.srcdoc = t.replace(/<head([^>]*)>/i, '<head$1><base href="' + location.href.replace(/[^\/]*([?#].*)?$/, '') + '"><script>window.__cseDemo=1;<\/script>');
+    }).catch(function () { f.src = 'espace-salarie.html?v=' + Date.now() + '#demo&perso'; });
     document.getElementById('pe-x').onclick = function () { o.remove(); };
     document.getElementById('pe-pub').onclick = async function () {
       var m = document.getElementById('pe-msg'); m.textContent = 'Publication…';
@@ -50411,7 +50417,9 @@ var qrcode = function() {
   }
   window.cseEspaceApercu = espOuvrir;
   window.addEventListener('message', function (e) {
-    var f = document.getElementById('pe-if'); if (!f || e.source !== f.contentWindow || !e.data || e.data.perso !== 'save') return;
+    var f = document.getElementById('pe-if'); if (!f || e.source !== f.contentWindow || !e.data) return;
+    if (e.data.perso === 'ready') { try { f.contentWindow.postMessage({ perso: 'init', S: cfg().persoEsp || {} }, '*'); } catch (er) { } return; }
+    if (e.data.perso !== 'save') return;
     cfg().persoEsp = e.data.S || {}; try { saveDB(); } catch (er) { }
     var m = document.getElementById('pe-msg'); if (m) m.textContent = 'Enregistré. Pensez à « Publier vers l\'espace ».';
   });
@@ -50660,12 +50668,12 @@ var qrcode = function() {
   }
   document.addEventListener('click', function (e) {
     if (!ED || PASS) return; var t = e.target;
-    if (t.closest && (t.closest('#perso-bar') || t.closest('#perso-pop') || t.closest('#perso-dlg'))) return;
+    if (t.closest && t.closest('[data-perso-ui]')) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); pop(e);
   }, true);
-  ['mousedown', 'pointerdown', 'submit', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!ED || PASS) return; var t = e.target; if (t.closest && (t.closest('#perso-bar') || t.closest('#perso-pop') || t.closest('#perso-dlg'))) return; if (ev === 'submit' || ev === 'change') { e.preventDefault(); } e.stopPropagation(); }, true); });
+  ['mousedown', 'pointerdown', 'submit', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!ED || PASS) return; var t = e.target; if (t.closest && t.closest('[data-perso-ui]')) return; if (ev === 'submit' || ev === 'change') { e.preventDefault(); } e.stopPropagation(); }, true); });
   var hov = null;
-  document.addEventListener('mouseover', function (e) { if (!ED) return; var c = e.target.closest && (e.target.closest('#perso-bar,#perso-pop,#perso-dlg') ? null : cardOf(e.target)); if (hov && hov !== c) hov.classList.remove('perso-hov'); hov = c; if (c) c.classList.add('perso-hov'); }, true);
+  document.addEventListener('mouseover', function (e) { if (!ED) return; var c = e.target.closest && (e.target.closest('[data-perso-ui]') ? null : cardOf(e.target)); if (hov && hov !== c) hov.classList.remove('perso-hov'); hov = c; if (c) c.classList.add('perso-hov'); }, true);
   function bar() {
     var b = document.createElement('div'); b.id = 'perso-bar'; b.setAttribute('data-perso-ui', '1');
     b.innerHTML = '<span>✏️ Personnalisation : touchez un élément</span><button data-b="add">➕ Bloc</button>' + (C.extraBar || '') + '<button data-b="reset">↺ Tout remettre</button><button class="p" data-b="ok">✔ Terminer</button>';
