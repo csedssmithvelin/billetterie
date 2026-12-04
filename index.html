@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"p4+UuTaZc0Bo3pBtrk2aVw==","iv":"/1VAN+/Q+GhiV9Cf","rev":"boot","lastModified":"2026-12-04T15:44:14.343Z","by":"Michaël GROSJEAN","data":"8N2hMzYqOFnJ6LUvfpy4Rlv8VKXAW0fu/XajtnMkvdYGC3pvmONDMVyB7JeKAmjjwhiGnP6i2EgMRPkv9d9Pjg=="},"at":"2026-12-04T15:44:14.375Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"kvg263nqJUt2ctumALviGg==","iv":"/uZ8PMpcj1baJIZu","rev":"boot","lastModified":"2026-12-04T16:26:06.779Z","by":"Michaël GROSJEAN","data":"QofI/Lzc+3MeyAB8sglHE2sfgBTSCgXVptrH22vA78kgOIsFue1G1BUbAoG5RBk/jPXzcU0vCsbhQVKiHAzmYA=="},"at":"2026-12-04T16:26:06.812Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6985,7 +6985,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.11.5";
+        const APP_VERSION = "V.11.12";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21536,6 +21536,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.12', date: '2026-12-04', items: ['Budget : nouveau graphique « Prévision » (dépenses cumulées de l\'année, comparaison avec l\'an dernier, projection jusqu\'en décembre et ligne du budget alloué).', 'Billetterie : simulateur de tarifs (et si on vendait ce billet X € ? coût pour le CSE sur un an).', 'Tableau de bord : « Qui profite du CSE ? » taux de bénéficiaires par service et bouton pour inviter ceux qui n\'ont rien utilisé.', 'Élus en direct : pastilles des élus qui ont l\'appli ouverte, et alerte si deux élus modifient la même fiche (script Google v101).', 'Espace salarié : carte CSE avec QR code, jauges, billets façon « pass » avec compte à rebours, assistant 🤖, badges, carte des sorties et bons plans, raccourcis sur l\'icône.'] },
             { v: 'V.11.11.5', date: '2026-12-04', items: ['Personnaliser : quand on touche un élément, on peut aussi déplacer ou cacher « le bloc entier » (ex. toutes les tuiles du haut, le bandeau « Bonjour »), pas seulement une carte.'] },
             { v: 'V.11.11.4', date: '2026-12-04', items: ['Ouverture : dès que ce PC n\'a rien en attente, l\'appli charge systématiquement la dernière sauvegarde de GitHub. La copie du PC ne sert plus qu\'hors connexion ou pour des modifications pas encore envoyées.', 'Voyant « Tout est en ligne » : nouveau bouton « 🧹 Vider la copie de ce PC et recharger » (refusé s\'il reste des modifications non envoyées).'] },
             { v: 'V.11.11.3', date: '2026-12-04', items: ['Ouverture de l\'appli : quand un autre appareil a envoyé une sauvegarde plus récente sur GitHub et que ce PC n\'a aucune modification en attente, c\'est TOUJOURS la version GitHub qui est chargée. Avant, la copie gardée sur le PC pouvait passer devant, et il fallait restaurer à la main.'] },
@@ -47209,7 +47210,7 @@ var qrcode = function() {
   // 15) V.9.9 : MESSAGERIE SALARIÉ ↔ CSE, E-MAILS AUTOMATIQUES AU SALARIÉ, SERVICES EN LIGNE (santé),
   //     ALERTES URSSAF / BUDGET PAR ACTIVITÉ, RAPPEL DÉLÉGATION DU 15
   // =====================================================================
-  var SCRIPT_ATTENDU = 100;
+  var SCRIPT_ATTENDU = 101;
   function pushPret() { return !!(cfg().pushCfg && cfg().pushVapid); }
   function empTok(t) { return (db.employees || []).filter(function (e) { return e.espaceToken && e.espaceToken === t; })[0] || null; }
   function hrel(iso) { if (!iso) return ''; var d = new Date(iso), m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 && d.getDate() === new Date().getDate() ? 'à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
@@ -50725,5 +50726,266 @@ var qrcode = function() {
 })();
 
 </script>
+<script id="v1112-plus">
+/* V.11.12 — Prévision du budget (graphique), simulateur de tarifs, « Qui profite du CSE »,
+   élus en direct (script v101), lieux géolocalisés pour la carte de l'espace salarié. */
+(function () {
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eur(n) { try { return formatEuro(n); } catch (e) { return Math.round(n) + ' €'; } }
+  function eur0(n) { try { return budgetEur0(n); } catch (e) { return Math.round(n) + ' €'; } }
+  function cfg() { db.config = db.config || {}; return db.config; }
+  function ymd(d) { var p = null; try { p = parseDateParts(d); } catch (e) { } return p; }
+  var MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  function wrap(name, after) {
+    var f = window[name]; if (typeof f !== 'function' || f.__v1112) return;
+    var g = function () { var r = f.apply(this, arguments); try { after(); } catch (e) { console.warn('[v1112] ' + name, e); } return r; };
+    g.__v1112 = true; window[name] = g;
+  }
+
+  // ===================================================================
+  // 7) PRÉVISION DU BUDGET : cumul des dépenses mois par mois, cette année vs l'an dernier, projection
+  // ===================================================================
+  function depMois(env, y) {
+    var m = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cat = {};
+    (db.budgetEntries || []).forEach(function (b) {
+      if (b.type !== 'expense' || b.status === 'previsionnel' || b.transfer) return;
+      if (env !== 'all' && b.envelope !== env) return;
+      var p = ymd(b.date); if (!p || p.y !== y) return;
+      var a = Number(b.amount) || 0; m[p.m - 1] += a;
+      var k = b.category || 'Sans catégorie'; cat[k] = cat[k] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; cat[k][p.m - 1] += a;
+    });
+    return { m: m, cat: cat };
+  }
+  function cumul(a) { var s = 0; return a.map(function (v) { s += v; return s; }); }
+  function prevision(env, y) {
+    var now = new Date(), cy = now.getFullYear(), mNow = y < cy ? 12 : y > cy ? 0 : now.getMonth() + 1;
+    var A = depMois(env, y), B = depMois(env, y - 1), ca = cumul(A.m), cb = cumul(B.m);
+    var alloc = (db.budgetEnvelopes || []).filter(function (x) { return x.year === y && (env === 'all' || x.envelope === env); }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    var proj = null, methode = '', pDe = 0;
+    if (y === cy && mNow > 0) {
+      // Mois terminés = base ; le mois en cours et les suivants sont projetés (jamais en dessous du réel)
+      var fini = mNow - 1, base = fini ? ca[fini - 1] : 0, frac = Math.max(0.1, (now.getDate() - 0.5) / new Date(cy, mNow, 0).getDate());
+      proj = ca.slice(); pDe = Math.max(0, fini - 1);
+      if (fini && cb[11] > 0 && cb[fini - 1] > 0) {
+        methode = 'au même rythme que l\'an dernier, saisons comprises';
+        for (var i = fini; i < 12; i++) proj[i] = Math.max(base * cb[i] / cb[fini - 1], i === mNow - 1 ? ca[i] : 0);
+      } else {
+        methode = 'au rythme moyen depuis janvier';
+        var parMois = ca[mNow - 1] / (fini + frac);
+        for (var j = fini; j < 12; j++) proj[j] = Math.max(parMois * (j + 1), j === mNow - 1 ? ca[j] : 0);
+      }
+      for (var k2 = mNow; k2 < 12; k2++) proj[k2] = Math.max(proj[k2], proj[k2 - 1]);
+      if (!fini) pDe = 0;
+    }
+    var ecarts = [];
+    if (mNow > 0) Object.keys(A.cat).forEach(function (k) {
+      var a = A.cat[k].slice(0, mNow).reduce(function (s, v) { return s + v; }, 0), b = (B.cat[k] || []).slice(0, mNow).reduce(function (s, v) { return s + v; }, 0);
+      if (a - b > 50) ecarts.push({ k: k, a: a, b: b, d: a - b });
+    });
+    ecarts.sort(function (x, z) { return z.d - x.d; });
+    return { y: y, mNow: mNow, pDe: pDe, ca: ca, cb: cb, proj: proj, alloc: alloc, methode: methode, ecarts: ecarts.slice(0, 3), finAn: proj ? proj[11] : ca[11] };
+  }
+  function svgPrev(P) {
+    var W = 640, H = 220, l = 54, r = 12, t = 14, b = 26, w = W - l - r, h = H - t - b;
+    var mx = Math.max(1, P.alloc, P.cb[11], P.finAn, P.ca[11]) * 1.08;
+    var X = function (i) { return l + w * (i + 0.5) / 12; }, Y = function (v) { return t + h - h * v / mx; };
+    var line = function (a, n) { return a.slice(0, n).map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' '); };
+    var g = '', k;
+    for (k = 0; k <= 4; k++) { var v = mx * k / 4; g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="currentColor" stroke-opacity=".08"/><text x="' + (l - 6) + '" y="' + (Y(v) + 3) + '" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".55">' + (v >= 1000 ? Math.round(v / 1000) + ' k€' : Math.round(v) + ' €') + '</text>'; }
+    for (k = 0; k < 12; k++) g += '<text x="' + X(k) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="' + (k === P.mNow - 1 ? '.95' : '.5') + '">' + MOIS[k] + '</text>';
+    if (P.alloc > 0) g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(P.alloc) + '" y2="' + Y(P.alloc) + '" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="2 3"/><text x="' + (l + 6) + '" y="' + (Y(P.alloc) - 5) + '" text-anchor="start" font-size="10" font-weight="700" fill="#e11d48">Budget alloué ' + E(eur0(P.alloc)) + '</text>';
+    if (P.cb[11] > 0) g += '<path d="' + line(P.cb, 12) + '" fill="none" stroke="#94a3b8" stroke-width="2"/>';
+    if (P.proj) { var pd = ''; for (var q = P.pDe; q < 12; q++) pd += (q === P.pDe ? 'M' : 'L') + X(q).toFixed(1) + ' ' + Y(P.proj[q]).toFixed(1); g += '<path d="' + pd + '" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="' + X(11) + '" cy="' + Y(P.proj[11]) + '" r="3.5" fill="#6366f1"/>'; }
+    var n = P.mNow || 0;
+    if (n) {
+      var area = line(P.ca, n) + ' L' + X(n - 1).toFixed(1) + ' ' + (t + h) + ' L' + X(0).toFixed(1) + ' ' + (t + h) + ' Z';
+      g += '<path d="' + area + '" fill="url(#v12pg)"/><path d="' + line(P.ca, n) + '" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+      g += '<circle cx="' + X(n - 1) + '" cy="' + Y(P.ca[n - 1]) + '" r="4.5" fill="#4f46e5" stroke="#fff" stroke-width="2"/>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Dépenses cumulées"><defs><linearGradient id="v12pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity=".28"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></linearGradient></defs>' + g + '</svg>';
+  }
+  function budgetCarte() {
+    var tab = document.getElementById('tab-budget'); if (!tab) return;
+    var ef = document.getElementById('budget-envelope-filter'), yf = document.getElementById('budget-year-filter');
+    var env = (ef && ef.value) || 'ASC', y = Number(yf && yf.value) || new Date().getFullYear();
+    var P = prevision(env, y), box = document.getElementById('v12-prev');
+    if (!box) { box = document.createElement('div'); box.id = 'v12-prev'; box.className = 'bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3'; var first = tab.firstElementChild; tab.insertBefore(box, first ? first.nextSibling : null); }
+    var depasse = P.alloc > 0 && P.finAn > P.alloc, pct = P.alloc > 0 ? Math.round(P.finAn / P.alloc * 100) : null;
+    var nom = env === 'all' ? 'tous les comptes' : env;
+    var msg = !P.mNow ? 'Année pas encore commencée.' : P.proj
+      ? 'Fin décembre, vous seriez à <b>' + E(eur0(P.finAn)) + '</b>' + (P.alloc ? ' soit <b style="color:' + (depasse ? '#e11d48' : '#059669') + '">' + pct + ' % du budget</b>' + (depasse ? ' : dépassement d\'environ ' + E(eur0(P.finAn - P.alloc)) : ' : il resterait environ ' + E(eur0(P.alloc - P.finAn))) : '') + ' (calcul ' + P.methode + ').'
+      : 'Année terminée : <b>' + E(eur0(P.ca[11])) + '</b> dépensés' + (P.alloc ? ' (' + Math.round(P.ca[11] / P.alloc * 100) + ' % du budget)' : '') + '.';
+    var ec = P.ecarts.length ? '<div class="flex flex-wrap gap-2">' + P.ecarts.map(function (x) { return '<span class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">📈 ' + E(x.k) + ' : +' + E(eur0(x.d)) + ' par rapport à la même période ' + (y - 1) + '</span>'; }).join('') + '</div>' : '';
+    box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-800">🔮 Prévision du budget ' + E(nom) + ' ' + y + '</h3>'
+      + '<div class="flex flex-wrap gap-3 text-[11px] text-slate-500"><span><b style="color:#4f46e5">━</b> ' + y + '</span>' + (P.proj ? '<span><b style="color:#6366f1">┅</b> prévision</span>' : '') + (P.cb[11] > 0 ? '<span><b style="color:#94a3b8">━</b> ' + (y - 1) + '</span>' : '') + (P.alloc ? '<span><b style="color:#e11d48">┈</b> budget</span>' : '') + '</div></div>'
+      + '<div class="text-slate-700">' + svgPrev(P) + '</div><p class="text-xs text-slate-600">' + msg + '</p>' + ec;
+  }
+
+  // ===================================================================
+  // 8) SIMULATEUR DE TARIFS : « et si on vendait ce billet X € ? »
+  // ===================================================================
+  var SIM = { id: null, prix: null, qte: null };
+  function venduSur12(tid) {
+    var lim = new Date(); lim.setFullYear(lim.getFullYear() - 1); var q = 0;
+    (db.sales || []).forEach(function (s) { var p = ymd(s.date); if (!p || new Date(p.y, p.m - 1, p.d) < lim) return; (s.items || []).forEach(function (i) { if (String(i.ticketId) === String(tid)) q += Number(i.qty) || 0; }); });
+    return q;
+  }
+  window.cseSimMaj = function (k, v) {
+    if (k === 'id') { SIM.id = v; SIM.prix = null; SIM.qte = null; simCarte(true); } else { SIM[k] = Number(v); simCalc(); }
+  };
+  function simT() { var T = (db.tickets || []).filter(function (t) { return t && t.title; }); return T.filter(function (x) { return String(x.id) === String(SIM.id); })[0] || T[0]; }
+  function simCalc() {
+    var t = simT(), r = document.getElementById('v12-sim-r'); if (!t || !r) return;
+    var cout = Number(t.cseCost) || 0, prix0 = Number(t.price) || 0, pub = Number(t.publicPrice) || 0, q0 = SIM.q0;
+    var prix = SIM.prix == null ? prix0 : SIM.prix, qte = SIM.qte == null ? Math.max(q0, 1) : SIM.qte;
+    var part = function (p) { return Math.max(0, cout - p); };
+    var actuel = part(prix0) * Math.max(q0, 1), simu = part(prix) * qte, diff = simu - actuel;
+    var lp = document.getElementById('v12-sim-lp'), lq = document.getElementById('v12-sim-lq'); if (lp) lp.textContent = eur(prix); if (lq) lq.textContent = qte;
+    r.innerHTML = '<p class="text-[11px] uppercase tracking-wider opacity-80">Coût pour le CSE sur un an</p><p class="text-3xl font-extrabold">' + E(eur0(simu)) + '</p>'
+      + '<p class="text-xs">' + (Math.abs(diff) < 1 ? 'Comme aujourd\'hui.' : (diff > 0 ? '⬆️ ' : '⬇️ ') + E(eur0(Math.abs(diff))) + (diff > 0 ? ' de plus' : ' de moins') + ' qu\'aujourd\'hui (' + E(eur0(actuel)) + ').') + '</p>'
+      + '<p class="text-xs opacity-90">Le CSE paie <b>' + E(eur(part(prix))) + '</b> par billet' + (pub ? ', le salarié économise <b>' + E(eur(Math.max(0, pub - prix))) + '</b> sur le prix public' : '') + '.</p>'
+      + (cout && prix > cout ? '<p class="text-xs font-bold text-amber-200">⚠️ Prix au-dessus du prix d\'achat : le CSE gagnerait de l\'argent sur le salarié.</p>' : '')
+      + (!cout ? '<p class="text-xs font-bold text-amber-200">Indiquez le prix d\'achat CSE du billet pour un calcul juste.</p>' : '');
+  }
+  function simCarte(full) {
+    var tab = document.getElementById('tab-ticketing'); if (!tab) return;
+    var T = (db.tickets || []).filter(function (t) { return t && t.title; }); if (!T.length) return;
+    var box = document.getElementById('v12-sim');
+    if (!box) {
+      box = document.createElement('details'); box.id = 'v12-sim'; box.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm';
+      var grid = document.getElementById('tickets-grid'), ref = grid; while (ref && ref.parentNode !== tab) ref = ref.parentNode;
+      tab.insertBefore(box, ref || null); full = true;
+    }
+    if (!full && box.dataset.ok) { simCalc(); return; }
+    var t = simT(); SIM.id = t.id; SIM.q0 = venduSur12(t.id);
+    var cout = Number(t.cseCost) || 0, prix0 = Number(t.price) || 0, pub = Number(t.publicPrice) || 0, q0 = SIM.q0;
+    var prix = SIM.prix == null ? prix0 : SIM.prix, qte = SIM.qte == null ? Math.max(q0, 1) : SIM.qte;
+    var maxP = Math.ceil(Math.max(pub, cout, prix0, 10)), maxQ = Math.max(20, Math.ceil(q0 * 2.5));
+    var open = box.open;
+    box.innerHTML = '<summary class="cursor-pointer p-4 font-bold text-slate-800 select-none">🧮 Simulateur de tarifs <span class="text-xs font-normal text-slate-500">: et si on changeait le prix d\'un billet ?</span></summary>'
+      + '<div class="grid sm:grid-cols-2 gap-4 p-4 pt-0">'
+      + '<div class="space-y-3"><label class="block text-xs font-bold text-slate-600">Billet<select class="mt-1 w-full p-2 bg-slate-50 border rounded-xl text-xs" onchange="cseSimMaj(\'id\',this.value)">' + T.map(function (x) { return '<option value="' + E(x.id) + '"' + (String(x.id) === String(t.id) ? ' selected' : '') + '>' + E(x.title) + '</option>'; }).join('') + '</select></label>'
+      + '<p class="text-[11px] text-slate-500">Acheté par le CSE <b>' + E(eur(cout)) + '</b> · vendu aujourd\'hui <b>' + E(eur(prix0)) + '</b>' + (pub ? ' · prix public ' + E(eur(pub)) : '') + ' · <b>' + q0 + '</b> vendu(s) ces 12 derniers mois</p>'
+      + '<label class="block text-xs font-bold text-slate-600">Prix au salarié : <span id="v12-sim-lp" class="text-brand-700"></span><input type="range" min="0" max="' + maxP + '" step="0.5" value="' + prix + '" class="w-full" oninput="cseSimMaj(\'prix\',this.value)"></label>'
+      + '<label class="block text-xs font-bold text-slate-600">Billets vendus sur un an : <span id="v12-sim-lq" class="text-brand-700"></span><input type="range" min="1" max="' + maxQ + '" step="1" value="' + qte + '" class="w-full" oninput="cseSimMaj(\'qte\',this.value)"></label></div>'
+      + '<div id="v12-sim-r" class="rounded-xl p-4 text-white space-y-2" style="background:linear-gradient(135deg,#312e81,#6d28d9)"></div></div>';
+    box.open = open; box.dataset.ok = '1'; simCalc();
+  }
+
+  // ===================================================================
+  // 9) QUI PROFITE DU CSE : taux de bénéficiaires par service (tableau de bord)
+  // ===================================================================
+  function quiCarte() {
+    var tab = document.getElementById('tab-dashboard'); if (!tab || typeof statsCompute !== 'function') return;
+    var y = new Date().getFullYear(), S; try { S = statsCompute(y); } catch (e) { return; }
+    if (!S || !S.scopeCount) return;
+    var box = document.getElementById('v12-qui');
+    if (!box) { box = document.createElement('div'); box.id = 'v12-qui'; box.className = 'bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3'; tab.appendChild(box); }
+    var rows = S.byService.filter(function (o) { return o.n > 0; }).slice(0, 12);
+    var col = function (p) { return p >= 60 ? '#059669' : p >= 35 ? '#d97706' : '#e11d48'; };
+    var nN = (S.nonUsers || []).length;
+    box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-800">🫶 Qui profite du CSE en ' + y + ' ?</h3><span class="text-xs font-bold" style="color:' + col(S.rate) + '">' + Math.round(S.rate) + ' % des salariés (' + S.scopeUsers + ' / ' + S.scopeCount + ')</span></div>'
+      + '<div class="space-y-1.5">' + rows.map(function (o) { var p = o.n ? Math.round(o.users / o.n * 100) : 0; return '<div class="flex items-center gap-2 text-xs"><span class="w-32 sm:w-44 truncate text-slate-600" title="' + E(o.name) + '">' + E(o.name) + '</span><span class="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden"><span style="display:block;height:100%;width:' + p + '%;background:' + col(p) + ';border-radius:9px"></span></span><span class="w-20 text-right font-semibold text-slate-700">' + p + ' % <span class="text-slate-400 font-normal">' + o.users + '/' + o.n + '</span></span></div>'; }).join('') + '</div>'
+      + (nN ? '<div class="flex flex-wrap items-center justify-between gap-2 pt-1"><p class="text-xs text-slate-600">' + nN + ' salarié(s) n\'ont encore rien utilisé cette année.</p><button type="button" onclick="xNonUsersOpen(' + y + ')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl">Voir qui et les inviter</button></div>' : '<p class="text-xs text-emerald-700 font-semibold">Tout le monde a profité du CSE cette année 🎉</p>');
+  }
+
+  // ===================================================================
+  // 10) ÉLUS EN DIRECT : qui a l'appli ouverte, et alerte si deux élus sont sur la même fiche
+  // ===================================================================
+  var LV = { off: false, liste: [], cle: '', t: 0, envoi: false };
+  function dv() { try { var d = localStorage.getItem('cse-dv'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('cse-dv', d); } return d; } catch (e) { return 'dx'; } }
+  function monNom() { try { return rbacCurrentName(); } catch (e) { return 'Élu'; } }
+  function ouSuisJe() {
+    var t = document.getElementById('page-title'), ou = t ? t.textContent.trim() : '';
+    var M = [].filter.call(document.querySelectorAll('.fixed.inset-0'), function (m) { return !m.classList.contains('hidden') && m.offsetParent !== null || (!m.classList.contains('hidden') && getComputedStyle(m).display !== 'none' && getComputedStyle(m).position === 'fixed' && m.getClientRects().length); });
+    var m = M[M.length - 1], fiche = '';
+    if (m && !m.closest('[data-perso-ui]') && m.querySelector('input:not([type=hidden]):not([type=search]),textarea,select')) {
+      var h = m.querySelector('h2,h3'), i = [].filter.call(m.querySelectorAll('input[type=text],input:not([type]),select'), function (x) { return x.value; })[0];
+      fiche = [m.id || 'modale', h ? h.textContent.trim().slice(0, 60) : '', i ? String(i.value).slice(0, 60) : ''].join('|');
+    }
+    return { ou: ou, fiche: fiche };
+  }
+  function scriptOk() { try { return typeof driveCfg === 'function' && !!driveCfg() && typeof window.cseScriptPost === 'function'; } catch (e) { return false; } }
+  async function envoyer(quitte) {
+    if (LV.off || LV.envoi || !scriptOk()) return; LV.envoi = true;
+    var o = ouSuisJe();
+    try {
+      var j = await window.cseScriptPost('presence', { dv: dv(), nom: monNom(), ou: o.ou, fiche: o.fiche, quitte: !!quitte });
+      LV.liste = (j && j.liste) || []; LV.cle = o.fiche; LV.t = Date.now(); afficher(o);
+    } catch (e) { if (/ancienne version|inconnue/i.test(e.message || '')) { LV.off = true; } }
+    finally { LV.envoi = false; }
+  }
+  function initiales(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
+  function afficher(o) {
+    var box = document.getElementById('v12-live');
+    if (!box) { var a = document.querySelector('div.relative.w-64.flex-shrink-0'); if (!a || !a.parentNode) return; box = document.createElement('div'); box.id = 'v12-live'; box.setAttribute('data-perso-ui', '1'); box.className = 'flex items-center -space-x-2 shrink-0 mr-2'; a.parentNode.insertBefore(box, a); }
+    var L = LV.liste;
+    box.innerHTML = L.map(function (x, i) { var c = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'][i % 5]; return '<span title="' + E(x.nom + ' : ' + (x.ou || 'appli ouverte')) + '" class="v12-av" style="background:' + c + '">' + E(initiales(x.nom)) + '<i></i></span>'; }).join('');
+    var meme = o.fiche ? LV.liste.filter(function (x) { return x.fiche && x.fiche === o.fiche; }) : [];
+    var w = document.getElementById('v12-live-warn');
+    if (meme.length) {
+      if (!w) { w = document.createElement('div'); w.id = 'v12-live-warn'; w.setAttribute('data-perso-ui', '1'); document.body.appendChild(w); }
+      w.innerHTML = '⚠️ <b>' + E(meme.map(function (x) { return x.nom; }).join(', ')) + '</b> ' + (meme.length > 1 ? 'sont' : 'est') + ' aussi sur cette fiche en ce moment. Mettez-vous d\'accord pour ne pas écraser les modifications de l\'autre.';
+      w.style.display = '';
+    } else if (w) w.style.display = 'none';
+  }
+  function boucle() {
+    if (LV.off || document.visibilityState !== 'visible') return;
+    var o = ouSuisJe();
+    if (o.fiche !== LV.cle || Date.now() - LV.t > 30000) envoyer(false);
+  }
+  setInterval(boucle, 5000); setTimeout(boucle, 6000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') boucle(); });
+  window.addEventListener('pagehide', function () {
+    try { var c = driveCfg(); if (c && !LV.off) fetch(c.url, { method: 'POST', keepalive: true, body: JSON.stringify({ key: c.key, action: 'presence', dv: dv(), quitte: true }) }); } catch (e) { }
+  });
+  var st = document.createElement('style');
+  st.textContent = '.v12-av{position:relative;width:28px;height:28px;border-radius:50%;color:#fff;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}'
+    + '.v12-av i{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #fff}'
+    + '#v12-live-warn{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;max-width:min(560px,92vw);background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.18)}';
+  document.head.appendChild(st);
+
+  // ===================================================================
+  // Carte de l'espace salarié : coordonnées des lieux (sorties + bons plans), gardées dans db.config.geo
+  // ===================================================================
+  var GEO = { file: [], enCours: false, faits: 0 };
+  function geoCache() { var c = cfg(); c.geo = c.geo && typeof c.geo === 'object' ? c.geo : {}; return c.geo; }
+  function geoSuivant() {
+    if (GEO.enCours || !GEO.file.length || GEO.faits >= 8 || !navigator.onLine) return;
+    GEO.enCours = true; var q = GEO.file.shift(); GEO.faits++;
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=fr,de,ch,be,lu&accept-language=fr&q=' + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (j) { var G = geoCache(); G[q] = j && j[0] ? [Math.round(j[0].lat * 1e5) / 1e5, Math.round(j[0].lon * 1e5) / 1e5] : 0; })
+      .catch(function () { })
+      .then(function () { GEO.enCours = false; setTimeout(geoSuivant, 1200); });
+  }
+  setTimeout(function () {
+    var prev = window.cseEspacePubExtra;
+    window.cseEspacePubExtra = function (P) {
+      if (prev) { try { prev(P); } catch (er) { } }
+      try {
+        var G = geoCache(), out = {}, L = [];
+        (P.sorties || []).forEach(function (o) { if (o && o.lieu) L.push(o.lieu); });
+        (P.bonsPlans || []).forEach(function (b) { if (b && b.adresse) L.push(b.adresse); });
+        L.forEach(function (q) { q = String(q).trim(); if (!q) return; if (Array.isArray(G[q])) out[q] = G[q]; else if (G[q] === undefined && GEO.file.indexOf(q) < 0) GEO.file.push(q); });
+        P.geo = out; geoSuivant();
+      } catch (er) { }
+    };
+  }, 5000);
+
+  // ===================================================================
+  // Branchements
+  // ===================================================================
+  function brancher() {
+    wrap('renderBudgetTab', budgetCarte);
+    wrap('renderTickets', function () { simCarte(true); });
+    wrap('renderDashboard', quiCarte);
+  }
+  brancher(); setTimeout(brancher, 3000);
+  setTimeout(function () { try { quiCarte(); } catch (e) { } }, 2500);
+  window.cseV1112 = { prevision: prevision, budgetCarte: budgetCarte, simCarte: simCarte, quiCarte: quiCarte, presence: LV, envoyer: envoyer };
+})();
+</script>
+
 </body>
 </html>

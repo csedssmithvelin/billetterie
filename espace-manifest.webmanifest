@@ -28,5 +28,55 @@
       "platform": "webapp",
       "url": "https://csedssmithvelin.github.io/billetterie/espace-manifest.webmanifest"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Billetterie",
+      "short_name": "Billets",
+      "url": "espace-salarie.html#go=billets",
+      "icons": [
+        {
+          "src": "icon-espace-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ma carte CSE",
+      "short_name": "Ma carte",
+      "url": "espace-salarie.html#go=carte-cse",
+      "icons": [
+        {
+          "src": "icon-espace-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mes demandes",
+      "short_name": "Demandes",
+      "url": "espace-salarie.html#go=demandes",
+      "icons": [
+        {
+          "src": "icon-espace-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Écrire au CSE",
+      "short_name": "Messages",
+      "url": "espace-salarie.html#go=messages",
+      "icons": [
+        {
+          "src": "icon-espace-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
