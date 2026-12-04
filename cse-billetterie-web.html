@@ -6985,7 +6985,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.21";
+        const APP_VERSION = "V.11.10.22";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21528,6 +21528,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.22', date: '2026-12-04', items: ['Permanence : un encaissement n\'est plus annulé à cause d\'un e-mail automatique, d\'un justificatif ou d\'une signature. Avant, ces envois notaient un petit mémo dans les réglages, et comme le rôle « permanence » n\'a pas le droit « Paramètres », TOUT l\'enregistrement était refusé (« Action non autorisée »).', 'Droits : en cas de refus, seule la partie interdite est annulée ; le reste (vente, paiement, inscription…) est gardé. Seuls les vrais réglages sensibles (mots de passe, clés, accès, liens Google/GitHub) demandent le droit « Paramètres ».'] },
             { v: 'V.11.10.21', date: '2026-12-04', items: ['Bandeau rouge « Une erreur est survenue » : le bouton « Sauvegarder maintenant » fonctionne de nouveau (il affichait « "undefined" is not valid JSON »). Nouveau bouton « Détails » pour voir et copier l\'erreur exacte.'] },
             { v: 'V.11.10.20', date: '2026-12-04', items: ['Espace salarié : quand un salarié prend sa place (sortie ou billets), il choisit « Je paie maintenant par carte » (page SumUp du CSE) ou « Je paierai plus tard ». Les lignes à régler de son espace ont un bouton « Payer par carte ».', 'Le lien SumUp du CSE (https://pay.sumup.com/r/s/QFRBMPGK) est ajouté dans Paramètres › Liens de paiement s\'il n\'y en avait aucun : il sert aussi dans les relances.'] },
             { v: 'V.11.10.19', date: '2026-12-04', items: ['Recherche : on retrouve un salarié en tapant son numéro de téléphone, quelle que soit l\'écriture (06 12 34 56 78, 06.12.34.56.78, 0612345678, +33 6 12…), ou seulement une partie (ex. les 4 derniers chiffres).', 'Recherche : aussi par e-mail, adresse, ville, conjoint, enfants, équipe, notes et toutes les autres infos de la fiche. Le résultat dit où l\'info a été trouvée (« Tél. … », « Enfant : … »).', 'Même recherche dans la liste des salariés et dans la recherche du mode permanence.'] },
@@ -28355,6 +28356,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             cseDocs: ['documents'], meetings: ['documents'], consultations: ['documents'], delegation: ['documents'], permPlanning: ['calendrier', 'caisse'], config: ['parametres'], entitlements: ['parametres'], archives: ['parametres'], employeeHistory: ['parametres'], rbac: ['parametres']
         };
         const RBAC_EXEMPT_KEYS = new Set(['auditLog', 'trash', 'lastModified', 'minAppVersion', 'syncRev', 'syncBy']);
+        // Réglages qui demandent vraiment le droit « Paramètres » (le reste de db.config = mémos techniques : « déjà vu », journaux, choix d'affichage…)
+        const RBAC_CFG_SENSIBLE = /token|pass|mdp|secret|key|cl[eé]s?$|rbac|gist|github|google|boot|crypt|pin$|code|users|roles|droits|admin|script/i;
         const RBAC_LOCK_KEYS = new Set(['cashClosures', 'sales', 'registrations', 'chequesVacances', 'cashMovements']);
 
         let rbacBase = null;          // instantané (JSON par collection) de la dernière version acceptée
@@ -28564,14 +28567,31 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             const role = rbacRole();
 
             // 1) Droits du rôle
-            const denied = [];
+            // V.11.10.22 : on ne refuse plus TOUT l'enregistrement pour un détail technique.
+            //  - les données des modules récents (journaux d'e-mails, justificatifs, signatures…) ne sont plus bloquées ;
+            //  - dans les réglages (config), seuls les vrais réglages sensibles (mots de passe, clés, accès) demandent le droit « Paramètres » ;
+            //  - en cas de refus, on n'annule QUE la partie refusée : une vente ou un paiement saisi à la permanence est toujours gardé.
+            const denied = [], deniedKeys = [];
             changed.forEach(k => {
                 if (RBAC_EXEMPT_KEYS.has(k)) return;
+                if (k === 'config') {
+                    if (rbacLevel('parametres') >= 2) return;
+                    let c = {}, b = {};
+                    try { c = JSON.parse(cur[k] || '{}'); b = JSON.parse(rbacBase[k] || '{}'); } catch (e) { }
+                    const sens = Object.keys(Object.assign({}, c, b)).filter(x => JSON.stringify(c[x]) !== JSON.stringify(b[x]) && RBAC_CFG_SENSIBLE.test(x));
+                    if (sens.length) {
+                        db.config = db.config || {};
+                        sens.forEach(x => { if (Object.prototype.hasOwnProperty.call(b, x)) db.config[x] = b[x]; else delete db.config[x]; });
+                        denied.push('parametres');
+                    }
+                    return;
+                }
+                if (!RBAC_COLLECTION_RULES[k]) return;
                 const mods = rbacModulesForKey(k, cur[k], rbacBase[k]);
-                if (!mods.some(m => rbacLevel(m) >= 2)) denied.push(mods[0]);
+                if (!mods.some(m => rbacLevel(m) >= 2)) { denied.push(mods[0]); deniedKeys.push(k); }
             });
             if (denied.length) {
-                rbacRevert(changed);
+                rbacRevert(deniedKeys);
                 const labels = [...new Set(denied.map(rbacModuleLabel))].join(', ');
                 logAction('Refusé', 'droits', `Modification refusée (${rbacRoleLabel(role)}) : ${labels}`);
                 rbacSkipGuard = true; saveDB(); rbacSkipGuard = false; rbacRebase();
