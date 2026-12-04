@@ -573,7 +573,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function permCard() { var t = D && D.pub && D.pub.permanence; return t ? '<div class="perm" style="flex-wrap:wrap"><span style="font-size:20px">🕚</span><div style="flex:1"><b>Permanence du CSE</b><div>' + E(t) + '</div></div>' + (PUBLIC ? '' : '<button class="btn s" onclick="cseQr()">🪪 Ma carte CSE</button>') + '</div>' : ''; }
   // --- Paiement en ligne avec les liens du CSE (V.8.9) ---
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' '); }
-  function links() { return ((D.pub || {}).payLinks || []).filter(function (l) { return /^https:\/\//.test(l.url || ''); }); }
+  // 11.10.8 : lien SumUp du CSE par défaut (carte bancaire, montant libre) quand aucun lien n'est réglé dans l'appli
+  var SUMUP_DEF = 'https://pay.sumup.com/r/s/QFRBMPGK';
+  function links() { var L = ((D.pub || {}).payLinks || []).filter(function (l) { return /^https:\/\//.test(l.url || ''); }); return L.length ? L : [{ label: 'Carte bancaire (SumUp)', url: SUMUP_DEF, kinds: ['all'] }]; }
+  function payUrl(t, l) { var x = payLinkFor({ t: t, l: l || '' }); return x ? x.url : SUMUP_DEF; }
+  // Bouton « Payer par carte » : ouvre la page SumUp, puis propose de prévenir le CSE (pour quoi + montant déjà remplis)
+  function payBtn(t, quoi, montant, cls) {
+    return '<a class="btn s p' + (cls ? ' ' + cls : '') + '" href="' + E(payUrl(t, quoi)) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();csePayeApres(this)" data-q="' + E(quoi) + '" data-m="' + (Number(montant) || 0) + '">💳 Payer ' + eur(montant) + ' par carte</a>';
+  }
+  window.csePayeApres = function (a) { var q = a.getAttribute('data-q'), m = a.getAttribute('data-m'); setTimeout(function () { csePaye(q, m); }, 800); };
+  // Choix du paiement quand on prend sa place (sortie, billets)
+  function payChoix() {
+    return '<label>Paiement</label><div class="paych" style="display:grid;gap:6px">'
+      + '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:0"><input type="radio" name="paych" value="cb" checked style="width:auto;margin-top:3px"><span><b>💳 Je paie maintenant par carte</b><br><span class="mute">Après l\'envoi, un bouton ouvre la page de paiement sécurisée SumUp du CSE.</span></span></label>'
+      + '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:0"><input type="radio" name="paych" value="plus-tard" style="width:auto;margin-top:3px"><span><b>⏳ Je paierai plus tard</b><br><span class="mute">Par carte depuis « À régler » de mon espace, ou à la permanence du CSE.</span></span></label></div>';
+  }
+  function payChoixVal() { var r = document.querySelector('input[name="paych"]:checked'); return r ? r.value : 'plus-tard'; }
+  function payApres(msgId, quoi, montant, t) {
+    var el = $(msgId); if (!el) return;
+    el.innerHTML += '<div class="card" style="margin-top:10px;border-left:4px solid var(--brand)"><h2>💳 Dernière étape : le paiement</h2><p>Montant à payer : <b>' + eur(montant) + '</b>. Sur la page SumUp, tapez ce montant et écrivez votre nom.</p>'
+      + payBtn(t, quoi, montant) + ' <button class="btn s" onclick="cseClose()">Je paierai plus tard</button></div>';
+  }
   // Le bon lien pour une ligne « À régler » : pour une sortie, le lien qui porte son nom (« karting », « journée pêche »…),
   // pour les chèques vacances le lien « chèques vacances », sinon le lien prévu pour ce type d'achat.
   function payLinkFor(x) {
@@ -593,8 +613,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!payLinksFor(PAY).length) return '';
     return '<p class="mute" style="margin-top:8px">💳 « Payer en ligne » : le CSE reçoit votre paiement et le valide, il passe alors en « payé » ici. <a href="#" onclick="csePaye();return false">Prévenir le CSE que j\'ai payé</a></p>';
   }
-  window.csePaye = function () {
-    sheet(head('J\'ai payé en ligne') + '<label>Pour quoi ?</label><input id="pp-q" placeholder="ex. chèques vacances, échéance de janvier"><label>Montant (€)</label><input id="pp-m" type="number" min="0" step="0.01"><div style="margin-top:12px"><button class="btn p" id="pp-go">Prévenir le CSE</button></div><div id="pp-msg"></div>');
+  window.csePaye = function (q0, m0) {
+    sheet(head('J\'ai payé en ligne', q0 ? 'Une fois le paiement SumUp terminé, prévenez le CSE : il le valide et la ligne passe en « payé ».' : '') + '<label>Pour quoi ?</label><input id="pp-q" placeholder="ex. chèques vacances, échéance de janvier" value="' + E(q0 || '') + '"><label>Montant (€)</label><input id="pp-m" type="number" min="0" step="0.01" value="' + (Number(m0) > 0 ? Number(m0) : '') + '"><div style="margin-top:12px"><button class="btn p" id="pp-go">Prévenir le CSE</button></div><div id="pp-msg"></div>');
     $('pp-go').onclick = function () { var q = $('pp-q').value.trim(), m = parseFloat($('pp-m').value) || 0; if (!q || m <= 0) return say('pp-msg', 'Indiquez pour quoi et le montant.', 'bad'); send('paiement', { quoi: q, montant: m }, 'Paiement en ligne : ' + eur(m) + ' (' + q + ')', 'pp-msg', 'pp-go'); };
   };
   // --- Réserver des billets (V.8.9) ---
@@ -606,10 +626,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (max <= 0) { sheet(head(b.titre) + '<p>' + (b.stock > 0 ? (b.cinema && Q.cineMois ? 'Votre quota de cinéma est atteint ce mois-ci : il repart à zéro le 1er du mois prochain.' : 'Votre quota pour ce billet est atteint cette année.') : 'Ce billet est épuisé.') + '</p><button class="btn" onclick="cseClose()">OK</button>'); return; }
     var opts = ''; for (var i = 1; i <= max; i++) opts += '<option value="' + i + '">' + i + '</option>';
     sheet(head('Réserver : ' + b.titre, eur(b.prix) + ' le billet') + '<label>Nombre de billets</label><select id="bq">' + opts + '</select><div id="btot" class="mute" style="font-weight:700;margin-top:6px">Total : ' + eur(b.prix) + '</div>'
-      + '<label>Remarque (facultatif)</label><textarea id="bn" placeholder="ex. je passe vendredi"></textarea><p class="mute">Le CSE prépare vos billets : vous les récupérez et les payez à la permanence (ou en ligne si le CSE le propose).</p>'
+      + '<label>Remarque (facultatif)</label><textarea id="bn" placeholder="ex. je passe vendredi"></textarea>' + payChoix() + '<p class="mute">Le CSE prépare vos billets : vous les récupérez à la permanence.</p>'
       + '<div style="margin-top:12px"><button class="btn p" id="bgo">Réserver</button></div><div id="bmsg"></div>');
     $('bq').onchange = function () { $('btot').textContent = 'Total : ' + eur(b.prix * Number($('bq').value)); };
-    $('bgo').onclick = function () { var q = Number($('bq').value) || 1; send('billets', { ticketId: b.id, titre: b.titre, qte: q, prix: b.prix, total: Math.round(b.prix * q * 100) / 100, note: $('bn').value.trim() }, 'Réserver : ' + q + ' x ' + b.titre + ' (' + eur(b.prix * q) + ')', 'bmsg', 'bgo'); };
+    $('bgo').onclick = function () { var q = Number($('bq').value) || 1, T = Math.round(b.prix * q * 100) / 100, pc = payChoixVal(); send('billets', { ticketId: b.id, titre: b.titre, qte: q, prix: b.prix, total: T, note: $('bn').value.trim(), paiement: pc === 'cb' ? 'carte en ligne' : 'plus tard' }, 'Réserver : ' + q + ' x ' + b.titre + ' (' + eur(T) + ')' + (pc === 'cb' ? ' · paie par carte en ligne' : ' · paiera plus tard'), 'bmsg', 'bgo', pc === 'cb' && T > 0 ? function () { payApres('bmsg', 'Billets : ' + q + ' x ' + b.titre, T, 'achats'); } : null); };
   };
   // --- Fiche incomplète (V.8.9) ---
   function ficheManque() {
@@ -2537,7 +2557,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         (f.sorties || []).forEach(function (x) { if (x.aRegler > 0) PAY.push({ d: x.date, l: 'Sortie : ' + x.nom, m: x.aRegler, late: x.date < today(), t: 'sorties' }); });
         (f.achats || []).forEach(function (a) { if (!a.regle) PAY.push({ d: a.date, l: 'Billets : ' + a.desc, m: a.total || 0, late: true, t: 'achats' }); });
         PAY.sort(function (a, b) { return String(a.d).localeCompare(String(b.d)); });
-        if (PAY.length) A += '<div class="card" style="border-left:4px solid var(--warn)"><h2>💶 À régler</h2>' + PAY.map(function (x) { return '<div class="row" style="cursor:pointer" onclick="cseGo(\'' + x.t + '\')"><div class="l"><b>' + E(x.l) + '</b><div class="mute">' + (x.d ? (x.t === 'achats' ? 'Achat du ' : x.t === 'sorties' ? 'Sortie le ' : 'Avant le ') + fd(x.d) : 'Date à voir avec le CSE') + '</div></div><div class="r">' + eur(x.m) + '<br>' + (x.late ? '<span class="tag bad">' + (x.t === 'cv' ? 'en retard' : 'à régler') + '</span>' : '<span class="tag warn">à venir</span>') + (payLinkFor(x) ? '<br><a class="btn s p" style="margin-top:6px" href="' + E(payLinkFor(x).url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">💳 Payer en ligne</a>' : '') + '</div></div>'; }).join('')
+        if (PAY.length) A += '<div class="card" style="border-left:4px solid var(--warn)"><h2>💶 À régler</h2>' + PAY.map(function (x) { return '<div class="row" style="cursor:pointer" onclick="cseGo(\'' + x.t + '\')"><div class="l"><b>' + E(x.l) + '</b><div class="mute">' + (x.d ? (x.t === 'achats' ? 'Achat du ' : x.t === 'sorties' ? 'Sortie le ' : 'Avant le ') + fd(x.d) : 'Date à voir avec le CSE') + '</div></div><div class="r">' + eur(x.m) + '<br>' + (x.late ? '<span class="tag bad">' + (x.t === 'cv' ? 'en retard' : 'à régler') + '</span>' : '<span class="tag warn">à venir</span>') + (x.t === 'cv' && !payLinkFor(x) ? '' : '<br><span style="display:inline-block;margin-top:6px">' + payBtn(x.t, x.l, x.m) + '</span>') + '</div></div>'; }).join('')
           + '<div class="row"><div class="l"><b>Total</b><div class="mute">Billets, sorties et chèques vacances · à régler à la permanence du CSE' + (payLinksFor(PAY).length ? ' ou en ligne' : '') + '</div></div><div class="r">' + eur(PAY.reduce(function (a, x) { return a + x.m; }, 0)) + '</div></div>' + payButtons(PAY) + '</div>';
         A += permCards();
         if (!SIMPLE) A += sondCards();
@@ -2561,7 +2581,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       achats: function () {
         var L = f.achats || [], ys = yearsOf(L, 'date'), Y = L.filter(function (a) { return String(a.date).slice(0, 4) === YEAR; });
         h += '<div class="card"><h2>🎟️ Mes achats</h2>' + yearBar(ys);
-        h += Y.length ? Y.map(function (a) { return '<div class="row"><div class="l"><b>' + E(a.desc) + '</b><div class="mute">' + fd(a.date) + (a.mode ? ' · ' + E(a.mode) : '') + '</div></div><div class="r">' + eur(a.total) + '<br>' + (a.regle ? '<span class="tag ok">Réglé</span>' : '<span class="tag bad">À régler</span>') + '</div></div>'; }).join('')
+        h += Y.length ? Y.map(function (a) { return '<div class="row"><div class="l"><b>' + E(a.desc) + '</b><div class="mute">' + fd(a.date) + (a.mode ? ' · ' + E(a.mode) : '') + '</div></div><div class="r">' + eur(a.total) + '<br>' + (a.regle ? '<span class="tag ok">Réglé</span>' : '<span class="tag bad">À régler</span>' + (a.total > 0 ? '<br><span style="display:inline-block;margin-top:6px">' + payBtn('achats', 'Billets : ' + a.desc, a.total) + '</span>' : '')) + '</div></div>'; }).join('')
           + '<div class="row"><div class="l"><b>Total ' + YEAR + '</b></div><div class="r">' + eur(Y.reduce(function (s, a) { return s + a.total; }, 0)) + '</div></div>' : '<p class="empty">Aucun achat en ' + YEAR + '.</p>';
         h += '</div>';
         var P2 = f.prets || [];
@@ -2599,7 +2619,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var o = (P.sorties || []).filter(function (s) { return s.id === x.outingId; })[0], fut = x.date >= today();
           return '<div class="row"><div class="l"><b>' + E(x.nom) + '</b><div class="mute">' + fd(x.date) + (x.lieu ? ' · ' + E(x.lieu) : '') + '</div><div class="mute">Vous' + ((x.invites || []).length ? ' + ' + x.invites.map(function (g) { return E(g.name) + (g.isChild ? ' (enfant)' : ''); }).join(', ') : '') + '</div>'
             + (fut ? '<div style="margin-top:6px">' + (o ? '<button class="btn s" onclick="cseSortie(' + x.outingId + ',' + x.regId + ')">Modifier</button> <button class="btn s" onclick="cseAnnul(' + x.outingId + ',' + x.regId + ')">Annuler</button> ' : '') + agBtn({ t: 'Sortie CSE : ' + x.nom, d: x.date, h: /^\d{1,2}:\d{2}$/.test(x.heure || (o && o.heure) || '') ? (x.heure || o.heure) : '', lieu: x.lieu || '' }) + '</div>' : '')
-            + '</div><div class="r">' + eur(x.montant) + '<br>' + (x.regle ? '<span class="tag ok">Réglé</span>' : '<span class="tag warn">À régler</span>') + '</div></div>';
+            + '</div><div class="r">' + eur(x.montant) + '<br>' + (x.regle ? '<span class="tag ok">Réglé</span>' : '<span class="tag warn">À régler</span>' + (x.aRegler > 0 ? '<br><span style="display:inline-block;margin-top:6px">' + payBtn('sorties', 'Sortie : ' + x.nom, x.aRegler) + '</span>' : '')) + '</div></div>';
         }).join('') : '<p class="empty">Vous n\'êtes inscrit à aucune sortie.</p>') + '</div>';
         if ((f.attente || []).length) h += '<div class="card"><h2>⏳ Liste d\'attente</h2>' + f.attente.map(function (a) { return '<div class="row"><div class="l"><b>' + E(a.nom) + '</b><div class="mute">' + fd(a.date) + '</div></div><div class="r"><span class="tag info">Position ' + a.pos + '</span></div></div>'; }).join('') + '</div>';
         h += '<div class="card"><h2>🎭 Sorties ouvertes</h2>' + (open.length ? open.map(outingRow).join('') : '<p class="empty">Pas de sortie ouverte aux inscriptions pour le moment.</p>') + '</div>';
@@ -2821,7 +2841,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.10.6', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.10.8', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -2891,14 +2911,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function say(id, m, cl) { var el = $(id); if (el) el.innerHTML = '<div class="msg ' + (cl || 'info') + '">' + E(m) + '</div>'; if (cl === 'ok' && /envoy/i.test(m)) try { cseV11Avion(); } catch (e) { } }
 
-  async function send(type, data, resume, msgId, btnId) {
+  async function send(type, data, resume, msgId, btnId, apres) {
     var b = $(btnId); if (b) b.disabled = true; say(msgId, 'Envoi…', 'info');
     try {
       await api('POST', { type: type, data: data, resume: resume });
       say(msgId, (DEMO ? '(Exemple) ' : '') + '✔ Demande envoyée au CSE. Vous recevrez la réponse par e-mail et dans « Mes demandes ».', 'ok');
       try { setTimeout(function () { cseConfetti('🎉 Demande envoyée au CSE'); }, 900); } catch (e) { }
       var j = await api('GET'); D = j; nav();
-      setTimeout(function () { closeSheet(); }, 2200);
+      if (typeof apres === 'function') { try { apres(); } catch (e) { } } else setTimeout(function () { closeSheet(); }, 2200);
     } catch (e) { say(msgId, e.message, 'bad'); if (b) b.disabled = false; }
   }
 
@@ -2909,7 +2929,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     sheet(head(regId ? 'Modifier mon inscription' : 'M\'inscrire : ' + o.nom, fd(o.date) + (o.lieu ? ' · ' + E(o.lieu) : ''))
       + '<p>Inscription au nom de <b>' + E(D.fiche.nom) + '</b>.</p><label>Personnes qui viennent avec vous</label><div id="g-list"></div>'
       + '<button class="btn s" id="g-add" style="margin-top:6px">+ Ajouter une personne</button>'
-      + '<div id="g-tot" class="row" style="margin-top:10px"></div><label>Remarque (facultatif)</label><textarea id="g-note"></textarea>'
+      + '<div id="g-tot" class="row" style="margin-top:10px"></div>' + (regId ? '' : payChoix()) + '<label>Remarque (facultatif)</label><textarea id="g-note"></textarea>'
       + '<div style="margin-top:12px"><button class="btn p" id="g-go">' + (regId ? 'Envoyer la modification' : 'Envoyer mon inscription') + '</button></div><div id="g-msg"></div>');
     function tot() { return o.prix.salarie + guests.reduce(function (s, g) { return s + (g.isChild ? o.prix.enfant : o.prix.adulte); }, 0); }
     function draw() {
@@ -2923,9 +2943,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('g-add').onclick = function () { guests.push({ name: '', isChild: false }); draw(); };
     $('g-go').onclick = function () {
       if (guests.some(function (g) { return !String(g.name || '').trim(); })) return say('g-msg', 'Indiquez le nom de chaque personne (ou retirez-la).', 'bad');
-      var G = guests.map(function (g) { return { name: g.name.trim(), isChild: !!g.isChild }; });
-      send(regId ? 'sortie-modif' : 'sortie', { outingId: outingId, regId: regId || null, sortie: o.nom, invites: G, note: $('g-note').value.trim(), total: tot() },
-        (regId ? 'Modifier mon inscription : ' : 'Inscription : ') + o.nom + ' (' + fd(o.date) + ') : moi' + (G.length ? ' + ' + G.length + ' personne(s)' : ''), 'g-msg', 'g-go');
+      var G = guests.map(function (g) { return { name: g.name.trim(), isChild: !!g.isChild }; }), T = tot(), pc = regId ? '' : payChoixVal();
+      send(regId ? 'sortie-modif' : 'sortie', { outingId: outingId, regId: regId || null, sortie: o.nom, invites: G, note: $('g-note').value.trim(), total: T, paiement: pc === 'cb' ? 'carte en ligne' : pc ? 'plus tard' : '' },
+        (regId ? 'Modifier mon inscription : ' : 'Inscription : ') + o.nom + ' (' + fd(o.date) + ') : moi' + (G.length ? ' + ' + G.length + ' personne(s)' : '') + (pc === 'cb' ? ' · paie par carte en ligne' : pc ? ' · paiera plus tard' : ''), 'g-msg', 'g-go',
+        pc === 'cb' && T > 0 ? function () { payApres('g-msg', 'Sortie : ' + o.nom, T, 'sorties'); } : null);
     };
   };
   window.cseAnnul = function (outingId, regId) {
@@ -2948,35 +2969,62 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if ((D.demandes || []).some(function (d) { return d.type === 'cv' && d.statut !== 'refusée' && (d.data && d.data.annee ? String(d.data.annee) === a : d.statut === 'en attente'); })) return 'Votre demande de chèques vacances est déjà envoyée au CSE : vous la suivez dans « Mes demandes ».';
     return '';
   }
+  // 11.10.7 : part offerte par le CSE (montant fixe réglé par le CSE, sinon estimation selon la règle en %)
+  function cvPartCse(m) {
+    var C = D.pub.cv || {}, es = (D.fiche || {}).cvEstim || null, p = 0, exact = false;
+    if (Number(C.offre) > 0) { p = Math.min(Number(C.offre), m); exact = true; }
+    else if (es && Number(es.taux) > 0) p = Math.round(m * Number(es.taux)) / 100;
+    var lim = es && es.reste != null ? Number(es.reste) : (Number(C.plafond) > 0 ? Number(C.plafond) : null);
+    if (lim != null && p > lim) p = Math.max(0, lim);
+    return { part: Math.round(p * 100) / 100, exact: exact, connu: Number(C.offre) > 0 || !!(es && Number(es.taux) > 0) };
+  }
+  function cvOffreTxt() {
+    var C = D.pub.cv || {}, es = (D.fiche || {}).cvEstim || null;
+    if (Number(C.offre) > 0) return '🎁 Le CSE vous offre <b>' + eur(C.offre) + '</b> sur vos chèques vacances : vous ne payez que le reste.';
+    if (es && Number(es.taux) > 0) return '🎁 Le CSE paie environ <b>' + String(es.taux).replace('.', ',') + ' %</b> de vos chèques vacances : vous ne payez que le reste.';
+    return '';
+  }
   function cvCard(titre) {
     var C = D.pub.cv || {}; if (!C.ouvert) return '';
     var b = cvBloque();
     return '<div class="card"><h2>' + titre + '</h2><p>' + E(C.texte || 'Les inscriptions aux chèques vacances ' + cvAnnee() + ' sont ouvertes.') + '</p>'
+      + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '')
       + (b ? '<div class="msg info">' + E(b) + '</div>' : '<button class="btn p" onclick="cseCv()">S\'inscrire aux chèques vacances ' + cvAnnee() + '</button>') + '</div>';
   }
   window.cseCv = function () {
     var C = D.pub.cv || {};
     if (cvBloque()) { alertBox(cvBloque()); return; }
-    sheet(head('S\'inscrire aux chèques vacances') + (C.texte ? '<p>' + E(C.texte) + '</p>' : '')
+    sheet(head('S\'inscrire aux chèques vacances') + (C.texte ? '<p>' + E(C.texte) + '</p>' : '') + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '')
       + '<label>Montant de chèques souhaité, par format (€)</label><div class="grid2" style="grid-template-columns:repeat(3,1fr)">'
       + '<div><label style="margin-top:0">📄 Papier</label><input id="c-pa" type="number" min="0" step="10" placeholder="0"></div>'
       + '<div><label style="margin-top:0">📱 Connect</label><input id="c-co" type="number" min="0" step="10" placeholder="0"></div>'
       + '<div><label style="margin-top:0">🟣 Swile</label><input id="c-sw" type="number" min="0" step="10" placeholder="0"></div></div>'
-      + '<p class="mute">Papier : carnet de chèques. Connect : sur le téléphone (appli ANCV Connect). Swile : sur votre carte/appli Swile. Vous pouvez mélanger.</p><div id="c-tot" class="mute" style="font-weight:700"></div>'
+      + '<p class="mute">Papier : carnet de chèques. Connect : sur le téléphone (appli ANCV Connect). Swile : sur votre carte/appli Swile. Vous pouvez mélanger.</p><div id="c-tot"></div>'
       + '<div class="grid2"><div><label>Payer ma part en</label><select id="c-nb">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(function (n) { return n <= cvMois().max; }).map(function (n) { return '<option value="' + n + '">' + (n === 1 ? '1 fois' : n + ' fois') + '</option>'; }).join('') + '</select></div>'
       + '<div><label>Moyen de paiement</label><select id="c-mo"><option>Chèque</option><option>Carte Bancaire</option><option>Virement</option><option>Espèces</option><option>À voir avec le CSE</option></select></div></div>'
       + '<p class="mute">Paiement mensuel à partir de <b>' + cvMois().debut + '</b>, jusqu\'en décembre (12 fois maximum en commençant en janvier). Par chèque : vous remettez tous vos chèques au CSE, qui les garde et les encaisse au fur et à mesure des mois.</p>'
       + '<label>Remarque (facultatif)</label><textarea id="c-n"></textarea><p class="mute">Le CSE valide votre inscription et vous indique votre part et les dates des échéances. Les paiements sont enregistrés uniquement par le CSE.</p>'
       + '<div style="margin-top:12px"><button class="btn p" id="c-go">Envoyer mon inscription</button></div><div id="c-msg"></div>');
     var val = function (id) { return Math.max(0, parseFloat($(id).value) || 0); };
-    var tot = function () { var t = val('c-pa') + val('c-co') + val('c-sw'); $('c-tot').textContent = t ? 'Total : ' + eur(t) : ''; return t; };
-    ['c-pa', 'c-co', 'c-sw'].forEach(function (id) { $(id).oninput = tot; });
+    var tot = function () {
+      var t = val('c-pa') + val('c-co') + val('c-sw'), z = $('c-tot');
+      if (!t) { z.innerHTML = ''; return t; }
+      var pc = cvPartCse(t), reste = Math.max(0, Math.round((t - pc.part) * 100) / 100), nb = Number(($('c-nb') || {}).value) || 1;
+      var h = '<div class="row"><div class="l">Valeur de vos chèques vacances</div><div class="r"><b>' + eur(t) + '</b></div></div>';
+      if (pc.connu) h += '<div class="row"><div class="l">' + (pc.exact ? 'Offert par le CSE' : 'Offert par le CSE (estimation)') + '</div><div class="r" style="color:var(--ok)"><b>− ' + eur(pc.part) + '</b></div></div>'
+        + '<div class="row"><div class="l"><b>Vous payez</b>' + (nb > 1 && reste ? '<div class="mute">soit ' + nb + ' × environ ' + eur(Math.round(reste / nb * 100) / 100) + '</div>' : '') + '</div><div class="r"><b>' + eur(reste) + '</b></div></div>'
+        + (pc.exact ? '' : '<p class="mute">Estimation : le CSE vous confirme le montant exact en validant votre inscription.</p>');
+      z.innerHTML = h; return t;
+    };
+    ['c-pa', 'c-co', 'c-sw'].forEach(function (id) { $(id).oninput = tot; }); $('c-nb').onchange = tot;
     $('c-go').onclick = function () {
       var m = tot(); if (m <= 0) return say('c-msg', 'Indiquez un montant dans au moins un format.', 'bad');
       var fm = { paper: val('c-pa'), connect: val('c-co'), swile: val('c-sw') }, nb = Number($('c-nb').value) || 1, mo = $('c-mo').value;
       var fs = [fm.paper ? 'Papier ' + eur(fm.paper) : '', fm.connect ? 'Connect ' + eur(fm.connect) : '', fm.swile ? 'Swile ' + eur(fm.swile) : ''].filter(Boolean).join(' + ');
       var pay = (nb === 1 ? 'en 1 fois' : 'en ' + nb + ' fois') + ' · ' + mo;
-      send('cv', { annee: cvAnnee(), montant: m, formats: fm, format: fs, nb: nb, mode: mo, paiement: pay, note: $('c-n').value.trim() }, 'Chèques vacances : ' + eur(m) + ' (' + fs + ', ' + pay + ')', 'c-msg', 'c-go');
+      var pc = cvPartCse(m), dta = { annee: cvAnnee(), montant: m, formats: fm, format: fs, nb: nb, mode: mo, paiement: pay, note: $('c-n').value.trim() };
+      if (pc.connu) { dta.partCse = pc.part; dta.resteSalarie = Math.max(0, Math.round((m - pc.part) * 100) / 100); }
+      send('cv', dta, 'Chèques vacances : ' + eur(m) + ' (' + fs + ', ' + pay + ')' + (pc.connu ? ' · part CSE ' + eur(pc.part) + ', à payer ' + eur(dta.resteSalarie) : ''), 'c-msg', 'c-go');
     };
   };
   window.cseMsg = function () {

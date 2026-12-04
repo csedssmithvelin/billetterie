@@ -1849,7 +1849,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 <div class="bg-white p-4 sm:p-5 rounded-3xl border-2 border-indigo-300 shadow-sm space-y-3">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-slate-400 text-lg"></i>
-                        <input type="text" id="perm-search" oninput="permOnSearch()" onkeydown="permOnSearchKey(event)" placeholder="Rechercher un salarié (nom ou prénom)..." autocomplete="off"
+                        <input type="text" id="perm-search" oninput="permOnSearch()" onkeydown="permOnSearchKey(event)" placeholder="Rechercher un salarié (nom, prénom, téléphone, e-mail…)" autocomplete="off"
                             class="w-full pl-12 pr-12 py-3.5 bg-slate-50 border border-slate-300 rounded-2xl text-lg font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 outline-none">
                         <button id="perm-search-clear" onclick="permClearSearch()" class="hidden absolute right-4 top-3.5 text-slate-400 hover:text-slate-700 text-lg" title="Effacer"><i class="fa-solid fa-circle-xmark"></i></button>
                     </div>
@@ -1910,7 +1910,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="relative flex-1" style="min-width:220px">
                             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400"></i>
-                            <input type="text" id="employee-search" oninput="renderEmployeesTable()" placeholder="Rechercher : nom, prénom, matricule, service…" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <input type="text" id="employee-search" oninput="renderEmployeesTable()" placeholder="Rechercher : nom, matricule, téléphone, e-mail, adresse, enfant…" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
                         <select id="employee-status-filter" onchange="renderEmployeesTable()" title="Statut" style="width:auto" class="pl-2 pr-7 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
                             <option value="active">Actifs</option>
@@ -3863,6 +3863,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-sg="droits">
                         <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-umbrella-beach text-brand-600"></i> Chèques vacances : calcul de la participation</h3>
                         <p class="text-xs text-slate-500">Part CSE = montant × (taux de base × taux de la tranche QF + bonus d'ancienneté), limitée au plafond annuel par salarié. Le bouton « Calculer » du dossier applique cette règle ; l'enregistrement avertit si le plafond est dépassé.</p>
+                        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-slate-700 space-y-1">
+                            <label class="font-bold text-emerald-800 block">🎁 Montant offert par le CSE à chaque salarié (€)<input type="number" id="cvr-fixed" min="0" step="1" placeholder="vide = calcul en % ci-dessous" class="w-full sm:w-64 mt-1 p-2 bg-white border rounded-lg text-sm"></label>
+                            <p class="text-[11px] text-slate-600">Si un montant est saisi, il remplace le calcul en % : la part du CSE = ce montant (jamais plus que la valeur des chèques demandée, et dans la limite du plafond). Le salarié le voit dans son espace quand il s'inscrit, avec ce qu'il lui reste à payer.</p>
+                        </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-slate-600">
                             <label>Taux de base (%)<input type="number" id="cvr-base" min="0" max="100" class="w-full mt-1 p-2 bg-slate-50 border rounded-lg text-sm"></label>
                             <label class="flex items-end gap-2 pb-2"><input type="checkbox" id="cvr-qf" class="w-4 h-4"> Moduler selon la tranche QF</label>
@@ -6981,7 +6985,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.16";
+        const APP_VERSION = "V.11.10.20";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -7055,6 +7059,48 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // détecter les doublons même en cas de légère variation de saisie.
         function normalizeName(s) {
             return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+        }
+        // V.11.10.19 : recherche d'un salarié sur TOUTES ses infos (téléphone sous toutes ses formes, e-mail, adresse, famille…).
+        // Renvoie null si rien ne correspond, sinon { why: 'où c'est trouvé' } (why vide = trouvé par le nom).
+        function searchPhoneDigits(v) {
+            let d = String(v || '').replace(/[^\d+]/g, '');
+            if (/^\+33/.test(d)) d = '0' + d.slice(3); else if (/^0033/.test(d)) d = '0' + d.slice(4);
+            d = d.replace(/\D/g, ''); if (/^33[1-9]\d{8}$/.test(d)) d = '0' + d.slice(2);
+            return d;
+        }
+        function searchIsPhone(raw) { const t = String(raw || '').trim(); return /^[\d\s.\-+()\/]+$/.test(t) && t.replace(/\D/g, '').length >= 4; }
+        function empSearchMatch(e, raw) {
+            if (!e) return null;
+            const q = normalizeName(raw); if (!q) return { why: '' };
+            const terms = q.split(' ').filter(Boolean);
+            const nameHay = normalizeName(`${e.lastname || ''} ${e.firstname || ''} ${e.firstname || ''} ${e.lastname || ''} ${e.matricule || ''}`);
+            if (terms.every(t => nameHay.includes(t))) return { why: e.matricule && normalizeName(e.matricule).includes(q) ? 'Matricule ' + e.matricule : '' };
+            const F = [];   // [libellé, valeur]
+            const LBL = { phone: 'Tél.', mobile: 'Portable', phone2: 'Tél. 2', email: 'E-mail', email2: 'E-mail 2', address: 'Adresse', city: 'Ville', zip: 'Code postal', service: 'Service', poste: 'Poste', notes: 'Notes', note: 'Note', badge: 'Badge', team: 'Équipe', equipe: 'Équipe', contract: 'Contrat', entryDate: 'Entrée', birthdate: 'Naissance', iban: '' };
+            const walk = (o, pref, depth) => {
+                if (!o || typeof o !== 'object' || depth > 2) return;
+                Object.keys(o).forEach(k => {
+                    const v = o[k]; if (v == null || k === 'id' || k === 'iban' || k === 'bic' || /photo|signature|sig|dataurl|token|password|pin/i.test(k)) return;
+                    if (typeof v === 'string' || typeof v === 'number') { const sv = String(v); if (sv.length > 400 || /^data:/.test(sv)) return; F.push([pref ? pref + (LBL[k] || k) : (LBL[k] != null ? LBL[k] : k), sv, k]); }
+                    else if (Array.isArray(v)) v.forEach(x => { if (x && typeof x === 'object') { if (x.name || x.firstname) F.push([(k === 'children' ? 'Enfant' : k) + ' : ', x.name || ((x.firstname || '') + ' ' + (x.lastname || '')), 'name']); walk(x, (k === 'children' ? 'Enfant ' : k + ' ') + (x.name || x.firstname || '') + ' · ', depth + 1); } else if (typeof x === 'string' && x.length < 200) F.push([k, x, k]); });
+                    else if (typeof v === 'object') { if (k === 'spouse' && v.name) F.push(['Conjoint : ', v.name, 'name']); walk(v, (k === 'spouse' ? 'Conjoint · ' : k + ' · '), depth + 1); }
+                });
+            };
+            try { walk(e, '', 0); } catch (er) { }
+            const show = (f) => /^(Enfant|Conjoint)/.test(f[0]) && f[2] === 'name' ? f[0] + f[1] : (f[0] ? f[0] + ' ' : '') + f[1];
+            // Téléphone : chiffres seuls, +33 = 0, n'importe quelle partie du numéro
+            if (searchIsPhone(raw)) {
+                const qd = searchPhoneDigits(raw);
+                const hit = F.filter(f => /phone|tel|mobile|portable|gsm|fax/i.test(f[2]) || /^[\d\s.\-+()]{8,}$/.test(f[1])).find(f => { const d = searchPhoneDigits(f[1]); return d.length >= 4 && d.includes(qd); });
+                if (hit) return { why: show(hit) };
+            }
+            // Toutes les autres infos : chaque mot tapé doit se trouver dans la fiche
+            const all = normalizeName(F.map(f => f[1]).join(' ') + ' ' + nameHay);
+            if (q.length >= 3 && terms.every(t => all.includes(t))) {
+                const f = F.find(f => normalizeName(f[1]).includes(terms[terms.length - 1])) || F.find(f => terms.some(t => normalizeName(f[1]).includes(t)));
+                return { why: f ? show(f) : '' };
+            }
+            return null;
         }
 
         let currentSortOrder = 'asc';
@@ -9145,8 +9191,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const dateKeyOf = (d) => { const pp = parseDateParts(d); return pp ? pp.y * 10000 + pp.m * 100 + pp.d : 0; };
             const empName = (id) => { const e = db.employees.find(x => x.id === id); return e ? `${e.lastname.toUpperCase()} ${e.firstname}` : 'Inconnu'; };
             const results = [];
-            db.employees.filter(e => normalizeName(e.lastname).includes(q) || normalizeName(e.firstname).includes(q) || normalizeName(`${e.lastname} ${e.firstname}`).includes(q) || normalizeName(`${e.firstname} ${e.lastname}`).includes(q) || normalizeName(e.matricule).includes(q) || normalizeName(e.service).includes(q)).slice(0, 6).forEach(e => {
-                const subParts = [e.matricule ? `Mat. ${esc(e.matricule)}` : '', e.service ? esc(e.service) : ''].filter(Boolean);
+            const __empWhy = {};
+            db.employees.filter(e => { const m = empSearchMatch(e, rawQuery); if (m) __empWhy[e.id] = m.why; return !!m; }).sort((a, b) => ((a.active === false) - (b.active === false))).slice(0, 8).forEach(e => {
+                const why = __empWhy[e.id];
+                const subParts = [why ? `🔎 ${esc(why)}` : '', e.matricule && !/^Matricule/.test(why || '') ? `Mat. ${esc(e.matricule)}` : '', e.phone && !/^T[ée]l/.test(why || '') ? `📞 ${esc(e.phone)}` : '', e.service ? esc(e.service) : '', e.active === false ? 'parti(e)' : ''].filter(Boolean);
                 results.push({ type: 'Salarié', icon: 'fa-address-book', color: 'text-amber-600', label: esc(`${e.lastname.toUpperCase()} ${e.firstname}`), sub: subParts.join(' · '), action: `goToEmployeeFromSearch(${e.id})` });
             });
             db.tickets.filter(t => normalizeName(t.title).includes(q)).slice(0, 6).forEach(t => {
@@ -12198,7 +12246,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             if (kpiChildrenEl) kpiChildrenEl.innerText = childrenUnder16Count;
 
             const nq = normalizeName(query);
-            let filtered = db.employees.filter(emp => !nq || [emp.lastname, emp.firstname, `${emp.lastname} ${emp.firstname}`, `${emp.firstname} ${emp.lastname}`, emp.matricule, emp.service].some(v => normalizeName(v).includes(nq)));
+            let filtered = db.employees.filter(emp => !nq || !!empSearchMatch(emp, query));
             if (statusFilter === 'active') filtered = filtered.filter(emp => emp.active !== false);
             else if (statusFilter === 'inactive') filtered = filtered.filter(emp => emp.active === false);
             filtered.sort((a, b) => {
@@ -21480,6 +21528,10 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.20', date: '2026-12-04', items: ['Espace salarié : quand un salarié prend sa place (sortie ou billets), il choisit « Je paie maintenant par carte » (page SumUp du CSE) ou « Je paierai plus tard ». Les lignes à régler de son espace ont un bouton « Payer par carte ».', 'Le lien SumUp du CSE (https://pay.sumup.com/r/s/QFRBMPGK) est ajouté dans Paramètres › Liens de paiement s\'il n\'y en avait aucun : il sert aussi dans les relances.'] },
+            { v: 'V.11.10.19', date: '2026-12-04', items: ['Recherche : on retrouve un salarié en tapant son numéro de téléphone, quelle que soit l\'écriture (06 12 34 56 78, 06.12.34.56.78, 0612345678, +33 6 12…), ou seulement une partie (ex. les 4 derniers chiffres).', 'Recherche : aussi par e-mail, adresse, ville, conjoint, enfants, équipe, notes et toutes les autres infos de la fiche. Le résultat dit où l\'info a été trouvée (« Tél. … », « Enfant : … »).', 'Même recherche dans la liste des salariés et dans la recherche du mode permanence.'] },
+            { v: 'V.11.10.18', date: '2026-12-04', items: ['Chèques vacances : « Montant offert par le CSE » (Paramètres › Chèques vacances : calcul de la participation). Il remplace le calcul en % et se met tout seul dans la part du CSE du dossier.', 'Espace salarié (11.10.7) : à l\'inscription, le salarié voit ce que le CSE lui offre et ce qu\'il lui reste à payer, par mois. Sans montant fixe, il voit sa part CSE estimée selon la règle en %.', 'Demande d\'inscription reçue : la part du CSE est calculée toute seule en créant le dossier.'] },
+            { v: 'V.11.10.17', date: '2026-12-04', items: ['Reçu espèces signé : demandé seulement pour les paiements en espèces à partir du 04/12/2026. Les anciens paiements ne sont plus jamais proposés à la signature, sur aucun appareil.', 'Un nouvel ordinateur ou téléphone ne redemande plus les reçus déjà signés ailleurs ou reçus des autres postes.', 'Bouton « Signer plus tard » : la fenêtre ne bloque plus l\'appli ; le reçu reste dans la liste « à signer » (Paramètres › reçus espèces).'] },
             { v: 'V.11.10.16', date: '2026-12-03', items: ['Chèques vacances : numéro de chèque pour chaque échéance payée par chèque (case « N° chèque » dans le dossier, et demandé quand on clique « Chèque reçu »).', 'Le n° est repris dans les e-mails (chèque reçu, versement, inscription, remise) et dans « Préparer une remise de chèques » (modifiable pour chaque chèque, aussi billetterie et sorties), avec une colonne « N° chèque » sur le bordereau.', 'Modifier un dossier chèques vacances garde maintenant ce qui était attaché aux échéances (remise, n° de chèque).'] },
             { v: 'V.11.10.15', date: '2026-11-30', items: ['Fiche d\'un dossier Chèques vacances : pastille orange « 📅 date à mettre » et cadre orange sur chaque échéance non payée qui n\'a pas de date. Elle disparaît dès que la date est mise.'] },
             { v: 'V.11.10.14', date: '2026-11-30', items: ['Relances : texte type enregistré une fois pour toutes pour chaque relance (chèques vacances, billets, sorties, matériel, fournisseurs), avec les mots {prenom}, {details}, {total}, {reste}… Bouton « ✏️ Modifier le texte type » dans la fenêtre Relances, et « Textes des relances » dans Paramètres › E-mails automatiques.'] },
@@ -24474,10 +24526,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             const q = normalizeName(permById('perm-search').value);
             if (!q) { permState.results = []; box.classList.add('hidden'); box.innerHTML = ''; return; }
             const terms = q.split(' ').filter(Boolean);
-            const list = (db.employees || []).filter(e => {
-                const hay = normalizeName(`${e.lastname} ${e.firstname} ${e.firstname} ${e.lastname} ${e.matricule || ''}`);
-                return terms.every(t => hay.includes(t));
-            }).sort((a, b) => ((a.active === false) - (b.active === false)) || empFullName(a).localeCompare(empFullName(b), 'fr')).slice(0, 8);
+            const list = (db.employees || []).filter(e => !!empSearchMatch(e, permById('perm-search').value)).sort((a, b) => ((a.active === false) - (b.active === false)) || empFullName(a).localeCompare(empFullName(b), 'fr')).slice(0, 8);
             permState.results = list;
             permHighlight = 0;
             box.classList.remove('hidden');
@@ -29095,6 +29144,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
   function plGet(){db.config=db.config||{};
     if(!Array.isArray(db.config.payLinks)){db.config.payLinks=[];
       if(db.config.payLink){db.config.payLinks.push({id:uid(),label:'Paiement en ligne',url:db.config.payLink,kinds:['all']});delete db.config.payLink;}}
+    // V.11.10.20 : lien SumUp du CSE ajouté une seule fois s'il n'y a aucun lien (on peut ensuite le modifier ou le supprimer)
+    if(!db.config.payLinks.length&&!db.config.payLinkSumupFait){db.config.payLinkSumupFait=true;db.config.payLinks.push({id:uid(),label:'Carte bancaire (SumUp)',url:'https://pay.sumup.com/r/s/QFRBMPGK',kinds:['all']});}
     return db.config.payLinks;}
   function plSave(m){log('Modification',m);saveDB();plRender();}
   window.plRender=function(){var b=document.getElementById('pl-mgr');if(!b)return;var L=plGet();
@@ -30281,7 +30332,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
         // =====================================================================
         //  CHÈQUES VACANCES : calcul de la participation et plafond
         // =====================================================================
-        const CV_RULE_DEFAULT = { baseRate: 50, useQf: true, seniorityStart: 1, seniorityPerYear: 2, seniorityMax: 10, cap: null, smic: 1801.80 };
+        const CV_RULE_DEFAULT = { fixed: 0, baseRate: 50, useQf: true, seniorityStart: 1, seniorityPerYear: 2, seniorityMax: 10, cap: null, smic: 1801.80 };
         function cvRule() { return Object.assign({}, CV_RULE_DEFAULT, (db.config && db.config.cvRule) || {}); }
         function cvSeniorityYears(emp) { const p = parseDateParts(emp && emp.entryDate); if (!p) return 0; const n = new Date(); let y = n.getFullYear() - p.y; if (n.getMonth() + 1 < p.m || (n.getMonth() + 1 === p.m && n.getDate() < p.d)) y--; return Math.max(0, y); }
         function cvAlreadyThisYear(empId, excludeId) {
@@ -30291,12 +30342,14 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
         function cvComputeFor(emp, total, excludeId) {
             const R = cvRule(), t = qfTrancheOf(emp), yrs = cvSeniorityYears(emp);
             const bonus = yrs >= R.seniorityStart ? Math.min(R.seniorityMax, (yrs - R.seniorityStart + 1) * R.seniorityPerYear) : 0;
-            const rate = Math.min(100, R.baseRate * (R.useQf ? t.rate / 100 : 1) + bonus);
+            let rate = Math.min(100, R.baseRate * (R.useQf ? t.rate / 100 : 1) + bonus);
             let part = Math.round(total * rate) / 100;
+            const fixed = Number(R.fixed) > 0 ? Number(R.fixed) : 0;   // V.11.10.18 : montant fixe offert par le CSE
+            if (fixed) { part = Math.min(fixed, total); rate = total ? Math.round(part / total * 1000) / 10 : 0; }
             const already = cvAlreadyThisYear(emp.id, excludeId);
             let capped = false;
             if (R.cap) { const room = Math.max(0, R.cap - already); if (part > room) { part = room; capped = true; } }
-            return { part, rate, bonus, yrs, tranche: t, already, capped, cap: R.cap };
+            return { part, rate, bonus: fixed ? 0 : bonus, yrs, tranche: t, already, capped, cap: R.cap, fixed };
         }
         function cvCalcButton() {
             const empId = Number(document.getElementById('cv-employee-id').value);
@@ -30311,13 +30364,13 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
         }
         function cvRuleRender() {
             const R = cvRule(), el = id => document.getElementById(id); if (!el('cvr-base')) return;
-            el('cvr-base').value = R.baseRate; el('cvr-qf').checked = !!R.useQf; el('cvr-sstart').value = R.seniorityStart; el('cvr-sper').value = R.seniorityPerYear; el('cvr-smax').value = R.seniorityMax; el('cvr-cap').value = R.cap ?? ''; el('cvr-smic').value = R.smic;
+            { const fx = el('cvr-fixed'); if (fx) fx.value = Number(R.fixed) > 0 ? R.fixed : ''; } el('cvr-base').value = R.baseRate; el('cvr-qf').checked = !!R.useQf; el('cvr-sstart').value = R.seniorityStart; el('cvr-sper').value = R.seniorityPerYear; el('cvr-smax').value = R.seniorityMax; el('cvr-cap').value = R.cap ?? ''; el('cvr-smic').value = R.smic;
             el('cvr-hint').textContent = `30 % du SMIC mensuel saisi = ${formatEuro(R.smic * 0.3)}`;
         }
         function cvRuleSave() {
             const v = id => b2Num(document.getElementById(id).value);
-            db.config.cvRule = { baseRate: Math.max(0, Math.min(100, v('cvr-base') ?? 50)), useQf: document.getElementById('cvr-qf').checked, seniorityStart: Math.max(0, v('cvr-sstart') ?? 1), seniorityPerYear: Math.max(0, v('cvr-sper') ?? 0), seniorityMax: Math.max(0, v('cvr-smax') ?? 0), cap: v('cvr-cap') || null, smic: v('cvr-smic') || CV_RULE_DEFAULT.smic };
-            logAction('Modification', 'settings', 'Règle de calcul des chèques vacances'); saveDB(); cvRuleRender(); toast('Règle enregistrée.', 'success');
+            db.config.cvRule = { fixed: Math.max(0, (document.getElementById('cvr-fixed') ? v('cvr-fixed') : cvRule().fixed) || 0), baseRate: Math.max(0, Math.min(100, v('cvr-base') ?? 50)), useQf: document.getElementById('cvr-qf').checked, seniorityStart: Math.max(0, v('cvr-sstart') ?? 1), seniorityPerYear: Math.max(0, v('cvr-sper') ?? 0), seniorityMax: Math.max(0, v('cvr-smax') ?? 0), cap: v('cvr-cap') || null, smic: v('cvr-smic') || CV_RULE_DEFAULT.smic };
+            logAction('Modification', 'settings', 'Règle de calcul des chèques vacances' + (cvRule().fixed ? ' (montant offert par le CSE : ' + formatEuro(cvRule().fixed) + ')' : '')); saveDB(); cvRuleRender(); try { if (typeof cseEspacePublish === 'function') cseEspacePublish(true); } catch (e) { } toast('Règle enregistrée.', 'success');
         }
         function cvRuleUseSmic() { const s = b2Num(document.getElementById('cvr-smic').value) || CV_RULE_DEFAULT.smic; document.getElementById('cvr-cap').value = (Math.round(s * 30) / 100).toFixed(2); }
 
@@ -43382,11 +43435,13 @@ var qrcode = function() {
       billets: (db.tickets || []).filter(function (t) { return t && !t.archived && !t.espaceHidden && (!t.expiryDate || iso(t.expiryDate) >= T); }).map(function (t) { return { id: t.id, titre: t.title, prix: t.price, prixPublic: t.publicPrice != null && t.publicPrice > t.price ? t.publicPrice : null, stock: Math.max(0, t.stock || 0), expire: iso(t.expiryDate), cinema: /cin[ée]ma/i.test(t.title || '') }; }).sort(function (a, b) { return String(a.titre).localeCompare(String(b.titre)); }),
       quotas: { std: c.quotaStandardPerYear || 2, stdFoyer: c.quotaStdPerFoyer !== false, cine: c.quotaCinemaPerYear || 10, cineFoyer: !!c.quotaCinePerFoyer, cineMois: c.quotaCinemaPeriode === 'mois' },
       swile: c.espaceSwileOn ? { url: c.espaceSwileUrl || '', texte: c.espaceSwileText || '' } : null,
-      cv: { ouvert: !!c.espaceCvOpen, texte: c.espaceCvText || '', annee: cvCampYear() },
+      cv: (function () { var R = {}; try { R = cvRule(); } catch (e) { } return { ouvert: !!c.espaceCvOpen, texte: c.espaceCvText || '', annee: cvCampYear(), offre: Number(R.fixed) > 0 ? Number(R.fixed) : 0, plafond: Number(R.cap) > 0 ? Number(R.cap) : 0 }; })(),
       reponses: (db.ideas || []).filter(function (x) { return x.publier && x.reponse && !x.deleted; }).sort(function (a, b) { return String(b.repAt || b.at).localeCompare(String(a.repAt || a.at)); }).slice(0, 40).map(function (x) { return { date: String(x.repAt || x.at).slice(0, 10), type: x.type, texte: x.texte, reponse: x.reponse }; }) };
   }
+  // V.11.10.18 : estimation de la part du CSE pour l'inscription aux chèques vacances (règle en %)
+  function cvEstim(e) { try { if (!cfg().espaceCvOpen || typeof cvComputeFor !== 'function') return null; var r = cvComputeFor(e, 100, null), R = cvRule(); return { taux: Math.round(r.rate * 10) / 10, reste: R.cap ? Math.max(0, Math.round((R.cap - r.already) * 100) / 100) : null }; } catch (er) { return null; } }
   function build() {
-    var F = {}; actives().forEach(function (e) { var f = fiche(e); try { if (window.cseEspaceFicheExtra) window.cseEspaceFicheExtra(f, e); } catch (er) { } F[token(e)] = f; });
+    var F = {}; actives().forEach(function (e) { var f = fiche(e); try { var ce = cvEstim(e); if (ce) f.cvEstim = ce; } catch (er) { } try { if (window.cseEspaceFicheExtra) window.cseEspaceFicheExtra(f, e); } catch (er) { } F[token(e)] = f; });
     var P = pub(); try { if (window.cseEspacePubExtra) window.cseEspacePubExtra(P); } catch (er) { }
     return { fiches: F, pub: P };
   }
@@ -43472,7 +43527,7 @@ var qrcode = function() {
     else if (d.type === 'paiement') h = '<div>Le salarié dit avoir payé en ligne <b>' + eur(x.montant || 0) + '</b> (' + E(x.quoi || '') + '). Vérifiez la notification SumUp / le relevé, puis validez le paiement dans l\'appli.</div>';
     else if (d.type === 'aide') h = '<div>🤝 <b>' + E(x.aide || 'Aide') + '</b>' + (x.date ? ' · événement du ' + fd(x.date) : '') + (x.montant ? ' · montant prévu ' + eur(x.montant) : '') + '</div>' + (x.justificatif && x.justificatif.url ? '<div><a href="' + E(x.justificatif.url) + '" target="_blank" rel="noopener" class="text-indigo-700 underline">📎 Justificatif : ' + E(x.justificatif.nom || 'ouvrir') + '</a> <span class="text-slate-400">(rangé dans CSE - Documents › Demandes d\'aide)</span></div>' : '<div class="text-amber-700">Pas de justificatif joint.</div>');
     else if (d.type === 'evenement') h = '<div>🎉 <b>' + E(x.evenement || 'Événement') + '</b>' + (x.date ? ' · le ' + fd(x.date) : '') + (x.cadeau ? ' · cadeau prévu : ' + E(x.cadeau) : '') + (x.montant ? ' (' + eur(x.montant) + ')' : '') + '</div>' + (x.justificatif && x.justificatif.url ? '<div><a href="' + E(x.justificatif.url) + '" target="_blank" rel="noopener" class="text-indigo-700 underline">📎 Justificatif : ' + E(x.justificatif.nom || 'ouvrir') + '</a> <span class="text-slate-400">(privé, CSE - Documents › Événements de vie)</span></div>' : '') + ((db.vieLog || []).some(function (v) { return v.demId === d.id; }) ? '<div class="text-emerald-700 font-semibold">🎁 Cadeau remis</div>' : '<div><button type="button" class="' + V59_BTN + '" onclick="cseVieCadeau(' + JSON.stringify({ id: d.id, empId: d.empId, evt: x.evt, evenement: x.evenement, date: x.date, cadeau: x.cadeau, montant: x.montant || 0 }).replace(/"/g, '&quot;') + ')">🎁 Cadeau remis</button></div>');
-    else if (d.type === 'cv') h = '<div>Montant souhaité <b>' + eur(x.montant) + '</b> · ' + E(x.format) + ' · paiement : ' + E(x.paiement) + '</div>';
+    else if (d.type === 'cv') h = '<div>Montant souhaité <b>' + eur(x.montant) + '</b> · ' + E(x.format) + ' · paiement : ' + E(x.paiement) + (x.partCse != null ? ' · part CSE annoncée <b>' + eur(x.partCse) + '</b> · reste au salarié <b>' + eur(x.resteSalarie) + '</b>' : '') + '</div>';
     else if (d.type === 'fiche') {
       var c = x.changes || {}, lab = { address: 'Adresse', phone: 'Téléphone', email: 'E-mail' };
       h = '<table class="w-full text-xs"><tr class="text-slate-500"><th class="text-left p-1">Champ</th><th class="text-left p-1">Actuel</th><th class="text-left p-1">Demandé</th></tr>'
@@ -43557,8 +43612,11 @@ var qrcode = function() {
       if ((db.chequesVacances || []).some(function (c) { return c.employeeId === e.id && cvDossierYear(c) + 1 === yy; }) && !(await uiConfirm(empName(e) + ' a déjà un dossier de chèques vacances pour ' + yy + '.\n\nCréer quand même un autre dossier ?'))) return;
       switchTab('cheques-vacances'); openCVModal(); selectCVEmployee(e.id, e.lastname, e.firstname);
       var k = /connect/i.test(x.format) ? 'connect' : /swile/i.test(x.format) ? 'swile' : 'paper';
-      var inp = document.getElementById('cv-format-' + k); if (inp) { inp.value = x.montant || 0; try { updateCVRemainingDisplay(); } catch (er) { } }
-      say('Dossier prérempli (' + eur(x.montant) + ', ' + x.format + ', paiement souhaité : ' + x.paiement + ') : indiquez la part du CSE et les échéances, enregistrez, puis « Accepter ».', 'info');
+      if (x.formats && typeof x.formats === 'object') ['paper', 'connect', 'swile'].forEach(function (f) { var el = document.getElementById('cv-format-' + f); if (el) el.value = Number(x.formats[f]) || 0; });
+      else { var inp = document.getElementById('cv-format-' + k); if (inp) inp.value = x.montant || 0; }
+      try { updateCVRemainingDisplay(); } catch (er) { }
+      try { cvCalcButton(); } catch (er) { }
+      say('Dossier prérempli (' + eur(x.montant) + ', ' + x.format + ', paiement souhaité : ' + x.paiement + ') : part du CSE calculée' + (x.partCse != null ? ' (annoncée au salarié : ' + eur(x.partCse) + ')' : '') + '. Vérifiez les échéances, enregistrez, puis « Accepter ».', 'info');
     }
   };
   function applyFiche(d, e) {
@@ -43711,7 +43769,7 @@ var qrcode = function() {
     b.innerHTML = '<p class="text-slate-600">Chaque salarié voit <b>uniquement ses données</b> avec son lien personnel : achats, ce que le CSE lui a offert, chèques vacances, sorties, prêts et les documents cochés ci-dessous. Ses demandes arrivent ici et par e-mail : rien ne change sans votre validation. Les paiements restent enregistrés uniquement par le CSE.</p>'
       + (scriptOk() ? '' : '<p class="text-red-700 font-semibold">Réglez d\'abord le script Google du CSE (Budget › Banque › « Liens Drive »), version script-google-cse-v70.txt.</p>')
       + '<label class="flex items-center gap-2 font-bold text-sm"><input type="checkbox" id="v70s-on"' + (c.espaceOn ? ' checked' : '') + '> Activer l\'espace salarié</label>'
-      + '<div class="rounded-xl border p-3 space-y-2"><div class="font-bold">🏖️ Chèques vacances</div><label class="flex items-center gap-2"><input type="checkbox" id="v70s-cv"' + (c.espaceCvOpen ? ' checked' : '') + '> Inscriptions ouvertes (bouton « S\'inscrire » dans l\'espace)</label><label class="flex items-center gap-2">Année des chèques vacances : <input id="v70s-cvy" type="number" min="2024" max="2100" class="w-24 p-1.5 bg-slate-50 border rounded-lg text-xs" value="' + E(cvCampYear()) + '"></label><p class="text-slate-500">Un salarié qui a déjà un dossier cette année-là (ou une demande en cours) ne peut pas en redemander.</p><textarea id="v70s-cvt" rows="2" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" placeholder="Texte affiché (ex. : inscriptions jusqu\'au 15 mars, montant de 100 à 600 €, participation du CSE selon le quotient familial…)">' + E(c.espaceCvText || '') + '</textarea></div>'
+      + '<div class="rounded-xl border p-3 space-y-2"><div class="font-bold">🏖️ Chèques vacances</div><label class="flex items-center gap-2"><input type="checkbox" id="v70s-cv"' + (c.espaceCvOpen ? ' checked' : '') + '> Inscriptions ouvertes (bouton « S\'inscrire » dans l\'espace)</label><p class="text-emerald-700">🎁 ' + (function () { try { var R = cvRule(); return Number(R.fixed) > 0 ? 'Le CSE offre ' + eur(R.fixed) + ' à chaque salarié (affiché à l\'inscription).' : 'Part du CSE affichée à l\'inscription : estimation selon la règle en %.'; } catch (e) { return ''; } })() + ' Réglage : Paramètres › « Chèques vacances : calcul de la participation ».</p><label class="flex items-center gap-2">Année des chèques vacances : <input id="v70s-cvy" type="number" min="2024" max="2100" class="w-24 p-1.5 bg-slate-50 border rounded-lg text-xs" value="' + E(cvCampYear()) + '"></label><p class="text-slate-500">Un salarié qui a déjà un dossier cette année-là (ou une demande en cours) ne peut pas en redemander.</p><textarea id="v70s-cvt" rows="2" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" placeholder="Texte affiché (ex. : inscriptions jusqu\'au 15 mars, montant de 100 à 600 €, participation du CSE selon le quotient familial…)">' + E(c.espaceCvText || '') + '</textarea></div>'
       + '<div class="rounded-xl border p-3 space-y-2"><div class="font-bold">🛍️ Boutique / billetterie Swile</div><label class="flex items-center gap-2"><input type="checkbox" id="v70s-sw"' + (c.espaceSwileOn ? ' checked' : '') + '> Afficher le lien Swile dans l\'espace salarié (avec les boutons pour installer l\'appli Swile)</label><input id="v70s-swu" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" placeholder="Lien de la boutique Swile du CSE (copiez-le depuis Swile), facultatif" value="' + E(c.espaceSwileUrl || '') + '"><input id="v70s-swt" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" placeholder="Texte affiché (ex. : billets de cinéma, parcs, spectacles à prix CSE)" value="' + E(c.espaceSwileText || '') + '"></div>'
       + '<div class="rounded-xl border p-3 space-y-2"><div class="font-bold">⛺ Matériel que les salariés peuvent réserver</div><p class="text-slate-500">Décochez le matériel réservé au CSE (micro, TPE, frigo…) : il n\'apparaît plus dans l\'espace salarié.</p><div class="flex flex-wrap gap-x-4 gap-y-1">' + (db.equipment || []).map(function (q) { return '<label class="flex items-center gap-1"><input type="checkbox" data-eq="' + q.id + '"' + (q.espaceHidden ? '' : ' checked') + '> ' + E(q.name) + '</label>'; }).join('') + '</div><input id="v70s-mat" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" placeholder="Info affichée (ex. : retrait le vendredi à la permanence)" value="' + E(c.espaceMatInfo || '') + '"></div>'
       + '<div class="rounded-xl border p-3 space-y-2"><div class="font-bold">🕚 Horaires de la permanence</div><input id="v70s-perm" class="w-full p-2 bg-slate-50 border rounded-lg text-xs" placeholder="Le vendredi de 11h à 13h30" value="' + E(c.espacePermanence == null ? 'Le vendredi de 11h à 13h30' : c.espacePermanence) + '"><p class="text-slate-500">Affichés en haut de l\'espace salarié (accueil, billetterie, matériel). Laissez vide pour ne rien afficher.</p></div>'
@@ -43939,6 +43997,7 @@ var qrcode = function() {
   window.cseEspacePubExtra = function (P) {
     var c = C(), T = today();
     try { P.pageUrl = cseEspacePageUrl(); P.appUrl = String(P.pageUrl || '').replace(/espace-salarie\.html.*$/, ''); } catch (e) { }
+    try { var c0 = cfg(); if ((!Array.isArray(c0.payLinks) || !c0.payLinks.length) && !c0.payLinkSumupFait && !c0.payLink) { c0.payLinkSumupFait = true; c0.payLinks = [{ id: Date.now().toString(36), label: 'Carte bancaire (SumUp)', url: 'https://pay.sumup.com/r/s/QFRBMPGK', kinds: ['all'] }]; } } catch (e) { }
     P.payLinks = (Array.isArray(cfg().payLinks) ? cfg().payLinks : []).filter(function (l) { return l && /^https:\/\//.test(l.url || ''); }).map(function (l) { return { label: String(l.label || 'Paiement en ligne'), url: l.url, kinds: l.kinds && l.kinds.length ? l.kinds : ['all'] }; });
     var pc = cfg().pushCfg; if (pc && pc.apiKey && pc.messagingSenderId && cfg().pushVapid) { var pcc = {}; Object.keys(pc).forEach(function (k) { pcc[k] = String(pc[k] || '').replace(/[^A-Za-z0-9:._\/-]/g, ''); }); P.push = { cfg: pcc, vapid: String(cfg().pushVapid).replace(/[^A-Za-z0-9_-]/g, '') }; }
     P.annonces = c.annonces.filter(function (a) { return a.pour === 'tous' && (!a.fin || a.fin >= T); }).sort(function (a, b) { return (b.important ? 1 : 0) - (a.important ? 1 : 0) || String(b.at).localeCompare(String(a.at)); }).slice(0, 8)
@@ -46598,7 +46657,21 @@ var qrcode = function() {
     });
     return L.filter(function (x) { return emp(x.empId); });
   }
-  var CASH = { base: null, last: 0, cur: null, pads: {}, msg: '' };
+  var CASH = { base: null, last: 0, cur: null, pads: {}, msg: '', tard: {}, dbRef: null };
+  // V.11.10.17 : signature obligatoire seulement pour les paiements en espèces à partir du 04/12/2026 (jamais les anciens),
+  // et seulement pour un paiement récent (saisi ces 3 derniers jours) : un nouvel appareil ne redemande rien d'ancien.
+  var CASH_DEBUT = '2026-12-04';
+  function cashDebut() { var d = String(cfg().cashSigDepuis || ''); return /^\d{4}-\d{2}-\d{2}$/.test(d) && d > CASH_DEBUT ? d : CASH_DEBUT; }
+  function cashRecent(x) { var d = String((x && x.date) || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; if (d < cashDebut()) return false; var lim = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10); return d >= lim; }
+  function cashAConcerne(key) { var x = opDe(key); return !!x && String(x.date || '').slice(0, 10) >= cashDebut(); }
+  // Ménage : les anciennes demandes (paiements avant le 04/12/2026) ne sont plus à signer, sur tous les appareils
+  function cashMenage() {
+    var C = CSG(), n = 0;
+    Object.keys(C).forEach(function (k) { var c = C[k]; if (c && /^(attente|telephone)$/.test(c.statut) && !cashAConcerne(k)) { c.statut = 'ancien'; n++; } });
+    var T = TEL(); Object.keys(T).forEach(function (k) { var t = T[k]; if (t && t.type === 'cash' && t.statut === 'attente' && !cashAConcerne(t.key)) { t.statut = 'annule'; n++; } });
+    return n;
+  }
+  function cashBaseTout() { CASH.base = CASH.base || {}; cashOps().forEach(function (x) { CASH.base[x.key] = 1; }); CASH.dbRef = db; }
   function cashOn() { return cfg().cashSigOn !== false; }
   document.addEventListener('pointerdown', function () { CASH.last = Date.now(); }, true);
   document.addEventListener('keydown', function () { CASH.last = Date.now(); }, true);
@@ -46606,8 +46679,8 @@ var qrcode = function() {
   function cashScan() {
     if (!window.__dbLoaded || seed() || !cashOn()) return;
     var L = cashOps();
-    if (!CASH.base || CASH.pull) { CASH.base = CASH.base || {}; L.forEach(function (x) { CASH.base[x.key] = 1; }); return; }
-    var neuf = L.filter(function (x) { return !CASH.base[x.key] && !CSG()[x.key]; });
+    if (!CASH.base || CASH.pull || CASH.dbRef !== db) { cashBaseTout(); return; }
+    var neuf = L.filter(function (x) { return !CASH.base[x.key] && !CSG()[x.key] && cashRecent(x); });
     L.forEach(function (x) { CASH.base[x.key] = 1; });
     if (!neuf.length || Date.now() - CASH.last > 20000 || !isCse()) return;
     neuf.forEach(function (x) { CSG()[x.key] = { statut: 'attente', at: new Date().toISOString(), empId: x.empId, montant: x.montant, par: moi(), dev: appareil() }; });
@@ -46615,7 +46688,9 @@ var qrcode = function() {
     setTimeout(cashSuivant, 500);
   }
   // Point de départ : tout ce qui existe déjà au chargement (et ce qui arrive des autres postes) n'est pas à signer ici
-  var baseT = setInterval(function () { if (window.__dbLoaded && !seed()) { clearInterval(baseT); if (!CASH.base) { CASH.base = {}; cashOps().forEach(function (x) { CASH.base[x.key] = 1; }); } } }, 500);
+  var baseT = setInterval(function () { if (window.__dbLoaded && !seed()) { clearInterval(baseT); if (!CASH.base) cashBaseTout(); try { if (cashMenage()) save(); } catch (e) { } } }, 500);
+  // Données reçues d'un autre poste (fusion pendant un envoi automatique, restauration…) : rien de tout ça n'est « nouveau ici »
+  if (typeof window.syncMergeRemoteIntoDb === 'function') { var sm0 = window.syncMergeRemoteIntoDb; window.syncMergeRemoteIntoDb = function () { var r = sm0.apply(this, arguments); try { if (CASH.base) cashBaseTout(); } catch (e) { } return r; }; }
   if (typeof window.livePull === 'function') { var lp0 = window.livePull; window.livePull = async function () { CASH.pull = true; try { return await lp0.apply(this, arguments); } finally { try { cashOps().forEach(function (x) { if (CASH.base) CASH.base[x.key] = 1; }); } catch (e) { } CASH.pull = false; } }; }
   var sd0 = null;
   if (typeof window.saveDB === 'function') {
@@ -46628,13 +46703,15 @@ var qrcode = function() {
   // Le prochain reçu à faire signer sur CET appareil
   function cashSuivant() {
     if (CASH.cur) return; var m = $('v94-sig-modal'); if (m && !m.classList.contains('hidden')) { setTimeout(cashSuivant, 2500); return; }
-    var C = CSG(), k = Object.keys(C).filter(function (k) { var c = C[k]; return c.statut === 'attente' && (!c.dev || c.dev === appareil()); })[0];
-    if (!k) { k = Object.keys(TEL()).filter(function (k) { var t = TEL()[k]; return t.type === 'cash' && t.statut === 'attente' && t.user === moi() && t.device !== appareil(); })[0]; if (k) k = TEL()[k].key; }
+    var C = CSG(), k = Object.keys(C).filter(function (k) { var c = C[k]; return c.statut === 'attente' && (!c.dev || c.dev === appareil()) && !CASH.tard[k] && cashAConcerne(k); })[0];
+    if (!k) { k = Object.keys(TEL()).filter(function (k) { var t = TEL()[k]; return t.type === 'cash' && t.statut === 'attente' && t.user === moi() && t.device !== appareil() && !CASH.tard[t.key] && cashAConcerne(t.key); })[0]; if (k) k = TEL()[k].key; }
     if (k) cashOuvrir(k);
   }
   window.cseCashOuvrir = cashOuvrir;
   function cashOuvrir(key) {
     var x = opDe(key), c = CSG()[key]; if (!x) { if (c && c.statut !== 'signe') { c.statut = 'annule'; save(); } return; }
+    if (!cashAConcerne(key)) { if (c && /^(attente|telephone)$/.test(c.statut)) { c.statut = 'ancien'; save(); } return; }
+    delete CASH.tard[key];
     var e = emp(x.empId), me = null; try { me = getCurrentUserEmployee(); } catch (er) { }
     CASH.cur = key; CASH.msg = '';
     var m = modal(), b = $('v94-sig-box'), L = elusL().filter(function (u) { return String(u.id) !== String(x.empId); });
@@ -46650,10 +46727,17 @@ var qrcode = function() {
       + (e && e.email ? '<p class="text-[11px] text-slate-500">Le reçu signé partira par e-mail à ' + E(e.email) + ', sera rangé sur le Drive et dans « Mes documents » de son espace.</p>' : '<p class="text-[11px] text-amber-700">Pas d\'e-mail dans sa fiche : le reçu sera rangé sur le Drive et dans « Mes documents » de son espace.</p>')
       + (tel && tel.device !== appareil() ? '<p class="text-[11px] text-indigo-700">📲 Demandé depuis un autre poste (' + E(tel.user) + ').</p>' : '')
       + '<div id="v94-cs-act" class="flex flex-wrap gap-2"><button type="button" class="' + BTNP + '" id="v94-cs-ok" onclick="cseCashValider()"><i class="fa-solid fa-check"></i> Valider les deux signatures</button>'
-      + (!tel || tel.device === appareil() ? '<button type="button" class="' + BTN + '" onclick="cseCashTel()"><i class="fa-solid fa-mobile-screen"></i> Signer sur mon téléphone</button>' : '') + '</div>'
-      + '<p id="v94-cs-msg" class="text-xs"></p><p class="text-[11px] text-slate-400">Signature obligatoire pour tout paiement en espèces.</p>';
+      + (!tel || tel.device === appareil() ? '<button type="button" class="' + BTN + '" onclick="cseCashTel()"><i class="fa-solid fa-mobile-screen"></i> Signer sur mon téléphone</button>' : '') + '<button type="button" class="' + BTN + '" onclick="cseCashTard()"><i class="fa-regular fa-clock"></i> Signer plus tard</button></div>'
+      + '<p id="v94-cs-msg" class="text-xs"></p><p class="text-[11px] text-slate-400">Signature obligatoire pour tout paiement en espèces (depuis le ' + fd(cashDebut()) + '). « Signer plus tard » : le reçu reste dans la liste à signer.</p>';
     m.classList.remove('hidden'); pad('v94-cs-pad-s'); pad('v94-cs-pad-c');
   }
+  // Signer plus tard : la fenêtre se ferme, le reçu reste « à signer » (liste dans Paramètres), sans se rouvrir tout seul sur cet appareil
+  window.cseCashTard = function () {
+    var key = CASH.cur; if (!key) return; CASH.tard[key] = 1;
+    var T = TEL(); Object.keys(T).forEach(function (k) { var t = T[k]; if (t.type === 'cash' && t.key === key && t.statut === 'attente' && t.device !== appareil()) TELO[k] = 1; });
+    CASH.cur = null; window.cseSigFermer(true); try { cashCard(); } catch (e) { }
+    say('💶 Reçu espèces à signer plus tard : il reste dans « Paiements en espèces » (bouton ✍️ Signer).', 'info');
+  };
   window.cseCashEffacer = function (w) { var c = $('v94-cs-pad-' + w); if (c) { c.getContext('2d').clearRect(0, 0, c.width, c.height); DV.pads[c.id].vide = true; } };
   function csMsg(t, cl) { var p = $('v94-cs-msg'); if (p) { p.textContent = t; p.className = 'text-xs ' + (cl || 'text-slate-600'); } }
   // La fenêtre ne se ferme pas tant que le reçu espèces n'est pas signé
@@ -46779,7 +46863,7 @@ var qrcode = function() {
       // Côté téléphone
       telFaits();
       var m = $('v94-sig-modal'), libre = !m || m.classList.contains('hidden');
-      var a = Object.keys(T).filter(function (k) { var t = T[k]; return t.statut === 'attente' && t.user === me && t.device !== dev && !TELO[k]; })[0];
+      var a = Object.keys(T).filter(function (k) { var t = T[k]; return t.statut === 'attente' && t.user === me && t.device !== dev && !TELO[k] && (t.type !== 'cash' || cashAConcerne(t.key)); })[0];
       if (a && libre) {
         var t = T[a]; TELO[a] = 1;
         if (t.type === 'cash') cashOuvrir(t.key);
@@ -46800,9 +46884,9 @@ var qrcode = function() {
   window.cseCashSet = function (k, v) { var c = cfg(); if (k === 'on') c.cashSigOn = !!v; save(); cashCard(); };
   function cashCard() {
     var c = card('v94-cash-card', 'etab', function () { return $('v94-dv-card') || $('v94-rel-card'); }); if (!c) return;
-    var on = cashOn(), L = Object.keys(CSG()).map(function (k) { return Object.assign({ key: k }, CSG()[k]); }), sg = L.filter(function (x) { return x.statut === 'signe'; }), att = L.filter(function (x) { return /^(attente|telephone|a-ranger)$/.test(x.statut); });
+    var on = cashOn(), L = Object.keys(CSG()).map(function (k) { return Object.assign({ key: k }, CSG()[k]); }), sg = L.filter(function (x) { return x.statut === 'signe'; }), att = L.filter(function (x) { return /^(attente|telephone|a-ranger)$/.test(x.statut) && (x.statut === 'a-ranger' || cashAConcerne(x.key)); });
     var h = '<h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-money-bill-wave text-emerald-600"></i> Paiements en espèces : reçu signé par les deux</h3>'
-      + '<p class="text-xs text-slate-500">À chaque règlement en espèces (billets, sortie, chèques vacances, versement), l\'appli ouvre le reçu : le salarié signe (« j\'ai remis la somme »), puis l\'élu qui reçoit l\'argent (« j\'ai reçu la somme »). Obligatoire : la fenêtre ne se ferme pas sans les deux signatures. Le PDF part par e-mail au salarié, est rangé sur le Drive (1 - Paiements et caisse › Reçus espèces signés) et dans « Mes documents » de son espace. Bouton « Signer sur mon téléphone » : le reçu s\'ouvre sur votre téléphone (appli ouverte avec le même compte).</p>'
+      + '<p class="text-xs text-slate-500">Depuis le ' + fd(cashDebut()) + ' (les paiements plus anciens ne sont jamais demandés). À chaque règlement en espèces (billets, sortie, chèques vacances, versement), l\'appli ouvre le reçu : le salarié signe (« j\'ai remis la somme »), puis l\'élu qui reçoit l\'argent (« j\'ai reçu la somme »). Obligatoire : on peut seulement choisir « Signer plus tard », le reçu reste alors ci-dessous à signer. Le PDF part par e-mail au salarié, est rangé sur le Drive (1 - Paiements et caisse › Reçus espèces signés) et dans « Mes documents » de son espace. Bouton « Signer sur mon téléphone » : le reçu s\'ouvre sur votre téléphone (appli ouverte avec le même compte).</p>'
       + '<label class="flex items-center gap-2 text-sm font-bold ' + (on ? 'text-emerald-700' : 'text-slate-700') + '"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="cseCashSet(\'on\',this.checked)"> Reçu espèces signé ' + (on ? 'obligatoire' : 'désactivé') + '</label>'
       + '<p class="text-xs text-slate-700"><b>' + sg.length + '</b> reçu(s) espèces signé(s)' + (att.length ? ' · <b class="text-amber-700">' + att.length + '</b> en attente' : '') + '</p>'
       + (att.length ? '<div class="space-y-1">' + att.slice(0, 6).map(function (x) { var o = opDe(x.key); return '<div class="flex flex-wrap items-center gap-2 text-xs"><span class="flex-1">' + E(nom(emp(x.empId))) + ' · ' + E(o ? o.titre : x.key) + ' · <b>' + eur(x.montant) + '</b> · ' + (x.statut === 'a-ranger' ? 'signé, PDF à ranger' : x.statut === 'telephone' ? 'sur le téléphone' : 'à signer') + '</span>' + (x.statut !== 'a-ranger' ? '<button type="button" class="' + BTN + '" style="padding:3px 9px" onclick="cseCashOuvrir(\'' + E(x.key) + '\')">✍️ Signer</button>' : '') + '</div>'; }).join('') + '</div>' : '');
