@@ -6985,7 +6985,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.22";
+        const APP_VERSION = "V.11.10.23";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21528,6 +21528,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.10.23', date: '2026-12-04', items: ['Clôture de caisse : plus de demande de « code d\'un administrateur » juste après une clôture. L\'appli ajoutait toute seule le lien du PDF (Drive) à la clôture, ce qui était pris pour une modification. Seule une vraie modification des montants d\'une clôture déjà faite demande encore l\'autorisation.'] },
             { v: 'V.11.10.22', date: '2026-12-04', items: ['Permanence : un encaissement n\'est plus annulé à cause d\'un e-mail automatique, d\'un justificatif ou d\'une signature. Avant, ces envois notaient un petit mémo dans les réglages, et comme le rôle « permanence » n\'a pas le droit « Paramètres », TOUT l\'enregistrement était refusé (« Action non autorisée »).', 'Droits : en cas de refus, seule la partie interdite est annulée ; le reste (vente, paiement, inscription…) est gardé. Seuls les vrais réglages sensibles (mots de passe, clés, accès, liens Google/GitHub) demandent le droit « Paramètres ».'] },
             { v: 'V.11.10.21', date: '2026-12-04', items: ['Bandeau rouge « Une erreur est survenue » : le bouton « Sauvegarder maintenant » fonctionne de nouveau (il affichait « "undefined" is not valid JSON »). Nouveau bouton « Détails » pour voir et copier l\'erreur exacte.'] },
             { v: 'V.11.10.20', date: '2026-12-04', items: ['Espace salarié : quand un salarié prend sa place (sortie ou billets), il choisit « Je paie maintenant par carte » (page SumUp du CSE) ou « Je paierai plus tard ». Les lignes à régler de son espace ont un bouton « Payer par carte ».', 'Le lien SumUp du CSE (https://pay.sumup.com/r/s/QFRBMPGK) est ajouté dans Paramètres › Liens de paiement s\'il n\'y en avait aucun : il sert aussi dans les relances.'] },
@@ -28513,7 +28514,10 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
 
             if (cur.cashClosures !== rbacBase.cashClosures) {
                 const curC = parse(cur.cashClosures);
-                bClos.forEach(b => { const c = curC.find(x => x.id === b.id); if (!c || sig(c) !== sig(b)) out.push(`Clôture de caisse n° ${b.number}`); });
+                // V.11.10.23 : seuls les montants comptent. Le lien du PDF sur le Drive, la signature, l'envoi en ligne… ajoutés
+                // automatiquement après la clôture ne demandent plus le code administrateur.
+                const fin = (x) => sig([x.number, x.date, x.employeeId, x.lines, x.deposits, x.extras, x.denominations, x.totals]);
+                bClos.forEach(b => { const c = curC.find(x => x.id === b.id); if (!c || fin(c) !== fin(b)) out.push(`Clôture de caisse n° ${b.number}`); });
             }
             if (cur.sales !== rbacBase.sales) {
                 const curS = parse(cur.sales);
