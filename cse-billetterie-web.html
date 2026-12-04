@@ -6985,7 +6985,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.10.23";
+        const APP_VERSION = "V.11.11";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21528,6 +21528,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.11', date: '2026-12-04', items: ['✏️ Personnaliser (administrateur, avec son code) : bouton ✏️ en haut de l\'écran. Touchez n\'importe quel élément pour le renommer (titres, menus, boutons, onglets…), monter ou descendre une carte, la cacher, ou ajoutez un bloc (texte, tableau, valeur calculée, lien). Tout est enregistré en ligne : les autres appareils se mettent à jour tout seuls. « Tout remettre » revient à l\'origine.', 'Un renommage peut aussi être repris dans les e-mails envoyés (case à cocher).', '👁️ Espace salarié : depuis la barre de personnalisation, l\'aperçu de l\'espace (avec un salarié fictif) se modifie de la même façon (tuiles, titres, blocs d\'information), puis « Publier vers l\'espace ».'] },
             { v: 'V.11.10.23', date: '2026-12-04', items: ['Clôture de caisse : plus de demande de « code d\'un administrateur » juste après une clôture. L\'appli ajoutait toute seule le lien du PDF (Drive) à la clôture, ce qui était pris pour une modification. Seule une vraie modification des montants d\'une clôture déjà faite demande encore l\'autorisation.'] },
             { v: 'V.11.10.22', date: '2026-12-04', items: ['Permanence : un encaissement n\'est plus annulé à cause d\'un e-mail automatique, d\'un justificatif ou d\'une signature. Avant, ces envois notaient un petit mémo dans les réglages, et comme le rôle « permanence » n\'a pas le droit « Paramètres », TOUT l\'enregistrement était refusé (« Action non autorisée »).', 'Droits : en cas de refus, seule la partie interdite est annulée ; le reste (vente, paiement, inscription…) est gardé. Seuls les vrais réglages sensibles (mots de passe, clés, accès, liens Google/GitHub) demandent le droit « Paramètres ».'] },
             { v: 'V.11.10.21', date: '2026-12-04', items: ['Bandeau rouge « Une erreur est survenue » : le bouton « Sauvegarder maintenant » fonctionne de nouveau (il affichait « "undefined" is not valid JSON »). Nouveau bouton « Détails » pour voir et copier l\'erreur exacte.'] },
@@ -50343,5 +50344,348 @@ var qrcode = function() {
 })();
 </script>
 
+<script id="perso-v1111">
+/* V.11.11 : Personnaliser l'appli et l'espace salarié (administrateur, avec son code) */
+(function () {
+  function D() { try { return db; } catch (e) { return null; } }
+  function cfg() { var d = D(); if (!d) return {}; d.config = d.config || {}; return d.config; }
+  function iso(x) { try { var p = parseDateParts(x); return p ? p.y + '-' + String(p.m).padStart(2, '0') + '-' + String(p.d).padStart(2, '0') : String(x || '').slice(0, 10); } catch (e) { return String(x || '').slice(0, 10); } }
+  function auj() { try { return todayIsoLocal(); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function eur(v) { try { return formatEuro(v); } catch (e) { return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €'; } }
+  function ventes(f) { return (D().sales || []).filter(function (s) { return f(iso(s.date)); }).reduce(function (a, s) { return a + (Number(s.totalPaid != null ? s.totalPaid : s.total) || 0); }, 0); }
+  var FAIL = { n: 0, until: 0 };
+  window.__PERSO_CFG = {
+    nom: 'appli', mails: true,
+    get: function () { return cfg().perso || null; },
+    set: function (S) { cfg().perso = S; window.__persoChg = 1; try { saveDB(); } catch (e) { } },
+    onEnd: function () { if (window.__persoChg) { window.__persoChg = 0; try { logAction('Modification', 'settings', 'Personnalisation de l\'appli'); } catch (e) { } } },
+    page: function () { var t = document.querySelector('.tab-content:not(.hidden)'); return t ? t.id.replace(/^tab-/, '') : ''; },
+    host: function (p) { return document.getElementById('tab-' + p); },
+    valeurs: {
+      vjour: ['Ventes du jour', function () { var t = auj(); return eur(ventes(function (d) { return d === t; })); }],
+      vmois: ['Ventes du mois', function () { var m = auj().slice(0, 7); return eur(ventes(function (d) { return d.slice(0, 7) === m; })); }],
+      van: ['Ventes de l\'année', function () { var y = auj().slice(0, 4); return eur(ventes(function (d) { return d.slice(0, 4) === y; })); }],
+      sal: ['Nombre de salariés', function () { return String((D().employees || []).filter(function (e) { return !e.departed && !e.leftAt && !e.exitDate; }).length); }],
+      prets: ['Prêts de matériel en cours', function () { return String((D().loans || []).filter(function (l) { return !l.returned && !l.returnedDate && !l.returnedAt; }).length); }],
+      cv: ['Dossiers chèques vacances (année prochaine)', function () { var y = Number(auj().slice(0, 4)) + 1; return String((D().chequesVacances || []).filter(function (c) { return Number(c.year || c.annee) === y; }).length); }],
+      sortie: ['Inscrits à la prochaine sortie', function () { var t = auj(), o = (D().outings || []).filter(function (x) { return iso(x.date) >= t; }).sort(function (a, b) { return iso(a.date).localeCompare(iso(b.date)); })[0]; if (!o) return 'aucune sortie prévue'; var n = (D().registrations || []).filter(function (r) { return String(r.outingId) === String(o.id); }).reduce(function (a, r) { return a + 1 + ((r.guests || r.invites || []).length || 0); }, 0); return n + ' (' + (o.name || o.nom || 'sortie') + ')'; }]
+    },
+    canEdit: function (cb) {
+      var admins = []; try { admins = rbacEnabled() ? rbacAdminUsers().filter(function (u) { return u.hash; }) : []; } catch (e) { }
+      if (!admins.length) {
+        csePersoDlg('<b>✏️ Personnaliser l\'appli</b><p>Aucun administrateur avec un code n\'est réglé (Paramètres › Utilisateurs & droits). Pour l\'instant, toute personne qui ouvre l\'appli sur cet appareil peut personnaliser.</p><button class="p" id="pz-ok">Continuer</button> <button id="pz-x">Annuler</button>');
+        document.getElementById('pz-ok').onclick = function () { csePersoShut(); cb(true); }; document.getElementById('pz-x').onclick = function () { csePersoShut(); cb(false); }; return;
+      }
+      csePersoDlg('<b>🔒 Code administrateur</b><p style="font-size:13px;color:#64748b">Seul un administrateur peut personnaliser l\'appli et l\'espace salarié.</p><input id="pz-c" type="password" autocomplete="off" placeholder="Code d\'un administrateur"><div id="pz-e" style="color:#dc2626;font-size:13px"></div><button class="p" id="pz-ok">Entrer</button> <button id="pz-x">Annuler</button>');
+      var i = document.getElementById('pz-c'); i.focus();
+      var go = function () {
+        if (Date.now() < FAIL.until) { document.getElementById('pz-e').textContent = 'Trop d\'essais : patientez ' + Math.ceil((FAIL.until - Date.now()) / 1000) + ' s.'; return; }
+        var ok = admins.some(function (u) { try { return rbacCheckSecret(u, i.value); } catch (e) { return false; } });
+        if (!ok) { FAIL.n++; if (FAIL.n >= 5) FAIL = { n: 0, until: Date.now() + 30000 }; document.getElementById('pz-e').textContent = 'Code incorrect.'; i.select(); return; }
+        FAIL = { n: 0, until: 0 }; csePersoShut(); cb(true);
+      };
+      document.getElementById('pz-ok').onclick = go; i.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+      document.getElementById('pz-x').onclick = function () { csePersoShut(); cb(false); };
+    },
+    extraBar: '<button data-b="esp">👁️ Espace salarié</button>',
+    onBar: function (b) { b.querySelector('[data-b="esp"]').onclick = espOuvrir; }
+  };
+  // ---------- Aperçu de l'espace salarié, modifiable ----------
+  function espOuvrir() {
+    var o = document.getElementById('perso-esp'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'perso-esp'; o.setAttribute('data-perso-ui', '1');
+    o.style.cssText = 'position:fixed;inset:0;z-index:100003;background:rgba(15,23,42,.75);display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px';
+    o.innerHTML = '<div style="background:#1e1b4b;color:#fff;border-radius:14px;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;font:600 13px system-ui,sans-serif;max-width:100%">'
+      + '<span>👁️ Espace salarié (exemple avec un salarié fictif) : touchez un élément pour le modifier</span>'
+      + '<button id="pe-pub" style="border:0;border-radius:10px;padding:7px 11px;font-weight:700;background:#16a34a;color:#fff;cursor:pointer">📤 Publier vers l\'espace</button>'
+      + '<button id="pe-x" style="border:0;border-radius:10px;padding:7px 11px;font-weight:700;background:#fff;color:#1e1b4b;cursor:pointer">✕ Fermer</button><span id="pe-msg" style="font-size:12px;opacity:.85"></span></div>'
+      + '<iframe id="pe-if" src="espace-salarie.html#demo&perso" style="flex:1;width:100%;max-width:1100px;border:0;border-radius:16px;background:#fff"></iframe>';
+    document.body.appendChild(o);
+    var f = document.getElementById('pe-if');
+    f.onload = function () { try { f.contentWindow.postMessage({ perso: 'init', S: cfg().persoEsp || {} }, '*'); } catch (e) { } };
+    document.getElementById('pe-x').onclick = function () { o.remove(); };
+    document.getElementById('pe-pub').onclick = async function () {
+      var m = document.getElementById('pe-msg'); m.textContent = 'Publication…';
+      try { if (window.cseEspacePublish) { await cseEspacePublish(true, true); m.textContent = '✔ Publié : les salariés voient la nouvelle présentation.'; } else m.textContent = 'Espace salarié pas activé.'; } catch (e) { m.textContent = '✖ ' + (e && e.message || e); }
+    };
+  }
+  window.cseEspaceApercu = espOuvrir;
+  window.addEventListener('message', function (e) {
+    var f = document.getElementById('pe-if'); if (!f || e.source !== f.contentWindow || !e.data || e.data.perso !== 'save') return;
+    cfg().persoEsp = e.data.S || {}; try { saveDB(); } catch (er) { }
+    var m = document.getElementById('pe-msg'); if (m) m.textContent = 'Enregistré. Pensez à « Publier vers l\'espace ».';
+  });
+  // Publication : la présentation de l'espace part avec les données publiées
+  var pe0 = window.cseEspacePubExtra;
+  window.cseEspacePubExtra = function (P) { var r; if (pe0) r = pe0.apply(this, arguments); try { var s = cfg().persoEsp; if (s && (Object.keys(s.t || {}).length || Object.keys(s.o || {}).length || Object.keys(s.h || {}).length || (s.b || []).length)) P.perso = s; } catch (e) { } return r; };
+  // ---------- Renommages repris dans les e-mails (case cochée) ----------
+  function remp(v, S) { if (typeof v !== 'string') return v; Object.keys(S.tm || {}).forEach(function (k) { var n = (S.t || {})[k]; if (n && k.length >= 3) v = v.split(k).join(n); }); return v; }
+  function wrapPost(name) {
+    var f0 = window[name]; if (typeof f0 !== 'function' || f0.__perso) return;
+    var f = function (a, p) {
+      try { var S = cfg().perso; if (S && Object.keys(S.tm || {}).length && p && typeof p === 'object' && /^(mail|pdf-mail|document|message-groupe|message-repondre|export-compta)$/.test(a)) { p = Object.assign({}, p); ['subject', 'body', 'html', 'sujet', 'corps', 'texte', 'titre', 'objet', 'message'].forEach(function (k) { if (typeof p[k] === 'string') p[k] = remp(p[k], S); }); } } catch (e) { }
+      return f0.call(this, a, p);
+    };
+    for (var k in f0) f[k] = f0[k]; f.__perso = true; window[name] = f;
+  }
+  // ---------- Bouton ✏️ dans l'en-tête (visible pour l'administrateur) ----------
+  function btn() {
+    var ok = true; try { ok = !rbacEnabled() || rbacRole() === 'admin'; } catch (e) { }
+    var b = document.getElementById('perso-btn');
+    if (!b) {
+      var ref = document.getElementById('hdr-dash-custom'); if (!ref) return;
+      b = document.createElement('button'); b.type = 'button'; b.id = 'perso-btn'; b.title = 'Personnaliser l\'appli et l\'espace salarié (administrateur)';
+      b.className = 'shrink-0 h-8 px-2 rounded-lg text-slate-500 hover:text-brand-700 hover:bg-slate-100 text-sm font-bold'; b.textContent = '✏️';
+      b.setAttribute('data-perso-ui', '1'); b.onclick = function () { csePersoEdit(true); };
+      ref.parentNode.insertBefore(b, ref.nextSibling);
+    }
+    b.style.display = ok ? '' : 'none';
+  }
+  setTimeout(function () { wrapPost('cseEspacePost'); wrapPost('cseScriptPost'); btn(); }, 0);
+  setInterval(btn, 4000);
+})();
+
+/* ===== PERSONNALISATION (V.11.11) : renommer, déplacer, cacher, ajouter des blocs =====
+   Moteur commun à l'appli et à l'espace salarié. Réglé par window.__PERSO_CFG :
+   { get(), set(S), canEdit(cb), page(), host(page), valeurs {cle:[libellé, fn]}, nom } */
+(function () {
+  var C = window.__PERSO_CFG; if (!C) return;
+  var ED = false, BUSY = false, PASS = false, LAST = '', Q = [], RAF = 0;
+  function S() { var s = C.get() || {}; s.t = s.t || {}; s.tm = s.tm || {}; s.o = s.o || {}; s.h = s.h || {}; s.b = Array.isArray(s.b) ? s.b : []; return s; }
+  function E(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function skip(el) {
+    for (var n = el; n && n !== document.body; n = n.parentNode) {
+      if (n.nodeType !== 1) continue;
+      var t = n.tagName; if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'INPUT' || t === 'NOSCRIPT' || n.isContentEditable) return true;
+      if (n.hasAttribute && (n.hasAttribute('data-perso-ui') || n.hasAttribute('data-perso-bloc'))) return true;
+    }
+    return false;
+  }
+  // ---------- 1) Renommer : dictionnaire « texte d'origine » → « nouveau texte » ----------
+  function txt(n, s) {
+    var o = n.__po != null ? n.__po : n.nodeValue, k = o.trim(); if (!k) return;
+    var nv = s.t[k];
+    if (nv != null && nv !== '') { var v = o.replace(k, nv); if (n.nodeValue !== v) { if (n.__po == null) n.__po = o; n.nodeValue = v; } }
+    else if (n.__po != null) { n.nodeValue = n.__po; n.__po = null; }
+  }
+  function walk(root, s) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (!skip(root.parentNode)) txt(root, s); return; }
+    if (root.nodeType !== 1 || skip(root)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, L = [];
+    while ((n = w.nextNode())) L.push(n);
+    L.forEach(function (x) { if (!skip(x.parentNode)) txt(x, s); });
+  }
+  // ---------- 2) Déplacer / cacher les cartes ----------
+  function anchorOf(el) { for (var n = el; n && n !== document.body; n = n.parentElement) if (n.id && !/^perso-/.test(n.id)) return n; return document.body; }
+  function kidsOf(n) { return [].filter.call(n.children, function (c) { return c.id !== 'perso-blocs'; }); }
+  function pathOf(el) {
+    var a = anchorOf(el), p = [];
+    if (a === el) return '#' + el.id;
+    for (var n = el; n && n !== a; n = n.parentElement) p.unshift(kidsOf(n.parentElement).indexOf(n));
+    return (a === document.body ? 'body' : '#' + a.id) + '>' + p.join('>');
+  }
+  function byPath(k) {
+    var parts = k.split('>'), r = parts[0] === 'body' ? document.body : document.getElementById(parts[0].slice(1)); if (!r) return null;
+    for (var i = 1; i < parts.length; i++) { r = kidsOf(r)[+parts[i]]; if (!r) return null; }
+    return r;
+  }
+  function orig(el) { var o = ''; var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n; while ((n = w.nextNode()) && o.length < 60) { var v = (n.__po != null ? n.__po : n.nodeValue).trim(); if (v) o += (o ? ' ' : '') + v; } return o.slice(0, 60); }
+  function keyOf(el) {
+    if (el.id) return 'id:' + el.id;
+    var a = el.getAttribute('data-k') || el.getAttribute('data-g') || el.getAttribute('data-id') || el.getAttribute('data-sg') || el.getAttribute('data-bid');
+    if (a) return 'a:' + a;
+    var h = el.querySelector('h1,h2,h3,h4,b,strong,.font-bold,.font-extrabold');
+    return 't:' + (h ? orig(h) : orig(el));
+  }
+  function isCard(el) {
+    if (!el || el === document.body || !el.parentElement || el.parentElement.children.length < 2) return false;
+    if (el.hasAttribute('data-perso-bloc')) return true;
+    if (el.offsetWidth < 60 || el.offsetHeight < 28) return false;
+    var cs = getComputedStyle(el), r = parseFloat(cs.borderTopLeftRadius) || 0;
+    return r >= 6 && (parseFloat(cs.borderTopWidth) > 0 || (cs.boxShadow && cs.boxShadow !== 'none') || (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)'));
+  }
+  function cardOf(t) { for (var n = t; n && n !== document.body; n = n.parentElement) { if (n.hasAttribute && n.hasAttribute('data-perso-ui')) return null; if (isCard(n)) return n; } return null; }
+  function layout(s) {
+    Object.keys(s.o).forEach(function (ck) {
+      var box = byPath(ck); if (!box) return; var want = s.o[ck] || [];
+      var kids = [].slice.call(box.children), keyed = kids.map(function (c) { return { c: c, k: keyOf(c) }; });
+      var listed = keyed.filter(function (x) { return want.indexOf(x.k) >= 0; });
+      if (listed.length < 2) return;
+      var slots = listed.map(function (x) { return kids.indexOf(x.c); }), sorted = listed.slice().sort(function (a, b) { return want.indexOf(a.k) - want.indexOf(b.k); });
+      if (sorted.every(function (x, i) { return x === listed[i]; })) return;
+      var marks = slots.map(function (i) { var m = document.createComment('p'); box.insertBefore(m, kids[i]); return m; });
+      sorted.forEach(function (x, i) { box.insertBefore(x.c, marks[i]); });
+      marks.forEach(function (m) { m.remove(); });
+    });
+    document.querySelectorAll('[data-perso-cache]').forEach(function (el) { el.removeAttribute('data-perso-cache'); });
+    Object.keys(s.h).forEach(function (ck) {
+      var box = byPath(ck); if (!box) return; var H = s.h[ck] || {};
+      [].forEach.call(box.children, function (c) { if (H[keyOf(c)]) c.setAttribute('data-perso-cache', '1'); });
+    });
+  }
+  // ---------- 3) Blocs ajoutés ----------
+  function blocs(s) {
+    var pg = C.page(), host = pg && C.host(pg); if (!host) return;
+    var L = s.b.filter(function (b) { return b.page === pg; });
+    var z = document.getElementById('perso-blocs');
+    if (z && (z.parentElement !== host || z.getAttribute('data-p') !== pg)) { z.remove(); z = null; }
+    if (!L.length) { if (z) z.remove(); return; }
+    var sig = JSON.stringify(L) + (ED ? '1' : '0');
+    if (!z) { z = document.createElement('div'); z.id = 'perso-blocs'; z.setAttribute('data-p', pg); host.insertBefore(z, host.firstChild); }
+    if (z.__sig === sig && !L.some(function (b) { return b.type === 'valeur'; })) return;
+    z.__sig = sig;
+    z.innerHTML = L.map(function (b) {
+      var h = '<div class="perso-b" data-perso-bloc="' + E(b.id) + '" data-bid="' + E(b.id) + '"><div class="perso-bt">' + E(b.titre || '') + '</div>';
+      if (b.type === 'texte') h += '<div style="white-space:pre-wrap">' + E(b.texte || '') + '</div>';
+      if (b.type === 'tableau') h += '<div style="overflow-x:auto"><table class="perso-tb">' + (b.rows || []).map(function (r, i) { return '<tr>' + r.map(function (c, j) { return (i === 0 ? '<th' : '<td') + ' data-r="' + i + '" data-c="' + j + '">' + E(c) + (i === 0 ? '</th>' : '</td>'); }).join('') + '</tr>'; }).join('') + '</table></div>';
+      if (b.type === 'valeur') { var V = (C.valeurs || {})[b.v], val = '—'; try { val = V ? V[1]() : '—'; } catch (e) { } h += '<div class="perso-big">' + E(val) + '</div><div class="perso-m">' + E(V ? V[0] : '') + ' · calculé tout seul</div>'; }
+      if (b.type === 'lien') h += '<a class="perso-a" href="' + E(/^https?:\/\//.test(b.url || '') ? b.url : '#') + '" target="_blank" rel="noopener">' + E(b.texte || b.url || 'Ouvrir') + ' ↗</a>';
+      return h + '</div>';
+    }).join('');
+  }
+  // ---------- Application ----------
+  function full() { var s = S(); BUSY = true; try { walk(document.body, s); layout(s); blocs(s); } finally { BUSY = false; } LAST = JSON.stringify(s); }
+  function flush() {
+    RAF = 0; var s = S(), j = JSON.stringify(s);
+    if (j !== LAST) { Q = []; full(); return; }
+    BUSY = true;
+    try { var has = Object.keys(s.t).length; if (has) Q.forEach(function (n) { if (n.isConnected) walk(n, s); }); Q = []; layout(s); blocs(s); } finally { BUSY = false; }
+  }
+  var mo = new MutationObserver(function (M) {
+    if (BUSY) return;
+    M.forEach(function (m) { if (m.type === 'characterData') Q.push(m.target); else [].forEach.call(m.addedNodes, function (n) { Q.push(n); }); });
+    if (!RAF) RAF = requestAnimationFrame(flush);
+  });
+  function start() { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); full(); setInterval(function () { if (JSON.stringify(S()) !== LAST) full(); }, 3000); }
+  window.csePersoApply = function () { full(); };
+  // ---------- Mode personnalisation ----------
+  var css = document.createElement('style');
+  css.textContent = '[data-perso-cache]{display:none!important}body.perso-ed [data-perso-cache]{display:block!important;opacity:.35;outline:2px dashed #dc2626!important}'
+    + 'body.perso-ed .perso-hov{outline:2px dashed #2563eb!important;outline-offset:2px;cursor:pointer}'
+    + '#perso-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:100000;background:#1e1b4b;color:#fff;border-radius:16px;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 13px system-ui,sans-serif;max-width:calc(100vw - 24px)}'
+    + '#perso-bar button,#perso-pop button,#perso-dlg button{border:0;border-radius:10px;padding:7px 11px;font:700 13px system-ui,sans-serif;cursor:pointer;background:#fff;color:#1e1b4b}'
+    + '#perso-bar .p,#perso-dlg .p{background:#2563eb;color:#fff}'
+    + '#perso-pop{position:fixed;z-index:100001;background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:8px;display:grid;gap:4px;min-width:220px;max-width:300px;font:14px system-ui,sans-serif}'
+    + '#perso-pop button{text-align:left;background:#f1f5f9;font-weight:600}#perso-pop .m{font-size:12px;color:#64748b;padding:2px 4px;word-break:break-word}'
+    + '#perso-dlg{position:fixed;inset:0;z-index:100002;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px}'
+    + '#perso-dlg>div{background:#fff;color:#0f172a;border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:90vh;overflow:auto;font:14px system-ui,sans-serif}'
+    + '#perso-dlg input,#perso-dlg textarea,#perso-dlg select{width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;margin:4px 0 10px;background:#f8fafc;color:#0f172a}'
+    + '#perso-dlg table input{margin:0;padding:5px;min-width:80px}'
+    + '#perso-blocs{display:grid;gap:12px;margin-bottom:12px}.perso-b{background:var(--card,#fff);border:1px solid rgba(148,163,184,.4);border-radius:14px;padding:14px}'
+    + '.perso-bt{font-weight:800;font-size:16px;margin-bottom:6px}.perso-big{font-size:28px;font-weight:800}.perso-m{font-size:12px;opacity:.7}.perso-a{font-weight:700}'
+    + '.perso-tb{border-collapse:collapse;width:100%;font-size:14px}.perso-tb td,.perso-tb th{border:1px solid rgba(148,163,184,.5);padding:5px 8px;text-align:left}.perso-tb th{background:rgba(148,163,184,.15)}'
+    + 'html.dark .perso-b{background:#1e293b;color:#f1f5f9}';
+  document.head.appendChild(css);
+  function dlg(h) { var d = document.getElementById('perso-dlg'); if (!d) { d = document.createElement('div'); d.id = 'perso-dlg'; d.setAttribute('data-perso-ui', '1'); document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d) shut(); }); } d.innerHTML = '<div>' + h + '</div>'; d.style.display = 'flex'; return d; }
+  function shut() { var d = document.getElementById('perso-dlg'); if (d) d.remove(); }
+  function popClose() { var p = document.getElementById('perso-pop'); if (p) p.remove(); }
+  function $(i) { return document.getElementById(i); }
+  function save(s) { C.set(s); full(); }
+  function textAt(e) {
+    var n = null;
+    try { if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(e.clientX, e.clientY); n = r && r.startContainer; } else if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(e.clientX, e.clientY); n = p && p.offsetNode; } } catch (er) { }
+    if (n && n.nodeType === 3 && (n.__po != null ? n.__po : n.nodeValue).trim() && e.target.contains(n)) return n;
+    var w = document.createTreeWalker(e.target, NodeFilter.SHOW_TEXT, null), x; while ((x = w.nextNode())) if (x.nodeValue.trim() && !skip(x.parentNode)) return x;
+    return null;
+  }
+  function renommer(n) {
+    var s = S(), o = (n.__po != null ? n.__po : n.nodeValue).trim(), cur = s.t[o] || o;
+    dlg('<b>✏️ Renommer</b><div style="font-size:12px;color:#64748b;margin:4px 0">Texte d\'origine : « ' + E(o) + ' ». Le changement s\'applique partout où ce texte apparaît' + (C.nom === 'espace' ? ' dans l\'espace salarié' : ' dans l\'appli') + '.</div><input id="pz-v" value="' + E(cur) + '">'
+      + (C.mails ? '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input id="pz-m" type="checkbox" style="width:auto;margin:0"' + (s.tm[o] ? ' checked' : '') + '> remplacer aussi ce texte dans les e-mails envoyés</label><br>' : '')
+      + '<button class="p" id="pz-ok">Enregistrer</button> <button id="pz-og">Remettre l\'origine</button> <button id="pz-x">Annuler</button>');
+    var v = $('pz-v'); v.focus(); v.select();
+    $('pz-ok').onclick = function () { var t = v.value.trim(), s2 = S(); if (!t || t === o) { delete s2.t[o]; delete s2.tm[o]; } else { s2.t[o] = t; if ($('pz-m') && $('pz-m').checked) s2.tm[o] = 1; else delete s2.tm[o]; } shut(); save(s2); };
+    $('pz-og').onclick = function () { var s2 = S(); delete s2.t[o]; delete s2.tm[o]; shut(); save(s2); };
+    $('pz-x').onclick = shut;
+  }
+  function bouger(card, d) {
+    var s = S(), box = card.parentElement, ck = pathOf(box), kids = [].slice.call(box.children).filter(function (c) { return c.offsetParent !== null || c.hasAttribute('data-perso-cache'); });
+    var keys = [].map.call(box.children, keyOf), i = kids.indexOf(card), j = i + d; if (j < 0 || j >= kids.length) return;
+    if (card.hasAttribute('data-perso-bloc')) {
+      var id = card.getAttribute('data-perso-bloc'), other = kids[j].getAttribute('data-perso-bloc'); if (!other) return;
+      var a = s.b.findIndex(function (b) { return b.id === id; }), b2 = s.b.findIndex(function (b) { return b.id === other; }); var t = s.b[a]; s.b[a] = s.b[b2]; s.b[b2] = t; save(s); return;
+    }
+    var ki = keys.indexOf(keyOf(card)), kj = keys.indexOf(keyOf(kids[j])); var tmp = keys[ki]; keys[ki] = keys[kj]; keys[kj] = tmp;
+    s.o[ck] = keys; save(s);
+  }
+  function cacher(card) { var s = S(), ck = pathOf(card.parentElement), k = keyOf(card); s.h[ck] = s.h[ck] || {}; if (s.h[ck][k]) delete s.h[ck][k]; else s.h[ck][k] = 1; if (!Object.keys(s.h[ck]).length) delete s.h[ck]; save(s); }
+  function blocEdit(b) {
+    var isNew = !b; b = b || { id: 'b' + Date.now().toString(36), page: C.page(), type: 'texte', titre: 'Information du CSE', texte: '', rows: [['Colonne 1', 'Colonne 2'], ['', '']], v: Object.keys(C.valeurs || {})[0] || '', url: '' };
+    var V = C.valeurs || {}, hasV = Object.keys(V).length;
+    function grid() {
+      return '<table style="width:100%;border-collapse:collapse">' + b.rows.map(function (r, i) { return '<tr>' + r.map(function (c, j) { return '<td><input data-r="' + i + '" data-c="' + j + '" value="' + E(c) + '"' + (i === 0 ? ' style="font-weight:700"' : '') + '></td>'; }).join('') + '</tr>'; }).join('') + '</table>'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button data-g="+l">+ ligne</button><button data-g="-l">− ligne</button><button data-g="+c">+ colonne</button><button data-g="-c">− colonne</button></div>';
+    }
+    function draw() {
+      var d = dlg('<b>' + (isNew ? '➕ Ajouter un bloc' : '✏️ Modifier le bloc') + '</b><div style="font-size:12px;color:#64748b;margin:4px 0">Il apparaît en haut de cette page' + (C.nom === 'espace' ? ' de l\'espace salarié' : '') + '.</div>'
+        + '<label>Type</label><select id="pz-ty"><option value="texte">📝 Texte</option><option value="tableau">▦ Tableau</option>' + (hasV ? '<option value="valeur">🔢 Valeur calculée</option>' : '') + '<option value="lien">🔗 Lien</option></select>'
+        + '<label>Titre</label><input id="pz-ti" value="' + E(b.titre) + '">'
+        + (b.type === 'texte' ? '<label>Texte</label><textarea id="pz-tx" rows="6">' + E(b.texte) + '</textarea>' : '')
+        + (b.type === 'tableau' ? '<label>Tableau (1re ligne = titres)</label>' + grid() : '')
+        + (b.type === 'valeur' ? '<label>Valeur</label><select id="pz-vv">' + Object.keys(V).map(function (k) { return '<option value="' + k + '"' + (k === b.v ? ' selected' : '') + '>' + E(V[k][0]) + '</option>'; }).join('') + '</select>' : '')
+        + (b.type === 'lien' ? '<label>Texte du lien</label><input id="pz-tx" value="' + E(b.texte) + '"><label>Adresse (https://…)</label><input id="pz-url" value="' + E(b.url) + '">' : '')
+        + '<button class="p" id="pz-ok">Enregistrer</button> ' + (isNew ? '' : '<button id="pz-del" style="background:#fee2e2;color:#b91c1c">Supprimer</button> ') + '<button id="pz-x">Annuler</button>');
+      $('pz-ty').value = b.type;
+      $('pz-ty').onchange = function () { lire(); b.type = this.value; draw(); };
+      d.querySelectorAll('[data-g]').forEach(function (g) { g.onclick = function () { lire(); var a = g.getAttribute('data-g'), nc = b.rows[0].length;
+        if (a === '+l') b.rows.push(new Array(nc).fill('')); if (a === '-l' && b.rows.length > 1) b.rows.pop();
+        if (a === '+c') b.rows.forEach(function (r, i) { r.push(i ? '' : 'Colonne ' + (nc + 1)); }); if (a === '-c' && nc > 1) b.rows.forEach(function (r) { r.pop(); }); draw(); }; });
+      $('pz-ok').onclick = function () { lire(); var s = S(), i = s.b.findIndex(function (x) { return x.id === b.id; }); if (i >= 0) s.b[i] = b; else s.b.unshift(b); shut(); save(s); };
+      if ($('pz-del')) $('pz-del').onclick = function () { var s = S(); s.b = s.b.filter(function (x) { return x.id !== b.id; }); shut(); save(s); };
+      $('pz-x').onclick = shut;
+    }
+    function lire() {
+      if ($('pz-ti')) b.titre = $('pz-ti').value; if ($('pz-tx')) b.texte = $('pz-tx').value; if ($('pz-url')) b.url = $('pz-url').value.trim(); if ($('pz-vv')) b.v = $('pz-vv').value;
+      document.querySelectorAll('#perso-dlg [data-r]').forEach(function (i) { b.rows[+i.getAttribute('data-r')][+i.getAttribute('data-c')] = i.value; });
+    }
+    b = JSON.parse(JSON.stringify(b)); draw();
+  }
+  function pop(e) {
+    popClose(); var t = e.target, n = textAt(e), card = cardOf(t), bloc = t.closest && t.closest('[data-perso-bloc]');
+    var p = document.createElement('div'); p.id = 'perso-pop'; p.setAttribute('data-perso-ui', '1');
+    var h = '';
+    if (n) h += '<button data-a="ren">✏️ Renommer « ' + E((n.__po != null ? n.__po : n.nodeValue).trim().slice(0, 40)) + ' »</button>';
+    if (bloc) h += '<button data-a="bloc">📝 Modifier ce bloc</button>';
+    if (card) { var hid = card.hasAttribute('data-perso-cache'); h += '<div class="m">' + (bloc ? 'Ce bloc' : 'Cette carte') + ' : « ' + E(orig(card).slice(0, 40)) + ' »</div><button data-a="up">⬆️ Monter</button><button data-a="dn">⬇️ Descendre</button>' + (bloc ? '' : '<button data-a="hide">' + (hid ? '👁️ Afficher de nouveau' : '🙈 Cacher') + '</button>'); }
+    h += '<button data-a="go">👆 Cliquer normalement (ouvrir)</button><button data-a="x" style="background:#fff">Fermer</button>';
+    p.innerHTML = h; document.body.appendChild(p);
+    var x = Math.min(e.clientX, window.innerWidth - p.offsetWidth - 8), y = Math.min(e.clientY + 8, window.innerHeight - p.offsetHeight - 8);
+    p.style.left = Math.max(8, x) + 'px'; p.style.top = Math.max(8, y) + 'px';
+    p.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var a = b.getAttribute('data-a'); popClose();
+      if (a === 'ren') renommer(n); if (a === 'up') bouger(card, -1); if (a === 'dn') bouger(card, 1); if (a === 'hide') cacher(card);
+      if (a === 'bloc') { var s = S(), id = bloc.getAttribute('data-perso-bloc'); blocEdit(s.b.filter(function (x) { return x.id === id; })[0]); }
+      if (a === 'go') { PASS = true; try { t.click(); } finally { PASS = false; } }
+    }; });
+  }
+  document.addEventListener('click', function (e) {
+    if (!ED || PASS) return; var t = e.target;
+    if (t.closest && (t.closest('#perso-bar') || t.closest('#perso-pop') || t.closest('#perso-dlg'))) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); pop(e);
+  }, true);
+  ['mousedown', 'pointerdown', 'submit', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!ED || PASS) return; var t = e.target; if (t.closest && (t.closest('#perso-bar') || t.closest('#perso-pop') || t.closest('#perso-dlg'))) return; if (ev === 'submit' || ev === 'change') { e.preventDefault(); } e.stopPropagation(); }, true); });
+  var hov = null;
+  document.addEventListener('mouseover', function (e) { if (!ED) return; var c = e.target.closest && (e.target.closest('#perso-bar,#perso-pop,#perso-dlg') ? null : cardOf(e.target)); if (hov && hov !== c) hov.classList.remove('perso-hov'); hov = c; if (c) c.classList.add('perso-hov'); }, true);
+  function bar() {
+    var b = document.createElement('div'); b.id = 'perso-bar'; b.setAttribute('data-perso-ui', '1');
+    b.innerHTML = '<span>✏️ Personnalisation : touchez un élément</span><button data-b="add">➕ Bloc</button>' + (C.extraBar || '') + '<button data-b="reset">↺ Tout remettre</button><button class="p" data-b="ok">✔ Terminer</button>';
+    document.body.appendChild(b);
+    b.querySelector('[data-b="add"]').onclick = function () { blocEdit(null); };
+    b.querySelector('[data-b="reset"]').onclick = function () {
+      dlg('<b>↺ Tout remettre comme à l\'origine ?</b><p>Les noms, l\'ordre, les cartes cachées et les blocs ajoutés ' + (C.nom === 'espace' ? 'de l\'espace salarié' : 'de l\'appli') + ' seront effacés.</p><button class="p" id="pz-ok" style="background:#dc2626">Tout remettre</button> <button id="pz-x">Annuler</button>');
+      $('pz-ok').onclick = function () { shut(); save({ t: {}, tm: {}, o: {}, h: {}, b: [] }); }; $('pz-x').onclick = shut;
+    };
+    b.querySelector('[data-b="ok"]').onclick = function () { window.csePersoEdit(false); };
+    if (C.onBar) C.onBar(b);
+  }
+  window.csePersoEdit = function (on) {
+    if (on === false) { ED = false; document.body.classList.remove('perso-ed'); var b = $('perso-bar'); if (b) b.remove(); popClose(); if (hov) hov.classList.remove('perso-hov'); full(); if (C.onEnd) C.onEnd(); return; }
+    C.canEdit(function (ok) { if (!ok) return; ED = true; document.body.classList.add('perso-ed'); if (!$('perso-bar')) bar(); full(); });
+  };
+  window.csePersoDlg = dlg; window.csePersoShut = shut; window.csePersoS = S;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+</script>
 </body>
 </html>

@@ -2769,6 +2769,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var gk = (TAB === 'accueil' || TAB === 'reglages' || /^g-/.test(TAB)) ? '' : (TAB === 'deleg' ? 'elus' : grpOf(TAB)), gg = GRP.filter(function (x) { return x[0] === gk; })[0];
     if (gg) h = '<button class="btn s crumb" onclick="cseGo(\'g-' + gk + '\')" style="margin-bottom:10px">← ' + gg[1] + ' ' + E(gg[2]) + '</button>' + h;
     $('app').innerHTML = h;
+    try { window.__cseTab = TAB; window.__csePerso = (D.pub && D.pub.perso) || null; } catch (e) { }
     if (TAB === 'deleg' && D.deleg) { try { cseDgCalc(); sigInit(); } catch (e) { } }
     if (TAB === 'accueil') { try { sgInit(); } catch (e) { } }
     try { v11Apres(); } catch (e) { console.warn('[v11]', e); }
@@ -2841,7 +2842,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.10.8', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.11', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3034,6 +3035,267 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   if (PUBLIC) cseIdeaPublic(); else load();
 })();
+</script>
+<script id="perso-1111">
+/* 11.11 : présentation de l'espace choisie par le CSE (renommer, déplacer, cacher, blocs), modifiable depuis l'appli */
+(function () {
+  window.__PERSO_CFG = {
+    nom: 'espace', mails: false,
+    get: function () { return window.__persoEditOk ? (window.__persoEspS || {}) : (window.__csePerso || null); },
+    set: function (S) { window.__persoEspS = S; try { window.parent.postMessage({ perso: 'save', S: S }, '*'); } catch (e) { } },
+    canEdit: function (cb) { cb(!!window.__persoEditOk); },
+    page: function () { return window.__cseTab || 'accueil'; },
+    host: function () { return document.getElementById('app'); },
+    valeurs: {}
+  };
+  window.addEventListener('message', function (e) {
+    if (window.parent === window || e.source !== window.parent || !e.data || e.data.perso !== 'init') return;
+    window.__persoEditOk = true; window.__persoEspS = e.data.S || {};
+    setTimeout(function () { try { csePersoEdit(true); } catch (er) { } }, 300);
+  });
+})();
+
+/* ===== PERSONNALISATION (V.11.11) : renommer, déplacer, cacher, ajouter des blocs =====
+   Moteur commun à l'appli et à l'espace salarié. Réglé par window.__PERSO_CFG :
+   { get(), set(S), canEdit(cb), page(), host(page), valeurs {cle:[libellé, fn]}, nom } */
+(function () {
+  var C = window.__PERSO_CFG; if (!C) return;
+  var ED = false, BUSY = false, PASS = false, LAST = '', Q = [], RAF = 0;
+  function S() { var s = C.get() || {}; s.t = s.t || {}; s.tm = s.tm || {}; s.o = s.o || {}; s.h = s.h || {}; s.b = Array.isArray(s.b) ? s.b : []; return s; }
+  function E(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function skip(el) {
+    for (var n = el; n && n !== document.body; n = n.parentNode) {
+      if (n.nodeType !== 1) continue;
+      var t = n.tagName; if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'INPUT' || t === 'NOSCRIPT' || n.isContentEditable) return true;
+      if (n.hasAttribute && (n.hasAttribute('data-perso-ui') || n.hasAttribute('data-perso-bloc'))) return true;
+    }
+    return false;
+  }
+  // ---------- 1) Renommer : dictionnaire « texte d'origine » → « nouveau texte » ----------
+  function txt(n, s) {
+    var o = n.__po != null ? n.__po : n.nodeValue, k = o.trim(); if (!k) return;
+    var nv = s.t[k];
+    if (nv != null && nv !== '') { var v = o.replace(k, nv); if (n.nodeValue !== v) { if (n.__po == null) n.__po = o; n.nodeValue = v; } }
+    else if (n.__po != null) { n.nodeValue = n.__po; n.__po = null; }
+  }
+  function walk(root, s) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (!skip(root.parentNode)) txt(root, s); return; }
+    if (root.nodeType !== 1 || skip(root)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, L = [];
+    while ((n = w.nextNode())) L.push(n);
+    L.forEach(function (x) { if (!skip(x.parentNode)) txt(x, s); });
+  }
+  // ---------- 2) Déplacer / cacher les cartes ----------
+  function anchorOf(el) { for (var n = el; n && n !== document.body; n = n.parentElement) if (n.id && !/^perso-/.test(n.id)) return n; return document.body; }
+  function kidsOf(n) { return [].filter.call(n.children, function (c) { return c.id !== 'perso-blocs'; }); }
+  function pathOf(el) {
+    var a = anchorOf(el), p = [];
+    if (a === el) return '#' + el.id;
+    for (var n = el; n && n !== a; n = n.parentElement) p.unshift(kidsOf(n.parentElement).indexOf(n));
+    return (a === document.body ? 'body' : '#' + a.id) + '>' + p.join('>');
+  }
+  function byPath(k) {
+    var parts = k.split('>'), r = parts[0] === 'body' ? document.body : document.getElementById(parts[0].slice(1)); if (!r) return null;
+    for (var i = 1; i < parts.length; i++) { r = kidsOf(r)[+parts[i]]; if (!r) return null; }
+    return r;
+  }
+  function orig(el) { var o = ''; var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n; while ((n = w.nextNode()) && o.length < 60) { var v = (n.__po != null ? n.__po : n.nodeValue).trim(); if (v) o += (o ? ' ' : '') + v; } return o.slice(0, 60); }
+  function keyOf(el) {
+    if (el.id) return 'id:' + el.id;
+    var a = el.getAttribute('data-k') || el.getAttribute('data-g') || el.getAttribute('data-id') || el.getAttribute('data-sg') || el.getAttribute('data-bid');
+    if (a) return 'a:' + a;
+    var h = el.querySelector('h1,h2,h3,h4,b,strong,.font-bold,.font-extrabold');
+    return 't:' + (h ? orig(h) : orig(el));
+  }
+  function isCard(el) {
+    if (!el || el === document.body || !el.parentElement || el.parentElement.children.length < 2) return false;
+    if (el.hasAttribute('data-perso-bloc')) return true;
+    if (el.offsetWidth < 60 || el.offsetHeight < 28) return false;
+    var cs = getComputedStyle(el), r = parseFloat(cs.borderTopLeftRadius) || 0;
+    return r >= 6 && (parseFloat(cs.borderTopWidth) > 0 || (cs.boxShadow && cs.boxShadow !== 'none') || (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)'));
+  }
+  function cardOf(t) { for (var n = t; n && n !== document.body; n = n.parentElement) { if (n.hasAttribute && n.hasAttribute('data-perso-ui')) return null; if (isCard(n)) return n; } return null; }
+  function layout(s) {
+    Object.keys(s.o).forEach(function (ck) {
+      var box = byPath(ck); if (!box) return; var want = s.o[ck] || [];
+      var kids = [].slice.call(box.children), keyed = kids.map(function (c) { return { c: c, k: keyOf(c) }; });
+      var listed = keyed.filter(function (x) { return want.indexOf(x.k) >= 0; });
+      if (listed.length < 2) return;
+      var slots = listed.map(function (x) { return kids.indexOf(x.c); }), sorted = listed.slice().sort(function (a, b) { return want.indexOf(a.k) - want.indexOf(b.k); });
+      if (sorted.every(function (x, i) { return x === listed[i]; })) return;
+      var marks = slots.map(function (i) { var m = document.createComment('p'); box.insertBefore(m, kids[i]); return m; });
+      sorted.forEach(function (x, i) { box.insertBefore(x.c, marks[i]); });
+      marks.forEach(function (m) { m.remove(); });
+    });
+    document.querySelectorAll('[data-perso-cache]').forEach(function (el) { el.removeAttribute('data-perso-cache'); });
+    Object.keys(s.h).forEach(function (ck) {
+      var box = byPath(ck); if (!box) return; var H = s.h[ck] || {};
+      [].forEach.call(box.children, function (c) { if (H[keyOf(c)]) c.setAttribute('data-perso-cache', '1'); });
+    });
+  }
+  // ---------- 3) Blocs ajoutés ----------
+  function blocs(s) {
+    var pg = C.page(), host = pg && C.host(pg); if (!host) return;
+    var L = s.b.filter(function (b) { return b.page === pg; });
+    var z = document.getElementById('perso-blocs');
+    if (z && (z.parentElement !== host || z.getAttribute('data-p') !== pg)) { z.remove(); z = null; }
+    if (!L.length) { if (z) z.remove(); return; }
+    var sig = JSON.stringify(L) + (ED ? '1' : '0');
+    if (!z) { z = document.createElement('div'); z.id = 'perso-blocs'; z.setAttribute('data-p', pg); host.insertBefore(z, host.firstChild); }
+    if (z.__sig === sig && !L.some(function (b) { return b.type === 'valeur'; })) return;
+    z.__sig = sig;
+    z.innerHTML = L.map(function (b) {
+      var h = '<div class="perso-b" data-perso-bloc="' + E(b.id) + '" data-bid="' + E(b.id) + '"><div class="perso-bt">' + E(b.titre || '') + '</div>';
+      if (b.type === 'texte') h += '<div style="white-space:pre-wrap">' + E(b.texte || '') + '</div>';
+      if (b.type === 'tableau') h += '<div style="overflow-x:auto"><table class="perso-tb">' + (b.rows || []).map(function (r, i) { return '<tr>' + r.map(function (c, j) { return (i === 0 ? '<th' : '<td') + ' data-r="' + i + '" data-c="' + j + '">' + E(c) + (i === 0 ? '</th>' : '</td>'); }).join('') + '</tr>'; }).join('') + '</table></div>';
+      if (b.type === 'valeur') { var V = (C.valeurs || {})[b.v], val = '—'; try { val = V ? V[1]() : '—'; } catch (e) { } h += '<div class="perso-big">' + E(val) + '</div><div class="perso-m">' + E(V ? V[0] : '') + ' · calculé tout seul</div>'; }
+      if (b.type === 'lien') h += '<a class="perso-a" href="' + E(/^https?:\/\//.test(b.url || '') ? b.url : '#') + '" target="_blank" rel="noopener">' + E(b.texte || b.url || 'Ouvrir') + ' ↗</a>';
+      return h + '</div>';
+    }).join('');
+  }
+  // ---------- Application ----------
+  function full() { var s = S(); BUSY = true; try { walk(document.body, s); layout(s); blocs(s); } finally { BUSY = false; } LAST = JSON.stringify(s); }
+  function flush() {
+    RAF = 0; var s = S(), j = JSON.stringify(s);
+    if (j !== LAST) { Q = []; full(); return; }
+    BUSY = true;
+    try { var has = Object.keys(s.t).length; if (has) Q.forEach(function (n) { if (n.isConnected) walk(n, s); }); Q = []; layout(s); blocs(s); } finally { BUSY = false; }
+  }
+  var mo = new MutationObserver(function (M) {
+    if (BUSY) return;
+    M.forEach(function (m) { if (m.type === 'characterData') Q.push(m.target); else [].forEach.call(m.addedNodes, function (n) { Q.push(n); }); });
+    if (!RAF) RAF = requestAnimationFrame(flush);
+  });
+  function start() { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); full(); setInterval(function () { if (JSON.stringify(S()) !== LAST) full(); }, 3000); }
+  window.csePersoApply = function () { full(); };
+  // ---------- Mode personnalisation ----------
+  var css = document.createElement('style');
+  css.textContent = '[data-perso-cache]{display:none!important}body.perso-ed [data-perso-cache]{display:block!important;opacity:.35;outline:2px dashed #dc2626!important}'
+    + 'body.perso-ed .perso-hov{outline:2px dashed #2563eb!important;outline-offset:2px;cursor:pointer}'
+    + '#perso-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:100000;background:#1e1b4b;color:#fff;border-radius:16px;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 13px system-ui,sans-serif;max-width:calc(100vw - 24px)}'
+    + '#perso-bar button,#perso-pop button,#perso-dlg button{border:0;border-radius:10px;padding:7px 11px;font:700 13px system-ui,sans-serif;cursor:pointer;background:#fff;color:#1e1b4b}'
+    + '#perso-bar .p,#perso-dlg .p{background:#2563eb;color:#fff}'
+    + '#perso-pop{position:fixed;z-index:100001;background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:8px;display:grid;gap:4px;min-width:220px;max-width:300px;font:14px system-ui,sans-serif}'
+    + '#perso-pop button{text-align:left;background:#f1f5f9;font-weight:600}#perso-pop .m{font-size:12px;color:#64748b;padding:2px 4px;word-break:break-word}'
+    + '#perso-dlg{position:fixed;inset:0;z-index:100002;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px}'
+    + '#perso-dlg>div{background:#fff;color:#0f172a;border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:90vh;overflow:auto;font:14px system-ui,sans-serif}'
+    + '#perso-dlg input,#perso-dlg textarea,#perso-dlg select{width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;margin:4px 0 10px;background:#f8fafc;color:#0f172a}'
+    + '#perso-dlg table input{margin:0;padding:5px;min-width:80px}'
+    + '#perso-blocs{display:grid;gap:12px;margin-bottom:12px}.perso-b{background:var(--card,#fff);border:1px solid rgba(148,163,184,.4);border-radius:14px;padding:14px}'
+    + '.perso-bt{font-weight:800;font-size:16px;margin-bottom:6px}.perso-big{font-size:28px;font-weight:800}.perso-m{font-size:12px;opacity:.7}.perso-a{font-weight:700}'
+    + '.perso-tb{border-collapse:collapse;width:100%;font-size:14px}.perso-tb td,.perso-tb th{border:1px solid rgba(148,163,184,.5);padding:5px 8px;text-align:left}.perso-tb th{background:rgba(148,163,184,.15)}'
+    + 'html.dark .perso-b{background:#1e293b;color:#f1f5f9}';
+  document.head.appendChild(css);
+  function dlg(h) { var d = document.getElementById('perso-dlg'); if (!d) { d = document.createElement('div'); d.id = 'perso-dlg'; d.setAttribute('data-perso-ui', '1'); document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d) shut(); }); } d.innerHTML = '<div>' + h + '</div>'; d.style.display = 'flex'; return d; }
+  function shut() { var d = document.getElementById('perso-dlg'); if (d) d.remove(); }
+  function popClose() { var p = document.getElementById('perso-pop'); if (p) p.remove(); }
+  function $(i) { return document.getElementById(i); }
+  function save(s) { C.set(s); full(); }
+  function textAt(e) {
+    var n = null;
+    try { if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(e.clientX, e.clientY); n = r && r.startContainer; } else if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(e.clientX, e.clientY); n = p && p.offsetNode; } } catch (er) { }
+    if (n && n.nodeType === 3 && (n.__po != null ? n.__po : n.nodeValue).trim() && e.target.contains(n)) return n;
+    var w = document.createTreeWalker(e.target, NodeFilter.SHOW_TEXT, null), x; while ((x = w.nextNode())) if (x.nodeValue.trim() && !skip(x.parentNode)) return x;
+    return null;
+  }
+  function renommer(n) {
+    var s = S(), o = (n.__po != null ? n.__po : n.nodeValue).trim(), cur = s.t[o] || o;
+    dlg('<b>✏️ Renommer</b><div style="font-size:12px;color:#64748b;margin:4px 0">Texte d\'origine : « ' + E(o) + ' ». Le changement s\'applique partout où ce texte apparaît' + (C.nom === 'espace' ? ' dans l\'espace salarié' : ' dans l\'appli') + '.</div><input id="pz-v" value="' + E(cur) + '">'
+      + (C.mails ? '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input id="pz-m" type="checkbox" style="width:auto;margin:0"' + (s.tm[o] ? ' checked' : '') + '> remplacer aussi ce texte dans les e-mails envoyés</label><br>' : '')
+      + '<button class="p" id="pz-ok">Enregistrer</button> <button id="pz-og">Remettre l\'origine</button> <button id="pz-x">Annuler</button>');
+    var v = $('pz-v'); v.focus(); v.select();
+    $('pz-ok').onclick = function () { var t = v.value.trim(), s2 = S(); if (!t || t === o) { delete s2.t[o]; delete s2.tm[o]; } else { s2.t[o] = t; if ($('pz-m') && $('pz-m').checked) s2.tm[o] = 1; else delete s2.tm[o]; } shut(); save(s2); };
+    $('pz-og').onclick = function () { var s2 = S(); delete s2.t[o]; delete s2.tm[o]; shut(); save(s2); };
+    $('pz-x').onclick = shut;
+  }
+  function bouger(card, d) {
+    var s = S(), box = card.parentElement, ck = pathOf(box), kids = [].slice.call(box.children).filter(function (c) { return c.offsetParent !== null || c.hasAttribute('data-perso-cache'); });
+    var keys = [].map.call(box.children, keyOf), i = kids.indexOf(card), j = i + d; if (j < 0 || j >= kids.length) return;
+    if (card.hasAttribute('data-perso-bloc')) {
+      var id = card.getAttribute('data-perso-bloc'), other = kids[j].getAttribute('data-perso-bloc'); if (!other) return;
+      var a = s.b.findIndex(function (b) { return b.id === id; }), b2 = s.b.findIndex(function (b) { return b.id === other; }); var t = s.b[a]; s.b[a] = s.b[b2]; s.b[b2] = t; save(s); return;
+    }
+    var ki = keys.indexOf(keyOf(card)), kj = keys.indexOf(keyOf(kids[j])); var tmp = keys[ki]; keys[ki] = keys[kj]; keys[kj] = tmp;
+    s.o[ck] = keys; save(s);
+  }
+  function cacher(card) { var s = S(), ck = pathOf(card.parentElement), k = keyOf(card); s.h[ck] = s.h[ck] || {}; if (s.h[ck][k]) delete s.h[ck][k]; else s.h[ck][k] = 1; if (!Object.keys(s.h[ck]).length) delete s.h[ck]; save(s); }
+  function blocEdit(b) {
+    var isNew = !b; b = b || { id: 'b' + Date.now().toString(36), page: C.page(), type: 'texte', titre: 'Information du CSE', texte: '', rows: [['Colonne 1', 'Colonne 2'], ['', '']], v: Object.keys(C.valeurs || {})[0] || '', url: '' };
+    var V = C.valeurs || {}, hasV = Object.keys(V).length;
+    function grid() {
+      return '<table style="width:100%;border-collapse:collapse">' + b.rows.map(function (r, i) { return '<tr>' + r.map(function (c, j) { return '<td><input data-r="' + i + '" data-c="' + j + '" value="' + E(c) + '"' + (i === 0 ? ' style="font-weight:700"' : '') + '></td>'; }).join('') + '</tr>'; }).join('') + '</table>'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button data-g="+l">+ ligne</button><button data-g="-l">− ligne</button><button data-g="+c">+ colonne</button><button data-g="-c">− colonne</button></div>';
+    }
+    function draw() {
+      var d = dlg('<b>' + (isNew ? '➕ Ajouter un bloc' : '✏️ Modifier le bloc') + '</b><div style="font-size:12px;color:#64748b;margin:4px 0">Il apparaît en haut de cette page' + (C.nom === 'espace' ? ' de l\'espace salarié' : '') + '.</div>'
+        + '<label>Type</label><select id="pz-ty"><option value="texte">📝 Texte</option><option value="tableau">▦ Tableau</option>' + (hasV ? '<option value="valeur">🔢 Valeur calculée</option>' : '') + '<option value="lien">🔗 Lien</option></select>'
+        + '<label>Titre</label><input id="pz-ti" value="' + E(b.titre) + '">'
+        + (b.type === 'texte' ? '<label>Texte</label><textarea id="pz-tx" rows="6">' + E(b.texte) + '</textarea>' : '')
+        + (b.type === 'tableau' ? '<label>Tableau (1re ligne = titres)</label>' + grid() : '')
+        + (b.type === 'valeur' ? '<label>Valeur</label><select id="pz-vv">' + Object.keys(V).map(function (k) { return '<option value="' + k + '"' + (k === b.v ? ' selected' : '') + '>' + E(V[k][0]) + '</option>'; }).join('') + '</select>' : '')
+        + (b.type === 'lien' ? '<label>Texte du lien</label><input id="pz-tx" value="' + E(b.texte) + '"><label>Adresse (https://…)</label><input id="pz-url" value="' + E(b.url) + '">' : '')
+        + '<button class="p" id="pz-ok">Enregistrer</button> ' + (isNew ? '' : '<button id="pz-del" style="background:#fee2e2;color:#b91c1c">Supprimer</button> ') + '<button id="pz-x">Annuler</button>');
+      $('pz-ty').value = b.type;
+      $('pz-ty').onchange = function () { lire(); b.type = this.value; draw(); };
+      d.querySelectorAll('[data-g]').forEach(function (g) { g.onclick = function () { lire(); var a = g.getAttribute('data-g'), nc = b.rows[0].length;
+        if (a === '+l') b.rows.push(new Array(nc).fill('')); if (a === '-l' && b.rows.length > 1) b.rows.pop();
+        if (a === '+c') b.rows.forEach(function (r, i) { r.push(i ? '' : 'Colonne ' + (nc + 1)); }); if (a === '-c' && nc > 1) b.rows.forEach(function (r) { r.pop(); }); draw(); }; });
+      $('pz-ok').onclick = function () { lire(); var s = S(), i = s.b.findIndex(function (x) { return x.id === b.id; }); if (i >= 0) s.b[i] = b; else s.b.unshift(b); shut(); save(s); };
+      if ($('pz-del')) $('pz-del').onclick = function () { var s = S(); s.b = s.b.filter(function (x) { return x.id !== b.id; }); shut(); save(s); };
+      $('pz-x').onclick = shut;
+    }
+    function lire() {
+      if ($('pz-ti')) b.titre = $('pz-ti').value; if ($('pz-tx')) b.texte = $('pz-tx').value; if ($('pz-url')) b.url = $('pz-url').value.trim(); if ($('pz-vv')) b.v = $('pz-vv').value;
+      document.querySelectorAll('#perso-dlg [data-r]').forEach(function (i) { b.rows[+i.getAttribute('data-r')][+i.getAttribute('data-c')] = i.value; });
+    }
+    b = JSON.parse(JSON.stringify(b)); draw();
+  }
+  function pop(e) {
+    popClose(); var t = e.target, n = textAt(e), card = cardOf(t), bloc = t.closest && t.closest('[data-perso-bloc]');
+    var p = document.createElement('div'); p.id = 'perso-pop'; p.setAttribute('data-perso-ui', '1');
+    var h = '';
+    if (n) h += '<button data-a="ren">✏️ Renommer « ' + E((n.__po != null ? n.__po : n.nodeValue).trim().slice(0, 40)) + ' »</button>';
+    if (bloc) h += '<button data-a="bloc">📝 Modifier ce bloc</button>';
+    if (card) { var hid = card.hasAttribute('data-perso-cache'); h += '<div class="m">' + (bloc ? 'Ce bloc' : 'Cette carte') + ' : « ' + E(orig(card).slice(0, 40)) + ' »</div><button data-a="up">⬆️ Monter</button><button data-a="dn">⬇️ Descendre</button>' + (bloc ? '' : '<button data-a="hide">' + (hid ? '👁️ Afficher de nouveau' : '🙈 Cacher') + '</button>'); }
+    h += '<button data-a="go">👆 Cliquer normalement (ouvrir)</button><button data-a="x" style="background:#fff">Fermer</button>';
+    p.innerHTML = h; document.body.appendChild(p);
+    var x = Math.min(e.clientX, window.innerWidth - p.offsetWidth - 8), y = Math.min(e.clientY + 8, window.innerHeight - p.offsetHeight - 8);
+    p.style.left = Math.max(8, x) + 'px'; p.style.top = Math.max(8, y) + 'px';
+    p.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var a = b.getAttribute('data-a'); popClose();
+      if (a === 'ren') renommer(n); if (a === 'up') bouger(card, -1); if (a === 'dn') bouger(card, 1); if (a === 'hide') cacher(card);
+      if (a === 'bloc') { var s = S(), id = bloc.getAttribute('data-perso-bloc'); blocEdit(s.b.filter(function (x) { return x.id === id; })[0]); }
+      if (a === 'go') { PASS = true; try { t.click(); } finally { PASS = false; } }
+    }; });
+  }
+  document.addEventListener('click', function (e) {
+    if (!ED || PASS) return; var t = e.target;
+    if (t.closest && (t.closest('#perso-bar') || t.closest('#perso-pop') || t.closest('#perso-dlg'))) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); pop(e);
+  }, true);
+  ['mousedown', 'pointerdown', 'submit', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!ED || PASS) return; var t = e.target; if (t.closest && (t.closest('#perso-bar') || t.closest('#perso-pop') || t.closest('#perso-dlg'))) return; if (ev === 'submit' || ev === 'change') { e.preventDefault(); } e.stopPropagation(); }, true); });
+  var hov = null;
+  document.addEventListener('mouseover', function (e) { if (!ED) return; var c = e.target.closest && (e.target.closest('#perso-bar,#perso-pop,#perso-dlg') ? null : cardOf(e.target)); if (hov && hov !== c) hov.classList.remove('perso-hov'); hov = c; if (c) c.classList.add('perso-hov'); }, true);
+  function bar() {
+    var b = document.createElement('div'); b.id = 'perso-bar'; b.setAttribute('data-perso-ui', '1');
+    b.innerHTML = '<span>✏️ Personnalisation : touchez un élément</span><button data-b="add">➕ Bloc</button>' + (C.extraBar || '') + '<button data-b="reset">↺ Tout remettre</button><button class="p" data-b="ok">✔ Terminer</button>';
+    document.body.appendChild(b);
+    b.querySelector('[data-b="add"]').onclick = function () { blocEdit(null); };
+    b.querySelector('[data-b="reset"]').onclick = function () {
+      dlg('<b>↺ Tout remettre comme à l\'origine ?</b><p>Les noms, l\'ordre, les cartes cachées et les blocs ajoutés ' + (C.nom === 'espace' ? 'de l\'espace salarié' : 'de l\'appli') + ' seront effacés.</p><button class="p" id="pz-ok" style="background:#dc2626">Tout remettre</button> <button id="pz-x">Annuler</button>');
+      $('pz-ok').onclick = function () { shut(); save({ t: {}, tm: {}, o: {}, h: {}, b: [] }); }; $('pz-x').onclick = shut;
+    };
+    b.querySelector('[data-b="ok"]').onclick = function () { window.csePersoEdit(false); };
+    if (C.onBar) C.onBar(b);
+  }
+  window.csePersoEdit = function (on) {
+    if (on === false) { ED = false; document.body.classList.remove('perso-ed'); var b = $('perso-bar'); if (b) b.remove(); popClose(); if (hov) hov.classList.remove('perso-hov'); full(); if (C.onEnd) C.onEnd(); return; }
+    C.canEdit(function (ok) { if (!ok) return; ED = true; document.body.classList.add('perso-ed'); if (!$('perso-bar')) bar(); full(); });
+  };
+  window.csePersoDlg = dlg; window.csePersoShut = shut; window.csePersoS = S;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
 </script>
 </body>
 </html>
