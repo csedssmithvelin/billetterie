@@ -3062,6 +3062,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var limStd = Q.std * (Q.stdFoyer ? foyer : 1), limCine = Q.cine * (Q.cineFoyer ? foyer : 1), resteCine = Math.max(0, limCine - (f.cinePris || 0));
         h += permCard();
         h += '<div class="card"><h2>🎟️ Mes quotas ' + new Date().getFullYear() + '</h2>'
+          + (f.foyerExclus && f.foyerExclus.length ? '<p class="mute" style="margin:0 0 8px">👶 Les enfants comptent dans le foyer jusqu\'à ' + (f.quotaAgeMax || 18) + ' ans inclus. Ne comptent plus : ' + E(f.foyerExclus.join(', ')) + '.</p>' : '')
           + (B.some(function (b) { return b.cinema; }) ? '<div class="row"><div class="l"><b>Cinéma' + (Q.cineMois ? ' (ce mois-ci)' : '') + '</b><div class="mute">tous cinémas confondus' + (Q.cineMois ? ', ' + Q.cine + ' par mois' + (Q.cineFoyer ? ' et par personne du foyer' : '') : '') + ' · ' + (f.cinePris || 0) + ' place(s) prise(s) sur ' + limCine + '</div></div><div class="r"><span class="tag ' + (resteCine ? 'ok' : 'bad') + '">' + resteCine + ' restante(s)</span></div></div>' : '')
           + (function () {
             var pers = [{ n: 'Vous', r: 'salarié' }].concat(f.spouse && f.spouse.name ? [{ n: f.spouse.name, r: 'conjoint(e)' }] : [], (f.children || []).filter(function (k) { return k && String(k.name || '').trim(); }).map(function (k) { return { n: k.name, r: 'ayant droit' }; }));
@@ -3177,7 +3178,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.1', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();

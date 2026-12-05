@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"OUqnTvZY5s3PTyFN1fYWFw==","iv":"VJm6S6ZqAxy0TAje","rev":"boot","lastModified":"2026-12-05T09:05:43.321Z","by":"Michaël GROSJEAN","data":"pRuz5KnrzlCcFJldILg5YwIHWcKSGc/P/h0wd4KSJsQAsntS1aQg695NRoN/62w7GCMwLW2relf0rujL8CV7yQ=="},"at":"2026-12-05T09:05:43.451Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"iBpBiigNlF68yZAvVq65fw==","iv":"0li7+mIJ4+mbjZFp","rev":"boot","lastModified":"2026-12-05T09:25:55.939Z","by":"Michaël GROSJEAN","data":"AObFx0EupWXwN9MjlQJ7efFTzomTFoBb61GF8FQlYu6kLg3Yhq/UR1TI6cPHWQ3m46FiWe/9qRoR5WFWEntGGQ=="},"at":"2026-12-05T09:25:55.978Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -3926,6 +3926,13 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                                 <label class="flex items-start gap-2 text-[11px] text-slate-600 mt-2"><input type="checkbox" id="cfg-quota-cine-block" class="w-4 h-4 mt-0.5 rounded border-slate-300 text-rose-600"> <span><b>Bloquer</b> la vente si le plafond cinéma est dépassé (sinon, message d'avertissement seulement)</span></label>
                             </div>
                         </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 bg-slate-50 border rounded-xl p-3">
+                            <span class="font-semibold">👶 Enfants comptés dans le foyer jusqu'à</span>
+                            <input type="number" min="1" max="30" id="cfg-quota-age-max" class="w-16 p-1.5 bg-white border rounded-lg text-sm text-center" placeholder="18">
+                            <span>ans <b>inclus</b>, âge calculé</span>
+                            <select id="cfg-quota-age-ref" class="p-1.5 bg-white border rounded-lg text-xs"><option value="vente">à la date de la vente</option><option value="debut">au 1er janvier de l'année</option><option value="fin">au 31 décembre de l'année</option></select>
+                            <span class="w-full text-[11px] text-slate-500">Au-delà, l'enfant n'a plus droit aux billets : il ne compte plus dans le quota du foyer. Un enfant sans date de naissance est compté.</span>
+                        </div>
                         <label class="flex items-center gap-2 text-xs font-semibold text-slate-600">
                             <input type="checkbox" id="cfg-quota-blocking" class="w-4 h-4 rounded border-slate-300 text-rose-600">
                             Bloquer la vente si le quota billets standards est dépassé (sinon, avertissement seulement — la vente reste possible)
@@ -6985,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.13";
+        const APP_VERSION = "V.11.13.1";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -9161,6 +9168,20 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < parts.d)) age--;
             return age < 0 ? 0 : age;
         }
+
+        // Quotas « par personne du foyer » : un enfant compte seulement jusqu'à l'âge maximum (Paramètres, 18 ans par défaut, inclus).
+        // L'âge est calculé à la date de la vente, ou au 1er janvier / 31 décembre de l'année selon le réglage. Enfant sans date de naissance : compté.
+        function quotaAgeMax() { const v = Number(db.config && db.config.quotaAgeMax); return Number.isFinite(v) && v > 0 ? v : 18; }
+        function quotaAgeRef(refIso) { const y = String(refIso || todayLocalISO()).slice(0, 4), r = db.config && db.config.quotaAgeRef; return r === 'debut' ? y + '-01-01' : r === 'fin' ? y + '-12-31' : String(refIso || todayLocalISO()).slice(0, 10); }
+        function quotaAgeA(birth, refIso) { const b = parseDateParts(birth), r = parseDateParts(refIso); if (!b || !r) return null; let a = r.y - b.y; if (r.m < b.m || (r.m === b.m && r.d < b.d)) a--; return a < 0 ? 0 : a; }
+        function quotaFoyer(emp, refIso) {
+            if (!emp) return { n: 1, exclus: [], max: quotaAgeMax() };
+            const max = quotaAgeMax(), ref = quotaAgeRef(refIso), exclus = [];
+            let n = 1 + (emp.spouse && emp.spouse.name ? 1 : 0);
+            (emp.children || []).filter(c => c && String(c.name || '').trim()).forEach(c => { const a = quotaAgeA(c.birthdate, ref); if (a != null && a > max) exclus.push(`${String(c.name).trim()} (${a} ans)`); else n++; });
+            return { n, exclus, max };
+        }
+        window.quotaFoyer = quotaFoyer;
 
         function formatDateDisplay(dateStr) {
             if (!dateStr || dateStr === "N/A") return "Aucune";
@@ -12651,11 +12672,11 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const quotaCinema0 = (db.config && db.config.quotaCinemaPerYear) || 10;
             // Foyer = le salarié + ses enfants + son conjoint (pour les quotas « par personne du foyer »).
             const empQ = empId ? db.employees.find(e => e.id === empId) : null;
-            const foyer = empQ ? 1 + (empQ.children || []).filter(c => c && (c.name || '').trim()).length + (empQ.spouse && empQ.spouse.name ? 1 : 0) : 1;
+            const foyerQ = quotaFoyer(empQ, saleDateVal), foyer = foyerQ.n;
             const stdFoyer = !(db.config && db.config.quotaStdPerFoyer === false), cineFoyer = !!(db.config && db.config.quotaCinePerFoyer);
             const quotaCinema = cineFoyer ? quotaCinema0 * foyer : quotaCinema0;
             const cineMois = !!(db.config && db.config.quotaCinemaPeriode === 'mois'), cinePer = cineMois ? 'par mois' : 'par an', saleYM = saleDateVal.slice(0, 7);
-            const foyerTxt = `${foyer} personne${foyer > 1 ? 's' : ''} dans le foyer`;
+            const foyerTxt = `${foyer} personne${foyer > 1 ? 's' : ''} dans le foyer` + (foyerQ.exclus.length ? ` ; plus de ${foyerQ.max} ans, sans droit : ${foyerQ.exclus.join(', ')}` : '');
 
             let grandTotal = 0;
             let warningMessages = [];
@@ -20975,7 +20996,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             db.config.quotaStandardPerYear = parseInt(document.getElementById('cfg-quota-standard').value) || 2;
             db.config.quotaCinemaPerYear = parseInt(document.getElementById('cfg-quota-cinema').value) || 10;
             db.config.quotaBlocking = document.getElementById('cfg-quota-blocking').checked;
-            { const f1 = document.getElementById('cfg-quota-std-foyer'), f2 = document.getElementById('cfg-quota-cine-foyer'); if (f1) db.config.quotaStdPerFoyer = f1.checked; if (f2) db.config.quotaCinePerFoyer = f2.checked; const f3 = document.getElementById('cfg-quota-cine-block'); if (f3) db.config.quotaCinemaBlocking = f3.checked; const f4 = document.getElementById('cfg-quota-cine-periode'); if (f4) db.config.quotaCinemaPeriode = f4.value; }
+            { const f1 = document.getElementById('cfg-quota-std-foyer'), f2 = document.getElementById('cfg-quota-cine-foyer'); if (f1) db.config.quotaStdPerFoyer = f1.checked; if (f2) db.config.quotaCinePerFoyer = f2.checked; const f3 = document.getElementById('cfg-quota-cine-block'); if (f3) db.config.quotaCinemaBlocking = f3.checked; const f4 = document.getElementById('cfg-quota-cine-periode'); if (f4) db.config.quotaCinemaPeriode = f4.value; const f5 = document.getElementById('cfg-quota-age-max'), f6 = document.getElementById('cfg-quota-age-ref'); if (f5) { const v = parseInt(f5.value, 10); db.config.quotaAgeMax = v > 0 ? v : 18; } if (f6) db.config.quotaAgeRef = f6.value; }
             const tokenInput = document.getElementById('cfg-github-token').value.trim();
             if (tokenInput) localStorage.setItem(TOKEN_STORAGE_KEY, tokenInput);
             logAction('Modification', 'settings', 'Paramètres CSE mis à jour');
@@ -21536,6 +21557,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.13.1', date: '2026-12-05', items: ['Quotas billetterie « par personne du foyer » : les enfants comptent seulement jusqu\'à 18 ans inclus (modifiable dans Paramètres › Quotas billetterie, avec l\'âge calculé à la date de la vente, au 1er janvier ou au 31 décembre). Au-delà, ils ne donnent plus droit aux billets.'] },
             { v: 'V.11.13', date: '2026-12-04', items: ['Sons des fêtes : un petit son discret au premier clic de la journée (clochettes à Noël, carillon à la Saint-Nicolas, « pop » au Nouvel An, orgue à Halloween…). À couper dans le voyant « en ligne » en haut.', 'Espace salarié : décor automatique selon la saison et les fêtes (18 décors), en clair comme en sombre, et les mêmes sons (interrupteur dans Réglages).'] },
             { v: 'V.11.12', date: '2026-12-04', items: ['Budget : nouveau graphique « Prévision » (dépenses cumulées de l\'année, comparaison avec l\'an dernier, projection jusqu\'en décembre et ligne du budget alloué).', 'Billetterie : simulateur de tarifs (et si on vendait ce billet X € ? coût pour le CSE sur un an).', 'Tableau de bord : « Qui profite du CSE ? » taux de bénéficiaires par service et bouton pour inviter ceux qui n\'ont rien utilisé.', 'Élus en direct : pastilles des élus qui ont l\'appli ouverte, et alerte si deux élus modifient la même fiche (script Google v101).', 'Espace salarié : carte CSE avec QR code, jauges, billets façon « pass » avec compte à rebours, assistant 🤖, badges, carte des sorties et bons plans, raccourcis sur l\'icône.'] },
             { v: 'V.11.11.5', date: '2026-12-04', items: ['Personnaliser : quand on touche un élément, on peut aussi déplacer ou cacher « le bloc entier » (ex. toutes les tuiles du haut, le bandeau « Bonjour »), pas seulement une carte.'] },
@@ -23101,7 +23123,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 document.getElementById('cfg-quota-standard').value = db.config.quotaStandardPerYear || 2;
                 document.getElementById('cfg-quota-cinema').value = db.config.quotaCinemaPerYear || 10;
                 document.getElementById('cfg-quota-blocking').checked = !!db.config.quotaBlocking;
-                { const f1 = document.getElementById('cfg-quota-std-foyer'), f2 = document.getElementById('cfg-quota-cine-foyer'); if (f1) f1.checked = db.config.quotaStdPerFoyer !== false; if (f2) f2.checked = !!db.config.quotaCinePerFoyer; const f3 = document.getElementById('cfg-quota-cine-block'); if (f3) f3.checked = typeof db.config.quotaCinemaBlocking === 'boolean' ? db.config.quotaCinemaBlocking : !!db.config.quotaBlocking; const f4 = document.getElementById('cfg-quota-cine-periode'); if (f4) f4.value = db.config.quotaCinemaPeriode === 'mois' ? 'mois' : 'an'; }
+                { const f1 = document.getElementById('cfg-quota-std-foyer'), f2 = document.getElementById('cfg-quota-cine-foyer'); if (f1) f1.checked = db.config.quotaStdPerFoyer !== false; if (f2) f2.checked = !!db.config.quotaCinePerFoyer; const f3 = document.getElementById('cfg-quota-cine-block'); if (f3) f3.checked = typeof db.config.quotaCinemaBlocking === 'boolean' ? db.config.quotaCinemaBlocking : !!db.config.quotaBlocking; const f4 = document.getElementById('cfg-quota-cine-periode'); if (f4) f4.value = db.config.quotaCinemaPeriode === 'mois' ? 'mois' : 'an'; const f5 = document.getElementById('cfg-quota-age-max'), f6 = document.getElementById('cfg-quota-age-ref'); if (f5) f5.value = quotaAgeMax(); if (f6) f6.value = db.config.quotaAgeRef || 'vente'; }
             }
             const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
             if (storedToken) {
@@ -43426,7 +43448,7 @@ var qrcode = function() {
     f.idees = (db.ideas || []).filter(function (x) { return !x.anonyme && String(x.empId) === String(id) && !x.deleted; }).map(function (x) { return { date: String(x.at).slice(0, 10), type: x.type, texte: x.texte, statut: IDEE_ST[x.statut] || 'Reçue', reponse: x.reponse || '' }; });
     // Quotas billetterie de l'année (à titre d'information dans l'espace)
     if (empIsCse(e)) { f.membreCse = true; f.materielCse = (db.equipment || []).filter(function (q) { return q.espaceHidden; }).map(function (q) { return matMap(q, today()); }); }
-    var yq = String(new Date().getFullYear()); f.foyer = 1 + (e.children || []).filter(function (k) { return k && String(k.name || '').trim(); }).length + (e.spouse && e.spouse.name ? 1 : 0); f.pris = {}; f.cinePris = 0;
+    var yq = String(new Date().getFullYear()); var fq = quotaFoyer(e, new Date().toISOString().slice(0, 10)); f.foyer = fq.n; f.foyerExclus = fq.exclus; f.quotaAgeMax = fq.max; f.pris = {}; f.cinePris = 0;
     (db.sales || []).forEach(function (s) { if (s.employeeId !== id || String(iso(s.date)).slice(0, 4) !== yq) return; (s.items || []).forEach(function (i) { f.pris[i.ticketId] = (f.pris[i.ticketId] || 0) + (i.qty || 0); if ((/cin[ée]ma/i.test(i.ticketTitle || '') || isCine(i.ticketId)) && (db.config.quotaCinemaPeriode !== 'mois' || String(iso(s.date)).slice(0, 7) === (new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0')))) f.cinePris += i.qty || 0; }); });
     var byD = function (a, b) { return String(b.date || b.debut).localeCompare(String(a.date || a.debut)); };
     f.achats.sort(byD); f.offert.sort(byD); f.sorties.sort(byD); f.prets.sort(byD); f.cv.sort(function (a, b) { return b.annee.localeCompare(a.annee); });
