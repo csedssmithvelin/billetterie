@@ -6985,7 +6985,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.12";
+        const APP_VERSION = "V.11.13";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21536,6 +21536,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.13', date: '2026-12-04', items: ['Sons des fêtes : un petit son discret au premier clic de la journée (clochettes à Noël, carillon à la Saint-Nicolas, « pop » au Nouvel An, orgue à Halloween…). À couper dans le voyant « en ligne » en haut.', 'Espace salarié : décor automatique selon la saison et les fêtes (18 décors), en clair comme en sombre, et les mêmes sons (interrupteur dans Réglages).'] },
             { v: 'V.11.12', date: '2026-12-04', items: ['Budget : nouveau graphique « Prévision » (dépenses cumulées de l\'année, comparaison avec l\'an dernier, projection jusqu\'en décembre et ligne du budget alloué).', 'Billetterie : simulateur de tarifs (et si on vendait ce billet X € ? coût pour le CSE sur un an).', 'Tableau de bord : « Qui profite du CSE ? » taux de bénéficiaires par service et bouton pour inviter ceux qui n\'ont rien utilisé.', 'Élus en direct : pastilles des élus qui ont l\'appli ouverte, et alerte si deux élus modifient la même fiche (script Google v101).', 'Espace salarié : carte CSE avec QR code, jauges, billets façon « pass » avec compte à rebours, assistant 🤖, badges, carte des sorties et bons plans, raccourcis sur l\'icône.'] },
             { v: 'V.11.11.5', date: '2026-12-04', items: ['Personnaliser : quand on touche un élément, on peut aussi déplacer ou cacher « le bloc entier » (ex. toutes les tuiles du haut, le bandeau « Bonjour »), pas seulement une carte.'] },
             { v: 'V.11.11.4', date: '2026-12-04', items: ['Ouverture : dès que ce PC n\'a rien en attente, l\'appli charge systématiquement la dernière sauvegarde de GitHub. La copie du PC ne sert plus qu\'hors connexion ou pour des modifications pas encore envoyées.', 'Voyant « Tout est en ligne » : nouveau bouton « 🧹 Vider la copie de ce PC et recharger » (refusé s\'il reste des modifications non envoyées).'] },
@@ -48990,7 +48991,8 @@ var qrcode = function() {
       + (v11Dirty() && v11Tok() ? '<button type="button" class="' + BTN + '" onclick="cseEnvoiMaintenant && cseEnvoiMaintenant(true)">⬆️ Envoyer maintenant</button>' : '')
       + '<button type="button" class="' + BTN + '" onclick="document.getElementById(\'v11-pop\').remove();openGistHistory()">🕘 Versions précédentes</button>'
       + '<button type="button" class="' + BTN + '" onclick="document.getElementById(\'v11-pop\').remove();switchTab(\'health\')">🩺 Santé</button>'
-      + '<button type="button" class="' + BTN + '" onclick="document.getElementById(\'v11-pop\').remove();cseViderCopiePC()">🧹 Vider la copie de ce PC et recharger</button></div>';
+      + '<button type="button" class="' + BTN + '" onclick="document.getElementById(\'v11-pop\').remove();cseViderCopiePC()">🧹 Vider la copie de ce PC et recharger</button>'
+      + '<button type="button" class="' + BTN + '" onclick="cseSonsBascule(this)">' + (cseSonsOn() ? '🔊 Sons des fêtes : activés (toucher pour couper)' : '🔇 Sons des fêtes : coupés (toucher pour activer)') + '</button></div>';
     if (p.innerHTML !== h) p.innerHTML = h;
   }
   document.addEventListener('click', function () { if (V11.pop) { V11.pop = false; v11Pop(); } });
@@ -50987,5 +50989,111 @@ var qrcode = function() {
 })();
 </script>
 
+<script id="sons-1114">
+/* Sons des fêtes (11.14) : petits sons fabriqués par la page (aucun fichier), ~1 s, volume bas.
+   cseSon(clé) joue un son ; cseSonTheme(date) donne la clé du jour ; cseSonAuto(pref) le joue au 1er toucher, 1 fois par jour. */
+(function () {
+  if (window.cseSon) return;
+  var AC = null, VOL = 0.22;
+  function ac() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
+  function sortie(c) { var g = c.createGain(); g.gain.value = VOL; var cp = c.createDynamicsCompressor(); g.connect(cp); cp.connect(c.destination); return g; }
+  // Note « cloche » : fondamentale + harmoniques qui s'éteignent
+  function cloche(c, o, f, t, d, v) {
+    [[1, 1], [2.76, .35], [5.4, .12], [2, .25]].forEach(function (h) {
+      var s = c.createOscillator(), g = c.createGain(); s.type = 'sine'; s.frequency.value = f * h[0];
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((v || .5) * h[1], t + .006); g.gain.exponentialRampToValueAtTime(0.0001, t + d / (h[0] > 2 ? 2 : 1));
+      s.connect(g); g.connect(o); s.start(t); s.stop(t + d + .05);
+    });
+  }
+  function note(c, o, f, t, d, type, v, att, glide) {
+    var s = c.createOscillator(), g = c.createGain(); s.type = type || 'triangle'; s.frequency.setValueAtTime(f, t);
+    if (glide) s.frequency.exponentialRampToValueAtTime(glide, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || .4, t + (att || .01)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = type === 'sawtooth' || type === 'square' ? 2200 : 9000;
+    s.connect(lp); lp.connect(g); g.connect(o); s.start(t); s.stop(t + d + .05); return s;
+  }
+  function bruit(c, o, t, d, f, q, v, fin) {
+    var n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+    var s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.frequency.setValueAtTime(f, t); if (fin) bp.frequency.exponentialRampToValueAtTime(fin, t + d); bp.Q.value = q || 1;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || .3, t + .005); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(bp); bp.connect(g); g.connect(o); s.start(t); s.stop(t + d + .02);
+  }
+  var N = function (n) { return 440 * Math.pow(2, (n - 69) / 12); }; // numéro MIDI → Hz
+  function grelots(c, o, t, n) { for (var i = 0; i < n; i++) bruit(c, o, t + i * .07 + Math.random() * .02, .09, 7000 + Math.random() * 2500, 6, .25); }
+  var SONS = {
+    // Noël : grelots + « Vive le vent » (3 notes) en clochettes
+    noel: function (c, o, t) { grelots(c, o, t, 6); [76, 76, 76].forEach(function (m, i) { cloche(c, o, N(m), t + .1 + i * .2, .9, .35); }); },
+    // Saint-Nicolas : petit carillon qui descend
+    stnicolas: function (c, o, t) { [79, 76, 72, 67].forEach(function (m, i) { cloche(c, o, N(m), t + i * .18, 1.1, .35); }); },
+    // Nouvel An : ça pétille… puis « pop » !
+    nouvelan: function (c, o, t) { for (var i = 0; i < 14; i++) bruit(c, o, t + i * .035 + Math.random() * .02, .03, 4000 + Math.random() * 4000, 8, .12); note(c, o, 520, t + .62, .14, 'sine', .55, .003, 140); bruit(c, o, t + .62, .08, 900, 1.5, .4); cloche(c, o, N(84), t + .8, .7, .15); },
+    // Halloween : petit orgue mystérieux qui tremble
+    halloween: function (c, o, t) { [50, 53, 57].forEach(function (m) { var s = note(c, o, N(m), t, 1.3, 'square', .15, .08); var l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 6; lg.gain.value = 4; l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + 1.3); }); note(c, o, 900, t + .3, .9, 'sine', .14, .2, 420); },
+    // Galette des rois : petite fanfare « vive le roi »
+    galette: function (c, o, t) { [[72, 0, .12], [72, .13, .12], [72, .26, .12], [79, .4, .6]].forEach(function (x) { note(c, o, N(x[0]), t + x[1], x[2] + .1, 'sawtooth', .26, .02); note(c, o, N(x[0] - 12), t + x[1], x[2] + .1, 'triangle', .22, .02); }); },
+    // Harpe douce (fête des mères, Saint-Valentin)
+    harpe: function (c, o, t) { [60, 64, 67, 71, 72, 76].forEach(function (m, i) { note(c, o, N(m), t + i * .075, 1.0, 'triangle', .22, .004); }); },
+    // Fête des pères : « ding-dong » chaleureux
+    peres: function (c, o, t) { cloche(c, o, N(67), t, 1, .4); cloche(c, o, N(60), t + .3, 1.2, .4); },
+    // Pâques : petits poussins « piou piou »
+    paques: function (c, o, t) { [0, .16, .4].forEach(function (d) { note(c, o, 2200, t + d, .1, 'sine', .3, .005, 3200); }); cloche(c, o, N(79), t + .55, .6, .2); },
+    // Joyeux : petit arpège qui monte (été, printemps, musique, 1er mai, Chandeleur)
+    joie: function (c, o, t) { [72, 76, 79, 84].forEach(function (m, i) { cloche(c, o, N(m), t + i * .09, .7, .28); }); },
+    // Carillon à vent (automne, hiver)
+    vent: function (c, o, t) { [79, 74, 81, 76, 72].forEach(function (m, i) { cloche(c, o, N(m), t + i * .13 + Math.random() * .04, 1.2, .18); }); },
+    // 14 juillet : sifflement de fusée puis éclat
+    feu: function (c, o, t) { note(c, o, 600, t, .5, 'sine', .16, .05, 2400); bruit(c, o, t + .5, .5, 3000, .8, .55, 600); for (var i = 0; i < 8; i++) bruit(c, o, t + .6 + i * .05, .04, 5000, 6, .1); },
+    // Rentrée : petite sonnerie d'école « ding ding »
+    rentree: function (c, o, t) { cloche(c, o, N(84), t, .5, .3); cloche(c, o, N(84), t + .22, .7, .3); },
+    // Anniversaire : début de « Joyeux anniversaire »
+    anniv: function (c, o, t) { [[67, 0, .18], [67, .2, .12], [69, .34, .3], [67, .66, .3], [72, .98, .3], [71, 1.3, .55]].forEach(function (x) { note(c, o, N(x[0]), t + x[1], x[2] + .12, 'triangle', .3, .01); }); }
+  };
+  var PAR_THEME = { noel: 'noel', stnicolas: 'stnicolas', nouvelan: 'nouvelan', halloween: 'halloween', galette: 'galette', meres: 'harpe', valentin: 'harpe', peres: 'peres', paques: 'paques', ete: 'joie', printemps: 'joie', musique: 'joie', muguet: 'joie', chandeleur: 'joie', automne: 'vent', hiver: 'vent', quatorze: 'feu', rentree: 'rentree', anniv: 'anniv' };
+  window.cseSon = function (k) {
+    var f = SONS[PAR_THEME[k] || k]; if (!f) return false; var c = ac(); if (!c) return false;
+    try { f(c, sortie(c), c.currentTime + .05); return true; } catch (e) { return false; }
+  };
+  window.cseSonListe = PAR_THEME;
+  function paques(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da, 12); }
+  function j12(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); }
+  function ec(a, b) { return Math.round((j12(b) - j12(a)) / 864e5); }
+  function dim(y, m, n) { var d = new Date(y, m, 1, 12); while (d.getDay() !== 0) d.setDate(d.getDate() + 1); d.setDate(d.getDate() + 7 * (n - 1)); return d; }
+  function dernierDim(y, m) { var d = new Date(y, m + 1, 0, 12); while (d.getDay() !== 0) d.setDate(d.getDate() - 1); return d; }
+  // Même calendrier que le décor de l'espace salarié
+  window.cseSonTheme = function (d) {
+    d = d || new Date(); var y = d.getFullYear(), m = d.getMonth(), j = d.getDate(), P = paques(y), e = ec(P, d);
+    var fm = dernierDim(y, 4); if (ec(P, fm) === 49) fm = dim(y, 5, 1); var fp = dim(y, 5, 3), av = function (x, n) { var k = ec(d, x); return k >= 0 && k <= n; };
+    if ((m === 11 && j === 31) || (m === 0 && j <= 2)) return 'nouvelan';
+    if (m === 11 && j <= 6) return 'stnicolas'; if (m === 11) return 'noel';
+    if (m === 0 && j <= 20) return 'galette'; if (m === 1 && j <= 2) return 'chandeleur'; if (m === 1 && j >= 12 && j <= 14) return 'valentin';
+    if (e >= -6 && e <= 1) return 'paques'; if ((m === 3 && j >= 29) || (m === 4 && j === 1)) return 'muguet';
+    if (av(fm, 4)) return 'meres'; if (av(fp, 4)) return 'peres'; if (m === 5 && j === 21) return 'musique'; if (m === 6 && (j === 13 || j === 14)) return 'quatorze';
+    if (m === 8 && j <= 8) return 'rentree'; if (m === 9 && j >= 25) return 'halloween';
+    if (m === 0 || m === 1 || (m === 2 && j < 20)) return 'hiver'; if (m < 5 || (m === 5 && j < 21)) return 'printemps'; if (m < 8 || (m === 8 && j < 23)) return 'ete'; return 'automne';
+  };
+  // Au 1er toucher après l'ouverture, une seule fois par jour (les téléphones interdisent le son avant un toucher)
+  window.cseSonAuto = function (actif, cle, nom) {
+    nom = nom || 'cse_son_jour';
+    var fait = false;
+    function go() {
+      if (fait) return; fait = true; ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.removeEventListener(ev, go, true); });
+      try { if (!actif()) return; var k = (cle && cle()) || window.cseSonTheme(new Date()), jour = new Date().toISOString().slice(0, 10) + ':' + k;
+        if (localStorage.getItem(nom) === jour) return; localStorage.setItem(nom, jour); window.cseSon(k); } catch (e) { }
+    }
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, go, true); });
+  };
+})();
+
+(function () {
+  window.cseSonsOn = function () { try { return localStorage.getItem('cse_sons_app') !== '0'; } catch (e) { return true; } };
+  window.cseSonsBascule = function (btn) {
+    var on = !cseSonsOn(); try { localStorage.setItem('cse_sons_app', on ? '1' : '0'); } catch (e) { }
+    if (btn) btn.textContent = on ? '🔊 Sons des fêtes : activés (toucher pour couper)' : '🔇 Sons des fêtes : coupés (toucher pour activer)';
+    if (on) cseSon(cseSonTheme(new Date()));
+  };
+  cseSonAuto(cseSonsOn, null, 'cse_son_jour_app');
+})();
+</script>
 </body>
 </html>
