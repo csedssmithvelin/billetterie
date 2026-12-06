@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.3";
+        const APP_VERSION = "V.11.14.5";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -15905,7 +15905,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const yearSelect = document.getElementById('annual-report-year');
             const currentYear = new Date().getFullYear();
             const archiveYears = Object.keys(db.archives || {}).map(Number);
-            const years = [...new Set([currentYear, currentYear - 1, ...archiveYears])].sort((a, b) => b - a);
+            const years = [...new Set([currentYear, currentYear - 1, ...archiveYears])].filter(y => y >= cseAn0()).sort((a, b) => b - a);
             yearSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
             yearSelect.value = (typeof ycYear === 'function') ? ycYear() : currentYear;
             renderAnnualReport();
@@ -21016,10 +21016,12 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         // V.11.14 : l'année à clôturer n'est plus forcément l'année en cours. De janvier à juin, c'est l'année
         // précédente (on saisit déjà la nouvelle année, et on clôture l'ancienne quand tout est rentré).
         // Choix possible dans la page « Clôture d'exercice » (db.config.ycAnnee).
+        function cseAn0() { const v = Number(db && db.config && db.config.premiereAnnee); return v >= 2000 && v <= 2100 ? v : 2026; } // V.11.14.4 : 1re année gérée dans l'appli (rien avant)
+        window.cseAn0 = cseAn0;
         function ycYear() {
             const now = new Date(), y = now.getFullYear(), c = Number(db.config && db.config.ycAnnee);
-            if (c >= 2000 && c <= y) return c;
-            return now.getMonth() <= 5 ? y - 1 : y;
+            if (c >= cseAn0() && c <= y) return c;
+            return Math.max(cseAn0(), now.getMonth() <= 5 ? y - 1 : y);
         }
         window.ycYear = ycYear;
         function ycAnDe(d) { const p = parseDateParts(String(d || '').slice(0, 10)); return p ? p.y : null; }
@@ -21037,6 +21039,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
 
         async function startNewYear() {
             const yearBeingClosed = ycYear();
+            if (yearBeingClosed < cseAn0()) { alert('Pas de clôture avant ' + cseAn0() + ' : c\'est la première année gérée dans l\'appli.'); return; }
             const yearNext = yearBeingClosed + 1;
             const SP = ycSplit(yearBeingClosed);
             const resteCv = (db.chequesVacances || []).length - SP.cvs.length, resteVentes = (db.sales || []).length - SP.sales.length;
@@ -21605,6 +21608,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.5', date: '2026-12-06', items: ['Clôture : bouton « Clôturer 2026 (2027 reste en place) » et texte plus clair : seul ce qui est terminé en 2026 part dans l\'archive, tout ce qui est daté de 2027 continue, rien n\'est remis à zéro.'] },
+            { v: 'V.11.14.4', date: '2026-12-06', items: ['2026 = première année gérée dans l\'appli (db.config.premiereAnnee, 2026 par défaut) : pas de clôture pour 2025 ou avant, années avant 2026 retirées des listes d\'années (clôture, bilan, statistiques), comparaisons avec 2025 affichées « pas de données » au lieu de fausses baisses, contrôles chèques vacances et ventes à régler qui ignorent 2025 et avant.'] },
             { v: 'V.11.14.3', date: '2026-12-06', items: ['Chèques vacances : contrôle de chaque dossier. ⚠️ en rouge si les échéances ne font pas la part du salarié (total − CSE), si les formats ne font pas le total, si le CSE dépasse le total, s\'il n\'y a aucune échéance ou une échéance à 0 € ; en orange pour un doublon, une échéance payée sans date ou datée dans le futur, Connect/Papier impossibles à commander, participation différente du montant prévu, chèques commandés avant d\'être réglés. Bandeau + filtre « à vérifier », contrôle en direct dans la fiche du dossier (avec « Enregistrer quand même ? »), ligne dans les anomalies et avant la clôture.'] },
             { v: 'V.11.14.2', date: '2026-12-06', items: ['Clôture d\'exercice : bouton « 💾 Tout enregistrer pour l\'année » : un ZIP avec le bilan annuel en PDF, tous les exports Excel de l\'année, la liste des salariés et une sauvegarde complète, copié aussi sur le Drive (script v102).', 'Bilan annuel : une année pas encore clôturée (ex. 2026 en janvier 2027) affiche ses vraies données.', 'Relevés de banque Excel/CSV : une date illisible n\'est plus remplacée par la date du jour (l\'opération n\'est pas importée et c\'est signalé) ; dates 31/12 et 1/1 qui ne glissent plus d\'un jour ; formats 31.12.2026 et 31/12/26 reconnus.', 'Clôture refaite pour la même année (ex. 2026 une 2e fois pour les retardataires) : ajoute au résumé au lieu de l\'écraser, sans rien compter deux fois. Message si on saisit une opération datée d\'une année déjà clôturée (elle reste comptée dans son année).'] },
             { v: 'V.11.14', date: '2026-12-06', items: ['Correction : la page Clôture d\'exercice restait vide (une ligne des notifications s\'y était glissée par erreur).', 'Clôture d\'exercice : on peut saisir la nouvelle année et clôturer l\'ancienne plus tard. L\'année à clôturer est choisie en haut de la page (par défaut l\'année précédente de janvier à juin). La clôture ne retire que ce qui est terminé cette année-là ou avant (ventes réglées, caisse, dossiers chèques vacances payés et commandés) ; les ventes et dossiers de la nouvelle année, et les ventes non réglées, restent dans l\'appli.'] },
@@ -27946,7 +27951,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             (db.chequesVacances || []).forEach(cv => { const y = cvDossierYear(cv); if (y) ys.add(y); });
             Object.keys(db.employeeHistory || {}).forEach(y => ys.add(Number(y)));
             Object.keys(db.archives || {}).forEach(y => ys.add(Number(y)));
-            return [...ys].filter(y => y >= 2000 && y <= cur).sort((a, b) => b - a);
+            return [...ys].filter(y => y >= cseAn0() && y <= cur).sort((a, b) => b - a);
         }
 
         // Un salarié « compte » dans le taux de participation s'il est actif (année en cours) ou s'il était
@@ -36625,7 +36630,7 @@ function ycItems(y) {
     var I = [], add = function (o) { o.manual = st.manual && st.manual[o.key]; I.push(o); };
     // 1. Ventes
     try {
-        var unpaid = (db.sales || []).filter(function (s) { var a = (parseDateParts(String(s.date || '').slice(0, 10)) || {}).y; return s.paymentMethod === SALE_UNPAID && a && a <= Number(Y); });
+        var unpaid = (db.sales || []).filter(function (s) { var a = (parseDateParts(String(s.date || '').slice(0, 10)) || {}).y; return s.paymentMethod === SALE_UNPAID && a && a <= Number(Y) && a >= cseAn0(); });
         var cw = []; if (fin) { try { cw = sumupCardWithoutTx().filter(function (o) { return String(o.date).slice(0, 4) === Y && o.kind === 'billetterie'; }); } catch (e) {} }
         add({ key: 'sales', label: 'Toutes les ventes contrôlées', status: unpaid.length ? 'warn' : cw.length ? 'warn' : 'ok',
             detail: unpaid.length ? pluralFr(unpaid.length, 'vente non réglée', 'ventes non réglées') + ' (' + M(unpaid.reduce(function (a, s) { return a + (Number(s.totalPaid) || 0); }, 0)) + ') : elles restent dans l\'appli après la clôture, pour être encaissées.' : cw.length ? pluralFr(cw.length, 'vente « Carte » sans paiement SumUp', 'ventes « Carte » sans paiement SumUp') + '.' : 'Toutes les ventes sont réglées.', go: unpaid.length ? "switchTab('receivables')" : 'encGoCtrl()' });
@@ -36714,17 +36719,17 @@ function ycRender() {
         + '<div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-3 rounded-full" style="width:' + pc + '%;background:' + (block.length ? '#e11d48' : pend.length ? '#f59e0b' : '#059669') + '"></div></div>'
         + '<div class="rounded-xl border px-4 py-3 ' + banner[0] + '"><p class="text-base font-extrabold">' + banner[1] + '</p><p class="text-xs">' + banner[2] + (block.length ? ' ' + block.map(function (o) { return '<b>' + o.label + '</b>'; }).join(' · ') : '') + '</p></div></div>'
         + '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100">' + list + '</div>'
-        + '<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3"><div class="text-xs text-slate-600 max-w-2xl">La clôture archive l\'année (ventes, caisse, chèques vacances), garde le budget, les factures, Swile et SumUp, puis démarre ' + (y + 1) + '. Une sauvegarde est téléchargée automatiquement juste avant.</div>'
+        + '<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3"><div class="text-xs text-slate-600 max-w-2xl">La clôture ne range dans l\'archive que ce qui est <b>terminé en ' + y + '</b> (ventes réglées, caisse, chèques vacances payés et commandés). <b>Tout ce qui est daté de ' + (y + 1) + ' reste en place et continue</b> (ventes, caisse, chèques vacances, SumUp, Swile, budget, remises, inscriptions), ainsi que les impayés de ' + y + '. Rien n\'est remis à zéro. Une sauvegarde est téléchargée automatiquement juste avant.</div>'
         + '<div class="flex flex-wrap items-center gap-2">'
         + (canClose ? '' : '<button type="button" onclick="ycForceClose()" title="Clôturer malgré les points bloquants (motif obligatoire, gardé dans le journal)" class="px-4 py-3 bg-white border-2 border-rose-400 hover:bg-rose-50 text-rose-700 font-extrabold text-sm rounded-xl"><i class="fa-solid fa-triangle-exclamation"></i> Forcer la clôture</button>')
-        + '<button type="button" ' + (canClose ? 'onclick="startNewYear()"' : 'disabled title="Réglez d\'abord les points bloquants, ou utilisez « Forcer la clôture »"') + ' class="px-5 py-3 ' + (canClose ? 'bg-rose-600 hover:bg-rose-700' : '') + ' text-white font-extrabold text-sm rounded-xl"' + (canClose ? '' : ' style="background:#94a3b8;cursor:not-allowed"') + '><i class="fa-solid fa-lock"></i> Clôturer l\'exercice ' + y + ' et démarrer ' + (y + 1) + '</button></div></div>';
+        + '<button type="button" ' + (canClose ? 'onclick="startNewYear()"' : 'disabled title="Réglez d\'abord les points bloquants, ou utilisez « Forcer la clôture »"') + ' class="px-5 py-3 ' + (canClose ? 'bg-rose-600 hover:bg-rose-700' : '') + ' text-white font-extrabold text-sm rounded-xl"' + (canClose ? '' : ' style="background:#94a3b8;cursor:not-allowed"') + '><i class="fa-solid fa-lock"></i> Clôturer ' + y + ' <span class="font-semibold">(' + (y + 1) + ' reste en place)</span></button></div></div>';
     try {
-        var cy = new Date().getFullYear(), opts = []; for (var a = cy; a >= cy - 3; a--) opts.push(a);
+        var cy = new Date().getFullYear(), opts = []; for (var a = cy; a >= Math.max(cy - 3, cseAn0()); a--) opts.push(a);
         root.insertAdjacentHTML('afterbegin', '<div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center gap-2 text-sm"><b>📅 Année à clôturer :</b><select class="p-1.5 border border-indigo-300 rounded-lg text-sm font-bold" onchange="ycChoixAnnee(this.value)">' + opts.map(function (a) { return '<option value="' + a + '"' + (a === y ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select><span class="text-xs text-slate-600">Vous pouvez déjà saisir ' + (y + 1) + ' : la clôture ne retire que ce qui est terminé en ' + y + ' ou avant. Les ventes, chèques vacances et caisses de ' + (y + 1) + ' restent dans l\'appli.</span></div>');
     } catch (e) { }
 }
 // Clôture forcée : malgré les points bloquants, avec un motif obligatoire gardé dans le journal.
-function ycChoixAnnee(v) { db.config = db.config || {}; db.config.ycAnnee = Number(v); saveDB(); ycRender(); }
+function ycChoixAnnee(v) { db.config = db.config || {}; if (Number(v) < cseAn0()) return; db.config.ycAnnee = Number(v); saveDB(); ycRender(); }
 async function ycForceClose() {
     if (typeof rbacAdminOnly === 'function' && !rbacAdminOnly("forcer la clôture de l'exercice")) return;
     var y = ycYear(), block = ycItems(y).filter(function (o) { return o.status === 'block'; });
@@ -37333,7 +37338,7 @@ function todoRestoreAll() { var n = Object.keys(db.todoDismissed || {}).length; 
      +'<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-2">'+kpi('Recettes '+y,eur(tI),'text-emerald-600')+kpi('Dépenses '+y,eur(tE),'text-rose-600')+kpi('Solde',eur(tI-tE),(tI-tE<0?'text-rose-600':'text-slate-800'))+kpi('Salariés servis',Object.keys(served).length)+kpi('Impayés ('+un.length+')',eur(unT),un.length?'text-amber-600':'text-slate-800')+kpi('Prêts / en retard',loans.length+' / '+late,late?'text-rose-600':'text-slate-800')+'</div>'
      +'<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">'
      +card('Recettes et dépenses par mois','fa-chart-column',groupedBars(MOIS,[{n:'Recettes',c:'#10b981',v:m.inc},{n:'Dépenses',c:'#ef4444',v:m.exp}]),note)
-     +card('Solde cumulé (trait plein '+y+', pointillé '+py+')','fa-chart-line',lineChart(MOIS,[{n:y,c:'#0ea5e9',v:cu},{n:py,c:'#94a3b8',v:pcu,dash:1}]),'Les mois négatifs sont affichés (points rouges). Fin '+y+' : '+eur(cu[11]))
+     +card('Solde cumulé (trait plein '+y+(Number(py)<(window.cseAn0?cseAn0():0)?'':', pointillé '+py)+')','fa-chart-line',lineChart(MOIS,[{n:y,c:'#0ea5e9',v:cu}].concat(Number(py)<(window.cseAn0?cseAn0():0)?[]:[{n:py,c:'#94a3b8',v:pcu,dash:1}])),'Les mois négatifs sont affichés (points rouges). Fin '+y+' : '+eur(cu[11]))
      +card('Dépenses par catégorie : réalisé et prévu','fa-tags',stackRows(catRows),'Le prévu vient des opérations prévisionnelles de l\'année.')
      +card('Ventes billetterie par mois','fa-ticket',groupedBars(MOIS,[{n:'Ventes encaissées',c:'#6366f1',v:sales}]),nSales+' ventes dans l\'année ; les « Non réglé » ne sont pas comptées ici.')
      +card('Modes de paiement (ventes encaissées)','fa-credit-card',donut(payRows))
@@ -37504,6 +37509,7 @@ function pilSnap(from, to) {
     var key = from + '|' + to + '|' + db.lastModified;
     if (PIL.cache[key]) return PIL.cache[key];
     var S = { from: from, to: to, fin: pilFin(from, to), act: pilAct(from, to), treso: pilBalanceAt(to), partial: false };
+    if (to < cseAn0() + '-01-01') { S.partial = true; S.avant = true; PIL.cache[key] = S; return S; } // V.11.14.4 : avant la 1re année gérée = pas de données
     var y = +from.slice(0, 4);
     if (pilArchived(y) && from.slice(0, 4) === to.slice(0, 4)) {
         var full = from.slice(5) === '01-01' && to.slice(5) === '12-31';
@@ -37584,7 +37590,7 @@ function pilCompare(cur, prev, opts) {
     opts = opts || {}; var fin = pilCanFin();
     return PIL_METRICS.filter(function (m) { return (!m.fin || fin) && (!opts.only || opts.only.indexOf(m.k) >= 0); }).map(function (m) {
         var a = m.get(cur), b = m.get(prev);
-        if (m.act && (cur.partial || prev.partial)) { a = cur.partial ? null : a; b = prev.partial ? null : b; }
+        if ((m.act && (cur.partial || prev.partial)) || cur.avant || prev.avant) { a = cur.partial ? null : a; b = prev.partial ? null : b; }
         var row = { m: m, a: a, b: b, tone: 'na', why: null };
         if (a == null || b == null) return row;
         var d = pilR2(a - b), pct = b > 0 && a >= 0 ? d / b * 100 : null;
@@ -38180,7 +38186,7 @@ function pilBilanYears() {
     try { statsYearsAvailable().forEach(function (y) { if (y <= cy) ys.add(y); }); } catch (e) {}
     Object.keys(db.archives || {}).forEach(function (y) { if (+y <= cy) ys.add(+y); });
     (db.budgetEntries || []).forEach(function (b) { var y = +pilIso(b.date).slice(0, 4); if (y && y <= cy) ys.add(y); });
-    return Array.from(ys).sort(function (a, b) { return b - a; });
+    return Array.from(ys).filter(function (y) { return y >= cseAn0(); }).sort(function (a, b) { return b - a; });
 }
 function pilBilanGo(step) { if (step > 1 && !PIL.bilanYear) return; PIL.bilanStep = step; pilRender(); }
 function pilBilanPick(y) { PIL.bilanYear = y; PIL.bilanStep = 2; pilRender(); }
@@ -38559,6 +38565,7 @@ function st5Period(y) {
 }
 var E5 = function (s) { return uiEsc(s); };
 function st5Delta(a, b, good, fmt, y) {
+    if (Number(y) < cseAn0()) return '<span class="st5-eq">pas de données en ' + y + '</span>';
     if (b == null || a == null) return '';
     var d = a - b;
     if (Math.abs(d) < (fmt === 'eur' ? 1 : 0.5)) return '<span class="st5-eq">= ' + y + '</span>';
@@ -51667,7 +51674,7 @@ var qrcode = function() {
     return P;
   }
   window.cseCvControle = controle;
-  function aVerifier() { return (db.chequesVacances || []).filter(function (c) { return controle(c).length; }); }
+  function aVerifier() { return (db.chequesVacances || []).filter(function (c) { try { if (cvDossierYear(c) < cseAn0()) return false; } catch (e) { } return controle(c).length; }); }
   window.cseCvAVerifier = aVerifier;
   function boite(P, petit) {
     if (!P.length) return '';
