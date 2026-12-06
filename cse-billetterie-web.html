@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.13.6";
+        const APP_VERSION = "V.11.13.7";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21557,6 +21557,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.13.7', date: '2026-12-06', items: ['Chèques vacances : bouton « Récapitulatifs » (à côté de « Commandes ») qui envoie à chaque salarié le récapitulatif de sa commande avant de commander : montant total, participation du CSE, sa part, formats, échéancier, et « signalez-nous une erreur ». Aperçu avant l\'envoi ; chaque dossier envoyé est marqué 📧✔ avec la date.'] },
             { v: 'V.11.13.6', date: '2026-12-06', items: ['Relances chèques vacances : le mot {dossier} des textes enregistrés coupait les 2 premières lettres (« ur votre commande… »). Corrigé.'] },
             { v: 'V.11.13.5', date: '2026-12-06', items: ['Relances chèques vacances, billets et sorties : le lien de paiement par carte (SumUp) est écrit dans le message, juste avant le RIB, et visible dans l\'aperçu.'] },
             { v: 'V.11.13.4', date: '2026-12-06', items: ['RIB du CSE aussi dans les relances des billets et des sorties (coordonnées + fichier joint). Espace salarié : choix « 🏦 Je paie par virement » quand on réserve des billets ou qu\'on s\'inscrit à une sortie.'] },
@@ -51235,6 +51236,137 @@ var qrcode = function() {
   setTimeout(function () { var prev = window.cseEspacePubExtra; window.cseEspacePubExtra = function (P) { if (prev) { try { prev(P); } catch (er) { } } try { var r = R(); P.rib = r.iban && r.espace !== false ? { titulaire: r.titulaire || '', banque: r.banque || '', iban: ibanFmt(r.iban), bic: String(r.bic || '').toUpperCase() } : null; } catch (er) { } }; }, 5200);
   function tout() { brancher(); brancherMail(); try { carte(); } catch (e) { } }
   tout(); setTimeout(tout, 3000); setInterval(function () { brancher(); brancherMail(); if (document.visibilityState === 'visible') try { carte(); } catch (e) { } }, 2500);
+})();
+</script>
+
+<script id="cv-recap-11137">
+/* V.11.13.7 — Récapitulatif de commande chèques vacances envoyé à chaque salarié AVANT la commande
+   (montant total, part du CSE, sa part, formats choisis, échéancier) pour qu'il signale une erreur.
+   Marque cv.recap = { le, to, via } ; badge 📧✔ dans la liste des dossiers. */
+(function () {
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(i) { return document.getElementById(i); }
+  function eur(n) { try { return formatEuro(n); } catch (e) { return (Number(n) || 0).toFixed(2) + ' €'; } }
+  function fd(d) { try { return formatDateDisplay(d); } catch (e) { return d; } }
+  function say(m, t) { try { toast(m, t || 'info', { ms: 6000 }); } catch (e) { } }
+  function cfg() { db.config = db.config || {}; return db.config; }
+  function emp(c) { return (db.employees || []).filter(function (e) { return String(e.id) === String(c.employeeId); })[0] || null; }
+  function nom(e) { return e ? (String(e.lastname || '').toUpperCase() + ' ' + (e.firstname || '')).trim() : 'Salarié introuvable'; }
+  function an(c) { try { return cvDossierYear(c); } catch (e) { return new Date().getFullYear(); } }
+  function mailOk(m) { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(m || '').trim()); }
+  function scriptOk() { try { return typeof driveCfg === 'function' && !!driveCfg() && typeof window.cseScriptPost === 'function'; } catch (e) { return false; } }
+  var METH = function (m) { try { return cvMethodWords(m); } catch (e) { return m || ''; } };
+  var BTN = 'px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold rounded-xl text-xs transition';
+  var BTNP = 'px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs transition';
+  var ST = { an: null, ap: null };
+
+  function formatsTxt(c) {
+    var f = c.formats || {}, L = [];
+    if (Number(f.paper) > 0) L.push('- Chèques papier : ' + eur(f.paper) + (c.homeDelivery ? ' (envoyés à votre domicile)' : ' (à retirer au CSE)'));
+    if (Number(f.connect) > 0) L.push('- Chèque-Vacances Connect (sur téléphone) : ' + eur(f.connect));
+    if (Number(f.swile) > 0) L.push('- Swile vacances : ' + eur(f.swile));
+    return L.length ? L.join('\n') : '- (format pas encore choisi)';
+  }
+  function plan(c) {
+    var I = (c.installments || []); if (!I.length) return '';
+    var M = []; I.forEach(function (i) { var w = METH(i.method); if (w && M.indexOf(w) < 0) M.push(w); });
+    return 'Votre part est réglée en ' + I.length + ' fois' + (M.length ? ' (' + M.join(' et ') + ')' : '') + ' :\n' + I.map(function (i, k) { return '- ' + (k + 1) + '/' + I.length + ' : ' + eur(i.amount) + (i.dueDate ? ' le ' + fd(i.dueDate) : '') + (i.status === 'paye' ? ' (réglée)' : i.status === 'recu' ? ' (chèque reçu)' : ''); }).join('\n');
+  }
+  function message(c) {
+    var e = emp(c), tot = Number(c.totalValue) || 0, cse = Number(c.cseAmount) || 0, sal = Math.max(0, tot - cse), y = an(c);
+    var sub = 'CSE – Chèques Vacances : récapitulatif de votre commande';
+    var body = 'Bonjour ' + ((e && e.firstname) || '') + ',\n\n'
+      + 'Avant de passer la commande des Chèques Vacances, voici le récapitulatif de votre dossier, pour vérification :\n\n'
+      + 'Montant total des Chèques Vacances : ' + eur(tot) + '\n'
+      + 'Participation du CSE : ' + eur(cse) + '\n'
+      + 'Votre participation : ' + eur(sal) + '\n\n'
+      + 'Format(s) choisi(s) :\n' + formatsTxt(c) + '\n'
+      + (Number((c.formats || {}).connect) > 0 || Number((c.formats || {}).swile) > 0 ? '\nPour les chèques sur téléphone, nous utiliserons : ' + ((e && e.email) || '(e-mail à compléter)') + ((e && (e.phone || e.mobile)) ? ' · ' + (e.phone || e.mobile) : '') + '\n' : '')
+      + (c.homeDelivery && e ? '\nAdresse d\'envoi : ' + (e.address || '(à compléter)') + '\n' : '')
+      + (plan(c) ? '\n' + plan(c) + '\n' : '')
+      + '\nSi quelque chose ne correspond pas (montant, format, adresse, e-mail, téléphone), merci de nous le signaler rapidement en répondant à ce message, avant que la commande soit passée.\n\nSi tout est juste, vous n\'avez rien à faire.';
+    var clo = ''; try { clo = mailClosing(); } catch (er) { }
+    return { to: e ? String(e.email || '').trim() : '', subject: sub, body: body + (clo ? '\n\n' + clo : '') };
+  }
+  window.cseCvRecapMessage = message;
+
+  function dossiers() {
+    var y = ST.an, L = (db.chequesVacances || []).filter(function (c) { return an(c) === y; });
+    return L.sort(function (a, b) { return nom(emp(a)).localeCompare(nom(emp(b)), 'fr'); });
+  }
+  function ans() { var A = []; (db.chequesVacances || []).forEach(function (c) { var y = an(c); if (A.indexOf(y) < 0) A.push(y); }); return A.sort(function (a, b) { return b - a; }); }
+  function html() {
+    var L = dossiers(), A = ans(), envoyes = L.filter(function (c) { return c.recap; }).length, via = scriptOk();
+    var h = '<div class="flex flex-wrap items-center gap-2"><label class="text-xs text-slate-600">Dossiers <select class="p-1.5 border border-slate-300 rounded-lg text-xs" onchange="cseCvRecap(\'an\',this.value)">' + A.map(function (y) { return '<option value="' + y + '"' + (y === ST.an ? ' selected' : '') + '>créés en ' + y + '</option>'; }).join('') + '</select></label>'
+      + '<span class="text-xs text-slate-500">' + envoyes + ' / ' + L.length + ' récapitulatif(s) déjà envoyé(s)</span></div>'
+      + '<p class="text-xs text-slate-500">Chaque salarié reçoit son montant total, la participation du CSE, sa part, ses formats et son échéancier, et peut vous signaler une erreur avant la commande. ' + (via ? 'Envoi depuis la boîte du CSE.' : '<b class="text-amber-700">Le script Google n\'est pas réglé : chaque message s\'ouvrira dans votre messagerie, un par un.</b>') + '</p>'
+      + '<div class="flex flex-wrap gap-2 text-xs"><button type="button" class="' + BTN + '" onclick="cseCvRecap(\'coche\',\'non\')">Cocher ceux pas encore envoyés</button><button type="button" class="' + BTN + '" onclick="cseCvRecap(\'coche\',\'rien\')">Tout décocher</button></div>'
+      + '<div class="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-y-auto" style="max-height:22rem">'
+      + (L.length ? L.map(function (c) {
+        var e = emp(c), ok = e && mailOk(e.email), f = c.formats || {}, fm = [Number(f.paper) > 0 ? 'Papier ' + eur(f.paper) : '', Number(f.connect) > 0 ? 'Connect ' + eur(f.connect) : '', Number(f.swile) > 0 ? 'Swile ' + eur(f.swile) : ''].filter(Boolean).join(' · ');
+        return '<label class="flex items-start gap-2 p-2 text-xs' + (ok ? '' : ' opacity-60') + '"><input type="checkbox" class="mt-0.5" data-cvr="' + E(c.id) + '"' + (ok && !c.recap ? ' checked' : '') + (ok ? '' : ' disabled') + '>'
+          + '<span class="flex-1"><b>' + E(nom(e)) + '</b> · ' + eur(c.totalValue) + ' (CSE ' + eur(c.cseAmount) + ', salarié ' + eur(Math.max(0, (c.totalValue || 0) - (c.cseAmount || 0))) + ')<br><span class="text-slate-500">' + E(fm || 'format pas choisi') + ' · ' + (ok ? E(e.email) : '<b class="text-rose-600">pas d\'e-mail dans la fiche</b>') + '</span></span>'
+          + (c.recap ? '<span class="text-emerald-700 font-bold whitespace-nowrap" title="' + E('Envoyé à ' + (c.recap.to || '')) + '">📧✔ envoyé le ' + E(fd(String(c.recap.le).slice(0, 10))) + '</span>' : '<span class="text-slate-400 whitespace-nowrap">pas encore envoyé</span>')
+          + '<button type="button" class="text-indigo-700 underline whitespace-nowrap" onclick="event.preventDefault();cseCvRecap(\'voir\',\'' + E(c.id) + '\')">voir</button></label>';
+      }).join('') : '<p class="p-3 text-xs text-slate-400">Aucun dossier cette année.</p>') + '</div>'
+      + '<div id="cvr-ap"></div><div id="cvr-msg" class="text-xs font-semibold"></div>'
+      + '<div class="flex flex-wrap gap-2"><button type="button" id="cvr-go" class="' + BTNP + '" onclick="cseCvRecap(\'envoyer\')"><i class="fa-solid fa-paper-plane"></i> Envoyer aux salariés cochés</button></div>';
+    return h;
+  }
+  function re() { var b = $('cvr-b'); if (b) b.innerHTML = html(); }
+  function coches() { return [].map.call(document.querySelectorAll('[data-cvr]:checked'), function (x) { return (db.chequesVacances || []).filter(function (c) { return String(c.id) === x.getAttribute('data-cvr'); })[0]; }).filter(Boolean); }
+  function apercu(c, titre) {
+    var m = message(c), z = $('cvr-ap'); if (!z) return;
+    z.innerHTML = '<div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-3 space-y-1"><b class="text-xs text-indigo-800">' + E(titre || 'Aperçu') + ' — à : ' + E(m.to || '(pas d\'e-mail)') + '</b><div class="text-xs"><b>Objet :</b> ' + E(m.subject) + '</div><pre class="text-xs whitespace-pre-wrap font-sans">' + E(m.body) + '</pre></div>';
+    z.scrollIntoView({ block: 'nearest' });
+  }
+  function marquer(c, to, via) { c.recap = { le: new Date().toISOString(), to: to, via: via }; }
+  window.cseCvRecap = async function (act, v) {
+    if (act === 'an') { ST.an = Number(v); return re(); }
+    if (act === 'fermer') { var o = $('cvr'); if (o) o.remove(); try { renderCVTable(); } catch (e) { } return; }
+    if (act === 'coche') { [].forEach.call(document.querySelectorAll('[data-cvr]:not([disabled])'), function (x) { var c = (db.chequesVacances || []).filter(function (k) { return String(k.id) === x.getAttribute('data-cvr'); })[0]; x.checked = v === 'non' ? !(c && c.recap) : false; }); return; }
+    if (act === 'voir') { var c0 = (db.chequesVacances || []).filter(function (k) { return String(k.id) === String(v); })[0]; if (c0) apercu(c0); return; }
+    if (act === 'envoyer') {
+      var L = coches(), msg = $('cvr-msg'); if (!L.length) { msg.style.color = '#b45309'; msg.textContent = 'Cochez au moins un salarié.'; return; }
+      apercu(L[0], 'Voici le message qui va partir (exemple : ' + nom(emp(L[0])) + ')');
+      var deja = L.filter(function (c) { return c.recap; }).length;
+      if (!(await uiConfirm('Envoyer le récapitulatif à ' + L.length + ' salarié(s)' + (deja ? ' (dont ' + deja + ' déjà prévenu(s) : ils le recevront une 2ᵉ fois)' : '') + ' ?\n\nRelisez l\'aperçu affiché sous la liste avant de confirmer.', { title: 'Envoyer les récapitulatifs', okLabel: 'Envoyer' }))) return;
+      if (!scriptOk()) {
+        var c1 = L[0], m1 = message(c1); marquer(c1, m1.to, 'messagerie'); try { saveDB(); } catch (e) { }
+        window.location.href = 'mailto:' + m1.to + '?subject=' + encodeURIComponent(m1.subject) + '&body=' + encodeURIComponent(m1.body.replace(/\r?\n/g, '\r\n'));
+        msg.style.color = '#475569'; msg.textContent = 'Message de ' + nom(emp(c1)) + ' ouvert dans votre messagerie et marqué envoyé. Cliquez de nouveau « Envoyer » pour le suivant.'; re(); return;
+      }
+      var bt = $('cvr-go'); if (bt) bt.disabled = true; var ok = 0, ko = [];
+      for (var i = 0; i < L.length; i++) {
+        var c = L[i], m = message(c); msg.style.color = '#475569'; msg.textContent = 'Envoi ' + (i + 1) + ' / ' + L.length + ' : ' + nom(emp(c)) + '…';
+        try { await window.cseScriptPost('mail', Object.assign({ to: m.to, subject: m.subject, body: m.body }, window.cseSigLogo ? cseSigLogo() : {})); marquer(c, m.to, 'boite CSE'); ok++; }
+        catch (e) { ko.push(nom(emp(c)) + ' (' + e.message + ')'); }
+      }
+      try { logAction('Envoi', 'cv', 'Récapitulatif de commande chèques vacances envoyé à ' + ok + ' salarié(s)'); saveDB(); } catch (e) { }
+      re(); var m2 = $('cvr-msg'); if (m2) { m2.style.color = ko.length ? '#b91c1c' : '#047857'; m2.textContent = '✔ ' + ok + ' récapitulatif(s) envoyé(s).' + (ko.length ? ' ✖ Pas envoyé : ' + ko.join(', ') : ''); }
+      say('✔ ' + ok + ' récapitulatif(s) envoyé(s).', ko.length ? 'warning' : 'success');
+    }
+  };
+  window.cseCvRecapOuvrir = function (id) {
+    var o = $('cvr'); if (o) o.remove(); var A = ans(); ST.an = ST.an || A[0] || new Date().getFullYear();
+    if (id) { var c = (db.chequesVacances || []).filter(function (k) { return String(k.id) === String(id); })[0]; if (c) ST.an = an(c); }
+    document.body.insertAdjacentHTML('beforeend', '<div id="cvr" class="fixed inset-0 z-[80] bg-slate-900/50 flex items-start justify-center p-2 sm:p-6 overflow-y-auto" onclick="if(event.target===this)cseCvRecap(\'fermer\')"><div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl my-auto flex flex-col" style="max-height:calc(100vh - 2rem)"><div class="flex items-center gap-2 p-4 border-b border-slate-200 shrink-0"><b class="flex-1 text-base">📧 Récapitulatif de commande aux salariés</b><button type="button" class="' + BTN + '" onclick="cseCvRecap(\'fermer\')">Fermer</button></div><div id="cvr-b" class="p-4 space-y-3 overflow-y-auto">' + html() + '</div></div></div>');
+    if (id) { [].forEach.call(document.querySelectorAll('[data-cvr]'), function (x) { x.checked = x.getAttribute('data-cvr') === String(id) && !x.disabled; }); cseCvRecap('voir', id); }
+  };
+  // Bouton à côté de « Commandes » + badge sur chaque dossier
+  function bouton() {
+    var b = $('v12-cvc-btn') || document.querySelector('button[onclick="exportCVExcel()"]');
+    if (b && !$('cvr-btn')) b.insertAdjacentHTML('afterend', '<button id="cvr-btn" type="button" onclick="cseCvRecapOuvrir()" title="Envoyer à chaque salarié le récapitulatif de sa commande avant de commander" class="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold rounded-xl text-xs transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-envelope-circle-check text-indigo-600"></i> Récapitulatifs</button>');
+  }
+  function badges() {
+    [].forEach.call(document.querySelectorAll('button[onclick^="openCVModal("]'), function (b) {
+      var id = (/openCVModal\((\d+)\)/.exec(b.getAttribute('onclick')) || [])[1]; if (!id || b.previousElementSibling && b.previousElementSibling.classList.contains('cvr-bd')) return;
+      var c = (db.chequesVacances || []).filter(function (k) { return String(k.id) === id; })[0]; if (!c) return;
+      b.insertAdjacentHTML('beforebegin', c.recap ? '<button type="button" class="cvr-bd text-emerald-600 p-1 text-[11px] font-bold" title="Récapitulatif envoyé le ' + E(fd(String(c.recap.le).slice(0, 10))) + ' à ' + E(c.recap.to || '') + ' (cliquer pour renvoyer)" onclick="cseCvRecapOuvrir(' + id + ')">📧✔</button>' : '<button type="button" class="cvr-bd text-slate-400 hover:text-indigo-600 p-1" title="Envoyer le récapitulatif de commande" onclick="cseCvRecapOuvrir(' + id + ')"><i class="fa-solid fa-envelope"></i></button>');
+    });
+  }
+  function brancher() { var f = window.renderCVTable; if (typeof f === 'function' && !f.__cvr) { var g = function () { var r = f.apply(this, arguments); try { badges(); bouton(); } catch (e) { } return r; }; g.__cvr = true; window.renderCVTable = g; } }
+  brancher(); setTimeout(function () { brancher(); bouton(); badges(); }, 2000); setInterval(function () { brancher(); bouton(); badges(); }, 4000);
 })();
 </script>
 
