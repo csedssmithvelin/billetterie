@@ -3984,7 +3984,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                             <i class="fa-solid fa-calendar-days text-amber-600"></i> Clôture d'exercice & Nouvelle Année
                         </h3>
                         <p class="text-xs text-slate-500">
-                            📁 <strong>Archive ${new Date().getFullYear()}</strong> — télécharge automatiquement une archive JSON complète de l'année en cours (salariés, ventes, budget, caisse, chèques vacances, sorties, prêts, fournisseurs &amp; factures, justificatifs, rapports), puis remet à zéro les <strong>ventes / billetterie</strong>, les <strong>mouvements de caisse</strong> (clôtures de permanence comprises) et les <strong>chèques vacances</strong>.
+                            📁 <strong>Archive de l'année clôturée</strong> (de janvier à juin : l'année précédente ; modifiable dans la page « Clôture d'exercice ») — télécharge automatiquement une archive JSON complète (salariés, ventes, budget, caisse, chèques vacances, sorties, prêts, fournisseurs &amp; factures, justificatifs, rapports), puis remet à zéro les <strong>ventes / billetterie</strong>, les <strong>mouvements de caisse</strong> (clôtures de permanence comprises) et les <strong>chèques vacances</strong>.
                         </p>
                         <p class="text-xs text-slate-500">
                             📁 <strong>Nouvelle année</strong> — reprise automatique, sans rien à ressaisir : salariés actifs &amp; enfants, catalogue de billets/tarifs (avec stock actuel), matériel, fournisseurs, logo et configuration.
@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.13.9";
+        const APP_VERSION = "V.11.14.3";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -13411,7 +13411,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     };
 
                     const parseRowDate = (raw) => {
-                        if (raw instanceof Date) return `${raw.getUTCFullYear()}-${String(raw.getUTCMonth() + 1).padStart(2, '0')}-${String(raw.getUTCDate()).padStart(2, '0')}`;
+                        if (raw instanceof Date) { if (isNaN(raw)) return ''; const r12 = new Date(raw.getTime() + 12 * 3600e3); return `${r12.getUTCFullYear()}-${String(r12.getUTCMonth() + 1).padStart(2, '0')}-${String(r12.getUTCDate()).padStart(2, '0')}`; } // V.11.14.2 : +12 h, le jour ne glisse plus (31/12 ↔ 1/1)
                         if (typeof raw === 'number') {
                             const p = XLSX.SSF.parse_date_code(raw);
                             if (p) return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
@@ -15905,9 +15905,9 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const yearSelect = document.getElementById('annual-report-year');
             const currentYear = new Date().getFullYear();
             const archiveYears = Object.keys(db.archives || {}).map(Number);
-            const years = [...new Set([currentYear, ...archiveYears])].sort((a, b) => b - a);
+            const years = [...new Set([currentYear, currentYear - 1, ...archiveYears])].sort((a, b) => b - a);
             yearSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-            yearSelect.value = currentYear;
+            yearSelect.value = (typeof ycYear === 'function') ? ycYear() : currentYear;
             renderAnnualReport();
             document.getElementById('modal-annual-report').classList.remove('hidden');
         }
@@ -15920,8 +15920,8 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const yearSelect = document.getElementById('annual-report-year');
             const year = parseInt(yearSelect.value || new Date().getFullYear());
             const currentYear = new Date().getFullYear();
-            const isLiveYear = (year === currentYear);
             const archive = db.archives && db.archives[year];
+            const isLiveYear = (year === currentYear) || !archive; // V.11.14.2 : année pas encore clôturée = données encore dans l'appli
 
             // --- Billetterie ---
             let ticketingHtml;
@@ -15975,11 +15975,12 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             // --- Chèques Vacances (uniquement disponible pour l'année en cours, remis à zéro à la clôture) ---
             let cvHtml;
             if (isLiveYear) {
-                const totalCV = (db.chequesVacances || []).reduce((s, cv) => s + (cv.totalValue || 0), 0);
-                const cseCV = (db.chequesVacances || []).reduce((s, cv) => s + (cv.cseAmount || 0), 0);
-                cvHtml = db.chequesVacances.length === 0
+                const cvY = (db.chequesVacances || []).filter(cv => { try { return cvDossierYear(cv) === year; } catch (e) { return true; } });
+                const totalCV = cvY.reduce((s, cv) => s + (cv.totalValue || 0), 0);
+                const cseCV = cvY.reduce((s, cv) => s + (cv.cseAmount || 0), 0);
+                cvHtml = cvY.length === 0
                     ? '<p class="text-slate-400 italic text-sm">Aucun dossier.</p>'
-                    : `<p class="text-sm"><strong>${db.chequesVacances.length}</strong> dossier(s), valeur totale <strong>${formatEuro(totalCV)}</strong> dont participation CSE <strong>${formatEuro(cseCV)}</strong>.</p>`;
+                    : `<p class="text-sm"><strong>${cvY.length}</strong> dossier(s), valeur totale <strong>${formatEuro(totalCV)}</strong> dont participation CSE <strong>${formatEuro(cseCV)}</strong>.</p>`;
             } else {
                 cvHtml = '<p class="text-slate-400 italic text-sm">Données remises à zéro à la clôture de cet exercice (non conservées en détail).</p>';
             }
@@ -16720,18 +16721,19 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     };
 
                     const parseRowDate = (raw) => {
-                        if (raw instanceof Date) return `${raw.getUTCFullYear()}-${String(raw.getUTCMonth() + 1).padStart(2, '0')}-${String(raw.getUTCDate()).padStart(2, '0')}`;
+                        if (raw instanceof Date) { if (isNaN(raw)) return ''; const r12 = new Date(raw.getTime() + 12 * 3600e3); return `${r12.getUTCFullYear()}-${String(r12.getUTCMonth() + 1).padStart(2, '0')}-${String(r12.getUTCDate()).padStart(2, '0')}`; } // V.11.14.2 : +12 h, le jour ne glisse plus (31/12 ↔ 1/1)
                         if (typeof raw === 'number') {
                             const p = XLSX.SSF.parse_date_code(raw);
                             if (p) return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
                         }
                         if (typeof raw === 'string' && raw.trim() !== '') {
                             const s = raw.trim();
-                            const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-                            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-                            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+                            const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})$/);
+                            if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+                            const iso = s.match(/^(\d{4}-\d{2}-\d{2})/); if (iso) return iso[1];
                         }
-                        return todayLocalISO();
+                        // V.11.14.2 : date illisible → opération PAS importée (avant : elle prenait la date du jour, donc parfois la mauvaise année)
+                        return '';
                     };
 
                     const parseAmount = (raw) => {
@@ -16741,6 +16743,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     };
 
                     if (!db.budgetEntries) db.budgetEntries = [];
+                    let sansDate = 0;
                     let created = 0, skipped = 0, createdAsc = 0, createdFct = 0, createdEpargne = 0, alreadyThere = 0;
                     const importId = generateUniqueId(), newIds = [];
                     // Anti-doublon : une opération déjà importée (même date, sens, montant, libellé, compte) n'est pas recréée,
@@ -16777,6 +16780,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
 
                     taggedRows.forEach(({ obj: row, envelope, accountType }) => {
                         const dateVal = parseRowDate(getValue(row, ['dateoperation', 'dateop', 'date'], ['valeur']) || getValue(row, ['date']));
+                        if (!dateVal) { sansDate++; return; }
                         // Les libellés bancaires tiennent souvent sur plusieurs lignes (type d'opération,
                         // bénéficiaire, référence...) : on les remet à plat sur une seule ligne lisible.
                         const rawLabel = String(getValue(row, ['libelle', 'intitule', 'description', 'communication', 'operation'], ['date']) || '');
@@ -16848,6 +16852,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                             <div>• ${transfersFound} virement(s) interne(s) courant ↔ livret, exclus des totaux.</div>
                             ${repaired ? `<div class="font-semibold text-emerald-700">• ${repaired} opération(s) déjà importée(s) avec une date à la place du libellé : libellé corrigé.</div>` : ''}
                             ${skipped ? `<div>• ${skipped} ligne(s) sans montant ou « Solde au… » ignorée(s).</div>` : ''}
+                            ${sansDate ? `<div class="text-rose-700 font-semibold">• ${sansDate} opération(s) avec une date illisible NON importée(s) : vérifiez la colonne Date du fichier.</div>` : ''}
                             ${leftRecon ? '<div class="font-semibold text-rose-700 mt-1">→ Les opérations restantes sont listées dans « Rapprochement bancaire », avec les correspondances proposées.</div>' : ''}
                         </div>` });
                     setTimeout(() => { const c = document.getElementById('recon-card'); if (c && leftRecon) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
@@ -21008,18 +21013,44 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             downloadJsonBackup(db, filename || `CSE_sauvegarde_${fileStamp()}.json`);
         }
 
+        // V.11.14 : l'année à clôturer n'est plus forcément l'année en cours. De janvier à juin, c'est l'année
+        // précédente (on saisit déjà la nouvelle année, et on clôture l'ancienne quand tout est rentré).
+        // Choix possible dans la page « Clôture d'exercice » (db.config.ycAnnee).
+        function ycYear() {
+            const now = new Date(), y = now.getFullYear(), c = Number(db.config && db.config.ycAnnee);
+            if (c >= 2000 && c <= y) return c;
+            return now.getMonth() <= 5 ? y - 1 : y;
+        }
+        window.ycYear = ycYear;
+        function ycAnDe(d) { const p = parseDateParts(String(d || '').slice(0, 10)); return p ? p.y : null; }
+        // Ce qui part dans l'archive (année clôturée ou avant) ; tout le reste reste dans l'appli.
+        function ycSplit(Y) {
+            const vieux = d => { const a = ycAnDe(d); return a != null && a <= Y; };
+            const sales = (db.sales || []).filter(s => vieux(s.date) && s.paymentMethod !== SALE_UNPAID);
+            const moves = (db.cashMovements || []).filter(m => vieux(m.date || m.dateISO));
+            const clos = (db.cashClosures || []).filter(c => vieux(c.date || c.dateISO));
+            const cvs = (db.chequesVacances || []).filter(cv => { let a; try { a = cvDossierYear(cv); } catch (e) { return false; } let fini = false; try { fini = cvIsFullyPaid(cv); } catch (e) { } return a <= Y && fini && (!!cv.cvCmd || a < Y); });
+            const impayes = (db.sales || []).filter(s => vieux(s.date) && s.paymentMethod === SALE_UNPAID);
+            return { sales, moves, clos, cvs, impayes };
+        }
+        window.ycSplit = ycSplit;
+
         async function startNewYear() {
-            const yearBeingClosed = new Date().getFullYear();
+            const yearBeingClosed = ycYear();
             const yearNext = yearBeingClosed + 1;
+            const SP = ycSplit(yearBeingClosed);
+            const resteCv = (db.chequesVacances || []).length - SP.cvs.length, resteVentes = (db.sales || []).length - SP.sales.length;
             let closingWarn = [];
             try { closingWarn = yearClosingPrecheck(yearBeingClosed); } catch (e) {}
             if (closingWarn.length && !(await uiConfirm(`Avant de clôturer ${yearBeingClosed}, quelques points restent à vérifier :\n\n${closingWarn.join('\n')}\n\nVous pouvez les régler d'abord (conseillé) ou continuer quand même.`, { title: 'Points à vérifier avant la clôture', okLabel: 'Continuer quand même', cancelLabel: 'Je vérifie d\'abord', tone: 'warning' }))) return;
 
             const confirmed = (await uiConfirm(
-                `Clôturer l'année ${yearBeingClosed} et démarrer ${yearNext} ?\n\n` +
+                `Clôturer l'année ${yearBeingClosed} ?\n\n` +
                 "Ceci va :\n" +
-                `• Télécharger une ARCHIVE JSON complète de ${yearBeingClosed} (tout : salariés, ventes, budget, caisse, chèques vacances, sorties, prêts, fournisseurs/factures...)\n` +
-                "• Remettre à zéro, pour repartir sur une nouvelle année : les VENTES / BILLETTERIE, les MOUVEMENTS DE CAISSE et CLÔTURES DE PERMANENCE, et les CHÈQUES VACANCES (dossiers et paiements)\n\n" +
+                `• Télécharger une ARCHIVE JSON complète (tout : salariés, ventes, budget, caisse, chèques vacances, sorties, prêts, fournisseurs/factures...)\n` +
+                `• Garder dans l'appli un résumé de ${yearBeingClosed} et l'historique de chaque salarié (bilan annuel, comparatif, fiches)\n` +
+                `• Retirer de l'appli SEULEMENT ce qui est terminé en ${yearBeingClosed} ou avant : ${SP.sales.length} vente(s) réglée(s), ${SP.moves.length} mouvement(s) de caisse, ${SP.clos.length} clôture(s) de caisse, ${SP.cvs.length} dossier(s) de chèques vacances entièrement payés et commandés\n` +
+                `• GARDER tout ce qui est de ${yearNext} ou pas terminé : ${resteVentes} vente(s) (dont ${SP.impayes.length} non réglée(s) de ${yearBeingClosed}, toujours à encaisser) et ${resteCv} dossier(s) de chèques vacances en cours\n\n` +
                 "Sont REPRIS AUTOMATIQUEMENT sur la nouvelle année, sans rien à refaire : salariés actifs & enfants, catalogue de billets/tarifs (avec stock actuel), matériel, fournisseurs, logo et configuration.\n\n" +
                 "Ne sont JAMAIS supprimés ni remis à zéro, quelle que soit l'année : le SUIVI BUDGÉTAIRE (lignes, enveloppes, comptes, livrets — le solde se reporte d'une année sur l'autre comme un vrai compte), les PAIEMENTS SUMUP et SUBVENTIONS SWILE, les FICHES FOURNISSEURS et leurs FACTURES, les PRÊTS DE MATÉRIEL et les SORTIES/inscriptions. Ces données restent consultables et modifiables dans leurs onglets respectifs, année après année (obligation légale de conservation des pièces comptables notamment pour les factures).\n\n" +
                 "Une sauvegarde JSON complète est téléchargée AVANT la remise à zéro, pour que rien ne soit jamais perdu. Continuer ?"
@@ -21034,19 +21065,24 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             // 1bis. On conserve aussi un résumé de l'année dans l'application elle-même
             // (db.archives), pour permettre le comparatif Année N vs N-1 (onglet Budget, Bilan Annuel).
             if (!db.archives) db.archives = {};
-            const totalQty = db.sales.reduce((sum, s) => sum + (s.items ? s.items.reduce((a, i) => a + i.qty, 0) : 0), 0);
-            const totalCA = db.sales.reduce((sum, s) => sum + (s.totalPaid || 0), 0);
+            // V.11.14.2 : une vente / un dossier déjà compté dans le résumé (clôture précédente de la même année) n'est pas recompté.
+            const pasCompte = x => x.ycCompte !== yearBeingClosed;
+            const salesY = SP.sales.filter(s => ycAnDe(s.date) === yearBeingClosed).concat(SP.impayes.filter(s => ycAnDe(s.date) === yearBeingClosed)).filter(pasCompte);
+            const cvsY = (db.chequesVacances || []).filter(cv => cvDossierYear(cv) === yearBeingClosed && pasCompte(cv));
+            const prevArch = db.archives && db.archives[yearBeingClosed] && db.archives[yearBeingClosed].closedAt ? db.archives[yearBeingClosed] : null;
+            const totalQty = salesY.reduce((sum, s) => sum + (s.items ? s.items.reduce((a, i) => a + i.qty, 0) : 0), 0);
+            const totalCA = salesY.reduce((sum, s) => sum + (s.totalPaid || 0), 0);
             const yearInvoices = (db.supplierInvoices || []).filter(i => (parseDateParts(i.date) || {}).y === yearBeingClosed);
             const yearOutings = (db.outings || []).filter(o => (parseDateParts(o.date) || {}).y === yearBeingClosed);
             const yearLoans = (db.loans || []).filter(l => (parseDateParts(l.startDate) || {}).y === yearBeingClosed);
             db.archives[yearBeingClosed] = {
                 year: yearBeingClosed,
-                salesCount: db.sales.length,
+                salesCount: salesY.length,
                 salesQty: totalQty,
                 salesTotal: totalCA,
-                salesByMonth: Array.from({ length: 12 }, (_, i) => db.sales.filter(x => Number(String(ccIso(x.date) || '').slice(5, 7)) === i + 1).reduce((a, x) => a + (Number(x.totalPaid) || 0), 0)),
-                cvCount: (db.chequesVacances || []).length,
-                cashClosuresCount: (db.cashClosures || []).length,
+                salesByMonth: Array.from({ length: 12 }, (_, i) => salesY.filter(x => Number(String(ccIso(x.date) || '').slice(5, 7)) === i + 1).reduce((a, x) => a + (Number(x.totalPaid) || 0), 0)),
+                cvCount: cvsY.length,
+                cashClosuresCount: SP.clos.filter(c => ycAnDe(c.date || c.dateISO) === yearBeingClosed).length,
                 suppliersActive: (db.suppliers || []).filter(s => s.active !== false).length,
                 invoicesCount: yearInvoices.length,
                 invoicesTotal: yearInvoices.reduce((s, i) => s + (i.amount || 0), 0),
@@ -21056,6 +21092,15 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 closedBy: getCurrentUserName() || null
             };
             try { Object.assign(db.archives[yearBeingClosed], yearArchiveExtras(yearBeingClosed)); } catch (e) { console.error(e); }
+            if (prevArch) { // année déjà clôturée une 1re fois : on AJOUTE ce qui vient d'être terminé au résumé existant
+                const A = db.archives[yearBeingClosed];
+                ['salesCount', 'salesQty', 'salesTotal', 'cvCount', 'cashClosuresCount'].forEach(k => { A[k] = (Number(prevArch[k]) || 0) + (Number(A[k]) || 0); });
+                A.salesByMonth = A.salesByMonth.map((v, i) => v + (Number((prevArch.salesByMonth || [])[i]) || 0));
+                A.closedAt = prevArch.closedAt; A.closedBy = prevArch.closedBy; A.reclosed = (prevArch.reclosed || []).concat([{ at: new Date().toISOString(), by: getCurrentUserName() || null }]);
+            }
+            // Ce qui reste dans l'appli mais est déjà compté dans le résumé de l'année est marqué (pour ne pas le recompter plus tard).
+            SP.impayes.filter(s => ycAnDe(s.date) === yearBeingClosed).forEach(s => { s.ycCompte = yearBeingClosed; });
+            { const partis = new Set(SP.cvs); cvsY.forEach(cv => { if (!partis.has(cv)) cv.ycCompte = yearBeingClosed; }); }
 
             // 1ter. Instantané par salarié : billetterie et chèques vacances sont remis à zéro juste après,
             // on garde donc le total de chaque salarié pour que sa fiche affiche encore son historique.
@@ -21066,7 +21111,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 if (!db.employeeHistory[k][empId]) db.employeeHistory[k][empId] = { billetterie: { amount: 0, qty: 0, orders: 0, unpaid: 0 }, cv: { total: 0, cse: 0, count: 0 } };
                 return db.employeeHistory[k][empId];
             };
-            db.sales.forEach(s => {
+            SP.sales.forEach(s => {
                 if (s.employeeId === undefined || s.employeeId === null) return;
                 const h = histSlot(emp360Year(s.date) || yearBeingClosed, s.employeeId).billetterie;
                 h.amount += s.totalPaid || 0;
@@ -21074,7 +21119,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 h.orders += 1;
                 if (s.paymentMethod === SALE_UNPAID) h.unpaid += s.totalPaid || 0;
             });
-            (db.chequesVacances || []).forEach(cv => {
+            SP.cvs.forEach(cv => {
                 if (cv.employeeId === undefined || cv.employeeId === null) return;
                 const h = histSlot(cvDossierYear(cv), cv.employeeId).cv;
                 h.total += cv.totalValue || 0;
@@ -21089,16 +21134,19 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             //    consultables année par année directement dans leurs onglets (et nécessaires pour les factures, à des fins comptables).
             // Les paiements SumUp reliés à des ventes / chèques vacances gardent le libellé de l'opération.
             try { sumupSnapshotLinks(); } catch (e) { console.error(e); }
-            db.sales = [];
-            db.cashMovements = [];
-            db.cashClosures = [];
-            db.chequesVacances = [];
+            const sortir = (arr, L) => { const k = new Set(L); return (arr || []).filter(x => !k.has(x)); };
+            db.sales = sortir(db.sales, SP.sales);
+            db.cashMovements = sortir(db.cashMovements, SP.moves);
+            db.cashClosures = sortir(db.cashClosures, SP.clos);
+            db.chequesVacances = sortir(db.chequesVacances, SP.cvs);
+            if (db.config) delete db.config.ycAnnee;
 
-            logAction("Clôture d'exercice", 'year', `Année ${yearBeingClosed} clôturée et archivée (${totalQty} billets, ${formatEuro(totalCA)}) — nouvelle année ${yearNext} démarrée`);
+            logAction("Clôture d'exercice", 'year', `Année ${yearBeingClosed} clôturée et archivée (${totalQty} billets, ${formatEuro(totalCA)}) — gardés dans l'appli : ${db.sales.length} vente(s), ${db.chequesVacances.length} dossier(s) chèques vacances`);
             saveDB();
             alert(
-                `Année ${yearBeingClosed} clôturée, nouvelle année ${yearNext} démarrée !\n\n` +
-                "Remis à zéro : ventes/billetterie, mouvements de caisse, clôtures de permanence, chèques vacances.\n" +
+                `Année ${yearBeingClosed} clôturée !\n\n` +
+                `Retiré de l'appli (dans l'archive) : ${SP.sales.length} vente(s), ${SP.moves.length} mouvement(s) et ${SP.clos.length} clôture(s) de caisse, ${SP.cvs.length} dossier(s) chèques vacances terminés.\n` +
+                `Gardé dans l'appli : ${db.sales.length} vente(s) (${yearNext} et non réglées), ${db.chequesVacances.length} dossier(s) chèques vacances en cours.\n` +
                 "Repris automatiquement sans rien faire : salariés actifs & enfants, catalogue, matériel, fournisseurs, configuration.\n" +
                 "Jamais touchés (historique permanent) : suivi budgétaire, factures fournisseurs, prêts de matériel, sorties & inscriptions, paiements SumUp, subventions Swile.\n\n" +
                 `Une archive JSON complète de ${yearBeingClosed} a été téléchargée (ARCHIVE_CSE_${yearBeingClosed}.json).\n` +
@@ -21557,6 +21605,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.3', date: '2026-12-06', items: ['Chèques vacances : contrôle de chaque dossier. ⚠️ en rouge si les échéances ne font pas la part du salarié (total − CSE), si les formats ne font pas le total, si le CSE dépasse le total, s\'il n\'y a aucune échéance ou une échéance à 0 € ; en orange pour un doublon, une échéance payée sans date ou datée dans le futur, Connect/Papier impossibles à commander, participation différente du montant prévu, chèques commandés avant d\'être réglés. Bandeau + filtre « à vérifier », contrôle en direct dans la fiche du dossier (avec « Enregistrer quand même ? »), ligne dans les anomalies et avant la clôture.'] },
+            { v: 'V.11.14.2', date: '2026-12-06', items: ['Clôture d\'exercice : bouton « 💾 Tout enregistrer pour l\'année » : un ZIP avec le bilan annuel en PDF, tous les exports Excel de l\'année, la liste des salariés et une sauvegarde complète, copié aussi sur le Drive (script v102).', 'Bilan annuel : une année pas encore clôturée (ex. 2026 en janvier 2027) affiche ses vraies données.', 'Relevés de banque Excel/CSV : une date illisible n\'est plus remplacée par la date du jour (l\'opération n\'est pas importée et c\'est signalé) ; dates 31/12 et 1/1 qui ne glissent plus d\'un jour ; formats 31.12.2026 et 31/12/26 reconnus.', 'Clôture refaite pour la même année (ex. 2026 une 2e fois pour les retardataires) : ajoute au résumé au lieu de l\'écraser, sans rien compter deux fois. Message si on saisit une opération datée d\'une année déjà clôturée (elle reste comptée dans son année).'] },
+            { v: 'V.11.14', date: '2026-12-06', items: ['Correction : la page Clôture d\'exercice restait vide (une ligne des notifications s\'y était glissée par erreur).', 'Clôture d\'exercice : on peut saisir la nouvelle année et clôturer l\'ancienne plus tard. L\'année à clôturer est choisie en haut de la page (par défaut l\'année précédente de janvier à juin). La clôture ne retire que ce qui est terminé cette année-là ou avant (ventes réglées, caisse, dossiers chèques vacances payés et commandés) ; les ventes et dossiers de la nouvelle année, et les ventes non réglées, restent dans l\'appli.'] },
             { v: 'V.11.13.9', date: '2026-12-06', items: ['Récapitulatifs chèques vacances : chaque salarié est marqué en vert « ✓ Tout réglé » ou en rouge « Reste X € » (et chèques à encaisser en orange), avec le total en haut et des boutons pour cocher seulement ceux qui ont payé ou ceux qui ont encore à payer.'] },
             { v: 'V.11.13.8', date: '2026-12-06', items: ['Récapitulatif chèques vacances : l\'adresse postale enregistrée est toujours indiquée, pour que le salarié signale si elle n\'est plus bonne.'] },
             { v: 'V.11.13.7', date: '2026-12-06', items: ['Chèques vacances : bouton « Récapitulatifs » (à côté de « Commandes ») qui envoie à chaque salarié le récapitulatif de sa commande avant de commander : montant total, participation du CSE, sa part, formats, échéancier, et « signalez-nous une erreur ». Aperçu avant l\'envoi ; chaque dossier envoyé est marqué 📧✔ avec la date.'] },
@@ -36574,10 +36625,10 @@ function ycItems(y) {
     var I = [], add = function (o) { o.manual = st.manual && st.manual[o.key]; I.push(o); };
     // 1. Ventes
     try {
-        var unpaid = (db.sales || []).filter(function (s) { return s.paymentMethod === SALE_UNPAID; });
+        var unpaid = (db.sales || []).filter(function (s) { var a = (parseDateParts(String(s.date || '').slice(0, 10)) || {}).y; return s.paymentMethod === SALE_UNPAID && a && a <= Number(Y); });
         var cw = []; if (fin) { try { cw = sumupCardWithoutTx().filter(function (o) { return String(o.date).slice(0, 4) === Y && o.kind === 'billetterie'; }); } catch (e) {} }
-        add({ key: 'sales', label: 'Toutes les ventes contrôlées', status: unpaid.length ? 'block' : cw.length ? 'warn' : 'ok',
-            detail: unpaid.length ? pluralFr(unpaid.length, 'vente non réglée', 'ventes non réglées') + ' (' + M(unpaid.reduce(function (a, s) { return a + (Number(s.totalPaid) || 0); }, 0)) + ') : elles seraient perdues à la remise à zéro.' : cw.length ? pluralFr(cw.length, 'vente « Carte » sans paiement SumUp', 'ventes « Carte » sans paiement SumUp') + '.' : 'Toutes les ventes sont réglées.', go: unpaid.length ? "switchTab('receivables')" : 'encGoCtrl()' });
+        add({ key: 'sales', label: 'Toutes les ventes contrôlées', status: unpaid.length ? 'warn' : cw.length ? 'warn' : 'ok',
+            detail: unpaid.length ? pluralFr(unpaid.length, 'vente non réglée', 'ventes non réglées') + ' (' + M(unpaid.reduce(function (a, s) { return a + (Number(s.totalPaid) || 0); }, 0)) + ') : elles restent dans l\'appli après la clôture, pour être encaissées.' : cw.length ? pluralFr(cw.length, 'vente « Carte » sans paiement SumUp', 'ventes « Carte » sans paiement SumUp') + '.' : 'Toutes les ventes sont réglées.', go: unpaid.length ? "switchTab('receivables')" : 'encGoCtrl()' });
     } catch (e) {}
     // 2. Caisses
     try {
@@ -36634,18 +36685,18 @@ function ycItems(y) {
     I.forEach(function (o) { o.done = o.status === 'ok' || (!!o.manual && o.status !== 'block'); });
     return I;
 }
-function ycReport() { var y = new Date().getFullYear(); ycStore(y).report = { at: new Date().toISOString(), by: ycWho() }; saveDB(); try { navGoAnnual(); } catch (e) { openAnnualReportModal(); } }
-function ycBackup() { var y = new Date().getFullYear(); try { backupNow(); } catch (e) { alert('Sauvegarde impossible : ' + e.message); return; } ycStore(y).backup = { at: new Date().toISOString(), by: ycWho() }; logAction('Export', 'settings', 'Sauvegarde finale avant clôture ' + y); saveDB(); ycRender(); }
+function ycReport() { var y = ycYear(); ycStore(y).report = { at: new Date().toISOString(), by: ycWho() }; saveDB(); try { navGoAnnual(); } catch (e) { openAnnualReportModal(); } }
+function ycBackup() { var y = ycYear(); try { backupNow(); } catch (e) { alert('Sauvegarde impossible : ' + e.message); return; } ycStore(y).backup = { at: new Date().toISOString(), by: ycWho() }; logAction('Export', 'settings', 'Sauvegarde finale avant clôture ' + y); saveDB(); ycRender(); }
 async function ycConfirm(key, label) {
-    var y = new Date().getFullYear();
+    var y = ycYear();
     if (!(await uiConfirm('Confirmer « ' + label + ' » ?\n\nVous indiquez avoir vérifié ce point malgré l\'alerte. Votre nom et la date sont gardés.', { title: 'Vérifié manuellement', okLabel: 'Je confirme' }))) return;
     ycStore(y).manual[key] = { at: new Date().toISOString(), by: ycWho() };
     logAction('Modification', 'settings', 'Clôture ' + y + ' : « ' + label + ' » confirmé manuellement'); saveDB(); ycRender();
 }
-function ycUnconfirm(key) { var y = new Date().getFullYear(), s = ycStore(y); delete s.manual[key]; saveDB(); ycRender(); }
+function ycUnconfirm(key) { var y = ycYear(), s = ycStore(y); delete s.manual[key]; saveDB(); ycRender(); }
 function ycRender() {
     var root = document.getElementById('yc-root'); if (!root) return;
-    var y = new Date().getFullYear(), I = ycItems(y), esc = uiEsc;
+    var y = ycYear(), I = ycItems(y), esc = uiEsc;
     var block = I.filter(function (o) { return o.status === 'block'; }), pend = I.filter(function (o) { return !o.done && o.status !== 'block'; }), done = I.filter(function (o) { return o.done; }).length;
     var pc = Math.round(done / I.length * 100);
     var banner = block.length ? ['bg-rose-50 border-rose-300 text-rose-800', '🔴 ' + pluralFr(block.length, 'point bloquant', 'points bloquants'), 'À régler avant de pouvoir clôturer.']
@@ -36660,20 +36711,25 @@ function ycRender() {
     }).join('');
     var canClose = !block.length;
     root.innerHTML = '<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4"><div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-2xl font-extrabold text-slate-800"><i class="fa-solid fa-flag-checkered text-brand-600"></i> Clôture ' + y + '</h2><span class="text-sm font-bold text-slate-600">' + done + ' / ' + I.length + ' points validés</span></div>'
-        + '<p class="text-xs font-semibold text-slate-700">📲 Notifications activées sur le téléphone : <b>' + nAb + '</b> salarié(s)' + (VIS.push ? '' : ' <span class="text-amber-700">(notifications pas encore réglées dans le script)</span>') + '</p>' + '<div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-3 rounded-full" style="width:' + pc + '%;background:' + (block.length ? '#e11d48' : pend.length ? '#f59e0b' : '#059669') + '"></div></div>'
+        + '<div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-3 rounded-full" style="width:' + pc + '%;background:' + (block.length ? '#e11d48' : pend.length ? '#f59e0b' : '#059669') + '"></div></div>'
         + '<div class="rounded-xl border px-4 py-3 ' + banner[0] + '"><p class="text-base font-extrabold">' + banner[1] + '</p><p class="text-xs">' + banner[2] + (block.length ? ' ' + block.map(function (o) { return '<b>' + o.label + '</b>'; }).join(' · ') : '') + '</p></div></div>'
         + '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100">' + list + '</div>'
         + '<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3"><div class="text-xs text-slate-600 max-w-2xl">La clôture archive l\'année (ventes, caisse, chèques vacances), garde le budget, les factures, Swile et SumUp, puis démarre ' + (y + 1) + '. Une sauvegarde est téléchargée automatiquement juste avant.</div>'
         + '<div class="flex flex-wrap items-center gap-2">'
         + (canClose ? '' : '<button type="button" onclick="ycForceClose()" title="Clôturer malgré les points bloquants (motif obligatoire, gardé dans le journal)" class="px-4 py-3 bg-white border-2 border-rose-400 hover:bg-rose-50 text-rose-700 font-extrabold text-sm rounded-xl"><i class="fa-solid fa-triangle-exclamation"></i> Forcer la clôture</button>')
         + '<button type="button" ' + (canClose ? 'onclick="startNewYear()"' : 'disabled title="Réglez d\'abord les points bloquants, ou utilisez « Forcer la clôture »"') + ' class="px-5 py-3 ' + (canClose ? 'bg-rose-600 hover:bg-rose-700' : '') + ' text-white font-extrabold text-sm rounded-xl"' + (canClose ? '' : ' style="background:#94a3b8;cursor:not-allowed"') + '><i class="fa-solid fa-lock"></i> Clôturer l\'exercice ' + y + ' et démarrer ' + (y + 1) + '</button></div></div>';
+    try {
+        var cy = new Date().getFullYear(), opts = []; for (var a = cy; a >= cy - 3; a--) opts.push(a);
+        root.insertAdjacentHTML('afterbegin', '<div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center gap-2 text-sm"><b>📅 Année à clôturer :</b><select class="p-1.5 border border-indigo-300 rounded-lg text-sm font-bold" onchange="ycChoixAnnee(this.value)">' + opts.map(function (a) { return '<option value="' + a + '"' + (a === y ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select><span class="text-xs text-slate-600">Vous pouvez déjà saisir ' + (y + 1) + ' : la clôture ne retire que ce qui est terminé en ' + y + ' ou avant. Les ventes, chèques vacances et caisses de ' + (y + 1) + ' restent dans l\'appli.</span></div>');
+    } catch (e) { }
 }
 // Clôture forcée : malgré les points bloquants, avec un motif obligatoire gardé dans le journal.
+function ycChoixAnnee(v) { db.config = db.config || {}; db.config.ycAnnee = Number(v); saveDB(); ycRender(); }
 async function ycForceClose() {
     if (typeof rbacAdminOnly === 'function' && !rbacAdminOnly("forcer la clôture de l'exercice")) return;
-    var y = new Date().getFullYear(), block = ycItems(y).filter(function (o) { return o.status === 'block'; });
+    var y = ycYear(), block = ycItems(y).filter(function (o) { return o.status === 'block'; });
     var lst = block.map(function (o) { return '• ' + o.label + ' : ' + String(o.detail).replace(/<[^>]*>/g, ''); }).join('\n');
-    if (!(await uiConfirm('Forcer la clôture ' + y + ' malgré ' + pluralFr(block.length, 'point bloquant', 'points bloquants') + ' ?\n\n' + lst + '\n\nAttention : les ventes, la caisse et les chèques vacances seront remis à zéro. Ce qui n\'est pas réglé ne restera que dans l\'archive JSON téléchargée.', { title: 'Forcer la clôture', okLabel: 'Forcer quand même', cancelLabel: 'Annuler', tone: 'danger' }))) return;
+    if (!(await uiConfirm('Forcer la clôture ' + y + ' malgré ' + pluralFr(block.length, 'point bloquant', 'points bloquants') + ' ?\n\n' + lst + '\n\nSeul ce qui est terminé en ' + y + ' ou avant sort de l\'appli (dans l\'archive) ; le reste est gardé.', { title: 'Forcer la clôture', okLabel: 'Forcer quand même', cancelLabel: 'Annuler', tone: 'danger' }))) return;
     var motif = await uiPrompt('Pourquoi forcer la clôture ? (motif obligatoire, gardé dans le journal)', '', { title: 'Motif de la clôture forcée' });
     if (motif === null) return;
     motif = String(motif).trim();
@@ -36685,7 +36741,7 @@ async function ycForceClose() {
 }
 (function () {
     try {
-        if (typeof openAnnualReportModal === 'function') { var _oar = openAnnualReportModal; openAnnualReportModal = function () { try { var y = new Date().getFullYear(), s = ycStore(y); if (!s.report) { s.report = { at: new Date().toISOString(), by: ycWho() }; saveDB(); } } catch (e) {} return _oar.apply(this, arguments); }; }
+        if (typeof openAnnualReportModal === 'function') { var _oar = openAnnualReportModal; openAnnualReportModal = function () { try { var y = ycYear(), s = ycStore(y); if (!s.report) { s.report = { at: new Date().toISOString(), by: ycWho() }; saveDB(); } } catch (e) {} return _oar.apply(this, arguments); }; }
         if (typeof switchTab === 'function') { var _st5 = switchTab; switchTab = function (t) { var r = _st5.apply(this, arguments); if (t === 'yearclose') { try { ycRender(); } catch (e) { console.error('[clôture]', e); } } return r; }; }
         APP_RENDER_HOOKS.push(function () { var t = document.getElementById('tab-yearclose'); if (t && !t.classList.contains('hidden') && t.__k !== db.lastModified) { t.__k = db.lastModified; ycRender(); } });
     } catch (e) { console.error(e); }
@@ -44227,6 +44283,7 @@ var qrcode = function() {
     var tile = function (t, v, sub, col) { return '<div class="rounded-xl border bg-white p-3"><div class="text-[11px] font-bold uppercase text-slate-500">' + t + '</div><div class="text-2xl font-extrabold" style="color:' + (col || '#0f172a') + '">' + v + '</div><div class="text-[11px] text-slate-500">' + sub + '</div></div>'; };
     var nAb = rows.filter(function (r) { return r.e.espaceToken && VIS.ab && VIS.ab[r.e.espaceToken]; }).length;
     var h = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' + tile('Ont déjà ouvert', open.length + ' / ' + rows.length, pc + ' % des salariés', '#047857') + tile('Cette semaine', wk.length, 'ouvert depuis 7 jours') + tile('Ce mois-ci', mo.length, 'ouvert depuis 30 jours') + tile('Jamais ouvert', never.length, 'à relancer', never.length ? '#b91c1c' : '#047857') + '</div>'
+      + '<p class="text-xs font-semibold text-slate-700">📲 Notifications activées sur le téléphone : <b>' + nAb + '</b> salarié(s)' + (VIS.push ? '' : ' <span class="text-amber-700">(notifications pas encore réglées dans le script)</span>') + '</p>'
       + '<div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-3 bg-emerald-500" style="width:' + pc + '%"></div></div>'
       + '<p class="text-[11px] text-slate-500">' + tot + ' ouverture(s) au total (une ouverture = une visite, comptée au plus une fois par demi-heure). Les comptes démarrent avec la mise à jour V.8.6 du script Google : les visites d\'avant ne sont pas connues.</p>'
       + '<div class="flex flex-wrap gap-2 items-center">' + [['jamais', 'Jamais ouvert (' + never.length + ')'], ['ouvert', 'Ont ouvert (' + open.length + ')'], ['tous', 'Tous']].map(function (f) { return '<button type="button" data-vf="' + f[0] + '" class="px-3 py-1.5 rounded-lg text-xs font-bold border ' + (VF === f[0] ? 'bg-slate-800 text-white' : 'bg-white text-slate-600') + '">' + f[1] + '</button>'; }).join('')
@@ -51383,5 +51440,313 @@ var qrcode = function() {
 })();
 </script>
 
+<script id="annee-11142">
+/* V.11.14.2 : « Tout enregistrer pour l'année » — un seul bouton (page Clôture d'exercice) qui fabrique un ZIP :
+   bilan annuel en PDF, exports Excel de l'année (ventes, caisse, chèques vacances, budget + grand livre, fournisseurs,
+   SumUp, Swile, prêts, sorties), liste des salariés, sauvegarde complète (JSON), et le range aussi sur le Drive. */
+(function () {
+  if (window.cseToutEnregistrer) return;
+  // ---------- Petit fabricant de ZIP (sans compression, noms en UTF-8) ----------
+  var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u) { var c = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function octets(x) { if (x instanceof Uint8Array) return x; if (x instanceof ArrayBuffer) return new Uint8Array(x); if (Array.isArray(x)) return new Uint8Array(x); return new TextEncoder().encode(String(x)); }
+  function fabriqueZip(files) {
+    var d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    var parts = [], central = [], off = 0, enc = new TextEncoder();
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), data = octets(f.data), crc = crc32(data);
+      var h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, data);
+      var c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true);
+      c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + data.length;
+    });
+    var cs = central.reduce(function (s, p) { return s + p.length; }, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(central, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
+  }
+  window.cseFabriqueZip = fabriqueZip;
+
+  function anDe(d) { try { var p = parseDateParts(d); if (p && p.y) return p.y; } catch (e) { } var m = /^(\d{4})/.exec(String(d || '')); return m ? +m[1] : 0; }
+  function cvAn(cv) { try { return cvDossierYear(cv); } catch (e) { return anDe(cv.createdAt || ''); } }
+  function say(m, t) { try { toast(m, t || 'info', { ms: 8000 }); } catch (e) { } }
+  function b64(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+
+  // Lance un export Excel existant de l'appli en ne lui montrant que l'année Y, et récupère le fichier au lieu de le télécharger.
+  function capture(files, prefixe, fn) {
+    var wf = XLSX.writeFile, al = window.alert, pris = 0;
+    XLSX.writeFile = function (wb, name) { files.push({ name: prefixe + String(name || 'export.xlsx').replace(/[\\/:*?"<>|]+/g, '-'), data: new Uint8Array(XLSX.write(wb, { bookType: 'xlsx', type: 'array' })) }); pris++; };
+    window.alert = function () { };
+    try { fn(); } catch (e) { console.warn('[tout enregistrer]', prefixe, e); } finally { XLSX.writeFile = wf; window.alert = al; }
+    return pris;
+  }
+  function avec(cles, fn) { // remplace temporairement des tableaux de db / des fonctions globales
+    var avant = {};
+    Object.keys(cles).forEach(function (k) { var p = k.split('.'); if (p[0] === 'db') { avant[k] = db[p[1]]; db[p[1]] = cles[k]; } else { avant[k] = window[k]; window[k] = cles[k]; } });
+    try { fn(); } finally { Object.keys(avant).forEach(function (k) { var p = k.split('.'); if (p[0] === 'db') db[p[1]] = avant[k]; else window[k] = avant[k]; }); }
+  }
+  function feuille(files, name, sheets) {
+    var wb = XLSX.utils.book_new(), n = 0;
+    sheets.forEach(function (s) { if (!s.rows.length) return; n++; XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s.rows), s.nom.slice(0, 31)); });
+    if (n) files.push({ name: name, data: new Uint8Array(XLSX.write(wb, { bookType: 'xlsx', type: 'array' })) });
+  }
+  function nomSal(id) { var e = (db.employees || []).filter(function (x) { return x.id === id; })[0]; return e ? (String(e.lastname || '').toUpperCase() + ' ' + (e.firstname || '')).trim() : ''; }
+  function plat(o, pre, out) { out = out || {}; Object.keys(o || {}).forEach(function (k) { var v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v)) plat(v, pre + k + ' ', out); else if (!Array.isArray(v)) out[pre + k] = v; }); return out; }
+
+  function exportsExcel(Y, files) {
+    var X = [], an = function (d) { return anDe(d) === Y; };
+    var ventes = (db.sales || []).filter(function (s) { return an(s.date); }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    if (ventes.length) avec({ getSalesHistoryView: function () { return ventes; } }, function () { capture(files, 'Excel/01 ', function () { exportSalesHistoryExcel(); }); });
+    var mv = (db.cashMovements || []).filter(function (m) { return an(m.date); }), cl = (db.cashClosures || []).filter(function (c) { return an(c.date); });
+    feuille(files, 'Excel/02 Caisse_' + Y + '.xlsx', [
+      { nom: 'Clôtures de caisse', rows: cl.map(function (c) { return Object.assign({ 'N°': c.number || '', Date: c.date, 'Clôturée par': c.closedBy || '', 'Personne': c.employeeName || '', Commentaire: c.comment || '' }, plat(c.totals, '', {})); }) },
+      { nom: 'Mouvements de caisse', rows: mv.map(function (m) { return { Date: m.date, Type: m.type || '', Salarié: nomSal(m.employeeId), 'Montant (€)': m.total || 0 }; }) }]);
+    var cvs = (db.chequesVacances || []).filter(function (c) { return cvAn(c) === Y; });
+    if (cvs.length) avec({ 'db.chequesVacances': cvs }, function () { capture(files, 'Excel/03 ', function () { exportCVExcel(); }); });
+    var be = (db.budgetEntries || []).filter(function (b) { return an(b.date); });
+    if (be.length) avec({ 'db.budgetEntries': be }, function () { capture(files, 'Excel/04 ', function () { exportBudgetExcel(); }); });
+    var sel = document.getElementById('budget-year-filter');
+    if (sel && be.length) { var v0 = sel.value, ajout = null; if (![].some.call(sel.options, function (o) { return +o.value === Y; })) { ajout = new Option(String(Y), String(Y)); sel.add(ajout); } sel.value = String(Y); capture(files, 'Excel/04 ', function () { exportGrandLivre(); }); sel.value = v0; if (ajout) ajout.remove(); }
+    var fa = (db.supplierInvoices || []).filter(function (i) { return an(i.date); });
+    if (fa.length) avec({ 'db.supplierInvoices': fa }, function () { capture(files, 'Excel/05 ', function () { supExportExcel(); }); });
+    if ((db.sumupTx || []).some(function (t) { return String(t.day || '').slice(0, 4) === String(Y); }) && typeof sumupFilteredBase === 'function') {
+      var su = db.sumupTx.filter(function (t) { return String(t.day || '').slice(0, 4) === String(Y); });
+      avec({ sumupFilteredBase: function () { return su; } }, function () { capture(files, 'Excel/06 ', function () { sumupExport(); }); });
+    }
+    if (typeof swileState === 'object' && (db.swileLines || []).some(function (l) { return String(l.useDate || '').slice(0, 4) === String(Y); })) {
+      var ss = { year: swileState.year, park: swileState.park, q: swileState.q }; Object.assign(swileState, { year: String(Y), park: 'all', q: '' });
+      try { capture(files, 'Excel/07 ', function () { swileExport(); }); } finally { Object.assign(swileState, ss); }
+    }
+    var pr = (db.loans || []).filter(function (l) { return an(l.startDate); });
+    if (pr.length) avec({ 'db.loans': pr }, function () { capture(files, 'Excel/08 ', function () { exportLoansExcel(); }); });
+    var so = (db.outings || []).filter(function (o) { return an(o.date); });
+    if (so.length) {
+      var c0 = currentOutingId;
+      try { so.forEach(function (o) { currentOutingId = o.id; capture(files, 'Excel/09 Sorties/', function () { exportRegistrationsExcel(); }); }); } finally { currentOutingId = c0; }
+      feuille(files, 'Excel/09 Sorties_' + Y + '.xlsx', [{ nom: 'Sorties', rows: so.map(function (o) { var r = (db.registrations || []).filter(function (x) { return x.outingId === o.id && !x.cancelled; }); return { Date: o.date, Sortie: o.name || '', Inscrits: r.length }; }) }]);
+    }
+    capture(files, 'Excel/10 ', function () { exportEmployeesExcel(); });
+    var jr = todayLocalISO(); files.forEach(function (f) { f.name = f.name.split(jr).join(String(Y)); });
+  }
+
+  function psCss() { var out = []; try { [].forEach.call(document.styleSheets, function (sh) { var R; try { R = sh.cssRules; } catch (e) { return; } [].forEach.call(R || [], function (r) { if (r.selectorText && /\.ps-/.test(r.selectorText) && !/html\.dark/.test(r.selectorText)) out.push(r.cssText); }); }); } catch (e) { } return out.join('\n'); }
+  function chargeH2P() { if (window.html2pdf) return Promise.resolve(); return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('outil PDF non chargé')); }; document.head.appendChild(s); }); }
+  async function bilanPdf(Y, files) {
+    var r = dgBuildAnnual({ year: Y }), css = psCss();
+    var doc = '<!doctype html><html><head><meta charset="utf-8"><title>Rapport annuel ' + Y + '</title><style>body{font-family:Arial,Helvetica,sans-serif;margin:20px;color:#0f172a}' + css + '</style></head><body><div class="ps-sheet">' + r.html + '</div></body></html>';
+    try {
+      await chargeH2P();
+      var w = document.createElement('div'); w.className = 'ps-sheet no-dark'; w.style.cssText = 'width:700px;background:#fff;color:#0f172a;box-shadow:none'; w.innerHTML = r.html;
+      var blob = await html2pdf().set({ margin: [8, 8, 10, 8], image: { type: 'jpeg', quality: 0.9 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.ps-keep', 'tr'] } }).from(w).outputPdf('blob');
+      files.push({ name: 'Rapport_annuel_' + Y + '.pdf', data: new Uint8Array(await blob.arrayBuffer()) });
+      return blob;
+    } catch (e) { console.warn('[tout enregistrer] PDF', e); files.push({ name: 'Rapport_annuel_' + Y + ' (ouvrir puis imprimer en PDF).html', data: doc }); return null; }
+  }
+
+  var ETAT = { busy: false, msg: '' };
+  window.cseToutEnregistrerEtat = ETAT;
+  window.cseToutEnregistrer = async function (Y) {
+    if (ETAT.busy) return; Y = Number(Y) || (typeof ycYear === 'function' ? ycYear() : new Date().getFullYear() - 1);
+    ETAT.busy = true; ETAT.msg = 'Préparation de l\'année ' + Y + '…'; rafraichir();
+    var files = [], ok = [];
+    try {
+      try { await cseLib('xlsx'); } catch (e) { throw new Error('l\'outil Excel n\'est pas chargé (connexion ?) : réessayez dans quelques secondes.'); }
+      ETAT.msg = 'Bilan annuel ' + Y + ' (PDF)…'; rafraichir();
+      var pdf = await bilanPdf(Y, files);
+      ETAT.msg = 'Exports Excel ' + Y + '…'; rafraichir();
+      exportsExcel(Y, files);
+      var copie = JSON.parse(JSON.stringify(db)); if (copie.config) Object.keys(copie.config).forEach(function (k) { if (/token|secret|password|motdepasse|apikey/i.test(k)) delete copie.config[k]; });
+      files.push({ name: 'Sauvegarde_complete_CSE_' + todayLocalISO() + '.json', data: JSON.stringify(copie, null, 1) });
+      var nb = files.filter(function (f) { return /^Excel\//.test(f.name); }).length;
+      files.push({ name: 'LISEZ-MOI.txt', data: ('Enregistrement de l\'année ' + Y + ' — ' + ((db.config && db.config.cseName) || 'CSE') + '\r\nFait le ' + new Date().toLocaleString('fr-FR') + (ycWho() ? ' par ' + ycWho() : '') + '\r\n\r\n'
+        + '- Rapport_annuel_' + Y + ' : le bilan de l\'année pour l\'assemblée (billetterie, budgets, sorties, chèques vacances, caisse, SumUp, Swile).\r\n'
+        + '- Excel/ : ' + nb + ' fichier(s) Excel avec le détail de l\'année ' + Y + ' (ventes, caisse, chèques vacances, budget et grand livre, fournisseurs et factures, SumUp, Swile, prêts, sorties et inscriptions) + la liste des salariés.\r\n'
+        + '- Sauvegarde_complete : toutes les données de l\'appli à ce jour. Elle peut être rechargée dans l\'appli (Paramètres › Sauvegardes › Restaurer) si besoin.\r\n') });
+      var zip = fabriqueZip(files), nom = 'CSE_annee_' + Y + '_enregistree_le_' + todayLocalISO() + '.zip';
+      var a = document.createElement('a'), u = URL.createObjectURL(zip); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 3000);
+      ok.push('ZIP téléchargé (' + files.length + ' fichiers, ' + (zip.size / 1048576).toFixed(1) + ' Mo)');
+      var st = ycStore(Y); st.tout = { at: new Date().toISOString(), by: ycWho(), fichiers: files.length };
+      st.backup = { at: new Date().toISOString(), by: ycWho() }; if (!st.report) st.report = { at: new Date().toISOString(), by: ycWho() };
+      try { safeLsSet(LOCAL_BACKUP_KEY, todayIsoLocal()); } catch (e) { }
+      // Copie sur le Drive du CSE : CSE - Documents › Y › 6 - Bilans et budget › Clôture de l'année
+      if (typeof driveCfg === 'function' && driveCfg() && typeof cseScriptPost === 'function') {
+        ETAT.msg = 'Copie sur le Drive…'; rafraichir();
+        var chemin = [String(Y), '6 - Bilans et budget', 'Clôture de l\'année'];
+        if (pdf) { try { var j1 = await cseScriptPost('document', { fichier: 'Rapport annuel ' + Y, chemin: chemin, drive: true, mail: false, pdf: await b64(pdf) }); st.tout.pdfUrl = j1.url || ''; ok.push('bilan PDF rangé sur le Drive'); } catch (e) { ok.push('bilan PDF pas rangé sur le Drive (' + e.message + ')'); } }
+        try {
+          if (zip.size > 30 * 1048576) throw new Error('ZIP trop gros pour le Drive (' + (zip.size / 1048576).toFixed(0) + ' Mo), gardez le fichier téléchargé');
+          var j2 = await cseScriptPost('fichier', { archive: true, nom: nom, type: 'application/zip', data: await b64(zip), chemin: chemin });
+          st.tout.url = j2.url || ''; ok.push('ZIP rangé sur le Drive');
+        } catch (e) { ok.push(/non accepté|trop gros|Type/i.test(e.message) && !/30 Mo|Mo\)/.test(e.message) ? 'ZIP pas rangé sur le Drive : installez le script Google v102' : 'ZIP pas rangé sur le Drive (' + e.message + ')'); }
+      }
+      saveDB();
+      ETAT.msg = '✔ ' + ok.join(' · ') + '.'; say('💾 Année ' + Y + ' enregistrée : ' + ok.join(', ') + '.', 'success');
+    } catch (e) { ETAT.msg = 'Erreur : ' + e.message; say('Enregistrement de l\'année : ' + e.message, 'error'); }
+    ETAT.busy = false; rafraichir();
+  };
+  function rafraichir() { try { carte(); } catch (e) { } }
+  // ---------- La carte en haut de la page Clôture ----------
+  function carte() {
+    var root = document.getElementById('yc-root'); if (!root || typeof ycYear !== 'function') return;
+    var Y = ycYear(), st = (db.closingChecks && db.closingChecks[Y]) || {}, t = st.tout, old = document.getElementById('tout-annee');
+    var h = '<div class="flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[220px]"><p class="font-extrabold text-emerald-900 text-base">💾 Tout enregistrer pour l\'année ' + Y + '</p>'
+      + '<p class="text-xs text-emerald-800">Un seul fichier ZIP : bilan annuel en PDF, tous les exports Excel de ' + Y + ' (ventes, caisse, chèques vacances, budget et grand livre, fournisseurs, SumUp, Swile, prêts, sorties), la liste des salariés et une sauvegarde complète. Une copie est rangée sur le Drive (' + Y + ' › 6 - Bilans et budget). À faire avant de clôturer.</p>'
+      + (t ? '<p class="text-xs font-semibold text-emerald-700 mt-1">Dernier enregistrement le ' + new Date(t.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + (t.by ? ' par ' + uiEsc(t.by) : '') + (t.url ? ' · <a class="underline" target="_blank" rel="noopener" href="' + uiEsc(t.url) + '">ouvrir sur le Drive</a>' : '') + '</p>' : '')
+      + (db.archives && db.archives[Y] && db.archives[Y].closedAt ? '<p class="text-xs font-semibold text-indigo-800 mt-1">ℹ️ ' + Y + ' est déjà clôturée (le ' + new Date(db.archives[Y].closedAt).toLocaleDateString('fr-FR') + '). La refaire ne retire que ce qui a été terminé depuis, et l\'ajoute au résumé de ' + Y + ' sans rien compter deux fois.</p>' : '')
+      + (ETAT.msg ? '<p class="text-xs font-semibold mt-1 ' + (/^Erreur/.test(ETAT.msg) ? 'text-rose-700' : 'text-slate-700') + '">' + uiEsc(ETAT.msg) + '</p>' : '') + '</div>'
+      + '<button type="button" ' + (ETAT.busy ? 'disabled ' : '') + 'onclick="cseToutEnregistrer(' + Y + ')" class="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-extrabold rounded-xl text-sm shadow whitespace-nowrap">' + (ETAT.busy ? '<i class="fa-solid fa-spinner fa-spin"></i> En cours…' : '<i class="fa-solid fa-file-zipper"></i> Tout enregistrer ' + Y) + '</button></div>';
+    if (old) { old.innerHTML = h; return; }
+    var d = document.createElement('div'); d.id = 'tout-annee'; d.className = 'bg-emerald-50 border-2 border-emerald-300 rounded-2xl px-4 py-3 mb-4'; d.innerHTML = h;
+    var sel = root.firstElementChild; if (sel && /Année à clôturer/.test(sel.textContent)) sel.insertAdjacentElement('afterend', d); else root.insertAdjacentElement('afterbegin', d);
+  }
+  // ---------- Garde-fou : opération datée d'une année déjà clôturée ----------
+  // Elle reste rangée dans SON année (par sa date, jamais par le jour de saisie). On prévient seulement.
+  var VUS = null, VUS_DB = null, VUS_A = null, COLS = { sales: 'date', cashMovements: 'date', cashClosures: 'date', budgetEntries: 'date', supplierInvoices: 'date', chequesVacances: 'cv' };
+  function anItem(c, x) { return COLS[c] === 'cv' ? cvAn(x) : anDe(x.date); }
+  function photo() { var o = {}; Object.keys(COLS).forEach(function (c) { o[c] = new Set((db[c] || []).map(function (x) { return x && x.id; })); }); return o; }
+  function verifier() {
+    if (!db || typeof db !== 'object') return;
+    var A = db.archives || {}, cleA = Object.keys(A).map(function (y) { return y + ':' + (A[y] && A[y].closedAt) + ':' + ((A[y] && A[y].reclosed) || []).length; }).join('|');
+    if (VUS_DB !== db || !VUS || VUS_A !== cleA) { VUS = photo(); VUS_DB = db; VUS_A = cleA; return; } // nouvelle clôture ou données remplacées : on repart de zéro, sans message
+    var n = {}, budgetSeul = true;
+    Object.keys(COLS).forEach(function (c) { (db[c] || []).forEach(function (x) { if (!x || VUS[c].has(x.id) || x.ycCompte) return; var y = anItem(c, x); if (y && A[y] && A[y].closedAt) { n[y] = (n[y] || 0) + 1; if (c !== 'budgetEntries' && c !== 'supplierInvoices') budgetSeul = false; } }); });
+    VUS = photo();
+    Object.keys(n).forEach(function (y) {
+      say('📅 ' + n[y] + ' opération(s) datée(s) de ' + y + ' (année déjà clôturée) : elle(s) compte(nt) bien pour ' + y + ', d\'après leur date.' + (budgetSeul ? '' : ' Pour les ajouter au résumé de ' + y + ', refaites la clôture de ' + y + ' (page Clôture d\'exercice, choisir ' + y + ') : seul ce qui a été ajouté depuis est compté.'), 'warning');
+    });
+  }
+  window.cseVerifAnneeClose = verifier;
+  if (typeof saveDB === 'function') { var _sv = saveDB; saveDB = function () { try { verifier(); } catch (e) { } return _sv.apply(this, arguments); }; }
+  setTimeout(function () { try { VUS = photo(); VUS_DB = db; } catch (e) { } }, 4000);
+  if (typeof ycRender === 'function') { var _yr = ycRender; ycRender = function () { var r = _yr.apply(this, arguments); try { carte(); } catch (e) { console.error('[tout enregistrer]', e); } return r; }; }
+})();
+</script>
+<script id="cv-controle-11143">
+/* V.11.14.3 : contrôle de cohérence des dossiers chèques vacances. ⚠️ dans la liste, dans la fiche du dossier (en direct),
+   bandeau + filtre « à vérifier », ligne dans les anomalies et avant la clôture. Rien n'est modifié automatiquement. */
+(function () {
+  if (window.cseCvControle) return;
+  var r2 = function (x) { return Math.round((Number(x) || 0) * 100) / 100; };
+  var eur = function (x) { try { return formatEuro(x); } catch (e) { return r2(x) + ' €'; } };
+  function papierOk(m) { m = Math.round(m); for (var b = 0; b * 25 <= m; b++) if ((m - 25 * b) % 10 === 0) return true; return false; }
+  function frIso(d) { var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(d || '').trim()); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : String(d || '').slice(0, 10); }
+  // Renvoie [{ g: 'err' | 'warn', t: texte }]
+  function controle(cv, opts) {
+    opts = opts || {}; var P = [], err = function (t) { P.push({ g: 'err', t: t }); }, warn = function (t) { P.push({ g: 'warn', t: t }); };
+    var f = cv.formats || {}, pa = r2(f.paper), co = r2(f.connect), sw = r2(f.swile), tot = r2(cv.totalValue), cse = r2(cv.cseAmount), part = r2(tot - cse);
+    var I = (cv.installments || []).map(function (i) { return i || {}; }), somme = r2(I.reduce(function (a, i) { return a + (Number(i.amount) || 0); }, 0));
+    if (!opts.form && !(db.employees || []).some(function (e) { return e.id === cv.employeeId; })) err('Salarié introuvable (supprimé ?)');
+    if (r2(pa + co + sw) !== tot && (pa || co || sw)) err('Les formats font ' + eur(pa + co + sw) + ' alors que la valeur totale est ' + eur(tot));
+    if (tot <= 0) err('Valeur totale à 0 €');
+    if (cse < 0) err('Participation du CSE négative');
+    if (cse > tot) err('La participation du CSE (' + eur(cse) + ') dépasse la valeur totale (' + eur(tot) + ')');
+    if (!I.length) err('Aucune échéance : le salarié n\'a rien à payer dans l\'appli (part prévue ' + eur(part) + ')');
+    else if (Math.abs(somme - part) >= 0.01) {
+      var d = r2(somme - part);
+      err('Les échéances font ' + eur(somme) + ' mais la part du salarié est ' + eur(part) + ' (' + eur(tot) + ' − ' + eur(cse) + ' du CSE) : '
+        + (d > 0 ? eur(d) + ' de trop. Soit la valeur totale devrait être ' + eur(tot + d) + ' (formats à corriger), soit les échéances sont trop élevées.'
+                 : eur(-d) + ' manquent. Soit une échéance est à ajouter, soit la valeur totale devrait être ' + eur(tot + d) + '.'));
+    }
+    I.forEach(function (i, k) {
+      var st = i.status || (i.paid ? 'paye' : 'attente'), n = 'Échéance ' + (k + 1);
+      if (!(Number(i.amount) > 0)) err(n + ' : montant à 0 €');
+      if (st === 'paye' && !(i.paidDate || i.receivedDate)) warn(n + ' : marquée payée sans date de paiement');
+      if (st === 'recu' && i.method !== 'Chèque') warn(n + ' : « reçue, à encaisser » alors que le mode est ' + (i.method || '?'));
+      var pd = frIso(i.paidDate || i.receivedDate); if (st !== 'attente' && pd && pd > todayLocalISO()) warn(n + ' : date de paiement dans le futur (' + (i.paidDate || i.receivedDate) + ')');
+    });
+    if (co > 0 && (co < 20 || Math.round(co) % 10)) warn('Connect : ' + eur(co) + ' (il faut un multiple de 10 €, 20 € minimum)');
+    if (pa > 0 && !papierOk(pa)) warn('Papier : ' + eur(pa) + ' ne se fait pas en chèques de 10 € et 25 €');
+    try { var R = cvRule(), fx = Number(R.fixed) > 0 ? Math.min(Number(R.fixed), tot) : 0; if (fx && Math.abs(fx - cse) >= 0.01 && !R.cap) warn('Participation du CSE ' + eur(cse) + ' au lieu de ' + eur(fx) + ' (montant prévu dans les paramètres)'); } catch (e) { }
+    if (cv.employeeId) {
+      var y; try { y = opts.form && !cv.id ? new Date().getFullYear() : cvDossierYear(cv); } catch (e) { y = 0; }
+      var dbl = (db.chequesVacances || []).filter(function (c) { return c !== cv && c.id !== cv.id && c.employeeId === cv.employeeId && (function () { try { return cvDossierYear(c) === y; } catch (e) { return false; } })(); });
+      if (dbl.length) warn('Ce salarié a déjà ' + (dbl.length > 1 ? dbl.length + ' autres dossiers' : 'un autre dossier') + ' pour la même campagne (doublon ?)');
+    }
+    if (cv.cvCmd && !opts.form) { try { if (!cvIsFullyPaid(cv)) warn('Chèques déjà commandés alors que tout n\'est pas réglé'); } catch (e) { } }
+    return P;
+  }
+  window.cseCvControle = controle;
+  function aVerifier() { return (db.chequesVacances || []).filter(function (c) { return controle(c).length; }); }
+  window.cseCvAVerifier = aVerifier;
+  function boite(P, petit) {
+    if (!P.length) return '';
+    var e = P.some(function (p) { return p.g === 'err'; });
+    return '<div class="cvk ' + (petit ? 'mt-1.5 ' : '') + 'text-[11px] rounded-lg border px-2 py-1 ' + (e ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-amber-50 border-amber-300 text-amber-900') + '">'
+      + '<b>⚠️ ' + (e ? 'Incohérence' : 'À vérifier') + '</b><ul class="list-disc pl-4">' + P.map(function (p) { return '<li' + (p.g === 'err' ? ' class="font-semibold"' : '') + '>' + uiEsc(p.t) + '</li>'; }).join('') + '</ul></div>';
+  }
+  // ---------- Liste : ⚠️ sous le nom + bandeau + filtre ----------
+  if (typeof renderCVTable === 'function') {
+    var _rt = renderCVTable;
+    renderCVTable = function () {
+      var keep = db.chequesVacances, L = aVerifier(), filtre = window.__cvAVerif && L.length;
+      if (!L.length) window.__cvAVerif = false;
+      if (filtre) db.chequesVacances = L;
+      try { _rt.apply(this, arguments); } finally { db.chequesVacances = keep; }
+      var tb = document.getElementById('cv-table-body'); if (!tb) return;
+      [].forEach.call(tb.querySelectorAll('tr'), function (tr) {
+        var b = tr.querySelector('button[onclick^="openCVModal("]'); if (!b) return;
+        var id = Number((/openCVModal\((\d+)\)/.exec(b.getAttribute('onclick')) || [])[1]), cv = keep.filter(function (c) { return c.id === id; })[0]; if (!cv) return;
+        var P = controle(cv); if (!P.length) return;
+        var td = tr.querySelector('td'); if (td) td.insertAdjacentHTML('beforeend', boite(P, true));
+        tr.style.boxShadow = 'inset 4px 0 0 ' + (P.some(function (p) { return p.g === 'err'; }) ? '#e11d48' : '#f59e0b');
+        var reste = tr.children[3]; if (reste && P.some(function (p) { return p.g === 'err'; })) reste.insertAdjacentHTML('beforeend', '<span class="block text-[11px] font-bold text-rose-700">⚠️ montants incohérents</span>');
+      });
+      var bx = document.getElementById('cv-a-verifier');
+      if (!bx) { var sd = document.getElementById('cv-sans-date'); if (sd) { bx = document.createElement('div'); bx.id = 'cv-a-verifier'; sd.parentElement.insertBefore(bx, sd); } }
+      if (bx) bx.innerHTML = L.length ? '<div class="m-2 flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-xs text-rose-900"><span>⚠️ <b>' + L.length + '</b> dossier(s) à vérifier : montants qui ne collent pas, doublon, échéance sans date de paiement…</span>'
+        + '<button type="button" onclick="window.__cvAVerif=!window.__cvAVerif;renderCVTable()" class="px-2.5 py-1 rounded-lg font-bold ' + (filtre ? 'bg-rose-600 text-white' : 'bg-white border border-rose-300 text-rose-700') + '">' + (filtre ? 'Afficher tous les dossiers' : 'Voir seulement ceux-là') + '</button></div>' : '';
+    };
+  }
+  // ---------- Fiche du dossier : contrôle en direct ----------
+  function formCv() {
+    var g = function (id) { var e = document.getElementById(id); return e ? (parseFloat(e.value) || 0) : 0; };
+    var f = { paper: g('cv-format-paper'), connect: g('cv-format-connect'), swile: g('cv-format-swile') };
+    var old = typeof editingCVId !== 'undefined' && editingCVId ? (db.chequesVacances || []).filter(function (c) { return c.id === editingCVId; })[0] : null;
+    return { id: old ? old.id : null, employeeId: g('cv-employee-id') || null, formats: f, totalValue: f.paper + f.connect + f.swile, cseAmount: g('cv-cse-amount'), installments: (typeof cvInstallments !== 'undefined' ? cvInstallments : []), cvCmd: old && old.cvCmd };
+  }
+  function direct() {
+    var host = document.getElementById('cv-remaining-display'); if (!host) return; host = host.parentElement;
+    var bx = document.getElementById('cv-ctrl-live'); if (!bx) { bx = document.createElement('div'); bx.id = 'cv-ctrl-live'; host.insertAdjacentElement('afterend', bx); }
+    var cv = formCv(), P = (cv.totalValue > 0 || cv.installments.length) ? controle(cv, { form: true }) : [];
+    var I = cv.installments, somme = r2(I.reduce(function (a, i) { return a + (Number(i.amount) || 0); }, 0)), part = r2(cv.totalValue - cv.cseAmount);
+    bx.innerHTML = (I.length ? '<p class="text-[11px] mt-1 ' + (Math.abs(somme - part) < 0.01 ? 'text-emerald-700' : 'text-rose-700 font-bold') + '">Total des échéances : ' + eur(somme) + (Math.abs(somme - part) < 0.01 ? ' ✓' : ' (au lieu de ' + eur(part) + ')') + '</p>' : '') + boite(P, true);
+  }
+  window.cseCvControleDirect = direct;
+  ['updateCVRemainingDisplay', 'renderCVInstallmentRows', 'updateCVInstallment', 'removeCVInstallmentRow'].forEach(function (n) {
+    if (typeof window[n] !== 'function') return; var o = window[n];
+    window[n] = function () { var r = o.apply(this, arguments); try { direct(); } catch (e) { } return r; };
+  });
+  document.addEventListener('input', function (e) { if (e.target && e.target.closest && e.target.closest('#cv-form')) setTimeout(function () { try { direct(); } catch (x) { } }, 0); }, true);
+  // Enregistrer quand même ? (seulement si une vraie incohérence)
+  if (typeof saveCVForm === 'function') {
+    var _sv = saveCVForm;
+    saveCVForm = async function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var P = controle(formCv(), { form: true }).filter(function (p) { return p.g === 'err'; });
+      if (P.length && !(await uiConfirm('⚠️ Ce dossier a une incohérence :\n\n' + P.map(function (p) { return '• ' + p.t; }).join('\n') + '\n\nEnregistrer quand même ?', { title: 'Vérifiez le dossier', okLabel: 'Enregistrer quand même', cancelLabel: 'Corriger' }))) return;
+      return _sv.call(this, e || { preventDefault: function () { } });
+    };
+  }
+  // ---------- Anomalies + clôture ----------
+  function lignes(L) { return L.slice(0, 15).map(function (c) { var e = (db.employees || []).filter(function (x) { return x.id === c.employeeId; })[0]; return (e ? String(e.lastname || '').toUpperCase() + ' ' + (e.firstname || '') : 'Salarié ?') + ' : ' + controle(c)[0].t; }); }
+  if (typeof pilAnomalies === 'function') {
+    var _pa = pilAnomalies;
+    pilAnomalies = function () {
+      var A = _pa.apply(this, arguments);
+      try { if (Array.isArray(A) && !A.some(function (a) { return a && a.k === 'cvchk'; })) { var L = aVerifier(); if (L.length) A.push({ k: 'cvchk', sev: L.some(function (c) { return controle(c).some(function (p) { return p.g === 'err'; }); }) ? 'high' : 'med', emo: '🏖️', title: pluralFr(L.length, 'dossier chèques vacances à vérifier', 'dossiers chèques vacances à vérifier'), detail: 'Montants qui ne collent pas (échéances ≠ part du salarié, formats ≠ total…), doublons, échéances payées sans date.', items: lignes(L), fixLabel: 'Voir les dossiers', fix: function () { window.__cvAVerif = true; switchTab('cheques-vacances'); } }); } } catch (e) { }
+      return A;
+    };
+  }
+  if (typeof yearClosingPrecheck === 'function') {
+    var _yp = yearClosingPrecheck;
+    yearClosingPrecheck = function (year) {
+      var w = _yp.apply(this, arguments);
+      try { var L = aVerifier().filter(function (c) { return cvDossierYear(c) <= year; }); if (L.length) w.push('• Chèques vacances : ' + L.length + ' dossier(s) à vérifier (montants incohérents, doublons…) : ' + lignes(L).slice(0, 5).join(' ; ')); } catch (e) { }
+      return w;
+    };
+  }
+})();
+</script>
 </body>
 </html>
