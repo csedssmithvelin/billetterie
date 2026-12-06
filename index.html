@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"Yl4V5yz855GfyIjqldw/Kg==","iv":"1krprHe078XLFmoX","rev":"boot","lastModified":"2026-12-06T22:21:33.030Z","by":"Michaël GROSJEAN","data":"73jNWs198IWoz2L4ARMWQv+VuLIub0qb5wr5jHSRO0MsC4Uvj50zzU0P4UAdpen237HLkmLuPrFtME+EhorH6g=="},"at":"2026-12-06T22:21:33.107Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"AWZpFoyFC2KLM6rUb1S8yQ==","iv":"IBDNm6UKmhedy9ck","rev":"boot","lastModified":"2026-12-06T22:37:32.847Z","by":"Michaël GROSJEAN","data":"9oaUGvPjUdIW5AdNaE0flpY48hfzimrkcb17yP0B9d5fJrBFQry9jT11cYyMYJzeN1Xob6eFScx3yYPF2LR0vQ=="},"at":"2026-12-06T22:37:32.882Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.7";
+        const APP_VERSION = "V.11.14.8";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21608,6 +21608,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.8', date: '2026-12-06', items: ['Prix publics des billets : dans chaque billet, lien de la page des tarifs et date habituelle de hausse (1er janvier si vide). Une semaine avant, « À faire » rappelle de les contrôler ; fenêtre de vérification rapide (lien, prix actuel, nouveau prix), ancien prix gardé dans l\'historique.'] },
             { v: 'V.11.14.7', date: '2026-12-06', items: ['Documents › Google Drive : tri en cliquant sur Nom, Modifié, Par ou Taille (▲ du plus petit au plus grand, un 2e clic inverse ; le choix est retenu). Recherche : un même fichier n\'apparaît plus plusieurs fois, les copies identiques sont regroupées avec « N copies identiques ».'] },
             { v: 'V.11.14.6', date: '2026-12-06', items: ['Toutes les alertes (⚠️, triangles, points d\'exclamation) se cliquent : une fenêtre explique ce qui ne va pas, ce qu\'il faut faire, et a un bouton qui ouvre la bonne page (ou la fiche à corriger). Prix d\'achat manquant : liste des billets concernés avec « Saisir le prix d\'achat » qui ouvre le billet, case surlignée.'] },
             { v: 'V.11.14.5', date: '2026-12-06', items: ['Clôture : bouton « Clôturer 2026 (2027 reste en place) » et texte plus clair : seul ce qui est terminé en 2026 part dans l\'archive, tout ce qui est daté de 2027 continue, rien n\'est remis à zéro.'] },
@@ -51883,6 +51884,117 @@ var qrcode = function() {
   var st = document.createElement('style');
   st.textContent = 'i.fa-circle-exclamation,i.fa-triangle-exclamation,[data-alerte]{cursor:pointer}i.fa-circle-exclamation:hover,i.fa-triangle-exclamation:hover{transform:scale(1.25);transition:transform .15s}.cvk{cursor:pointer}';
   document.head.appendChild(st);
+})();
+</script>
+<script id="prix-public-11148">
+/* V.11.14.8 : rappel de contrôle des prix publics (parcs, cinémas…). Pas de mise à jour automatique (aucun parc ne publie
+   ses prix de façon lisible par l'appli) : pour chaque billet, lien vers sa page des tarifs + date habituelle de hausse
+   (1er janvier par défaut). Une semaine avant, une ligne apparaît dans « À faire » avec une fenêtre de mise à jour rapide. */
+(function () {
+  if (window.cseTarifsVerifier) return;
+  var JOURS_AVANT = 7, JOURS_APRES = 60;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function mmjj(v) { var m = /^\s*(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*$/.exec(String(v || '')); if (!m) return ''; var j = +m[1], mo = +m[2]; if (mo < 1 || mo > 12 || j < 1 || j > 31) return ''; return String(mo).padStart(2, '0') + '-' + String(j).padStart(2, '0'); }
+  function jjmm(k) { return k ? k.slice(3) + '/' + k.slice(0, 2) : ''; }
+  // Date de hausse « en cours » : la plus récente qui est passée ou qui arrive dans moins de 7 jours
+  function echeance(t) {
+    var k = /^\d{2}-\d{2}$/.test(t.tarifHausse || '') ? t.tarifHausse : '01-01', now = new Date(), y = now.getFullYear(), lim = now.getTime() + JOURS_AVANT * 864e5;
+    for (var a = y + 1; a >= y - 1; a--) { var d = new Date(a + '-' + k + 'T12:00:00'); if (!isNaN(d) && d.getTime() <= lim) return d; }
+    return new Date((y - 1) + '-01-01T12:00:00');
+  }
+  function actif(t) { var td = todayLocalISO(); return t && t.publicPrice != null && t.publicPrice !== '' && !t.archived && !(t.expiryDate && t.expiryDate < td); }
+  function aVerifier() {
+    var now = new Date();
+    return (db.tickets || []).filter(actif).filter(function (t) {
+      var d = echeance(t), deb = new Date(d.getTime() - JOURS_AVANT * 864e5), fin = new Date(d.getTime() + JOURS_APRES * 864e5);
+      if (now < deb || now > fin) return false;
+      return !(t.tarifVu && t.tarifVu >= iso(deb));
+    }).map(function (t) { return { t: t, d: echeance(t) }; });
+  }
+  window.cseTarifsAVerifier = aVerifier;
+
+  // ---------- Ligne dans « À faire » ----------
+  if (typeof computeTodoItems === 'function') {
+    var _ct = computeTodoItems;
+    computeTodoItems = function () {
+      var items = _ct.apply(this, arguments) || [];
+      try {
+        var L = aVerifier();
+        if (L.length) items.push({ level: 'surveiller', icon: 'fa-tags', key: 'tarifs-publics-' + iso(L[0].d),
+          title: L.length + ' prix public(s) à contrôler (parcs, cinémas…)',
+          detail: 'Les tarifs changent souvent à cette date : ' + L.slice(0, 4).map(function (x) { return (x.t.title || 'Billet') + ' (' + x.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ')'; }).join(', ') + (L.length > 4 ? '…' : '') + '.',
+          actionLabel: 'Vérifier les prix', action: 'cseTarifsVerifier()' });
+      } catch (e) { }
+      return items;
+    };
+  }
+
+  // ---------- Fenêtre de vérification rapide ----------
+  window.cseTarifsVerifier = function (tous) {
+    var L = tous ? (db.tickets || []).filter(actif).map(function (t) { return { t: t, d: echeance(t) }; }) : aVerifier();
+    var old = document.getElementById('pp-modal'); if (old) old.remove();
+    var row = function (x) {
+      var t = x.t, h = (t.priceHistory || []).filter(function (p) { return p.before && p.after && p.before.publicPrice !== p.after.publicPrice; }).slice(-1)[0];
+      return '<tr class="border-t" data-id="' + t.id + '"><td class="p-2"><b>' + esc(t.title) + '</b><div class="text-[11px] text-slate-500">Hausse habituelle le ' + esc(jjmm(t.tarifHausse || '01-01')) + (t.tarifVu ? ' · vérifié le ' + formatDateDisplay(t.tarifVu) : '') + (h ? ' · avant : ' + formatEuro(h.before.publicPrice) + ' (jusqu\'au ' + formatDateDisplay(h.date) + ')' : '') + '</div></td>'
+        + '<td class="p-2 whitespace-nowrap">' + (t.tarifUrl ? '<a class="text-sky-700 underline font-semibold" target="_blank" rel="noopener" href="' + esc(t.tarifUrl) + '">Page des tarifs ↗</a>' : '<a class="text-slate-500 underline" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + encodeURIComponent((t.title || '') + ' tarif') + '">Chercher ↗</a>') + '</td>'
+        + '<td class="p-2 text-right whitespace-nowrap">' + formatEuro(t.publicPrice) + '</td>'
+        + '<td class="p-2"><input type="number" step="0.01" min="0" placeholder="nouveau" class="pp-new w-24 p-1.5 border rounded-lg text-sm"></td></tr>';
+    };
+    var h = '<div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">'
+      + '<div class="px-5 py-3 border-b flex items-center gap-2"><i class="fa-solid fa-tags text-amber-600"></i><b class="flex-1">Contrôle des prix publics</b><button type="button" class="text-slate-400 text-lg" onclick="document.getElementById(\'pp-modal\').remove()">✕</button></div>'
+      + '<div class="px-5 py-3 overflow-y-auto text-sm"><p class="text-xs text-slate-600 mb-2">Ouvrez la page des tarifs de chaque billet. Si le prix a changé, tapez le nouveau prix public ; sinon laissez vide. « Enregistrer » marque tout comme vérifié aujourd\'hui. L\'ancien prix est gardé dans l\'historique du billet, les ventes déjà faites ne changent pas.</p>'
+      + (L.length ? '<table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500"><th class="p-2">Billet</th><th class="p-2">Où vérifier</th><th class="p-2 text-right">Prix public actuel</th><th class="p-2">Nouveau prix</th></tr></thead><tbody>' + L.map(row).join('') + '</tbody></table>' : '<p class="text-slate-500 italic">Rien à contrôler pour le moment.</p>')
+      + '</div><div class="px-5 py-3 border-t bg-slate-50 flex flex-wrap justify-between gap-2"><button type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border" onclick="cseTarifsVerifier(' + (tous ? 'false' : 'true') + ')">' + (tous ? 'Seulement ceux à contrôler' : 'Voir tous les billets') + '</button>'
+      + (L.length ? '<button type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white" onclick="cseTarifsEnregistrer()">Enregistrer (' + L.length + ' vérifié' + (L.length > 1 ? 's' : '') + ')</button>' : '') + '</div></div>';
+    var m = document.createElement('div'); m.id = 'pp-modal'; m.className = 'fixed inset-0 z-[9998] bg-slate-900/60 flex items-center justify-center p-4'; m.innerHTML = h;
+    m.addEventListener('click', function () { m.remove(); }); document.body.appendChild(m);
+  };
+  window.cseTarifsEnregistrer = function () {
+    var td = todayLocalISO(), qui = (typeof getCurrentUserName === 'function' && getCurrentUserName()) || '', n = 0, chg = [];
+    document.querySelectorAll('#pp-modal tr[data-id]').forEach(function (tr) {
+      var t = (db.tickets || []).filter(function (x) { return String(x.id) === tr.getAttribute('data-id'); })[0]; if (!t) return;
+      var v = parseFloat(String(tr.querySelector('.pp-new').value).replace(',', '.'));
+      if (isFinite(v) && v >= 0 && Math.abs(v - (Number(t.publicPrice) || 0)) >= 0.005) {
+        t.priceHistory = (t.priceHistory || []).concat([{ date: td, at: new Date().toISOString(), by: qui, before: { price: t.price, publicPrice: t.publicPrice ?? null, cseCost: t.cseCost ?? null }, after: { price: t.price, publicPrice: v, cseCost: t.cseCost ?? null }, soldBefore: 0, source: 'contrôle prix public' }]);
+        chg.push((t.title || 'Billet') + ' ' + formatEuro(t.publicPrice) + ' → ' + formatEuro(v)); t.publicPrice = v;
+      }
+      t.tarifVu = td; n++;
+    });
+    try { logAction('Modification', 'ticket', 'Contrôle des prix publics : ' + n + ' billet(s) vérifié(s)' + (chg.length ? ', nouveaux prix : ' + chg.join(' ; ') : ', aucun changement')); } catch (e) { }
+    saveDB(); var m = document.getElementById('pp-modal'); if (m) m.remove();
+    try { toast('✔ ' + n + ' prix public(s) vérifié(s)' + (chg.length ? ', ' + chg.length + ' mis à jour' : '') + '.', 'success'); } catch (e) { }
+    try { if (typeof renderAll === 'function') renderAll(); } catch (e) { }
+  };
+
+  // ---------- Fiche du billet : lien des tarifs + date de hausse ----------
+  function champs() {
+    if (document.getElementById('ticket-tarif-url')) return;
+    var pp = document.getElementById('ticket-public-price'); if (!pp) return;
+    var grid = pp.closest('.grid'); if (!grid) return;
+    var d = document.createElement('div'); d.className = 'col-span-2 grid grid-cols-3 gap-2 bg-amber-50/60 border border-amber-200 rounded-xl p-2';
+    d.innerHTML = '<label class="col-span-2 text-[11px] font-semibold text-slate-600">Page des tarifs (lien du site du parc / cinéma)<input type="url" id="ticket-tarif-url" placeholder="https://…" class="w-full mt-1 p-2 bg-white border rounded-lg text-xs"></label>'
+      + '<label class="text-[11px] font-semibold text-slate-600">Hausse habituelle le<input type="text" id="ticket-tarif-hausse" placeholder="01/01" maxlength="5" class="w-full mt-1 p-2 bg-white border rounded-lg text-xs"></label>'
+      + '<p class="col-span-3 text-[10.5px] text-slate-500">Une semaine avant cette date (1er janvier si vide), « À faire » rappelle de vérifier le prix public, avec ce lien.</p>';
+    var hist = document.getElementById('ticket-price-history'); if (hist) grid.insertBefore(d, hist); else grid.appendChild(d);
+  }
+  function remplir(t) { champs(); var u = document.getElementById('ticket-tarif-url'), h = document.getElementById('ticket-tarif-hausse'); if (u) u.value = (t && t.tarifUrl) || ''; if (h) h.value = t ? jjmm(t.tarifHausse) : ''; }
+  if (typeof editTicket === 'function') { var _ed = editTicket; editTicket = function (id) { var r = _ed.apply(this, arguments); Promise.resolve(r).then(function () { remplir((db.tickets || []).filter(function (t) { return t.id === id; })[0]); }); return r; }; }
+  if (typeof openTicketModal === 'function') { var _op = openTicketModal; openTicketModal = function () { var r = _op.apply(this, arguments); remplir(null); return r; }; }
+  if (typeof saveTicketForm === 'function') {
+    var _sv = saveTicketForm;
+    saveTicketForm = function (e) {
+      var u = document.getElementById('ticket-tarif-url'), h = document.getElementById('ticket-tarif-hausse');
+      var url = u ? u.value.trim() : '', hk = h ? mmjj(h.value) : '', idv = (document.getElementById('ticket-id') || {}).value, avant = (db.tickets || []).map(function (t) { return t.id; });
+      var pubAvant = idv ? ((db.tickets || []).filter(function (t) { return t.id == idv; })[0] || {}).publicPrice : undefined;
+      var r = _sv.apply(this, arguments);
+      try {
+        var t = idv ? (db.tickets || []).filter(function (x) { return x.id == idv; })[0] : (db.tickets || []).filter(function (x) { return avant.indexOf(x.id) < 0; })[0];
+        if (t && u) { if (url) t.tarifUrl = url; else delete t.tarifUrl; if (hk) t.tarifHausse = hk; else delete t.tarifHausse; if (idv && pubAvant !== t.publicPrice) t.tarifVu = todayLocalISO(); saveDB(); }
+      } catch (x) { }
+      return r;
+    };
+  }
 })();
 </script>
 </body>
