@@ -467,6 +467,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         materielInfo: 'Retrait et retour le vendredi à la permanence du CSE.',
         album: [{ id: 900, titre: 'Bowling de la rentrée', date: plus(-50), photos: ['#f59e0b,#ef4444', '#6366f1,#06b6d4', '#10b981,#84cc16', '#ec4899,#8b5cf6', '#0ea5e9,#22c55e'].map(function (c, i) { var k = c.split(','); return { id: 'demo' + i, url: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + k[0] + '"/><stop offset="1" stop-color="' + k[1] + '"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><text x="200" y="230" font-size="120" text-anchor="middle">' + ['🎳', '🍕', '🏆', '📸', '🎉'][i] + '</text></svg>') }; }) }],
         paOn: true,
+        rib: { titulaire: 'CSE DS SMITH VELIN', banque: 'Crédit Mutuel', iban: 'FR76 3000 6000 0112 3456 7890 189', bic: 'AGRIFRPP' },
         geo: { 'Strasbourg': [48.5734, 7.7521], 'Épinal': [48.1724, 6.4496], 'Nancy': [48.6921, 6.1844], '5 place des Vosges, 88000 Épinal': [48.1733, 6.4508], '18 rue Thiers, 88000 Épinal': [48.1745, 6.4489] },
         meteo: { nom: 'Épinal', lat: 48.17, lon: 6.45, chaud: 33, froid: -5, demo: { t: 4, c: 3, j: [{ d: today(), max: 6, min: -1, c: 3 }, { d: plus(1), max: 3, min: -6, c: 71 }, { d: plus(2), max: 5, min: -2, c: 1 }] } },
         cines: [{ nom: 'Palace — Épinal', url: 'https://www.exemple.fr/palace' }, { nom: 'Majestic — Remiremont', url: 'https://www.exemple.fr/majestic' }],
@@ -688,8 +689,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function payUrl(t, l) { var x = payLinkFor({ t: t, l: l || '' }); return x ? x.url : SUMUP_DEF; }
   // Bouton « Payer par carte » : ouvre la page SumUp, puis propose de prévenir le CSE (pour quoi + montant déjà remplis)
   function payBtn(t, quoi, montant, cls) {
-    return '<a class="btn s p' + (cls ? ' ' + cls : '') + '" href="' + E(payUrl(t, quoi)) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();csePayeApres(this)" data-q="' + E(quoi) + '" data-m="' + (Number(montant) || 0) + '">💳 Payer ' + eur(montant) + ' par carte</a>';
+    return '<a class="btn s p' + (cls ? ' ' + cls : '') + '" href="' + E(payUrl(t, quoi)) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();csePayeApres(this)" data-q="' + E(quoi) + '" data-m="' + (Number(montant) || 0) + '">💳 Payer ' + eur(montant) + ' par carte</a>' + virBtn(quoi, montant);
   }
+  // Virement : coordonnées bancaires du CSE (publiées par l'appli, Paramètres › RIB du CSE)
+  function rib() { var r = (D && D.pub && D.pub.rib) || null; return r && r.iban ? r : null; }
+  function virBtn(quoi, montant) { return rib() ? ' <button type="button" class="btn s" onclick="event.stopPropagation();cseVirement(this)" data-q="' + E(quoi) + '" data-m="' + (Number(montant) || 0) + '">🏦 Par virement</button>' : ''; }
+  window.cseVirement = function (b) {
+    var r = rib(); if (!r) return; var q = b ? b.getAttribute('data-q') : '', m = b ? Number(b.getAttribute('data-m')) || 0 : 0, f = D.fiche || {};
+    var lib = [f.nom || f.prenom || '', q].filter(Boolean).join(' - ').slice(0, 120);
+    var ligne = function (t, v, copie) { return '<div class="row"><div class="l"><div class="mute">' + t + '</div><b style="font-family:ui-monospace,monospace;word-break:break-all">' + E(v) + '</b></div>' + (copie ? '<div class="r"><button type="button" class="btn s" onclick="cseCopier(this)" data-v="' + E(copie) + '">📋 Copier</button></div>' : '') + '</div>'; };
+    sheet(head('🏦 Payer par virement', 'Faites le virement depuis l\'appli de votre banque avec ces coordonnées.')
+      + '<div class="card" style="margin:0 0 10px">' + (m ? ligne('Montant', eur(m), String(m.toFixed(2)).replace('.', ',')) : '')
+      + (r.titulaire ? ligne('Bénéficiaire', r.titulaire, r.titulaire) : '') + ligne('IBAN', r.iban, r.iban.replace(/\s+/g, '')) + (r.bic ? ligne('BIC', r.bic, r.bic) : '') + (r.banque ? ligne('Banque', r.banque) : '')
+      + ligne('Libellé à indiquer', lib, lib) + '</div>'
+      + '<p class="mute">Le CSE vérifie la réception sur son compte puis passe la ligne en « payé ». Cela peut prendre quelques jours.</p>'
+      + (q ? '<button type="button" class="btn p" style="width:100%" onclick="csePaye(' + E(JSON.stringify(q)) + ',' + m + ',1)">✔ J\'ai fait le virement, prévenir le CSE</button>' : ''));
+  };
+  window.cseCopier = function (b) { var v = b.getAttribute('data-v'); try { navigator.clipboard.writeText(v).then(function () { b.textContent = '✔ Copié'; setTimeout(function () { b.textContent = '📋 Copier'; }, 1500); }); } catch (e) { prompt('Copiez :', v); } };
   window.csePayeApres = function (a) { var q = a.getAttribute('data-q'), m = a.getAttribute('data-m'); setTimeout(function () { csePaye(q, m); }, 800); };
   // Choix du paiement quand on prend sa place (sortie, billets)
   function payChoix() {
@@ -722,9 +738,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!payLinksFor(PAY).length) return '';
     return '<p class="mute" style="margin-top:8px">💳 « Payer en ligne » : le CSE reçoit votre paiement et le valide, il passe alors en « payé » ici. <a href="#" onclick="csePaye();return false">Prévenir le CSE que j\'ai payé</a></p>';
   }
-  window.csePaye = function (q0, m0) {
-    sheet(head('J\'ai payé en ligne', q0 ? 'Une fois le paiement SumUp terminé, prévenez le CSE : il le valide et la ligne passe en « payé ».' : '') + '<label>Pour quoi ?</label><input id="pp-q" placeholder="ex. chèques vacances, échéance de janvier" value="' + E(q0 || '') + '"><label>Montant (€)</label><input id="pp-m" type="number" min="0" step="0.01" value="' + (Number(m0) > 0 ? Number(m0) : '') + '"><div style="margin-top:12px"><button class="btn p" id="pp-go">Prévenir le CSE</button></div><div id="pp-msg"></div>');
-    $('pp-go').onclick = function () { var q = $('pp-q').value.trim(), m = parseFloat($('pp-m').value) || 0; if (!q || m <= 0) return say('pp-msg', 'Indiquez pour quoi et le montant.', 'bad'); send('paiement', { quoi: q, montant: m }, 'Paiement en ligne : ' + eur(m) + ' (' + q + ')', 'pp-msg', 'pp-go'); };
+  window.csePaye = function (q0, m0, vir) {
+    sheet(head(vir ? 'J\'ai fait le virement' : 'J\'ai payé en ligne', vir ? 'Prévenez le CSE : il vérifie la réception sur son compte et la ligne passe en « payé ».' : q0 ? 'Une fois le paiement SumUp terminé, prévenez le CSE : il le valide et la ligne passe en « payé ».' : '') + '<label>Pour quoi ?</label><input id="pp-q" placeholder="ex. chèques vacances, échéance de janvier" value="' + E(q0 || '') + '"><label>Montant (€)</label><input id="pp-m" type="number" min="0" step="0.01" value="' + (Number(m0) > 0 ? Number(m0) : '') + '"><div style="margin-top:12px"><button class="btn p" id="pp-go">Prévenir le CSE</button></div><div id="pp-msg"></div>');
+    $('pp-go').onclick = function () { var q = $('pp-q').value.trim(), m = parseFloat($('pp-m').value) || 0; if (!q || m <= 0) return say('pp-msg', 'Indiquez pour quoi et le montant.', 'bad'); send('paiement', vir ? { quoi: q, montant: m, mode: 'virement' } : { quoi: q, montant: m }, (vir ? 'Virement : ' : 'Paiement en ligne : ') + eur(m) + ' (' + q + ')', 'pp-msg', 'pp-go'); };
   };
   // --- Réserver des billets (V.8.9) ---
   window.cseBillet = function (id) {
@@ -2891,7 +2907,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         (f.sorties || []).forEach(function (x) { if (x.aRegler > 0) PAY.push({ d: x.date, l: 'Sortie : ' + x.nom, m: x.aRegler, late: x.date < today(), t: 'sorties' }); });
         (f.achats || []).forEach(function (a) { if (!a.regle) PAY.push({ d: a.date, l: 'Billets : ' + a.desc, m: a.total || 0, late: true, t: 'achats' }); });
         PAY.sort(function (a, b) { return String(a.d).localeCompare(String(b.d)); });
-        if (PAY.length) A += '<div class="card" style="border-left:4px solid var(--warn)"><h2>💶 À régler</h2>' + PAY.map(function (x) { return '<div class="row" style="cursor:pointer" onclick="cseGo(\'' + x.t + '\')"><div class="l"><b>' + E(x.l) + '</b><div class="mute">' + (x.d ? (x.t === 'achats' ? 'Achat du ' : x.t === 'sorties' ? 'Sortie le ' : 'Avant le ') + fd(x.d) : 'Date à voir avec le CSE') + '</div></div><div class="r">' + eur(x.m) + '<br>' + (x.late ? '<span class="tag bad">' + (x.t === 'cv' ? 'en retard' : 'à régler') + '</span>' : '<span class="tag warn">à venir</span>') + (x.t === 'cv' && !payLinkFor(x) ? '' : '<br><span style="display:inline-block;margin-top:6px">' + payBtn(x.t, x.l, x.m) + '</span>') + '</div></div>'; }).join('')
+        if (PAY.length) A += '<div class="card" style="border-left:4px solid var(--warn)"><h2>💶 À régler</h2>' + PAY.map(function (x) { return '<div class="row" style="cursor:pointer" onclick="cseGo(\'' + x.t + '\')"><div class="l"><b>' + E(x.l) + '</b><div class="mute">' + (x.d ? (x.t === 'achats' ? 'Achat du ' : x.t === 'sorties' ? 'Sortie le ' : 'Avant le ') + fd(x.d) : 'Date à voir avec le CSE') + '</div></div><div class="r">' + eur(x.m) + '<br>' + (x.late ? '<span class="tag bad">' + 'à régler' + '</span>' : '<span class="tag warn">à venir</span>') + (x.t === 'cv' && !payLinkFor(x) ? (rib() ? '<br><span style="display:inline-block;margin-top:6px">' + virBtn(x.l, x.m) + '</span>' : '') : '<br><span style="display:inline-block;margin-top:6px">' + payBtn(x.t, x.l, x.m) + '</span>') + '</div></div>'; }).join('')
           + '<div class="row"><div class="l"><b>Total</b><div class="mute">Billets, sorties et chèques vacances · à régler à la permanence du CSE' + (payLinksFor(PAY).length ? ' ou en ligne' : '') + '</div></div><div class="r">' + eur(PAY.reduce(function (a, x) { return a + x.m; }, 0)) + '</div></div>' + payButtons(PAY) + '</div>';
         A += permCards();
         if (!SIMPLE) A += sondCards();
@@ -3178,7 +3194,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.1', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.2', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();

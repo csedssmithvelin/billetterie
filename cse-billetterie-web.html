@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.13.2";
+        const APP_VERSION = "V.11.13.3";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21557,6 +21557,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.13.3', date: '2026-12-06', items: ['Espace salarié : bouton « 🏦 Par virement » à côté de chaque somme à payer (À régler, achats, sorties, chèques vacances), avec les coordonnées du RIB du CSE à copier et « J\'ai fait le virement, prévenir le CSE ». Case dans Paramètres › RIB du CSE.'] },
             { v: 'V.11.13.2', date: '2026-12-06', items: ['Chèques vacances : le message aux salariés est maintenant « pour information » (plus de jours de retard ni de mot « retard »).', 'Paramètres › Argent et caisse : nouvelle carte « RIB du CSE » (titulaire, banque, IBAN vérifié, BIC, fichier PDF ou photo). Les coordonnées sont ajoutées aux messages des chèques vacances et le fichier est joint quand l\'e-mail part de la boîte du CSE. Mot {rib} disponible dans les textes des relances.'] },
             { v: 'V.11.13.1', date: '2026-12-05', items: ['Quotas billetterie « par personne du foyer » : les enfants comptent seulement jusqu\'à 18 ans inclus (modifiable dans Paramètres › Quotas billetterie, avec l\'âge calculé à la date de la vente, au 1er janvier ou au 31 décembre). Au-delà, ils ne donnent plus droit aux billets.'] },
             { v: 'V.11.13', date: '2026-12-04', items: ['Sons des fêtes : un petit son discret au premier clic de la journée (clochettes à Noël, carillon à la Saint-Nicolas, « pop » au Nouvel An, orgue à Halloween…). À couper dans le voyant « en ligne » en haut.', 'Espace salarié : décor automatique selon la saison et les fêtes (18 décors), en clair comme en sombre, et les mêmes sons (interrupteur dans Réglages).'] },
@@ -51201,6 +51202,7 @@ var qrcode = function() {
       + (r.fichier && r.fichier.data ? '<span class="text-xs text-emerald-700 font-semibold">📎 ' + E(r.fichier.name) + '</span><button type="button" class="text-xs text-rose-600 underline" onclick="cseRibFichier(null)">supprimer</button>' : '<span class="text-xs text-slate-400">aucun</span>')
       + '<input type="file" id="rib-file" accept="application/pdf,image/*" class="text-xs" onchange="cseRibFichier(this.files[0])"></div>'
       + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="rib-join"' + (r.joindre !== false ? ' checked' : '') + '> Joindre le fichier du RIB aux messages des chèques vacances</label>'
+      + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="rib-esp"' + (r.espace !== false ? ' checked' : '') + '> Montrer ces coordonnées dans l\'espace salarié (bouton « 🏦 Par virement » à côté de chaque somme à payer)</label>'
       + '<div class="flex flex-wrap gap-2"><button type="button" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs" onclick="cseRibSave()">Enregistrer le RIB</button>'
       + (r.iban ? '<button type="button" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs" onclick="cseRibApercu()">👁️ Voir le texte ajouté</button>' : '') + '</div>'
       + '<pre id="rib-ap" class="text-xs bg-slate-50 border rounded-xl p-3 whitespace-pre-wrap" style="display:none"></pre>';
@@ -51209,7 +51211,7 @@ var qrcode = function() {
   window.cseRibSave = function () {
     var r = R(), iban = ($('rib-iban').value || '').replace(/\s+/g, '').toUpperCase();
     r.titulaire = $('rib-tit').value.trim(); r.banque = $('rib-ban').value.trim(); r.iban = iban; r.bic = ($('rib-bic').value || '').replace(/\s+/g, '').toUpperCase();
-    r.message = $('rib-msg').checked; r.joindre = $('rib-join').checked;
+    r.message = $('rib-msg').checked; r.joindre = $('rib-join').checked; r.espace = $('rib-esp').checked; try { if (typeof cseEspacePublish === 'function') setTimeout(function () { cseEspacePublish(true); }, 500); } catch (e) { }
     save(); try { logAction('Paramètres', 'config', 'RIB du CSE enregistré'); } catch (e) { }
     $('rib-card').dataset.h = ''; carte();
     say(iban && !ibanOk(iban) ? '⚠️ RIB enregistré, mais l\'IBAN semble incorrect : vérifiez-le.' : '✔ RIB enregistré.', iban && !ibanOk(iban) ? 'warn' : 'success');
@@ -51221,6 +51223,8 @@ var qrcode = function() {
     var rd = new FileReader(); rd.onload = function () { r.fichier = { name: f.name, type: f.type || 'application/octet-stream', data: String(rd.result).split(',')[1] || '' }; save(); $('rib-card').dataset.h = ''; carte(); say('✔ Fichier du RIB enregistré.', 'success'); }; rd.readAsDataURL(f);
   };
   window.cseRibApercu = function () { var z = $('rib-ap'); z.style.display = ''; z.textContent = window.cseRibTexte() || '(option coupée : rien n\'est ajouté)'; };
+  // Espace salarié : les coordonnées (sans le fichier) pour le bouton « 🏦 Par virement »
+  setTimeout(function () { var prev = window.cseEspacePubExtra; window.cseEspacePubExtra = function (P) { if (prev) { try { prev(P); } catch (er) { } } try { var r = R(); P.rib = r.iban && r.espace !== false ? { titulaire: r.titulaire || '', banque: r.banque || '', iban: ibanFmt(r.iban), bic: String(r.bic || '').toUpperCase() } : null; } catch (er) { } }; }, 5200);
   function tout() { brancher(); brancherMail(); try { carte(); } catch (e) { } }
   tout(); setTimeout(tout, 3000); setInterval(function () { brancher(); brancherMail(); if (document.visibilityState === 'visible') try { carte(); } catch (e) { } }, 2500);
 })();
