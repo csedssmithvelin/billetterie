@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.8";
+        const APP_VERSION = "V.11.14.11";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21608,6 +21608,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.11', date: '2026-12-06', items: ['Prix publics : retour à la version complète demandée (date habituelle de hausse par billet, 1er janvier si vide) + lien 🔗 de la page des tarifs.'] },
+            { v: 'V.11.14.10', date: '2026-12-06', items: ['Billets : case « 🔗 Page des tarifs » gardée dans chaque billet ; bouton 🔗 à côté du crayon dans la liste des billets et dans le rappel des prix du 1er janvier.'] },
+            { v: 'V.11.14.9', date: '2026-12-06', items: ['Prix publics : rappel simple, une fois par an. À partir du 25 décembre, « À faire » propose de vérifier les prix publics de tous les billets pour le 1er janvier (rien à régler billet par billet).'] },
             { v: 'V.11.14.8', date: '2026-12-06', items: ['Prix publics des billets : dans chaque billet, lien de la page des tarifs et date habituelle de hausse (1er janvier si vide). Une semaine avant, « À faire » rappelle de les contrôler ; fenêtre de vérification rapide (lien, prix actuel, nouveau prix), ancien prix gardé dans l\'historique.'] },
             { v: 'V.11.14.7', date: '2026-12-06', items: ['Documents › Google Drive : tri en cliquant sur Nom, Modifié, Par ou Taille (▲ du plus petit au plus grand, un 2e clic inverse ; le choix est retenu). Recherche : un même fichier n\'apparaît plus plusieurs fois, les copies identiques sont regroupées avec « N copies identiques ».'] },
             { v: 'V.11.14.6', date: '2026-12-06', items: ['Toutes les alertes (⚠️, triangles, points d\'exclamation) se cliquent : une fenêtre explique ce qui ne va pas, ce qu\'il faut faire, et a un bouton qui ouvre la bonne page (ou la fiche à corriger). Prix d\'achat manquant : liste des billets concernés avec « Saisir le prix d\'achat » qui ouvre le billet, case surlignée.'] },
@@ -51937,7 +51940,7 @@ var qrcode = function() {
     var row = function (x) {
       var t = x.t, h = (t.priceHistory || []).filter(function (p) { return p.before && p.after && p.before.publicPrice !== p.after.publicPrice; }).slice(-1)[0];
       return '<tr class="border-t" data-id="' + t.id + '"><td class="p-2"><b>' + esc(t.title) + '</b><div class="text-[11px] text-slate-500">Hausse habituelle le ' + esc(jjmm(t.tarifHausse || '01-01')) + (t.tarifVu ? ' · vérifié le ' + formatDateDisplay(t.tarifVu) : '') + (h ? ' · avant : ' + formatEuro(h.before.publicPrice) + ' (jusqu\'au ' + formatDateDisplay(h.date) + ')' : '') + '</div></td>'
-        + '<td class="p-2 whitespace-nowrap">' + (t.tarifUrl ? '<a class="text-sky-700 underline font-semibold" target="_blank" rel="noopener" href="' + esc(t.tarifUrl) + '">Page des tarifs ↗</a>' : '<a class="text-slate-500 underline" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + encodeURIComponent((t.title || '') + ' tarif') + '">Chercher ↗</a>') + '</td>'
+        + '<td class="p-2 whitespace-nowrap">' + (t.tarifUrl ? '<a class="text-sky-700 underline font-semibold" target="_blank" rel="noopener" href="' + esc(t.tarifUrl) + '">🔗 Page des tarifs</a>' : '<a class="text-slate-500 underline" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + encodeURIComponent((t.title || '') + ' tarif') + '">Chercher ↗</a>') + '</td>'
         + '<td class="p-2 text-right whitespace-nowrap">' + formatEuro(t.publicPrice) + '</td>'
         + '<td class="p-2"><input type="number" step="0.01" min="0" placeholder="nouveau" class="pp-new w-24 p-1.5 border rounded-lg text-sm"></td></tr>';
     };
@@ -51973,12 +51976,22 @@ var qrcode = function() {
     var pp = document.getElementById('ticket-public-price'); if (!pp) return;
     var grid = pp.closest('.grid'); if (!grid) return;
     var d = document.createElement('div'); d.className = 'col-span-2 grid grid-cols-3 gap-2 bg-amber-50/60 border border-amber-200 rounded-xl p-2';
-    d.innerHTML = '<label class="col-span-2 text-[11px] font-semibold text-slate-600">Page des tarifs (lien du site du parc / cinéma)<input type="url" id="ticket-tarif-url" placeholder="https://…" class="w-full mt-1 p-2 bg-white border rounded-lg text-xs"></label>'
+    d.innerHTML = '<label class="col-span-2 text-[11px] font-semibold text-slate-600">🔗 Page des tarifs (lien du site du parc / cinéma)<input type="url" id="ticket-tarif-url" placeholder="https://…" class="w-full mt-1 p-2 bg-white border rounded-lg text-xs"></label>'
       + '<label class="text-[11px] font-semibold text-slate-600">Hausse habituelle le<input type="text" id="ticket-tarif-hausse" placeholder="01/01" maxlength="5" class="w-full mt-1 p-2 bg-white border rounded-lg text-xs"></label>'
-      + '<p class="col-span-3 text-[10.5px] text-slate-500">Une semaine avant cette date (1er janvier si vide), « À faire » rappelle de vérifier le prix public, avec ce lien.</p>';
+      + '<p class="col-span-3 text-[10.5px] text-slate-500">Une semaine avant cette date (1er janvier si vide), « À faire » rappelle de vérifier le prix public. Le lien s\'ouvre aussi avec le bouton 🔗 dans la liste des billets.</p>';
     var hist = document.getElementById('ticket-price-history'); if (hist) grid.insertBefore(d, hist); else grid.appendChild(d);
   }
   function remplir(t) { champs(); var u = document.getElementById('ticket-tarif-url'), h = document.getElementById('ticket-tarif-hausse'); if (u) u.value = (t && t.tarifUrl) || ''; if (h) h.value = t ? jjmm(t.tarifHausse) : ''; }
+  // Bouton 🔗 à côté du crayon de chaque billet qui a un lien de tarifs
+  function liens() {
+    document.querySelectorAll('button[onclick^="editTicket("]').forEach(function (b) {
+      var id = Number((/editTicket\((\d+)\)/.exec(b.getAttribute('onclick')) || [])[1]), t = (db.tickets || []).filter(function (x) { return x.id === id; })[0];
+      var nx = b.previousElementSibling; if (nx && nx.classList.contains('pp-lien')) nx.remove();
+      if (t && t.tarifUrl) b.insertAdjacentHTML('beforebegin', '<a class="pp-lien inline-block px-1 text-sky-600 hover:text-sky-800" target="_blank" rel="noopener" title="Ouvrir la page des tarifs" href="' + esc(t.tarifUrl) + '">🔗</a>');
+    });
+  }
+  try { APP_RENDER_HOOKS.push(function () { try { liens(); } catch (e) { } }); } catch (e) { }
+  setTimeout(function () { try { liens(); } catch (e) { } }, 3000);
   if (typeof editTicket === 'function') { var _ed = editTicket; editTicket = function (id) { var r = _ed.apply(this, arguments); Promise.resolve(r).then(function () { remplir((db.tickets || []).filter(function (t) { return t.id === id; })[0]); }); return r; }; }
   if (typeof openTicketModal === 'function') { var _op = openTicketModal; openTicketModal = function () { var r = _op.apply(this, arguments); remplir(null); return r; }; }
   if (typeof saveTicketForm === 'function') {
@@ -51990,7 +52003,7 @@ var qrcode = function() {
       var r = _sv.apply(this, arguments);
       try {
         var t = idv ? (db.tickets || []).filter(function (x) { return x.id == idv; })[0] : (db.tickets || []).filter(function (x) { return avant.indexOf(x.id) < 0; })[0];
-        if (t && u) { if (url) t.tarifUrl = url; else delete t.tarifUrl; if (hk) t.tarifHausse = hk; else delete t.tarifHausse; if (idv && pubAvant !== t.publicPrice) t.tarifVu = todayLocalISO(); saveDB(); }
+        if (t && u) { if (url) t.tarifUrl = url; else delete t.tarifUrl; if (h) { if (hk) t.tarifHausse = hk; else delete t.tarifHausse; } if (idv && pubAvant !== t.publicPrice) t.tarifVu = todayLocalISO(); saveDB(); }
       } catch (x) { }
       return r;
     };
