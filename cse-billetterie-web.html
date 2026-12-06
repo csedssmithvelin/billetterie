@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.5";
+        const APP_VERSION = "V.11.14.7";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21608,6 +21608,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.7', date: '2026-12-06', items: ['Documents › Google Drive : tri en cliquant sur Nom, Modifié, Par ou Taille (▲ du plus petit au plus grand, un 2e clic inverse ; le choix est retenu). Recherche : un même fichier n\'apparaît plus plusieurs fois, les copies identiques sont regroupées avec « N copies identiques ».'] },
+            { v: 'V.11.14.6', date: '2026-12-06', items: ['Toutes les alertes (⚠️, triangles, points d\'exclamation) se cliquent : une fenêtre explique ce qui ne va pas, ce qu\'il faut faire, et a un bouton qui ouvre la bonne page (ou la fiche à corriger). Prix d\'achat manquant : liste des billets concernés avec « Saisir le prix d\'achat » qui ouvre le billet, case surlignée.'] },
             { v: 'V.11.14.5', date: '2026-12-06', items: ['Clôture : bouton « Clôturer 2026 (2027 reste en place) » et texte plus clair : seul ce qui est terminé en 2026 part dans l\'archive, tout ce qui est daté de 2027 continue, rien n\'est remis à zéro.'] },
             { v: 'V.11.14.4', date: '2026-12-06', items: ['2026 = première année gérée dans l\'appli (db.config.premiereAnnee, 2026 par défaut) : pas de clôture pour 2025 ou avant, années avant 2026 retirées des listes d\'années (clôture, bilan, statistiques), comparaisons avec 2025 affichées « pas de données » au lieu de fausses baisses, contrôles chèques vacances et ventes à régler qui ignorent 2025 et avant.'] },
             { v: 'V.11.14.3', date: '2026-12-06', items: ['Chèques vacances : contrôle de chaque dossier. ⚠️ en rouge si les échéances ne font pas la part du salarié (total − CSE), si les formats ne font pas le total, si le CSE dépasse le total, s\'il n\'y a aucune échéance ou une échéance à 0 € ; en orange pour un doublon, une échéance payée sans date ou datée dans le futur, Connect/Papier impossibles à commander, participation différente du montant prévu, chèques commandés avant d\'être réglés. Bandeau + filtre « à vérifier », contrôle en direct dans la fiche du dossier (avec « Enregistrer quand même ? »), ligne dans les anomalies et avant la clôture.'] },
@@ -28261,7 +28263,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                     <td class="p-2 text-center">${r.loans || '<span class="text-slate-300">—</span>'}</td>
                     <td class="p-2 text-center font-semibold">${r.ops}</td>
                     <td class="p-2 text-right font-bold text-slate-800 whitespace-nowrap">${M(r.conso)}<div class="text-[10px] text-slate-400 font-normal">${pct(r.conso, data.tot.conso)}</div></td>
-                    <td class="p-2 text-right font-extrabold text-emerald-700 whitespace-nowrap">${M(r.sub)}${r.billUnk ? ' <i class="fa-solid fa-circle-exclamation text-amber-500" title="Coût d\'achat manquant sur certains billets : subvention billetterie sous-estimée"></i>' : ''}<div class="text-[10px] text-slate-400 font-normal">${pct(r.sub, data.tot.sub)}</div></td>
+                    <td class="p-2 text-right font-extrabold text-emerald-700 whitespace-nowrap">${M(r.sub)}${r.billUnk ? ' <i class="fa-solid fa-circle-exclamation text-amber-500" data-alerte="cseAlerteSansCout" data-a1="' + r.emp.id + '" data-a2="' + (typeof rkState !== 'undefined' ? rkState.period : 'all') + '" title="Prix d\'achat CSE manquant sur certains billets : subvention billetterie sous-estimée. Cliquez pour voir lesquels."></i>' : ''}<div class="text-[10px] text-slate-400 font-normal">${pct(r.sub, data.tot.sub)}</div></td>
                 </tr>`).join('');
             const periodLabel = st.period === 'all' ? 'toutes les années' : st.period;
             m.innerHTML = `
@@ -39847,11 +39849,36 @@ function v65YcExtra(y, I) {
         busy = true; render();
         try {
             var q = query ? "(name contains '" + qs(query) + "' or fullText contains '" + qs(query) + "') and trashed=false" : "'" + (cur().id || 'root') + "' in parents and trashed=false";
-            var r = await api('files?q=' + encodeURIComponent(q) + '&fields=' + encodeURIComponent('files(id,name,mimeType,modifiedTime,size,webViewLink,lastModifyingUser(displayName)),nextPageToken') + '&pageSize=300&supportsAllDrives=true&includeItemsFromAllDrives=true' + (query ? '' : '&orderBy=' + encodeURIComponent('folder,name_natural')));
-            items = r.files || [];
+            var r = await api('files?q=' + encodeURIComponent(q) + '&fields=' + encodeURIComponent('files(id,name,mimeType,modifiedTime,size,md5Checksum,webViewLink,lastModifyingUser(displayName)),nextPageToken') + '&pageSize=300&supportsAllDrives=true&includeItemsFromAllDrives=true' + (query ? '' : '&orderBy=' + encodeURIComponent('folder,name_natural')));
+            items = dedoublonner(r.files || []); trier();
         } catch (e) { toast(e.message, 'error'); items = []; }
         busy = false; render();
     }
+    // V.11.14.7 : un fichier n'apparaît qu'une fois (même id), et les copies identiques (même nom, taille, contenu) sont regroupées
+    function dedoublonner(L) {
+        var vu = {}, grp = {}, out = [];
+        L.forEach(function (f) {
+            if (!f || vu[f.id]) return; vu[f.id] = 1;
+            if (f.mimeType === FOLDER_MIME) { out.push(f); return; }
+            var k = f.name + '|' + (f.size || '') + '|' + (f.md5Checksum || f.modifiedTime || '');
+            if (grp[k]) { grp[k].__copies = (grp[k].__copies || 1) + 1; return; }
+            grp[k] = f; out.push(f);
+        });
+        return out;
+    }
+    // Tri par colonne (clic sur l'en-tête : croissant, puis décroissant). Les dossiers restent en tête.
+    var TRI = { k: '', d: 1 }; try { var t0 = JSON.parse(localStorage.getItem('cse_drive_tri') || 'null'); if (t0 && t0.k) TRI = t0; } catch (e) { }
+    function trier() {
+        if (!items || !TRI.k) return;
+        var val = function (f) { return TRI.k === 'mod' ? (f.modifiedTime || '') : TRI.k === 'size' ? (+f.size || 0) : TRI.k === 'by' ? ((f.lastModifyingUser || {}).displayName || '').toLowerCase() : String(f.name || '').toLowerCase(); };
+        items.sort(function (a, b) {
+            var fa = a.mimeType === FOLDER_MIME, fb = b.mimeType === FOLDER_MIME; if (fa !== fb) return fa ? -1 : 1;
+            var x = val(a), y = val(b), c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'fr', { numeric: true });
+            return c * TRI.d;
+        });
+    }
+    window.cseDriveTri = function (k) { if (TRI.k === k) TRI.d = -TRI.d; else { TRI.k = k; TRI.d = 1; } try { localStorage.setItem('cse_drive_tri', JSON.stringify(TRI)); } catch (e) { } trier(); render(); };
+    function th(k, lab, st) { var on = TRI.k === k; return '<th class="p-3" style="cursor:pointer;user-select:none;white-space:nowrap' + (st || '') + '" onclick="cseDriveTri(\'' + k + '\')" title="Cliquer pour trier (encore pour inverser)">' + lab + ' <span class="' + (on ? 'text-brand-700' : 'text-slate-300') + '">' + (on ? (TRI.d > 0 ? '▲' : '▼') : '↕') + '</span></th>'; }
     window.cseDriveOpen = function (i) { var f = items && items[i]; if (!f) return; if (f.mimeType === FOLDER_MIME) { query = ''; stack.push({ id: f.id, name: f.name }); items = null; load(); } else window.open(f.webViewLink, '_blank', 'noopener'); };
     window.cseDriveCrumb = function (i) { query = ''; stack = stack.slice(0, i); items = null; load(); };
     window.cseDriveReload = function () { load(); };
@@ -39888,10 +39915,10 @@ function v65YcExtra(y, I) {
             + '</div><p class="text-[11px] text-slate-500"><i class="fa-solid fa-user"></i> ' + E(gUser || 'Connecté') + ' · <a href="#" class="underline" onclick="cseDriveDisconnect();return false">se déconnecter</a> · <a class="underline" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + E(cur().id || fid) + '">ouvrir ce dossier dans Google Drive</a> · <a href="#" class="underline" onclick="cseDriveSetup();return false">réglages</a></p></div>';
         if (busy || items === null) { root.innerHTML = h + box('fa-solid fa-spinner fa-spin', 'Chargement…'); return; }
         if (!items.length) { root.innerHTML = h + '<div ondragover="event.preventDefault()" ondrop="cseDriveDrop(event)">' + box('fa-solid fa-folder-open', query ? 'Aucun fichier trouvé.' : 'Dossier vide. Glissez des fichiers ici pour les déposer.') + '</div>'; return; }
-        h += '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm" style="overflow-x:auto" ondragover="event.preventDefault()" ondrop="cseDriveDrop(event)"><table class="w-full text-xs"><thead><tr class="text-left text-slate-500"><th class="p-3">Nom</th><th class="p-3">Modifié</th><th class="p-3">Par</th><th class="p-3" style="text-align:right">Taille</th><th class="p-3"></th></tr></thead><tbody>'
+        h += '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm" style="overflow-x:auto" ondragover="event.preventDefault()" ondrop="cseDriveDrop(event)"><table class="w-full text-xs"><thead><tr class="text-left text-slate-500">' + th('name', 'Nom') + th('mod', 'Modifié') + th('by', 'Par') + th('size', 'Taille', ';text-align:right') + '<th class="p-3"></th></tr></thead><tbody>'
             + items.map(function (f, i) {
                 var isF = f.mimeType === FOLDER_MIME;
-                return '<tr class="border-t border-slate-100 hover:bg-slate-50"><td class="p-3" style="cursor:pointer" onclick="cseDriveOpen(' + i + ')"><span style="font-size:16px;margin-right:8px">' + icon(f.mimeType) + '</span><b class="text-slate-800">' + E(f.name) + '</b></td>'
+                return '<tr class="border-t border-slate-100 hover:bg-slate-50"><td class="p-3" style="cursor:pointer" onclick="cseDriveOpen(' + i + ')"><span style="font-size:16px;margin-right:8px">' + icon(f.mimeType) + '</span><b class="text-slate-800">' + E(f.name) + '</b>' + (f.__copies > 1 ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold" title="Le même fichier (même nom, même taille, même contenu) existe ' + f.__copies + ' fois dans le Drive, sans doute dans des dossiers différents. Il n\'est affiché qu\'une fois.">' + f.__copies + ' copies identiques</span>' : '') + '</td>'
                     + '<td class="p-3 text-slate-500" style="white-space:nowrap">' + dt(f.modifiedTime) + '</td><td class="p-3 text-slate-500">' + E((f.lastModifyingUser || {}).displayName || '') + '</td><td class="p-3 text-slate-500" style="text-align:right">' + (isF ? '' : size(f.size)) + '</td>'
                     + '<td class="p-3" style="white-space:nowrap;text-align:right">' + (isF ? '' : '<a class="' + BTN + '" style="padding:4px 8px" target="_blank" rel="noopener" href="' + E(f.webViewLink) + '"><i class="fa-solid fa-pen-to-square"></i> Ouvrir</a> ')
                     + (w ? '<button type="button" class="text-slate-500 hover:text-slate-800" style="padding:4px 6px" title="Renommer" onclick="cseDriveRename(' + i + ')"><i class="fa-solid fa-i-cursor"></i></button><button type="button" class="text-slate-500 hover:text-rose-600" style="padding:4px 6px" title="Mettre à la corbeille" onclick="cseDriveTrash(' + i + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</td></tr>';
@@ -51753,6 +51780,109 @@ var qrcode = function() {
       return w;
     };
   }
+})();
+</script>
+<script id="alertes-11146">
+/* V.11.14.6 : chaque alerte (⚠️, icônes triangle / point d'exclamation) se clique : une fenêtre explique ce qui ne va pas,
+   liste ce qui est concerné quand on le sait, et propose un bouton qui ouvre la bonne page pour corriger. */
+(function () {
+  if (window.cseAlerteOuvrir) return;
+  var CB = [];
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function cb(fn) { CB.push(fn); return 'cseAlerteCb(' + (CB.length - 1) + ')'; }
+  window.cseAlerteCb = function (i) { var f = CB[i]; fermer(); if (f) setTimeout(function () { try { f(); } catch (e) { console.error('[alerte]', e); } }, 30); };
+  function fermer() { var m = document.getElementById('cse-alerte'); if (m) m.remove(); }
+  window.cseAlerteFermer = fermer;
+  var BTN = 'px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap ';
+  // o = { titre, quoi, pourquoi, faire, items: [{ t, sub, go: fn, goLabel }], aller: [{ label, fn }] }
+  window.cseAlerteOuvrir = function (o) {
+    fermer(); CB = [];
+    var h = '<div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">'
+      + '<div class="px-5 py-3 border-b bg-amber-50 flex items-start gap-2"><span class="text-xl">⚠️</span><div class="flex-1"><p class="font-extrabold text-slate-900">' + esc(o.titre || 'Attention') + '</p></div><button type="button" onclick="cseAlerteFermer()" class="text-slate-400 hover:text-slate-700 text-lg">✕</button></div>'
+      + '<div class="px-5 py-4 overflow-y-auto space-y-3 text-sm text-slate-700">'
+      + (o.quoi ? '<p><b>Ce qui ne va pas :</b> ' + esc(o.quoi) + '</p>' : '')
+      + (o.pourquoi ? '<p><b>Pourquoi c\'est important :</b> ' + esc(o.pourquoi) + '</p>' : '')
+      + (o.faire ? '<p><b>Que faire :</b> ' + esc(o.faire) + '</p>' : '')
+      + (o.items && o.items.length ? '<div><p class="font-bold text-xs text-slate-500 uppercase mb-1">Concerné' + (o.items.length > 1 ? 's (' + o.items.length + ')' : '') + '</p><ul class="border rounded-xl divide-y">' + o.items.slice(0, 40).map(function (it) {
+          return '<li class="px-3 py-2 flex items-center gap-2"><div class="flex-1 min-w-0"><div class="font-semibold text-slate-800">' + esc(it.t) + '</div>' + (it.sub ? '<div class="text-[11px] text-slate-500">' + esc(it.sub) + '</div>' : '') + '</div>'
+            + (it.go ? '<button type="button" onclick="' + cb(it.go) + '" class="' + BTN + 'bg-brand-600 hover:bg-brand-700 text-white">' + esc(it.goLabel || 'Corriger') + ' →</button>' : '') + '</li>';
+        }).join('') + '</ul>' + (o.items.length > 40 ? '<p class="text-[11px] text-slate-500 mt-1">… et ' + (o.items.length - 40) + ' autre(s).</p>' : '') + '</div>' : '')
+      + '</div><div class="px-5 py-3 border-t bg-slate-50 flex flex-wrap justify-end gap-2">'
+      + (o.aller || []).map(function (a, k) { return '<button type="button" onclick="' + cb(a.fn) + '" class="' + BTN + (k ? 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50' : 'bg-slate-900 hover:bg-slate-700 text-white') + '">' + esc(a.label) + ' →</button>'; }).join('')
+      + '<button type="button" onclick="cseAlerteFermer()" class="' + BTN + 'bg-white border border-slate-300 text-slate-600">Fermer</button></div></div>';
+    var m = document.createElement('div'); m.id = 'cse-alerte'; m.className = 'fixed inset-0 z-[9999] bg-slate-900/60 flex items-center justify-center p-4'; m.innerHTML = h;
+    m.addEventListener('click', fermer); document.body.appendChild(m);
+  };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
+  function surligner(id) { var el = document.getElementById(id); if (!el) return; el.scrollIntoView({ block: 'center' }); el.focus(); el.style.boxShadow = '0 0 0 4px #f59e0b'; setTimeout(function () { el.style.boxShadow = ''; }, 4000); }
+  window.cseAlerteSurligner = surligner;
+
+  // ---------- Prix d'achat manquant (classement des salariés, bilans) ----------
+  function ventesSansCout(empId, annees) {
+    var L = [];
+    (db.sales || []).forEach(function (s) {
+      if (empId != null && s.employeeId !== empId) return;
+      var y = (parseDateParts(String(s.date || '').slice(0, 10)) || {}).y; if (annees && annees.indexOf(y) < 0) return;
+      (s.items || []).forEach(function (i) {
+        var t = (db.tickets || []).filter(function (x) { return x.id === i.ticketId; })[0];
+        var cost = i.unitCost != null ? i.unitCost : (t ? t.cseCost : null); if (cost != null) return;
+        L.push({ s: s, i: i, t: t });
+      });
+    });
+    return L;
+  }
+  function nomEmp(id) { var e = (db.employees || []).filter(function (x) { return x.id === id; })[0]; return e ? String(e.lastname || '').toUpperCase() + ' ' + (e.firstname || '') : 'Salarié ?'; }
+  function ouvrirBillet(id) { switchTab('ticketing'); setTimeout(function () { Promise.resolve(editTicket(id)).then(function () { setTimeout(function () { surligner('ticket-cse-cost'); }, 250); }); }, 150); }
+  window.cseAlerteSansCout = function (empId, periode) {
+    var ans = periode && periode !== 'all' ? [Number(periode)] : null, L = ventesSansCout(empId == null ? null : Number(empId), ans);
+    var parBillet = {}; L.forEach(function (x) { var k = x.t ? 't' + x.t.id : 's' + x.s.id; (parBillet[k] = parBillet[k] || []).push(x); });
+    var items = Object.keys(parBillet).map(function (k) {
+      var g = parBillet[k], x = g[0];
+      return x.t ? { t: (x.t.title || x.i.ticketTitle || 'Billet') + ' : prix d\'achat CSE non renseigné', sub: g.length + ' vente(s), ex. ' + nomEmp(x.s.employeeId) + ' le ' + formatDateDisplay(x.s.date), goLabel: 'Saisir le prix d\'achat', go: function () { ouvrirBillet(x.t.id); } }
+        : { t: (x.i.ticketTitle || 'Billet') + ' (n\'existe plus dans le catalogue)', sub: nomEmp(x.s.employeeId) + ' le ' + formatDateDisplay(x.s.date), goLabel: 'Ouvrir la vente', go: function () { switchTab('ticketing'); setTimeout(function () { openEditSaleModal(x.s.id); }, 150); } };
+    });
+    cseAlerteOuvrir({ titre: 'Prix d\'achat CSE manquant' + (empId != null ? ' — ' + nomEmp(Number(empId)) : ''),
+      quoi: 'Certains billets vendus n\'ont pas de « prix d\'achat CSE » (ce que le CSE paie le billet).',
+      pourquoi: 'Sans ce prix, l\'appli ne peut pas calculer ce que le CSE a offert sur ces billets : la subvention billetterie est sous-estimée (bilan, classement des salariés, URSSAF).',
+      faire: 'Ouvrez le billet dans le catalogue et remplissez « Prix d\'achat CSE ». Toutes les ventes de ce billet sont alors recalculées.',
+      items: items, aller: [{ label: 'Catalogue des billets', fn: function () { switchTab('ticketing'); } }] });
+  };
+
+  // ---------- Toutes les autres alertes : explication tirée de l'info-bulle / du texte, et bouton vers la fiche ----------
+  var DEST = [
+    [/prix d.achat|coût d.achat|subvention billetterie/i, 'Catalogue des billets', function () { switchTab('ticketing'); }],
+    [/ch[eè]ques? vacances|échéance/i, 'Chèques vacances', function () { switchTab('cheques-vacances'); }],
+    [/impay|à régler|à encaisser|non reçu/i, 'Encaissements', function () { switchTab('receivables'); }],
+    [/budget|enveloppe|relev|banque|rapproch/i, 'Budget & banque', function () { switchTab('budget'); }],
+    [/clôtur/i, 'Clôture d\'exercice', function () { switchTab('yearclose'); }]
+  ];
+  function texteDe(el) {
+    var t = el.getAttribute('title') || el.getAttribute('aria-label') || '';
+    var box = el.closest('.cvk, [class*="bg-amber-50"], [class*="bg-rose-50"], li, p, td, span, div') || el.parentElement;
+    var tx = (box && box !== el ? box.innerText : el.innerText) || '';
+    tx = tx.replace(/\s+/g, ' ').trim();
+    if (t && tx && tx.indexOf(t) < 0 && tx.length < 400) return t + ' — ' + tx;
+    return t || (tx.length > 600 ? tx.slice(0, 600) + '…' : tx);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target; if (!el || !el.closest || el.closest('#cse-alerte')) return;
+    var ic = el.closest('i.fa-circle-exclamation, i.fa-triangle-exclamation, i.fa-exclamation-triangle, [data-alerte]');
+    if (!ic) { var b = el.closest('b, span, strong, p, div, li'); if (b && /^\s*⚠/.test(b.textContent || '') && (b.textContent || '').length < 700) ic = b; }
+    if (!ic) return;
+    if (ic.closest('button, a, select, input, label, textarea, [onclick]:not([data-alerte]), .toast, #toast-container, nav, .nav-item')) return;
+    if (ic.getAttribute('data-alerte') && typeof window[ic.getAttribute('data-alerte')] === 'function') { e.preventDefault(); e.stopPropagation(); window[ic.getAttribute('data-alerte')](ic.getAttribute('data-a1'), ic.getAttribute('data-a2')); return; }
+    e.preventDefault(); e.stopPropagation();
+    var quoi = texteDe(ic), aller = [];
+    var tr = ic.closest('tr, li, .rounded-xl, .rounded-2xl');
+    var edit = tr && tr.querySelector('button i.fa-pen, button i.fa-pencil, button i.fa-pen-to-square, button i.fa-edit');
+    if (edit) aller.push({ label: 'Ouvrir pour corriger', fn: function () { edit.closest('button').click(); } });
+    DEST.forEach(function (d) { if (aller.length < 3 && d[0].test(quoi)) aller.push({ label: d[1], fn: d[2] }); });
+    aller.push({ label: 'Toutes les anomalies', fn: function () { pilOpen('anomalies'); } });
+    cseAlerteOuvrir({ titre: 'Point à vérifier', quoi: quoi, faire: edit ? 'Ouvrez la fiche concernée avec le bouton ci-dessous et corrigez ce qui est indiqué.' : 'Le bouton ci-dessous ouvre la page où cela se corrige. La page « Anomalies » regroupe tous les points à vérifier avec un bouton « Corriger ».', aller: aller });
+  }, true);
+  var st = document.createElement('style');
+  st.textContent = 'i.fa-circle-exclamation,i.fa-triangle-exclamation,[data-alerte]{cursor:pointer}i.fa-circle-exclamation:hover,i.fa-triangle-exclamation:hover{transform:scale(1.25);transition:transform .15s}.cvk{cursor:pointer}';
+  document.head.appendChild(st);
 })();
 </script>
 </body>
