@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"I6yt/bGE79BXwjWnBv8/oQ==","iv":"JhlYxe7Xp39h9zuE","rev":"boot","lastModified":"2026-12-06T09:58:27.849Z","by":"Michaël GROSJEAN","data":"BVhUBEyQdokVkT0v9pSEOSxmy5pWek3fwfNrNWFB55SqxaIDyrLQFm+y00jlUmCesuGoqxhKn/epTYfZDQKnLw=="},"at":"2026-12-06T09:58:27.887Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"FwSqgpgCMyxeoN5Ji0kuQQ==","iv":"7EylFBlNs1ITSphf","rev":"boot","lastModified":"2026-12-06T10:04:22.842Z","by":"Michaël GROSJEAN","data":"bUlAsrIty7J1BrXtZoiJh6fg1XVmLO07e7zoneEHnWhUM84n+AiwJhz2za8qMxynqN18iRGFfUpohun8lVI4Iw=="},"at":"2026-12-06T10:04:22.886Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.13.3";
+        const APP_VERSION = "V.11.13.4";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21557,6 +21557,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.13.4', date: '2026-12-06', items: ['RIB du CSE aussi dans les relances des billets et des sorties (coordonnées + fichier joint). Espace salarié : choix « 🏦 Je paie par virement » quand on réserve des billets ou qu\'on s\'inscrit à une sortie.'] },
             { v: 'V.11.13.3', date: '2026-12-06', items: ['Espace salarié : bouton « 🏦 Par virement » à côté de chaque somme à payer (À régler, achats, sorties, chèques vacances), avec les coordonnées du RIB du CSE à copier et « J\'ai fait le virement, prévenir le CSE ». Case dans Paramètres › RIB du CSE.'] },
             { v: 'V.11.13.2', date: '2026-12-06', items: ['Chèques vacances : le message aux salariés est maintenant « pour information » (plus de jours de retard ni de mot « retard »).', 'Paramètres › Argent et caisse : nouvelle carte « RIB du CSE » (titulaire, banque, IBAN vérifié, BIC, fichier PDF ou photo). Les coordonnées sont ajoutées aux messages des chèques vacances et le fichier est joint quand l\'e-mail part de la boîte du CSE. Mot {rib} disponible dans les textes des relances.'] },
             { v: 'V.11.13.1', date: '2026-12-05', items: ['Quotas billetterie « par personne du foyer » : les enfants comptent seulement jusqu\'à 18 ans inclus (modifiable dans Paramètres › Quotas billetterie, avec l\'âge calculé à la date de la vente, au 1er janvier ou au 31 décembre). Au-delà, ils ne donnent plus droit aux billets.'] },
@@ -50202,7 +50203,7 @@ var qrcode = function() {
   function relTexteOrigine(kind, en) {
     var m = relOrig(kind, en), V = relVars(kind, en), clo = mailClosing(), b = m.body;
     if (b.slice(-clo.length) === clo) b = b.slice(0, -clo.length).replace(/\s+$/, '');
-    if (kind === 'cv' && window.cseRibTexte) { var rt = window.cseRibTexte(); if (rt) b = b.split(rt).join('{rib}'); }
+    if (window.cseRibTexte) { var rt = window.cseRibTexte(); if (rt) b = b.split(rt).join('{rib}'); }
     if (V.dossier) b = b.split(V.dossier).join('{dossier}');
     if (V.details) b = b.split(V.details).join('{details}');
     if (V.prenom) b = b.replace('Bonjour ' + V.prenom + ',', 'Bonjour {prenom},');
@@ -51142,7 +51143,7 @@ var qrcode = function() {
     return 'Pour un règlement par virement, voici les coordonnées bancaires du CSE :\n'
       + (r.titulaire ? 'Titulaire : ' + r.titulaire + '\n' : '') + (r.banque ? 'Banque : ' + r.banque + '\n' : '')
       + 'IBAN : ' + ibanFmt(r.iban) + (r.bic ? '\nBIC : ' + String(r.bic).toUpperCase() : '')
-      + '\nMerci d\'indiquer votre nom et « Chèques vacances » dans le libellé du virement.';
+      + '\nMerci d\'indiquer votre nom et ce que vous réglez (ex. « Chèques vacances », le nom de la sortie) dans le libellé du virement.';
   };
   // Message des chèques vacances : coordonnées ajoutées avant la signature (si le texte ne les contient pas déjà)
   function brancher() {
@@ -51150,7 +51151,7 @@ var qrcode = function() {
     var g = function (kind, en) {
       var m = f.apply(this, arguments);
       try {
-        var t = kind === 'cv' ? window.cseRibTexte() : '';
+        var t = (kind === 'cv' || kind === 'sales' || kind === 'registrations') ? window.cseRibTexte() : '';
         if (t && m && m.body && m.body.indexOf(ibanFmt(R().iban)) < 0) {
           var clo = typeof mailClosing === 'function' ? mailClosing() : '', b = m.body;
           if (clo && b.slice(-clo.length) === clo) m = { subject: m.subject, body: b.slice(0, -clo.length).replace(/\s+$/, '') + '\n\n' + t + '\n\n' + clo };
@@ -51166,7 +51167,7 @@ var qrcode = function() {
   function brancherMail() {
     var o = window.cseMailOpen; if (typeof o !== 'function' || o.__rib) return;
     var g = function (url) {
-      var r = R(), cv = false; try { cv = typeof reminderState !== 'undefined' && reminderState && reminderState.kind === 'cv' && $('modal-reminder') && !$('modal-reminder').classList.contains('hidden'); } catch (e) { }
+      var r = R(), cv = false; try { cv = typeof reminderState !== 'undefined' && reminderState && /^(cv|sales|registrations)$/.test(reminderState.kind) && $('modal-reminder') && !$('modal-reminder').classList.contains('hidden'); } catch (e) { }
       PJ = !!(cv && r.fichier && r.fichier.data && r.joindre !== false);
       var res = o.apply(this, arguments);
       if (PJ) {
@@ -51190,18 +51191,18 @@ var qrcode = function() {
     else if (c.contains(document.activeElement)) return;
     var r = R(), ok = !r.iban || ibanOk(r.iban);
     var h = '<h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-building-columns text-indigo-600"></i> RIB du CSE (virements)</h3>'
-      + '<p class="text-xs text-slate-500">Ces coordonnées sont ajoutées aux messages des chèques vacances, pour que le salarié puisse payer par virement. Le fichier du RIB est joint quand l\'e-mail part de la boîte du CSE.</p>'
+      + '<p class="text-xs text-slate-500">Ces coordonnées sont ajoutées aux messages de paiement (chèques vacances, billets, sorties), pour que le salarié puisse payer par virement. Le fichier du RIB est joint quand l\'e-mail part de la boîte du CSE.</p>'
       + '<div class="grid sm:grid-cols-2 gap-3">'
       + '<label class="text-xs font-semibold text-slate-600">Titulaire du compte<input id="rib-tit" class="' + IN + '" value="' + E(r.titulaire || '') + '" placeholder="CSE DS Smith Velin"></label>'
       + '<label class="text-xs font-semibold text-slate-600">Banque<input id="rib-ban" class="' + IN + '" value="' + E(r.banque || '') + '" placeholder="Crédit Mutuel…"></label>'
       + '<label class="text-xs font-semibold text-slate-600">IBAN<input id="rib-iban" class="' + IN + ' font-mono" value="' + E(ibanFmt(r.iban)) + '" placeholder="FR76 …"></label>'
       + '<label class="text-xs font-semibold text-slate-600">BIC<input id="rib-bic" class="' + IN + ' font-mono" value="' + E(r.bic || '') + '" placeholder="CMCIFR2A"></label></div>'
       + (ok ? '' : '<p class="text-xs font-bold text-rose-600">⚠️ Cet IBAN semble incorrect (clé de contrôle fausse). Vérifiez-le.</p>')
-      + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="rib-msg"' + (r.message !== false ? ' checked' : '') + '> Ajouter ces coordonnées aux messages des chèques vacances</label>'
+      + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="rib-msg"' + (r.message !== false ? ' checked' : '') + '> Ajouter ces coordonnées aux messages de paiement (chèques vacances, billets, sorties)</label>'
       + '<div class="flex flex-wrap items-center gap-2 text-sm"><span class="font-semibold text-slate-600 text-xs">Fichier du RIB (PDF ou photo, 1 Mo max) :</span>'
       + (r.fichier && r.fichier.data ? '<span class="text-xs text-emerald-700 font-semibold">📎 ' + E(r.fichier.name) + '</span><button type="button" class="text-xs text-rose-600 underline" onclick="cseRibFichier(null)">supprimer</button>' : '<span class="text-xs text-slate-400">aucun</span>')
       + '<input type="file" id="rib-file" accept="application/pdf,image/*" class="text-xs" onchange="cseRibFichier(this.files[0])"></div>'
-      + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="rib-join"' + (r.joindre !== false ? ' checked' : '') + '> Joindre le fichier du RIB aux messages des chèques vacances</label>'
+      + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="rib-join"' + (r.joindre !== false ? ' checked' : '') + '> Joindre le fichier du RIB à ces messages</label>'
       + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="rib-esp"' + (r.espace !== false ? ' checked' : '') + '> Montrer ces coordonnées dans l\'espace salarié (bouton « 🏦 Par virement » à côté de chaque somme à payer)</label>'
       + '<div class="flex flex-wrap gap-2"><button type="button" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs" onclick="cseRibSave()">Enregistrer le RIB</button>'
       + (r.iban ? '<button type="button" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs" onclick="cseRibApercu()">👁️ Voir le texte ajouté</button>' : '') + '</div>'
