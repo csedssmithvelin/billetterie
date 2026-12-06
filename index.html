@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"/F0dLVxyGpBvS7Fcwv+RWA==","iv":"64h+Fqg3Ut/hk6sM","rev":"boot","lastModified":"2026-12-06T22:41:15.292Z","by":"Michaël GROSJEAN","data":"WeLi+fBfnBd9AiG5eJs/nPDuCjImGFGNxvkSx4W+U3NyUoM7r6GH/Y9odJAD3F+zo0I9DtJL+L2AgMh42Rc8WA=="},"at":"2026-12-06T22:41:15.326Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"kOdY9DKbkAHAAEX4JbRJNw==","iv":"4wNazqd7GEKmo2xj","rev":"boot","lastModified":"2026-12-06T23:00:52.820Z","by":"Michaël GROSJEAN","data":"emQwPD22TOfqax8cb64ky5JRQUn6JTVs5wZ/4OaPeQDSkGWk35/1SVf6jUdqj8jbBug8hn/1FF2skrOZWAY2nw=="},"at":"2026-12-06T23:00:52.854Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.11";
+        const APP_VERSION = "V.11.14.13";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21608,6 +21608,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.13', date: '2026-12-06', items: ['Équipes : le choix du poste des groupes A, B, C reste bien enregistré (il revenait toujours à « Matin »). Le 3x8 (A, B, C) et le 5x8 (5 équipes A à E) fonctionnent ensemble : chaque salarié est dans une seule équipe. Calendrier : les lettres des équipes du matin, de l\'après-midi et de nuit sur chaque jour, et en cliquant un jour, la liste des salariés qui travaillent à l\'usine, poste par poste.'] },
+            { v: 'V.11.14.12', date: '2026-12-06', items: ['Équipes : correction de la date « Na/NaN/NaN » (le roulement ne trouvait plus le poste de la semaine). Nouveau : organisation en 5x8, 5 équipes A à E, roulement jour par jour selon un cycle réglable (ex. MMAANNRRRR), jour de départ de l\'équipe A et décalage entre équipes, avec un aperçu des 7 prochains jours.'] },
             { v: 'V.11.14.11', date: '2026-12-06', items: ['Prix publics : retour à la version complète demandée (date habituelle de hausse par billet, 1er janvier si vide) + lien 🔗 de la page des tarifs.'] },
             { v: 'V.11.14.10', date: '2026-12-06', items: ['Billets : case « 🔗 Page des tarifs » gardée dans chaque billet ; bouton 🔗 à côté du crayon dans la liste des billets et dans le rappel des prix du 1er janvier.'] },
             { v: 'V.11.14.9', date: '2026-12-06', items: ['Prix publics : rappel simple, une fois par an. À partir du 25 décembre, « À faire » propose de vérifier les prix publics de tous les billets pour le 1er janvier (rien à régler billet par billet).'] },
@@ -48080,27 +48082,52 @@ var qrcode = function() {
   // =====================================================================
   // ---------- 17a) Roulement des équipes ----------
   var POSTES = { matin: 'Matin (5h–13h)', 'apres-midi': 'Après-midi (13h–21h)', nuit: 'Nuit (21h–5h)' };
+  // V.11.14.12 : 5x8 = 5 équipes (A à E), roulement par jour selon un cycle (M = matin, A = après-midi, N = nuit, R = repos)
+  var CODE5 = { M: 'matin', A: 'apres-midi', N: 'nuit', R: 'repos' };
+  // V.11.14.13 : 3x8 (A, B, C) ET 5x8 (5A à 5E) en même temps ; chaque salarié est dans une seule équipe
+  var G3 = ['A', 'B', 'C'], G5 = ['5A', '5B', '5C', '5D', '5E'];
+  function on5() { var c = cfg(), R = c.roulement || {}; if (R.mode === '5x8') { R.on5 = true; delete R.mode; } return !!R.on5; }
+  function est5(g) { return /^5[A-E]$/.test(g || ''); }
+  function groupes() { return G3.concat(on5() ? G5 : []); }
+  function gNom(g, court) { if (g === 'J') return 'Journée'; if (est5(g)) return (court ? '' : 'Équipe ') + g.slice(1) + ' (5x8)'; if (!g) return 'Sans équipe'; return (court ? '' : 'Équipe ') + g + (on5() ? ' (3x8)' : ''); }
+  window.cseEqNom = gNom;
+  function cyc5() { var R = rl(); return String(R.cycle5 || 'MMAANNRRRR').toUpperCase().replace(/[^MANR]/g, '') || 'MMAANNRRRR'; }
+  function poste5(g, iso) {
+    var R = rl(), C = cyc5(), L = C.length, k = 'ABCDE'.indexOf(String(g || '').slice(-1)); if (k < 0) return '';
+    var dec = R.decal5 != null && R.decal5 !== '' ? Number(R.decal5) : Math.round(L / 5);
+    var n = Math.round((new Date((iso || today()) + 'T12:00:00') - new Date((R.ref5 || today()) + 'T12:00:00')) / 864e5);
+    return CODE5[C[(((n - k * dec) % L) + L) % L]] || '';
+  }
   function lundi(iso) { var d = new Date((iso || today()) + 'T12:00:00'), j = (d.getDay() + 6) % 7; d.setDate(d.getDate() - j); return d.toISOString().slice(0, 10); }
-  function rl() { var c = cfg(); c.roulement = c.roulement || {}; var R = c.roulement; if (!R.ref) R.ref = lundi(); if (!R.postes) R.postes = { A: 'matin', B: 'apres-midi', C: 'nuit' }; if (!R.cycle) R.cycle = ['matin', 'apres-midi', 'nuit']; return R; }
+  function dOk(x) { return /^\d{4}-\d{2}-\d{2}$/.test(x || '') && !isNaN(new Date(x + 'T12:00:00')); }
+  function rl() { var c = cfg(); c.roulement = c.roulement || {}; var R = c.roulement; if (!dOk(R.ref)) R.ref = lundi(); if (R.ref5 && !dOk(R.ref5)) delete R.ref5; if (!R.postes) R.postes = { A: 'matin', B: 'apres-midi', C: 'nuit' }; if (!R.cycle) R.cycle = ['matin', 'apres-midi', 'nuit']; return R; }
   function posteDe(g, iso) {
-    if (g === 'J') return 'journee'; if (!/^[ABC]$/.test(g || '')) return ''; var R = rl(), p0 = R.postes[g]; if (!p0) return '';
-    var n = Math.round((new Date(lundi(iso) + 'T12:00:00') - new Date(R.ref + 'T12:00:00')) / (7 * 864e5)), i = R.cycle.indexOf(p0); if (i < 0) return p0;
+    if (g === 'J') return 'journee'; if (est5(g)) return poste5(g, iso); if (!/^[ABC]$/.test(g || '')) return ''; var R = rl(), p0 = R.postes[g]; if (!p0) return '';
+    var n = Math.round((new Date(lundi(iso) + 'T12:00:00') - new Date(R.ref + 'T12:00:00')) / (7 * 864e5)), i = R.cycle.indexOf(p0); if (i < 0 || isNaN(n)) return p0;
     return R.cycle[(((i + n) % 3) + 3) % 3];
   }
-  function posteTxt(p) { return p === 'journee' ? 'Journée' : POSTES[p] || ''; }
+  function posteTxt(p) { return p === 'journee' ? 'Journée' : p === 'repos' ? 'Repos' : POSTES[p] || ''; }
   window.cseEquipe = function (id) { var e = emp(id); if (!e || !e.groupe) return null; var p = posteDe(e.groupe); return { groupe: e.groupe, poste: p, texte: posteTxt(p) }; };
-  window.cseRlSet = function (k, v, w) { var R = rl(); if (k === 'poste') { R.postes[v] = w; R.ref = lundi(); } else if (k === 'cycle') R.cycle = v === 'inverse' ? ['matin', 'nuit', 'apres-midi'] : ['matin', 'apres-midi', 'nuit']; save(); cfgCard(true); };
-  window.cseGroupeSet = function (id, g) { var e = emp(id); if (!e) return; if (g) e.groupe = g; else delete e.groupe; save(); try { logAction('Modification', 'employee', 'Équipe de ' + nom(e) + ' : ' + (g ? 'groupe ' + g : 'aucune')); } catch (er) { } var z = $('v101-eq'); if (z) { z.remove(); eqFiche(); } };
+  window.cseRlSet = function (k, v, w) { var R = rl();
+    if (k === 'on5') { R.on5 = !!v; if (R.on5 && !R.ref5) R.ref5 = today(); save(); cfgCard(true); return; }
+    if (k === 'we3') { R.we3 = !!v; save(); cfgCard(true); return; }
+    if (k === 'cycle5') { R.cycle5 = String(v || '').toUpperCase().replace(/[^MANR]/g, ''); save(); cfgCard(true); return; }
+    if (k === 'ref5') { if (dOk(v)) R.ref5 = v; save(); cfgCard(true); return; }
+    if (k === 'decal5') { R.decal5 = v === '' ? '' : Math.max(0, parseInt(v, 10) || 0); save(); cfgCard(true); return; }
+    if (k === 'poste') { var cur = {}; G3.forEach(function (g) { cur[g] = posteDe(g) || R.postes[g]; }); cur[v] = w; R.postes = cur; R.ref = lundi(); }   // on fige les postes de cette semaine, puis on change celui choisi
+    else if (k === 'cycle') { var c2 = {}; G3.forEach(function (g) { c2[g] = posteDe(g) || R.postes[g]; }); R.postes = c2; R.ref = lundi(); R.cycle = v === 'inverse' ? ['matin', 'nuit', 'apres-midi'] : ['matin', 'apres-midi', 'nuit']; }
+    save(); cfgCard(true); };
+  window.cseGroupeSet = function (id, g) { var e = emp(id); if (!e) return; if (g) e.groupe = g; else delete e.groupe; save(); try { logAction('Modification', 'employee', 'Équipe de ' + nom(e) + ' : ' + (g ? gNom(g) : 'aucune')); } catch (er) { } var z = $('v101-eq'); if (z) { z.remove(); eqFiche(); } };
   function eqFiche() {
     var box = $('emp-profile-content'); if (!box || typeof profileEmployeeId === 'undefined' || !profileEmployeeId || $('v101-eq')) return; var e = emp(profileEmployeeId); if (!e) return;
     var p = posteDe(e.groupe), opt = function (v, l) { return '<option value="' + v + '"' + ((e.groupe || '') === v ? ' selected' : '') + '>' + l + '</option>'; };
-    box.insertAdjacentHTML('afterbegin', '<div id="v101-eq" class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mb-3"><b class="text-slate-700">👷 Équipe :</b><select class="p-1 border rounded text-xs" onchange="cseGroupeSet(\'' + E(e.id) + '\',this.value)">' + opt('', '—') + opt('A', 'Groupe A') + opt('B', 'Groupe B') + opt('C', 'Groupe C') + opt('J', 'Journée (horaires fixes)') + '</select>' + (p ? '<span class="text-slate-600">Cette semaine : <b>' + E(posteTxt(p)) + '</b></span>' : '') + '</div>');
+    box.insertAdjacentHTML('afterbegin', '<div id="v101-eq" class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mb-3"><b class="text-slate-700">👷 Équipe :</b><select class="p-1 border rounded text-xs" onchange="cseGroupeSet(\'' + E(e.id) + '\',this.value)">' + opt('', '—') + groupes().map(function (g) { return opt(g, gNom(g)); }).join('') + opt('J', 'Journée (horaires fixes)') + '</select>' + (p ? '<span class="text-slate-600">' + (est5(e.groupe) ? 'Aujourd\'hui' : 'Cette semaine') + ' : <b>' + E(posteTxt(p)) + '</b></span>' : '') + '</div>');
   }
   window.cseRlRepartir = function () {
     var m = modal(), b = $('v94-sig-box'), L = (db.employees || []).filter(function (e) { return e.active !== false; }).sort(function (a, c) { return nom(a).localeCompare(nom(c)); });
     var opt = function (e, v, l) { return '<option value="' + v + '"' + ((e.groupe || '') === v ? ' selected' : '') + '>' + l + '</option>'; };
     b.innerHTML = '<div class="flex items-start justify-between"><h3 class="font-extrabold text-slate-800 text-base">👷 Répartir les salariés dans les groupes</h3><button type="button" class="text-slate-400 hover:text-slate-700 text-xl" onclick="cseSigFermer()">×</button></div><input class="' + INP + '" placeholder="Rechercher…" oninput="[].forEach.call(document.querySelectorAll(\'#v101-rp>div\'),function(d){d.style.display=d.textContent.toLowerCase().indexOf(this.value.toLowerCase())>=0?\'\':\'none\'},this)"><div id="v101-rp" class="max-h-[60vh] overflow-y-auto divide-y" style="max-height:60vh">'
-      + L.map(function (e) { return '<div class="flex items-center gap-2 py-1.5 text-xs"><span class="flex-1">' + E(nom(e)) + (e.service ? ' <span class="text-slate-400">· ' + E(e.service) + '</span>' : '') + '</span><select class="p-1 border rounded text-xs" onchange="cseGroupeSet(\'' + E(e.id) + '\',this.value)">' + opt(e, '', '—') + opt(e, 'A', 'A') + opt(e, 'B', 'B') + opt(e, 'C', 'C') + opt(e, 'J', 'Journée') + '</select></div>'; }).join('') + '</div>';
+      + L.map(function (e) { return '<div class="flex items-center gap-2 py-1.5 text-xs"><span class="flex-1">' + E(nom(e)) + (e.service ? ' <span class="text-slate-400">· ' + E(e.service) + '</span>' : '') + '</span><select class="p-1 border rounded text-xs" onchange="cseGroupeSet(\'' + E(e.id) + '\',this.value)">' + opt(e, '', '—') + groupes().map(function (g) { return opt(e, g, gNom(g, true)); }).join('') + opt(e, 'J', 'Journée') + '</select></div>'; }).join('') + '</div>';
     m.classList.remove('hidden');
   };
   // ---------- 17b) Photos et catégories du catalogue de l'espace ----------
@@ -48244,12 +48271,24 @@ var qrcode = function() {
   function cfgCard(force) {
     var c0 = card('v101-cfg-card', 'etab', function () { return $('v100-md-card') || $('v99-am-card') || $('v94-rel-card'); }); if (!c0) return;
     if (!force && c0.contains(document.activeElement)) return;
-    var R = rl(), c = cfg(), A = aidesL(), n = { A: 0, B: 0, C: 0, J: 0 }; (db.employees || []).forEach(function (e) { if (e.active !== false && n[e.groupe] != null) n[e.groupe]++; });
-    var sp = function (g) { return '<label class="text-xs text-slate-600">Groupe ' + g + ' (' + n[g] + ')<select class="' + INP + '" onchange="cseRlSet(\'poste\',\'' + g + '\',this.value)">' + Object.keys(POSTES).map(function (p) { return '<option value="' + p + '"' + (posteDe(g) === p ? ' selected' : '') + '>' + POSTES[p] + '</option>'; }).join('') + '</select></label>'; };
+    var R = rl(), c = cfg(), A = aidesL(), n = { A: 0, B: 0, C: 0, '5A': 0, '5B': 0, '5C': 0, '5D': 0, '5E': 0, J: 0 }; (db.employees || []).forEach(function (e) { if (e.active !== false && n[e.groupe] != null) n[e.groupe]++; });
+    var sp = function (g) { return '<label class="text-xs text-slate-600">' + E(gNom(g)) + ' (' + n[g] + ')<select class="' + INP + '" onchange="cseRlSet(\'poste\',\'' + g + '\',this.value)">' + Object.keys(POSTES).map(function (p) { return '<option value="' + p + '"' + (posteDe(g) === p ? ' selected' : '') + '>' + POSTES[p] + '</option>'; }).join('') + '</select></label>'; };
     var h = '<h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-people-group text-brand-600"></i> Équipes, aides et bilan du mois</h3>'
-      + '<p class="text-xs font-bold text-slate-700">👷 Roulement des équipes : cette semaine (du ' + fd(lundi()) + ')</p><div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' + sp('A') + sp('B') + sp('C') + '</div>'
+      + '<p class="text-xs font-bold text-slate-700">👷 Équipes en 3x8 (A, B, C) · cette semaine, du ' + fd(lundi()) + '</p><div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' + sp('A') + sp('B') + sp('C') + '</div>'
       + '<label class="text-xs text-slate-600 block">Chaque lundi, chaque groupe passe au poste suivant :<select class="' + INP + '" onchange="cseRlSet(\'cycle\',this.value)"><option value="normal"' + (R.cycle[1] === 'apres-midi' ? ' selected' : '') + '>Matin → Après-midi → Nuit → Matin…</option><option value="inverse"' + (R.cycle[1] === 'nuit' ? ' selected' : '') + '>Matin → Nuit → Après-midi → Matin…</option></select></label>'
-      + '<div class="flex flex-wrap gap-2 items-center"><button type="button" class="' + BTN + '" onclick="cseRlRepartir()"><i class="fa-solid fa-users"></i> Répartir les salariés (A, B, C, journée)</button><span class="text-[11px] text-slate-500">' + n.J + ' en journée · aussi modifiable dans la fiche du salarié.</span></div>'
+      + '<label class="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox"' + (R.we3 ? ' checked' : '') + ' onchange="cseRlSet(\'we3\',this.checked)"> Le 3x8 travaille aussi le samedi et le dimanche</label>'
+      + '<label class="flex items-center gap-2 text-sm font-semibold text-slate-700 pt-1"><input type="checkbox"' + (on5() ? ' checked' : '') + ' onchange="cseRlSet(\'on5\',this.checked)"> 👷 Il y a aussi des équipes en 5x8 (5 équipes A à E, roulement jour par jour)</label>'
+      + (on5() ? (function () {
+          var C = cyc5(), j = [], t0 = today(); for (var i = 0; i < 7; i++) { var d = new Date(t0 + 'T12:00:00'); d.setDate(d.getDate() + i); j.push(d.toISOString().slice(0, 10)); }
+          var ab = { matin: 'M', 'apres-midi': 'AM', nuit: 'N', repos: '–' }, col = { matin: '#fde68a', 'apres-midi': '#bae6fd', nuit: '#c7d2fe', repos: '#f1f5f9' };
+          return '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-xs text-slate-600">Cycle (M = matin, A = après-midi, N = nuit, R = repos)<input class="' + INP + ' font-mono" value="' + E(C) + '" onchange="cseRlSet(\'cycle5\',this.value)"></label>'
+            + '<label class="text-xs text-slate-600">Jour où l\'équipe A (5x8) commence le cycle<input type="date" class="' + INP + '" value="' + E(R.ref5 || t0) + '" onchange="cseRlSet(\'ref5\',this.value)"></label>'
+            + '<label class="text-xs text-slate-600">Décalage entre 2 équipes (jours)<input type="number" min="0" class="' + INP + '" value="' + E(R.decal5 != null && R.decal5 !== '' ? R.decal5 : Math.round(C.length / 5)) + '" onchange="cseRlSet(\'decal5\',this.value)"></label></div>'
+            + '<p class="text-[11px] text-slate-500">Cycle de ' + C.length + ' jours. Vérifiez avec le planning de l\'usine sur les 7 prochains jours :</p>'
+            + '<div style="overflow-x:auto"><table class="text-[11px] text-center"><tr><th></th>' + j.map(function (d) { return '<th class="px-1.5 font-semibold text-slate-500">' + new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) + '</th>'; }).join('') + '</tr>'
+            + G5.map(function (g) { return '<tr><td class="pr-2 font-bold text-left">' + g.slice(1) + ' <span class="font-normal text-slate-400">(' + n[g] + ')</span></td>' + j.map(function (d) { var p = poste5(g, d); return '<td class="px-1.5 py-0.5"><span style="display:inline-block;min-width:26px;border-radius:6px;background:' + (col[p] || '#fff') + '">' + (ab[p] || '?') + '</span></td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+        })() : '')
+      + '<div class="flex flex-wrap gap-2 items-center"><button type="button" class="' + BTN + '" onclick="cseRlRepartir()"><i class="fa-solid fa-users"></i> Répartir les salariés dans les équipes</button><span class="text-[11px] text-slate-500">' + n.J + ' en journée · aussi modifiable dans la fiche du salarié.</span></div>'
       + '<hr class="border-slate-100"><label class="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox"' + (c.aidesOn ? ' checked' : '') + ' onchange="cseAidesOn(this.checked)"> 🤝 Demandes d\'aide en ligne dans l\'espace (onglet « Aides »)</label>'
       + '<div class="space-y-1' + (c.aidesOn ? '' : ' opacity-60') + '">' + A.map(function (a, i) { return '<div class="grid gap-1 items-center" style="grid-template-columns:1fr 90px auto"><input class="' + INP + '" placeholder="Nom de l\'aide" value="' + E(a.nom) + '" onchange="cseAideSet(' + i + ',\'nom\',this.value)"><input class="' + INP + '" type="number" min="0" step="5" placeholder="€" value="' + (Number(a.montant) || '') + '" onchange="cseAideSet(' + i + ',\'montant\',this.value)"><button type="button" class="' + BTN + '" onclick="cseAideSet(' + i + ',\'del\')"><i class="fa-solid fa-trash"></i></button><input class="' + INP + '" style="grid-column:1/-1" placeholder="Justificatif demandé (affiché au salarié)" value="' + E(a.info || '') + '" onchange="cseAideSet(' + i + ',\'info\',this.value)"></div>'; }).join('')
       + '<button type="button" class="' + BTN + '" onclick="cseAideSet(0,\'add\')"><i class="fa-solid fa-plus"></i> Ajouter une aide</button></div>'
@@ -48258,6 +48297,44 @@ var qrcode = function() {
       + '<div class="flex flex-wrap gap-2 items-center pl-6"><button type="button" class="' + BTN + '" onclick="cseBilanMois()"><i class="fa-solid fa-eye"></i> Voir le bilan de ' + E(moisNom(moisPrec2())) + '</button><span class="text-[11px] text-slate-500">' + bmDest().length + ' élu(s) avec e-mail' + (c.bilanMoisFait ? ' · dernier envoi : ' + E(moisNom(c.bilanMoisFait)) : '') + '. Il vous est montré avant chaque envoi.</span></div>';
     if (force || c0.dataset.h !== h) { c0.innerHTML = h; c0.dataset.h = h; }
   }
+  // ---------- 17g bis) V.11.14.13 : les équipes dans le Calendrier + qui travaille à l'usine ce jour-là ----------
+  var EQP = [['matin', 'M', '#fde68a', 'Matin'], ['apres-midi', 'AM', '#bae6fd', 'Après-midi'], ['nuit', 'N', '#c7d2fe', 'Nuit']];
+  function weJour(iso) { var w = new Date(iso + 'T12:00:00').getDay(); return w === 0 || w === 6; }
+  function eqUtile() { var R = rl(); return on5() || (db.employees || []).some(function (e) { return e.groupe; }) || !!R.vu; }
+  function posteJour(g, iso) {   // poste réellement travaillé ce jour-là ('' = pas au travail)
+    if (g === 'J') return weJour(iso) ? '' : 'journee';
+    if (est5(g)) { var p = poste5(g, iso); return p === 'repos' ? '' : p; }
+    if (G3.indexOf(g) >= 0) return weJour(iso) && !rl().we3 ? '' : posteDe(g, iso);
+    return '';
+  }
+  function eqJour(iso) { var o = { matin: [], 'apres-midi': [], nuit: [], repos: [] }; groupes().forEach(function (g) { var p = posteJour(g, iso); if (o[p]) o[p].push(g); else if (est5(g)) o.repos.push(g); }); return o; }
+  function lettre(g) { return est5(g) ? '<b style="color:#7c3aed">' + g.slice(1) + '</b>' : '<b>' + g + '</b>'; }
+  function calOn() { return cfg().eqCal !== false && eqUtile(); }
+  window.cseEqCalSet = function (v) { cfg().eqCal = !!v; save(); try { gcalRender(); } catch (e) { } };
+  function eqCalPeindre() {
+    var tab = $('tab-calendar'); if (!tab || tab.classList.contains('hidden') || !eqUtile()) return;
+    var f = $('gcal-filters'); if (f && !f.querySelector('.eqcal-btn')) f.insertAdjacentHTML('beforeend', '<button type="button" class="eqcal-btn px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition ' + (calOn() ? 'bg-violet-50 text-violet-800 border-violet-300' : 'bg-white text-slate-400 border-slate-200 line-through') + '" onclick="cseEqCalSet(' + (calOn() ? 'false' : 'true') + ')" title="Afficher ou non les équipes de l\'usine dans le calendrier">👷 Équipes</button>');
+    if (!calOn() || typeof gcalState === 'undefined' || gcalState.view !== 'month') return;
+    var root = $('gcal-body'); if (!root) return;
+    if (!root.querySelector('.eqcal-leg')) root.insertAdjacentHTML('afterbegin', '<p class="eqcal-leg text-[11px] text-slate-500 mb-1.5 px-1">👷 Équipes à l\'usine : <span style="background:#fde68a;border-radius:4px;padding:0 3px">M</span> matin · <span style="background:#bae6fd;border-radius:4px;padding:0 3px">AM</span> après-midi · <span style="background:#c7d2fe;border-radius:4px;padding:0 3px">N</span> nuit' + (on5() ? ' · lettres <b style="color:#7c3aed">violettes</b> = 5x8, noires = 3x8' : '') + '. Cliquez sur un jour pour voir qui travaille.</p>');
+    [].forEach.call(root.querySelectorAll('[onclick^="gcalOpenDay("]'), function (c) {
+      if (c.querySelector('.eqcal')) return; var m = /gcalOpenDay\('(\d{4}-\d{2}-\d{2})'\)/.exec(c.getAttribute('onclick') || ''); if (!m) return;
+      var o = eqJour(m[1]), h = EQP.filter(function (x) { return o[x[0]].length; }).map(function (x) { return '<span style="background:' + x[2] + ';border-radius:5px;padding:0 3px;white-space:nowrap" title="' + x[3] + ' : ' + o[x[0]].map(function (g) { return gNom(g); }).join(', ') + '">' + x[1] + ' ' + o[x[0]].map(lettre).join('') + '</span>'; }).join(' ');
+      if (h) c.insertAdjacentHTML('beforeend', '<div class="eqcal mt-0.5 flex flex-wrap gap-0.5 text-[9px] sm:text-[10px] leading-tight text-slate-800">' + h + '</div>');
+    });
+  }
+  if (typeof window.gcalRender === 'function') { var gcR0 = window.gcalRender; window.gcalRender = function () { var r = gcR0.apply(this, arguments); try { eqCalPeindre(); } catch (e) { console.warn('[équipes calendrier]', e); } return r; }; }
+  window.cseQuiTravaille = function (iso) {
+    iso = iso || today(); var L = (db.employees || []).filter(function (e) { return e.active !== false && e.groupe; }), o = eqJour(iso);
+    var noms = function (gs) { var p = L.filter(function (e) { return gs.indexOf(e.groupe) >= 0; }).sort(function (a, b) { return nom(a).localeCompare(nom(b)); }); return p.length ? p.map(function (e) { return '<span style="display:inline-block;background:#f1f5f9;border-radius:6px;padding:1px 6px;margin:1px">' + E(nom(e)) + (gs.length > 1 ? ' <span style="color:#94a3b8">' + E(gNom(e.groupe, true)) + '</span>' : '') + '</span>'; }).join('') : '<span class="text-slate-400">aucun salarié rangé dans cette équipe</span>'; };
+    var bloc = function (titre, col, gs) { return '<div class="rounded-xl p-2" style="background:' + col + '33;border:1px solid ' + col + '"><div class="text-xs font-bold text-slate-800 mb-1">' + titre + ' · ' + gs.map(function (g) { return E(gNom(g)); }).join(', ') + ' <span class="font-normal text-slate-500">(' + L.filter(function (e) { return gs.indexOf(e.groupe) >= 0; }).length + ')</span></div><div class="text-[11px]">' + noms(gs) + '</div></div>'; };
+    var h = EQP.filter(function (x) { return o[x[0]].length; }).map(function (x) { return bloc((x[0] === 'matin' ? '🌅 ' : x[0] === 'nuit' ? '🌙 ' : '☀️ ') + POSTES[x[0]], x[2], o[x[0]]); }).join('');
+    if (!weJour(iso) && L.some(function (e) { return e.groupe === 'J'; })) h += bloc('🏢 Journée', '#bbf7d0', ['J']);
+    if (o.repos.length) h += '<p class="text-[11px] text-slate-500">😴 En repos (5x8) : ' + o.repos.map(function (g) { return E(gNom(g, true)); }).join(', ') + '</p>';
+    if (weJour(iso) && !rl().we3) h += '<p class="text-[11px] text-slate-500">Le 3x8 et la journée ne travaillent pas le week-end (réglable dans Réglages › Équipes).</p>';
+    return '<div class="eqqui space-y-1.5 border border-violet-200 bg-violet-50/40 rounded-2xl p-3"><div class="text-sm font-bold text-violet-900">👷 À l\'usine ce jour-là</div>' + (h || '<p class="text-xs text-slate-500">Personne en poste.</p>') + '</div>';
+  };
+  if (typeof window.gcalOpenDay === 'function') { var gcD0 = window.gcalOpenDay; window.gcalOpenDay = function (iso) { var r = gcD0.apply(this, arguments); try { if (calOn()) { var l = $('gcal-day-list'); if (l) l.insertAdjacentHTML('afterbegin', cseQuiTravaille(iso)); } } catch (e) { console.warn('[qui travaille]', e); } return r; }; }
   // ---------- 17h) Accueil de l'appli : grandes tuiles en haut du tableau de bord ----------
   function kpiTuiles() {
     var tab = $('tab-dashboard'); if (!tab || tab.classList.contains('hidden') || !window.__dbLoaded) return;
@@ -48280,7 +48357,7 @@ var qrcode = function() {
   }
   // Messagerie : « une équipe cette semaine »
   var msDest0 = msDest; msDest = function () { if (MS.dest === 'equipe') return msEmps().filter(function (e) { return e.groupe && posteDe(e.groupe) === MS.poste; }); return msDest0(); };
-  var msGN0 = msGroupeNom; msGroupeNom = function () { return MS.dest === 'equipe' ? 'à l\'équipe ' + (posteTxt(MS.poste) || '').toLowerCase().replace(/ \(.*\)/, '') + ' de cette semaine' : msGN0(); };
+  var msGN0 = msGroupeNom; msGroupeNom = function () { return MS.dest === 'equipe' ? 'à l\'équipe ' + (posteTxt(MS.poste) || '').toLowerCase().replace(/ \(.*\)/, '') + (on5() ? ' d\'aujourd\'hui' : ' de cette semaine') : msGN0(); };
   // =====================================================================
   // 18) V.10.2 : « À LA UNE » DANS L'ESPACE, BONS PLANS PARTENAIRES
   // =====================================================================
@@ -49529,8 +49606,8 @@ var qrcode = function() {
   //     Tableau par année : salariés, bénéficiaires, montant offert, billets, sorties, colis, prêts.
   //     Ajouté au bilan annuel (PDF) quand c'est activé.
   // =====================================================================
-  var EQ_G = ['A', 'B', 'C', 'J', ''];
-  function eqLib(g) { return g ? 'Équipe ' + g : 'Sans équipe'; }
+  var EQ_G = ['A', 'B', 'C', '5A', '5B', '5C', '5D', '5E', 'J', ''];
+  function eqLib(g) { return typeof window.cseEqNom === 'function' ? cseEqNom(g) : g ? 'Équipe ' + g : 'Sans équipe'; }
   function equiteData(Y) {
     var inY = function (d) { return String(isoDe(d) || '').slice(0, 4) === String(Y); };
     var emps = (db.employees || []).filter(function (e) { var x = e.exitDate ? isoDe(e.exitDate) : ''; return !x || x.slice(0, 4) >= Y; });
@@ -49748,7 +49825,7 @@ var qrcode = function() {
     if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; }
   }
   // ---------- Récap du lundi ----------
-  function lundi(d) { var x = new Date(d + 'T12:00'), w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+  function lundi(d) { var x = new Date((d || today()) + 'T12:00'), w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
   function recapTexte() {
     var P = {}; try { P = cseEspaceBuild().pub || {}; } catch (e) { }
     var t = today(), f7 = addD(t, 7), L = [], J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], jr = function (d) { var x = new Date(d + 'T12:00'); return J[x.getDay()] + ' ' + x.getDate(); };
@@ -50398,7 +50475,7 @@ var qrcode = function() {
   } catch (er) { } }; })();
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) {
     if (prev) { try { prev(f, e); } catch (er) { } }
-    try { if (e && e.groupe) { var p = posteDe(e.groupe); f.equipe = { groupe: e.groupe, poste: p, texte: posteTxt(p) }; } } catch (er) { }
+    try { if (e && e.groupe) { var p = posteDe(e.groupe); f.equipe = { groupe: e.groupe, nom: gNom(e.groupe, true), poste: p, texte: posteTxt(p) }; if (est5(e.groupe)) { var J = {}; for (var i = 0; i < 21; i++) { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + i); var k = d.toISOString().slice(0, 10); J[k] = poste5(e.groupe, k); } f.equipe.jours = J; var R5 = rl(), C5 = cyc5(); f.equipe.cyc = { c: C5, ref: R5.ref5 || today(), dec: R5.decal5 != null && R5.decal5 !== '' ? Number(R5.decal5) : Math.round(C5.length / 5), k: 'ABCDE'.indexOf(e.groupe.slice(-1)) }; } } } catch (er) { }
   }; })();
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try { if (e.birthdate && /^\d{4}-\d{2}-\d{2}/.test(e.birthdate)) f.anniv = String(e.birthdate).slice(5, 10); } catch (er) { } }; })();
 

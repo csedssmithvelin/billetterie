@@ -1040,7 +1040,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function mdTable(head, rows) { return rows.length ? '<table><tr>' + head.map(function (x) { return '<th>' + E(x) + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + E(x == null ? '' : String(x)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '<p>Rien.</p>'; }
   window.cseMesDonnees = function () {
     var f = D.fiche || {}, P = D.pub || {}, logo = ($('h-logo') && $('h-logo').src) || '';
-    var id = [['Nom', f.nom], ['Prénom', f.prenom], ['E-mail', f.email], ['Téléphone', f.phone], ['Adresse', f.address], ['Service', f.service], ['Équipe', f.equipe && f.equipe.groupe ? 'Groupe ' + f.equipe.groupe : '']].filter(function (x) { return x[1]; });
+    var id = [['Nom', f.nom], ['Prénom', f.prenom], ['E-mail', f.email], ['Téléphone', f.phone], ['Adresse', f.address], ['Service', f.service], ['Équipe', f.equipe && f.equipe.groupe ? 'Équipe ' + (f.equipe.nom || f.equipe.groupe) : '']].filter(function (x) { return x[1]; });
     var fam = (f.spouse && f.spouse.name ? [['Conjoint(e)', f.spouse.name, f.spouse.birthdate ? fd(f.spouse.birthdate) : '']] : []).concat((f.children || []).filter(function (k) { return k && k.name; }).map(function (k) { return ['Enfant', k.name, k.birthdate ? fd(k.birthdate) : '']; }));
     var M = D.messages, ml = Array.isArray(M) ? M : (M && M.liste) || [];
     var h = '<div class="hd">' + (logo ? '<img src="' + E(logo) + '" alt="">' : '') + '<div><h1>Mes données personnelles au CSE</h1><div>' + E((P.cse && P.cse.nom) || 'CSE') + ' · ' + E(f.nom || '') + '</div><div style="color:#555">Édité le ' + fd(today()) + ' (droit d\'accès, article 15 du RGPD)</div></div></div>'
@@ -2721,7 +2721,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { var q = qrcode(0, 'M'); q.addData(qrCode()); q.make(); svg = q.createSvgTag({ cellSize: 3, margin: 1, scalable: true }); } catch (e) { }
     var B = v12Badges(), eu = B.filter(function (b) { return b.ok; });
     return '<div class="card v12w-card"><div class="v12w' + (v12Calme() ? ' calme' : '') + '" onclick="cseQr()" title="Ouvrir ma carte CSE"><div class="v12w-t">' + E(((P.cse || {}).nom || 'CSE').toUpperCase()) + ' · CARTE ADHÉRENT</div><div class="v12w-chip"></div>'
-      + '<div class="v12w-n">' + E(f.nom || '') + '</div><div class="v12w-s">' + E([f.service, f.equipe && f.equipe.groupe ? 'équipe ' + f.equipe.groupe : ''].filter(Boolean).join(' · ')) + '</div><div class="v12w-q">' + svg + '</div></div>'
+      + '<div class="v12w-n">' + E(f.nom || '') + '</div><div class="v12w-s">' + E([f.service, f.equipe && f.equipe.groupe ? 'équipe ' + (f.equipe.nom || f.equipe.groupe) : ''].filter(Boolean).join(' · ')) + '</div><div class="v12w-q">' + svg + '</div></div>'
       + '<div class="v12j">' + v12Jauges().map(function (j) { var pc = j[3] ? Math.min(100, Math.round(j[2] / j[3] * 100)) : 0; return '<div class="v12j-r"><span>' + j[0] + ' ' + E(j[1]) + '</span><b>' + (j[5] ? eur(j[2]) : j[2] + (j[0] === '🎬' ? ' / ' + j[3] : '')) + '</b></div><div class="v12j-b"><i style="width:' + pc + '%"></i></div>' + (j[4] && !j[5] ? '<div class="mute" style="font-size:12px">' + E(j[4]) + '</div>' : ''); }).join('') + '</div>'
       + '<button class="btn s" style="margin-top:10px" onclick="cseBadges()">🏅 Mon parcours : ' + eu.length + ' / ' + B.length + ' badges ' + eu.slice(0, 5).map(function (b) { return b.ic; }).join('') + '</button></div>';
   }
@@ -2892,7 +2892,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         N += uneHtml(open);
         N = v117Accueil() + N;
         if (!SIMPLE) I = v117SvCarte() + I;
-        if (f.equipe && f.equipe.texte) I += '<div class="msg" style="margin:0 0 10px">👷 Cette semaine, vous êtes en <b>' + E(({ matin: 'équipe du matin', 'apres-midi': 'équipe d\'après-midi', nuit: 'équipe de nuit', journee: 'journée' })[f.equipe.poste] || f.equipe.texte) + (/\(/.test(f.equipe.texte) ? ' ' + E(f.equipe.texte.replace(/^[^(]*/, '')) : '') + '</b>.</div>';
+        if (f.equipe && f.equipe.jours) { var EQN = { matin: 'du matin', 'apres-midi': 'd\'après-midi', nuit: 'de nuit', repos: 'en repos' }, eqJ = function (k) { var p = f.equipe.jours[k], y = f.equipe.cyc; if (y && y.c && y.ref) { var n = Math.round((new Date(k + 'T12:00:00') - new Date(y.ref + 'T12:00:00')) / 864e5), L = y.c.length; p = ({ M: 'matin', A: 'apres-midi', N: 'nuit', R: 'repos' })[y.c[(((n - y.k * y.dec) % L) + L) % L]] || p; } return p ? (p === 'repos' ? 'repos' : 'poste ' + EQN[p]) : ''; }, dem = (function () { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+          if (eqJ(today())) I += '<div class="msg" style="margin:0 0 10px">👷 Aujourd\'hui : <b>' + E(eqJ(today())) + '</b>' + (eqJ(dem) ? ' · demain : <b>' + E(eqJ(dem)) + '</b>' : '') + ' <span class="mute">(' + E(f.equipe.nom || f.equipe.groupe) + ')</span></div>'; }
+        else if (f.equipe && f.equipe.texte) I += '<div class="msg" style="margin:0 0 10px">👷 Cette semaine, vous êtes en <b>' + E(({ matin: 'équipe du matin', 'apres-midi': 'équipe d\'après-midi', nuit: 'équipe de nuit', journee: 'journée' })[f.equipe.poste] || f.equipe.texte) + (/\(/.test(f.equipe.texte) ? ' ' + E(f.equipe.texte.replace(/^[^(]*/, '')) : '') + '</b>.</div>';
         h += tilesHtml(open);
         if ((f.prets || []).some(function (p) { return p.statut === 'Réservé' && p.fin >= today(); }) && cautionTxt(true)) A += '<div class="card"><h2>⛺ Matériel à retirer</h2>' + (f.prets || []).filter(function (p) { return p.statut === 'Réservé' && p.fin >= today(); }).map(function (p) { return '<div class="row"><div class="l"><b>' + E(p.items) + '</b><div class="mute">du ' + fd(p.debut) + ' au ' + fd(p.fin) + '</div></div></div>'; }).join('') + cautionTxt(true) + '</div>';
         if (!SIMPLE) N += annCards();
@@ -3196,7 +3198,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.3', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.13', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
