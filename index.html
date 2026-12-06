@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"Hv5BJHf43AaZVT7g28CLRA==","iv":"3bscGPXQ98SUj1jd","rev":"boot","lastModified":"2026-12-06T10:12:01.178Z","by":"Michaël GROSJEAN","data":"6zrSZ4MStGg89qA9PXBtiJoih6utWbg6DnZ9buWfbE/8P1jZyWnzijejuP1AUWUAGNswVtzK97gzc9qDMo9ynQ=="},"at":"2026-12-06T10:12:01.221Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"zKmN68gromKLsAG+c1HPWw==","iv":"adfCaWq7FJjHs/sk","rev":"boot","lastModified":"2026-12-06T10:48:39.673Z","by":"Michaël GROSJEAN","data":"xZKP795tZq1DjkxkbrjXWuNIzuPxhV+c2udxQxZkvs/GjZlkK9QZ3zSpguCwtd01kRD6Ut0ukMJ5x7+UmCY0LQ=="},"at":"2026-12-06T10:48:39.716Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.13.5";
+        const APP_VERSION = "V.11.13.6";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21557,6 +21557,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.13.6', date: '2026-12-06', items: ['Relances chèques vacances : le mot {dossier} des textes enregistrés coupait les 2 premières lettres (« ur votre commande… »). Corrigé.'] },
             { v: 'V.11.13.5', date: '2026-12-06', items: ['Relances chèques vacances, billets et sorties : le lien de paiement par carte (SumUp) est écrit dans le message, juste avant le RIB, et visible dans l\'aperçu.'] },
             { v: 'V.11.13.4', date: '2026-12-06', items: ['RIB du CSE aussi dans les relances des billets et des sorties (coordonnées + fichier joint). Espace salarié : choix « 🏦 Je paie par virement » quand on réserve des billets ou qu\'on s\'inscrit à une sortie.'] },
             { v: 'V.11.13.3', date: '2026-12-06', items: ['Espace salarié : bouton « 🏦 Par virement » à côté de chaque somme à payer (À régler, achats, sorties, chèques vacances), avec les coordonnées du RIB du CSE à copier et « J\'ai fait le virement, prévenir le CSE ». Case dans Paramètres › RIB du CSE.'] },
@@ -50182,7 +50183,7 @@ var qrcode = function() {
   var REL = { k: 'cv' };
   function relVars(kind, en) {
     var e = en.emp || {}, rest = (en.cvPlans || []).reduce(function (a, p) { return a + (Number(p.rest) || 0); }, 0);
-    var dos = ''; if (kind === 'cv' && relOrig) { try { var bo = relOrig(kind, en).body, i = bo.indexOf('Pour information, voici où en est votre dossier.\n\n'), j = bo.indexOf('\n\nL', i + 50); if (i >= 0) i += 50; if (i >= 0 && j > i) dos = bo.slice(i + 2, j); } catch (er) { } }
+    var dos = ''; if (kind === 'cv' && relOrig) { try { var bo = relOrig(kind, en).body, i = bo.indexOf('Pour information, voici où en est votre dossier.\n\n'), j = bo.indexOf('\n\nL', i + 50); if (i >= 0) i += 48; if (i >= 0 && j > i) dos = bo.slice(i + 2, j); } catch (er) { } }
     return { prenom: e.firstname || e.contact || '', nom: en.name || nom(e), details: (en.lines || []).join('\n'), total: remEuro(en.total || 0), reste: remEuro(rest || en.total || 0), rib: (window.cseRibTexte && window.cseRibTexte()) || '', nombre: String(en.count || 0), date: fd(today()), dossier: dos };
   }
   function relRemplir(t, V) { return String(t || '').replace(/\{([a-z_]+)\}/g, function (a, k) { return V[k] != null ? V[k] : a; }); }
