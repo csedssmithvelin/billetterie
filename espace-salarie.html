@@ -3198,7 +3198,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.16', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.17', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3332,7 +3332,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // 11.10.7 : part offerte par le CSE (montant fixe réglé par le CSE, sinon estimation selon la règle en %)
   function cvPartCse(m) {
-    var C = D.pub.cv || {}, es = (D.fiche || {}).cvEstim || null, p = 0, exact = false;
+    var C = cvCampC(), es = (D.fiche || {}).cvEstim || null, p = 0, exact = false;
     if (Number(C.offre) > 0) { p = Math.min(Number(C.offre), m); exact = true; }
     else if (es && Number(es.taux) > 0) p = Math.round(m * Number(es.taux)) / 100;
     var lim = es && es.reste != null ? Number(es.reste) : (Number(C.plafond) > 0 ? Number(C.plafond) : null);
@@ -3340,7 +3340,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return { part: Math.round(p * 100) / 100, exact: exact, connu: Number(C.offre) > 0 || !!(es && Number(es.taux) > 0) };
   }
   function cvOffreTxt() {
-    var C = D.pub.cv || {}, es = (D.fiche || {}).cvEstim || null;
+    var C = cvCampC(), es = (D.fiche || {}).cvEstim || null;
     if (Number(C.offre) > 0) return '🎁 Le CSE vous offre <b>' + eur(C.offre) + '</b> sur vos chèques vacances : vous ne payez que le reste.';
     if (es && Number(es.taux) > 0) return '🎁 Le CSE paie environ <b>' + String(es.taux).replace('.', ',') + ' %</b> de vos chèques vacances : vous ne payez que le reste.';
     return '';
