@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"6ApEhQiEmtO91k+cPxuIqA==","iv":"TQ8PbbyMtYdA+iWb","rev":"boot","lastModified":"2026-12-07T10:06:49.340Z","by":"Michaël GROSJEAN","data":"l0a9jAspzrFQDAhq+M6hU6PQDeQ/U51YjMG0rs25GaJ/FE16RGUVtVavvlkfUnY1Fv0h1Rh6XBy/Y3gD+L7jKw=="},"at":"2026-12-07T10:06:49.374Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"S0AbwaKsqW7tSeTbpN3BCQ==","iv":"8a4DWc0Cv9dnk29h","rev":"boot","lastModified":"2026-12-07T12:20:26.383Z","by":"Michaël GROSJEAN","data":"CqVK0psNM+EeaXaEXfG9a7pwZep7shLEIRgYFoUbDXxOYv6l96aXK2NvS5UG9ZKcAgJHUz/oFHv1U+9pAdBPaw=="},"at":"2026-12-07T12:20:26.422Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -5465,19 +5465,26 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     <textarea id="outing-notes" rows="2" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm"></textarea>
                 </div>
                 <div class="border-t pt-3 space-y-2">
-                    <label class="block text-xs font-bold text-slate-700">Tarifs <span class="font-normal text-slate-400 normal-case">(laisser à 0 si gratuit)</span></label>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="block text-xs font-bold text-slate-700">Tarifs par personne <span class="font-normal text-slate-400 normal-case">(0 = gratuit ; si tout fait 0, l'inscription passe en « Gratuit » et payée)</span></label>
+                    <label class="flex items-start gap-2 p-2.5 rounded-xl border border-indigo-200 bg-indigo-50 text-xs text-indigo-900 cursor-pointer"><input type="checkbox" id="outing-invites" checked class="mt-0.5" onchange="var z=document.getElementById('outing-invites-prix'); if (z) z.classList.toggle('hidden', !this.checked)"> <span><b>👥 Invités autorisés</b><br><span class="text-indigo-700">Décochez si la sortie est réservée au salarié et à ses propres enfants (pas de conjoint, d'ami ni d'enfant invité).</span></span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
-                            <label class="block text-[11px] font-bold text-rose-800 mb-1"><i class="fa-solid fa-id-badge mr-1"></i>Tarif Salarié (€)</label>
+                            <label class="block text-[11px] font-bold text-rose-800 mb-1"><i class="fa-solid fa-id-badge mr-1"></i>Salarié (€)</label>
                             <input type="number" min="0" step="0.01" id="outing-price-employee" value="0" class="w-full p-2 bg-white border border-rose-300 rounded-lg text-sm font-bold">
                         </div>
+                        <div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5">
+                            <label class="block text-[11px] font-bold text-teal-800 mb-1"><i class="fa-solid fa-child-reaching mr-1"></i>Enfant du salarié (€)</label>
+                            <input type="number" min="0" step="0.01" id="outing-price-child-fam" value="0" class="w-full p-2 bg-white border border-teal-300 rounded-lg text-sm font-bold"><p class="text-[10px] text-teal-700 mt-1">Ses propres enfants</p>
+                        </div>
+                    </div>
+                    <div id="outing-invites-prix" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5">
-                            <label class="block text-[11px] font-bold text-indigo-800 mb-1"><i class="fa-solid fa-person mr-1"></i>Tarif Invité Adulte (€)</label>
-                            <input type="number" min="0" step="0.01" id="outing-price-adult-guest" value="0" class="w-full p-2 bg-white border border-indigo-300 rounded-lg text-sm font-bold">
+                            <label class="block text-[11px] font-bold text-indigo-800 mb-1"><i class="fa-solid fa-person mr-1"></i>Adulte invité (€)</label>
+                            <input type="number" min="0" step="0.01" id="outing-price-adult-guest" value="0" class="w-full p-2 bg-white border border-indigo-300 rounded-lg text-sm font-bold"><p class="text-[10px] text-indigo-700 mt-1">Conjoint(e), ami, parent…</p>
                         </div>
                         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-                            <label class="block text-[11px] font-bold text-emerald-800 mb-1"><i class="fa-solid fa-child mr-1"></i>Tarif Invité Enfant (€)</label>
-                            <input type="number" min="0" step="0.01" id="outing-price-child" value="0" class="w-full p-2 bg-white border border-emerald-300 rounded-lg text-sm font-bold">
+                            <label class="block text-[11px] font-bold text-emerald-800 mb-1"><i class="fa-solid fa-child mr-1"></i>Enfant invité (€)</label>
+                            <input type="number" min="0" step="0.01" id="outing-price-child" value="0" class="w-full p-2 bg-white border border-emerald-300 rounded-lg text-sm font-bold"><p class="text-[10px] text-emerald-700 mt-1">Enfant qui n'est pas au salarié</p>
                         </div>
                     </div>
                 </div>
@@ -6993,7 +7000,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.20";
+        const APP_VERSION = "V.11.14.24";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -15521,6 +15528,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 ${psField('Tarif salarié :', o ? price(pEmp) : '')}
                 ${psField('Tarif invité adulte :', o ? price(o.priceAdultGuest || 0) : '')}
                 ${psField('Tarif invité enfant :', o ? price(o.priceChild || 0) : '')}
+                ${o ? psField('Tarif enfant du salarié :', price(getOutingDefaultPrices(o.id).childFam)) : ''}
                 ${o && o.notes ? psField('Infos :', o.notes, true) : ''}
             </div>`;
             let rows = '';
@@ -18468,7 +18476,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                         parts.push(`<span class="font-bold ${full ? 'text-rose-600' : 'text-slate-700'}"><i class="fa-solid fa-chair mr-1"></i>Places : ${used} / ${outing.capacity}${full ? ' — COMPLET' : ''}</span>${(outing.waitlist || []).length ? ` <span class="text-amber-700 font-semibold">(${outing.waitlist.length} en attente)</span>` : ''}`);
                     }
                     if (outing.location) parts.push(`<i class="fa-solid fa-location-dot mr-1"></i>${outing.location}`);
-                    parts.push(`<i class="fa-solid fa-tag mr-1"></i>Salarié : <strong>${formatEuro(typeof outing.priceEmployee === 'number' ? outing.priceEmployee : (outing.priceAdult || 0))}</strong> &nbsp;/&nbsp; Invité Adulte : <strong>${formatEuro(typeof outing.priceAdultGuest === 'number' ? outing.priceAdultGuest : (outing.priceAdult || 0))}</strong> &nbsp;/&nbsp; Invité Enfant : <strong>${formatEuro(outing.priceChild || 0)}</strong>`);
+                    parts.push(`<i class="fa-solid fa-tag mr-1"></i>Salarié : <strong>${formatEuro(typeof outing.priceEmployee === 'number' ? outing.priceEmployee : (outing.priceAdult || 0))}</strong> &nbsp;/&nbsp; Invité Adulte : <strong>${formatEuro(typeof outing.priceAdultGuest === 'number' ? outing.priceAdultGuest : (outing.priceAdult || 0))}</strong> &nbsp;/&nbsp; Invité Enfant : <strong>${formatEuro(outing.priceChild || 0)}</strong> &nbsp;/&nbsp; Enfant du salarié : <strong>${formatEuro(getOutingDefaultPrices(outing.id).childFam)}</strong>${outing.sansInvites ? ' &nbsp;·&nbsp; <strong class="text-amber-700">👥 Sans invités</strong>' : ''}`);
                     if (outing.notes) parts.push(outing.notes);
                     parts.unshift(outing.espaceHidden
                         ? `<button type="button" onclick="cseSortieVisible(${JSON.stringify(outing.id)}, true)" class="px-2 py-0.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold" title="Les salariés ne la voient pas encore. Cliquez pour l'ouvrir dans leur espace.">🙈 Brouillon : pas visible dans l'espace · Ouvrir aux salariés</button>`
@@ -18502,9 +18510,11 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 document.getElementById('outing-price-employee').value = (typeof outing.priceEmployee === 'number' ? outing.priceEmployee : outing.priceAdult) || 0;
                 document.getElementById('outing-price-adult-guest').value = (typeof outing.priceAdultGuest === 'number' ? outing.priceAdultGuest : outing.priceAdult) || 0;
                 document.getElementById('outing-price-child').value = outing.priceChild || 0;
+                document.getElementById('outing-price-child-fam').value = typeof outing.priceChildFam === 'number' ? outing.priceChildFam : document.getElementById('outing-price-child').value;
                 document.getElementById('outing-capacity').value = outing.capacity ? outing.capacity : '';
             }
             const oEsp = document.getElementById('outing-espace'); if (oEsp) oEsp.checked = !(outing && outing.espaceHidden);
+            const oInv = document.getElementById('outing-invites'); if (oInv) { oInv.checked = !(outing && outing.sansInvites); const z = document.getElementById('outing-invites-prix'); if (z) z.classList.toggle('hidden', !oInv.checked); }
             document.getElementById('modal-outing').classList.remove('hidden');
         }
 
@@ -18557,8 +18567,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 priceEmployee: parseFloat(document.getElementById('outing-price-employee').value) || 0,
                 priceAdultGuest: parseFloat(document.getElementById('outing-price-adult-guest').value) || 0,
                 priceChild: parseFloat(document.getElementById('outing-price-child').value) || 0,
+                priceChildFam: parseFloat(document.getElementById('outing-price-child-fam').value) || 0,
                 capacity: Math.max(0, parseInt(document.getElementById('outing-capacity').value, 10) || 0),
-                espaceHidden: !((document.getElementById('outing-espace') || { checked: true }).checked)
+                espaceHidden: !((document.getElementById('outing-espace') || { checked: true }).checked),
+                sansInvites: !((document.getElementById('outing-invites') || { checked: true }).checked)
             };
             const avantCache = editingOutingId ? !!((db.outings.find(o => o.id === editingOutingId) || {}).espaceHidden) : null;
             if (avantCache !== null && avantCache !== outingData.espaceHidden) logAction('Modification', 'outing', `${outingData.name} — ${outingData.espaceHidden ? 'cachée dans l\'espace des salariés (brouillon)' : 'ouverte dans l\'espace des salariés'}`);
@@ -18642,9 +18654,20 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             return {
                 employee: typeof outing.priceEmployee === 'number' ? outing.priceEmployee : (outing.priceAdult || 0),
                 adultGuest: typeof outing.priceAdultGuest === 'number' ? outing.priceAdultGuest : (outing.priceAdult || 0),
-                childGuest: outing.priceChild || 0
+                childGuest: outing.priceChild || 0,
+                // V.11.14.22 : famille du salarié (conjoint, enfants) ; sans tarif famille saisi = tarif invité.
+                adultFam: typeof outing.priceAdultGuest === 'number' ? outing.priceAdultGuest : (outing.priceAdult || 0),   // V.11.14.23 : pas de tarif adulte famille (conjoint = adulte invité)
+                childFam: typeof outing.priceChildFam === 'number' ? outing.priceChildFam : (outing.priceChild || 0)
             };
         }
+        // Tarif par défaut d'une personne qui accompagne : famille / invité × adulte / enfant.
+        function regGuestPrice(g, d) {
+            d = d || { adultGuest: 0, childGuest: 0 };
+            if (g && g.fam) return g.isChild ? (d.childFam != null ? d.childFam : d.childGuest) : (d.adultFam != null ? d.adultFam : d.adultGuest);
+            return g && g.isChild ? d.childGuest : d.adultGuest;
+        }
+        function regGuestKind(g) { return g && g.isChild ? (g.fam ? 'Enfant du salarié' : 'Enfant invité') : 'Adulte invité'; }
+        window.regGuestPrice = regGuestPrice; window.regGuestKind = regGuestKind;
 
         // Calcule le montant à partir des prix RÉELLEMENT enregistrés sur chaque personne (modifiables au cas par cas :
         // ex. un enfant assez grand pour utiliser le karting adulte, ou une place offerte).
@@ -18652,7 +18675,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const defaults = getOutingDefaultPrices(outingId);
             const empPrice = (typeof employeePrice === 'number') ? employeePrice : defaults.employee;
             const guestsTotal = (guests || []).reduce((sum, g) => {
-                const price = (typeof g.price === 'number') ? g.price : (g.isChild ? defaults.childGuest : defaults.adultGuest);
+                const price = (typeof g.price === 'number') ? g.price : regGuestPrice(g, defaults);
                 return sum + price;
             }, 0);
             return empPrice + guestsTotal;
@@ -18663,13 +18686,28 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const empPriceInput = document.getElementById('reg-employee-price');
             const employeePrice = empPriceInput ? (parseFloat(empPriceInput.value) || 0) : undefined;
             if (!display) return;
-            display.innerText = formatEuro(computeRegistrationAmount(currentOutingId, regGuestsTemp, employeePrice));
+            const totalDu = computeRegistrationAmount(currentOutingId, regGuestsTemp, employeePrice);
+            display.innerText = formatEuro(totalDu);
+            regAutoGratuit(totalDu);
             if (typeof regSplitRenderSummary === 'function') regSplitRenderSummary();
+        }
+
+        // V.11.14.22 : total à 0 € → moyen « Gratuit » + « Payé » (inscription validée). Si le total repasse au-dessus de 0
+        // et que c'est l'appli qui avait mis « Gratuit », on revient à un moyen de paiement normal, non payé.
+        let regGratuitAuto = false;
+        function regAutoGratuit(total) {
+            const sel = document.getElementById('reg-payment-method'), paid = document.getElementById('reg-paid');
+            if (!sel || !paid || (typeof regSplitOn === 'function' && regSplitOn())) return;
+            if (Math.abs(total) < 0.005) {
+                if (sel.value !== 'Gratuit') { sel.value = 'Gratuit'; paid.checked = true; regGratuitAuto = true; }
+            } else if (regGratuitAuto && sel.value === 'Gratuit') {
+                sel.value = CV_PAYMENT_METHODS[0]; paid.checked = false; regGratuitAuto = false;
+            }
         }
 
         function addGuestRow() {
             const defaults = getOutingDefaultPrices(currentOutingId);
-            regGuestsTemp.push({ name: '', isChild: false, price: defaults.adultGuest });
+            regGuestsTemp.push({ name: '', isChild: false, fam: false, price: defaults.adultGuest });
             renderGuestRows();
         }
 
@@ -18682,10 +18720,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             if (!regGuestsTemp[index]) return;
             const defaults = getOutingDefaultPrices(currentOutingId);
             if (field === 'name') regGuestsTemp[index].name = value;
-            else if (field === 'isChild') {
-                regGuestsTemp[index].isChild = !!value;
+            else if (field === 'isChild' || field === 'fam') {
+                regGuestsTemp[index][field] = !!value;
                 // Pré-remplit le tarif par défaut correspondant, mais reste modifiable ensuite.
-                regGuestsTemp[index].price = value ? defaults.childGuest : defaults.adultGuest;
+                regGuestsTemp[index].price = regGuestPrice(regGuestsTemp[index], defaults);
                 renderGuestRows();
                 return;
             }
@@ -18707,6 +18745,9 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         function pickGuestSuggestion(index, name) {
             if (!regGuestsTemp[index]) return;
             regGuestsTemp[index].name = name;
+            // Enfant connu du salarié = tarif « enfant du salarié » ; conjoint(e) = adulte invité.
+            regGuestsTemp[index].fam = !!regGuestsTemp[index].isChild;
+            regGuestsTemp[index].price = regGuestPrice(regGuestsTemp[index], getOutingDefaultPrices(currentOutingId));
             renderGuestRows();
         }
 
@@ -18717,7 +18758,9 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             if (regGuestsTemp.length === 0) {
                 container.innerHTML = '<div class="p-3 text-xs text-slate-400 italic text-center border border-dashed rounded-xl">Aucun invité. Cliquez sur "+ Ajouter un invité" si besoin.</div>';
             } else {
-                container.innerHTML = regGuestsTemp.map((g, idx) => {
+                const oSI = (db.outings || []).find(o => o.id === currentOutingId);
+                const horsRegle = oSI && oSI.sansInvites ? regGuestsTemp.filter(g => !(g.isChild && g.fam)) : [];
+                container.innerHTML = (horsRegle.length ? `<div class="p-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl">⚠️ Sortie sans invités : seuls les enfants du salarié peuvent venir. À retirer : ${horsRegle.map(g => budgetCatEsc(g.name || '(sans nom)')).join(', ')}.</div>` : '') + regGuestsTemp.map((g, idx) => {
                     const suggestions = regGuestSuggestions(g.isChild).filter(n => n !== g.name);
                     const suggestHtml = suggestions.length ? `
                         <div class="flex flex-wrap gap-1 mt-1 pl-0.5">
@@ -18734,6 +18777,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                                 <input type="checkbox" ${g.isChild ? 'checked' : ''} onchange="updateGuestRow(${idx}, 'isChild', this.checked)" class="w-3.5 h-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
                                 Enfant
                             </label>
+                            ${g.isChild ? `<label title="Cochez si c'est un enfant du salarié (tarif enfant du salarié). Décoché = enfant invité." class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg px-2.5 py-2 cursor-pointer whitespace-nowrap">
+                                <input type="checkbox" ${g.fam ? 'checked' : ''} onchange="updateGuestRow(${idx}, 'fam', this.checked)" class="w-3.5 h-3.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                                Du salarié
+                            </label>` : ''}
                             <input type="number" min="0" step="0.01" value="${g.price}" oninput="updateGuestRow(${idx}, 'price', this.value)" title="Tarif modifiable (ex: enfant qui utilise le tarif/le poste adulte, place offerte...)" class="w-20 p-2 bg-white border ${g.isChild ? 'border-emerald-300' : 'border-indigo-300'} rounded-lg text-xs font-bold text-right">
                             <button type="button" onclick="removeGuestRow(${idx})" class="text-rose-500 hover:text-rose-700 p-1.5"><i class="fa-solid fa-trash text-xs"></i></button>
                         </div>
@@ -18901,6 +18948,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const modalTitle = document.getElementById('reg-modal-title');
             const submitBtn = document.getElementById('reg-modal-submit-btn');
             const reg = editingRegistrationId ? db.registrations.find(r => r.id === editingRegistrationId) : null;
+            regGratuitAuto = false;
 
             if (reg) {
                 const emp = db.employees.find(e => e.id === reg.employeeId);
@@ -18908,7 +18956,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 regGuestsTemp = reg.guests ? JSON.parse(JSON.stringify(reg.guests)) : [];
                 // Rétrocompatibilité : les invités enregistrés avant l'ajout des prix modifiables n'ont pas de champ "price".
                 regGuestsTemp.forEach(g => {
-                    if (typeof g.price !== 'number') g.price = g.isChild ? getOutingDefaultPrices(currentOutingId).childGuest : getOutingDefaultPrices(currentOutingId).adultGuest;
+                    if (typeof g.price !== 'number') g.price = regGuestPrice(g, getOutingDefaultPrices(currentOutingId));
                 });
                 document.getElementById('reg-employee-price').value = (typeof reg.employeePrice === 'number') ? reg.employeePrice : getOutingDefaultPrices(currentOutingId).employee;
                 paymentSelect.value = reg.paymentMethod || CV_PAYMENT_METHODS[0];
@@ -18958,7 +19006,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 return;
             }
 
+            const oSI = (db.outings || []).find(o => o.id === currentOutingId);
+            if (oSI && oSI.sansInvites && regGuestsTemp.some(g => !(g.isChild && g.fam)) && !(await uiConfirm("Cette sortie n'accepte pas d'invités (seulement le salarié et ses propres enfants).\n\nEnregistrer quand même avec ces invités ?"))) return;
             const splitOn = regSplitOn();
+            if (!splitOn && Math.abs(computeRegistrationAmount(currentOutingId, regGuestsTemp, parseFloat(document.getElementById('reg-employee-price').value) || 0)) < 0.005) document.getElementById('reg-payment-method').value = 'Gratuit';
             const isFree = !splitOn && document.getElementById('reg-payment-method').value === 'Gratuit';
             if (isFree) document.getElementById('reg-paid').checked = true;
             const paid = document.getElementById('reg-paid').checked;
@@ -18976,7 +19027,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 outingId: currentOutingId,
                 employeeId: employeeId,
                 employeePrice: parseFloat(document.getElementById('reg-employee-price').value) || 0,
-                guests: regGuestsTemp.filter(g => g.name.trim() !== '').map(g => ({ name: g.name.trim(), isChild: !!g.isChild, price: parseFloat(g.price) || 0 })),
+                guests: regGuestsTemp.filter(g => g.name.trim() !== '').map(g => ({ name: g.name.trim(), isChild: !!g.isChild, fam: !!g.fam, price: parseFloat(g.price) || 0 })),
                 paymentMethod: document.getElementById('reg-payment-method').value,
                 paid: paid,
                 paidDate: paidDate,
@@ -19194,8 +19245,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 const employeePrice = (typeof reg.employeePrice === 'number') ? reg.employeePrice : defaults.employee;
                 const guestsHtml = guests.length > 0
                     ? guests.map(g => {
-                        const price = (typeof g.price === 'number') ? g.price : (g.isChild ? defaults.childGuest : defaults.adultGuest);
-                        return `<span class="inline-flex items-center gap-1 border rounded-md px-2 py-0.5 mr-1 mb-1 text-xs ${g.isChild ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-bold' : 'bg-indigo-50 text-indigo-700 border-indigo-200 font-bold'}">${g.name}${g.isChild ? ' (Enfant)' : ''} · ${formatEuro(price)}</span>`;
+                        const price = (typeof g.price === 'number') ? g.price : regGuestPrice(g, defaults);
+                        return `<span class="inline-flex items-center gap-1 border rounded-md px-2 py-0.5 mr-1 mb-1 text-xs ${g.isChild ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-bold' : 'bg-indigo-50 text-indigo-700 border-indigo-200 font-bold'}">${g.name} (${regGuestKind(g).toLowerCase()}) · ${formatEuro(price)}</span>`;
                       }).join('')
                     : '<span class="italic text-slate-400">Aucun invité</span>';
                 const totalPeople = 1 + guests.length;
@@ -20751,8 +20802,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 const empPrice = typeof item.employeePrice === 'number' ? item.employeePrice : defaults.employee;
                 lines.push({ label: 'Salarié', qty: 1, unit: empPrice, total: empPrice });
                 (item.guests || []).forEach(g => {
-                    const price = typeof g.price === 'number' ? g.price : (g.isChild ? defaults.childGuest : defaults.adultGuest);
-                    lines.push({ label: `${g.name || 'Invité'} (${g.isChild ? 'enfant' : 'invité'})`, qty: 1, unit: price, total: price });
+                    const price = typeof g.price === 'number' ? g.price : regGuestPrice(g, defaults);
+                    lines.push({ label: `${g.name || 'Invité'} (${regGuestKind(g).toLowerCase()})`, qty: 1, unit: price, total: price });
                 });
             }
 
@@ -21624,6 +21675,10 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.24', date: '2026-12-07', items: ["Sorties : case « Invités autorisés » dans la fiche. Décochée, la sortie est réservée au salarié et à ses propres enfants (appli : avertissement à l'inscription ; espace : on ne peut ajouter que ses enfants)."] },
+            { v: 'V.11.14.23', date: '2026-12-07', items: ["Sorties : plus de tarif « adulte de la famille ». Il reste 4 tarifs : salarié, enfant du salarié, adulte invité (conjoint compris), enfant invité.", "Espace salarié : quand l'inscription ne coûte rien, le salarié clique sur « 🎁 Gratuit » à la place du paiement."] },
+            { v: 'V.11.14.22', date: '2026-12-07', items: ["Sorties : tarifs par personne. En plus du tarif salarié : adulte et enfant de la famille (conjoint, enfants), adulte invité et enfant invité.", "Inscription : case « Famille » sur chaque accompagnant (cochée toute seule quand on choisit le conjoint ou un enfant connu), le tarif se met tout seul.", "Si le total de l'inscription fait 0 €, le paiement passe en « Gratuit » et l'inscription est validée (payée).", "Espace salarié : les 4 tarifs sont affichés, chaque personne est « de ma famille » ou « invitée », boutons pour ajouter son conjoint et ses enfants, « Gratuit » quand il n'y a rien à payer."] },
+            { v: 'V.11.14.21', date: '2026-12-07', items: ['Message « Clé invalide » du script Google : il explique maintenant quoi vérifier (adresse et clé dans Budget › Banque › Liens Drive).'] },
             { v: 'V.11.14.20', date: '2026-12-07', items: ['Chèques vacances : à l\'inscription dans l\'espace, le salarié indique pour chaque échéance le montant, le moyen de paiement (chèque, carte, virement, espèces) et la date où il pense payer (pour un chèque : la date d\'encaissement souhaitée). Ces échéances s\'affichent dans la demande et remplissent le dossier en un clic, modifiables avant d\'enregistrer.'] },
             { v: 'V.11.14.19', date: '2026-12-07', items: ['Chèques vacances : en cliquant sur l\'onglet d\'une campagne, la barre (ouvert ou fermé, montants, message) suit bien l\'année choisie ; ouvrir ou fermer une campagne ne change que celle-là. Chaque onglet affiche « ouvert » ou « fermé ».'] },
             { v: 'V.11.14.18', date: '2026-12-07', items: ['Chèques vacances : part minimum à la charge du salarié par campagne (200 € par défaut), affichée dans l\'espace avec la part du CSE (« 200 € minimum + 150 € du CSE = 350 € de chèques vacances au minimum »), vérifiée à l\'inscription dans l\'espace et dans le contrôle des dossiers.'] },
@@ -22842,7 +22897,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             regFromWaitlistId = w.id;
             selectRegEmployee(e.id, e.lastname, e.firstname);
             const def = getOutingDefaultPrices(o.id);
-            regGuestsTemp = (w.guests || []).map(g => ({ name: g.name, isChild: !!g.isChild, price: g.isChild ? def.childGuest : def.adultGuest }));
+            regGuestsTemp = (w.guests || []).map(g => ({ name: g.name, isChild: !!g.isChild, fam: !!g.fam, price: regGuestPrice(g, def) }));
             if (w.note) document.getElementById('reg-note').value = w.note;
             renderGuestRows();
             updateRegAmountDisplay();
@@ -26616,8 +26671,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             const dueISO = r.dueDate && parseDateParts(r.dueDate) ? ccIso(r.dueDate) : (o.date ? ccIso(o.date) : '');
             const me = dgUser();
             const people = [{ name: recvEmpName(emp), kind: 'Salarié', price: empPrice }].concat((r.guests || []).map(g => ({
-                name: g.name || 'Invité', kind: g.isChild ? 'Invité enfant' : 'Invité adulte',
-                price: typeof g.price === 'number' ? g.price : (g.isChild ? defaults.childGuest : defaults.adultGuest)
+                name: g.name || 'Invité', kind: regGuestKind(g),
+                price: typeof g.price === 'number' ? g.price : regGuestPrice(g, defaults)
             })));
             const info = dgInfo([
                 psField('Salarié :', recvEmpName(emp)),
@@ -30634,7 +30689,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             if (!ok.length) { await uiAlert('', { title: 'Import du formulaire', html, tone: 'warning' }); return; }
             if (!(await uiConfirm('', { title: 'Import du formulaire', html, wide: true, okLabel: `Inscrire ${ok.length} salarié(s)` }))) return;
             const def = getOutingDefaultPrices(o.id);
-            ok.forEach((x, i) => db.registrations.push({ id: Date.now() + i, outingId: o.id, employeeId: x.emp.id, employeePrice: def.employee, guests: x.guests.map(g => ({ name: g.name, isChild: g.isChild, price: g.isChild ? def.childGuest : def.adultGuest })), paymentMethod: '', paid: false, paidDate: '', dueDate: '', note: 'Inscrit via formulaire' }));
+            ok.forEach((x, i) => db.registrations.push({ id: Date.now() + i, outingId: o.id, employeeId: x.emp.id, employeePrice: def.employee, guests: x.guests.map(g => ({ name: g.name, isChild: g.isChild, fam: !!g.fam, price: regGuestPrice(g, def) })), paymentMethod: '', paid: false, paidDate: '', dueDate: '', note: 'Inscrit via formulaire' }));
             logAction('Création', 'registration', `${o.name} : ${ok.length} inscription(s) importée(s) d'un formulaire`);
             saveDB(); toast(`${ok.length} inscription(s) créée(s).`, 'success');
         }
@@ -43230,7 +43285,7 @@ var qrcode = function() {
     var c = driveCfg(); if (!c) throw new Error('script Google du CSE non configuré (Budget › Banque › Liens Drive)');
     var r = await fetch(c.url, { method: 'POST', redirect: 'follow', body: JSON.stringify(Object.assign({ key: c.key, action: action }, payload || {})) });
     var j; try { j = await r.json(); } catch (e) { throw new Error('réponse inattendue du script Google'); }
-    if (j.error) throw new Error(/inconnue/i.test(j.error) ? 'le script Google du CSE est une ancienne version : installez la dernière (« script-google-cse-v' + (window.CSE_SCRIPT_ATTENDU || 91) + '.txt ») puis Déployer › Gérer les déploiements › Nouvelle version' : j.error);
+    if (j.error) throw new Error(/inconnue/i.test(j.error) ? 'le script Google du CSE est une ancienne version : installez la dernière (« script-google-cse-v' + (window.CSE_SCRIPT_ATTENDU || 91) + '.txt ») puis Déployer › Gérer les déploiements › Nouvelle version' : /cl[ée] invalide/i.test(j.error) ? 'Clé invalide : l\'appli et le script Google n\'ont pas la même clé. Ouvrez Budget › Banque › « Liens Drive » : l\'adresse doit être celle du script du CSE (projet « Sumup ») et la clé doit être celle de la ligne « const CLE » du script' : j.error);
     return j;
   }
   window.cseScriptPost = post;
@@ -43618,7 +43673,7 @@ var qrcode = function() {
     var T = today();
     var sorties = (db.outings || []).filter(function (o) { var d = iso(o.date); return !o.archived && d && d >= T && (!o.registrationDeadline || iso(o.registrationDeadline) >= T) && !o.espaceHidden; }).map(function (o) {
       var p = getOutingDefaultPrices(o.id), free = o.capacity ? outingPlacesFree(o) : null;
-      return { id: o.id, nom: o.name, date: iso(o.date), lieu: o.location || '', notes: o.notes || '', limite: iso(o.registrationDeadline), prix: { salarie: p.employee, adulte: p.adultGuest, enfant: p.childGuest }, places: o.capacity || null, restantes: free == null ? null : Math.max(0, free) };
+      return { id: o.id, nom: o.name, date: iso(o.date), lieu: o.location || '', notes: o.notes || '', limite: iso(o.registrationDeadline), prix: { salarie: p.employee, adulte: p.adultGuest, enfant: p.childGuest, adulteFam: p.adultFam, enfantFam: p.childFam }, invites: !o.sansInvites, places: o.capacity || null, restantes: free == null ? null : Math.max(0, free) };
     }).sort(function (a, b) { return a.date.localeCompare(b.date); });
     var materiel = (db.equipment || []).filter(function (q) { return !q.espaceHidden; }).map(function (q) { return matMap(q, T); });
     var c = cfg();
@@ -43712,7 +43767,7 @@ var qrcode = function() {
   }
   function detail(d) {
     var x = d.data || {}, e = empById(d.empId), h = '';
-    if (d.type === 'sortie' || d.type === 'sortie-modif') h = '<div><b>' + E(x.sortie) + '</b> : le salarié' + ((x.invites || []).length ? ' + ' + x.invites.map(function (g) { return E(g.name) + (g.isChild ? ' (enfant)' : ''); }).join(', ') : ' seul') + ' · total annoncé ' + eur(x.total || 0) + '</div>';
+    if (d.type === 'sortie' || d.type === 'sortie-modif') h = '<div><b>' + E(x.sortie) + '</b> : le salarié' + ((x.invites || []).length ? ' + ' + x.invites.map(function (g) { return E(g.name) + ' (' + regGuestKind(g).toLowerCase() + ')'; }).join(', ') : ' seul') + ' · total annoncé ' + (Number(x.total) ? eur(x.total) : 'gratuit') + '</div>';
     else if (d.type === 'sortie-annul') h = '<div>Annuler : <b>' + E(x.sortie) + '</b></div>';
     else if (d.type === 'materiel') h = '<div>' + (x.items || []).map(function (i) { return i.qte + ' x ' + E(i.nom); }).join(', ') + ' · du ' + fd(x.debut) + ' au ' + fd(x.fin) + '</div>';
     else if (d.type === 'billets') h = '<div><b>' + E(x.qte) + ' x ' + E(x.titre) + '</b> · ' + eur(x.total || 0) + ' · à préparer pour la permanence</div>';
@@ -43786,7 +43841,7 @@ var qrcode = function() {
       openRegistrationModal(reg ? reg.id : null);
       if (!reg) selectRegEmployee(e.id, e.lastname, e.firstname);
       var p = getOutingDefaultPrices(o.id);
-      regGuestsTemp = (x.invites || []).map(function (g) { var prev = reg && (reg.guests || []).filter(function (z) { return z.name === g.name; })[0]; return { name: g.name, isChild: !!g.isChild, price: prev && typeof prev.price === 'number' ? prev.price : (g.isChild ? p.childGuest : p.adultGuest) }; });
+      regGuestsTemp = (x.invites || []).map(function (g) { var prev = reg && (reg.guests || []).filter(function (z) { return z.name === g.name; })[0]; return { name: g.name, isChild: !!g.isChild, fam: !!g.fam, price: prev && typeof prev.price === 'number' && !!prev.fam === !!g.fam && !!prev.isChild === !!g.isChild ? prev.price : regGuestPrice(g, p) }; });
       renderGuestRows();
       var n = document.getElementById('reg-note'); if (n && x.note && n.value.indexOf(x.note) < 0) n.value = (n.value ? n.value + ' · ' : '') + x.note;
       say('Formulaire prérempli : vérifiez, enregistrez, puis revenez « Accepter » la demande.', 'info'); return;
@@ -43829,14 +43884,14 @@ var qrcode = function() {
     if (d.type === 'sortie' || d.type === 'sortie-modif') {
       var o = (db.outings || []).filter(function (z) { return z.id === x.outingId; })[0]; if (!o) { say('Cette sortie n\'existe plus dans l\'appli.', 'error'); return false; }
       var p = getOutingDefaultPrices(o.id), reg = (db.registrations || []).filter(function (r) { return r.outingId === o.id && r.employeeId === e.id && !r.cancelled; })[0];
-      var guests = (x.invites || []).map(function (g) { var prev = reg && (reg.guests || []).filter(function (z) { return normalizeName(z.name) === normalizeName(g.name); })[0]; return { name: g.name, isChild: !!g.isChild, price: prev && typeof prev.price === 'number' ? prev.price : (g.isChild ? p.childGuest : p.adultGuest) }; });
+      var guests = (x.invites || []).map(function (g) { var prev = reg && (reg.guests || []).filter(function (z) { return normalizeName(z.name) === normalizeName(g.name); })[0]; return { name: g.name, isChild: !!g.isChild, fam: !!g.fam, price: prev && typeof prev.price === 'number' && !!prev.fam === !!g.fam && !!prev.isChild === !!g.isChild ? prev.price : regGuestPrice(g, p) }; });
       var need = 1 + guests.length, used = outingPlacesUsed(o, reg ? reg.id : null);
       var full = o.capacity && used + need > o.capacity ? '\n\n⚠️ Sortie complète : ' + used + ' / ' + o.capacity + ' places déjà prises, il en faut ' + need + '.' : '';
       window.__v8Wait = 0;
       if (full && !reg && d.type === 'sortie') {
         if (await uiConfirm('« ' + o.name + ' » est complète (' + used + ' / ' + o.capacity + ' places).\n\nMettre ' + who + ' en liste d\'attente (position ' + ((o.waitlist || []).length + 1) + ') ?\nL\'appli vous préviendra dès qu\'une place se libère.')) {
           if (!o.waitlist) o.waitlist = [];
-          if (!o.waitlist.some(function (w) { return w.employeeId === e.id; })) o.waitlist.push({ id: generateUniqueId(), employeeId: e.id, guests: guests.map(function (g) { return { name: g.name, isChild: g.isChild }; }), note: 'Demande depuis son espace' + (x.note ? ' : ' + x.note : ''), addedAt: new Date().toISOString() });
+          if (!o.waitlist.some(function (w) { return w.employeeId === e.id; })) o.waitlist.push({ id: generateUniqueId(), employeeId: e.id, guests: guests.map(function (g) { return { name: g.name, isChild: g.isChild, fam: !!g.fam }; }), note: 'Demande depuis son espace' + (x.note ? ' : ' + x.note : ''), addedAt: new Date().toISOString() });
           window.__v8Wait = o.waitlist.map(function (w) { return w.employeeId; }).indexOf(e.id) + 1;
           try { logAction('Création', 'registration', who + ' - ' + o.name + ' : liste d\'attente (demande en ligne)'); } catch (er) { }
           await saveDB(); say('⏳ ' + who + ' est en liste d\'attente pour « ' + o.name + ' » (position ' + window.__v8Wait + ').', 'success'); return true;
@@ -43844,7 +43899,7 @@ var qrcode = function() {
         if (!(await uiConfirm('Inscrire quand même ' + who + ' en dépassant la capacité ?'))) return false;
         ask = false;
       }
-      if (ask && !(await uiConfirm((reg ? 'Accepter et modifier l\'inscription de ' : 'Accepter et inscrire ') + who + ' à « ' + o.name + ' » ?\n\n' + who + (guests.length ? ' + ' + guests.map(function (g) { return g.name + (g.isChild ? ' (enfant)' : ''); }).join(', ') : '') + full))) return false;
+      if (ask && !(await uiConfirm((reg ? 'Accepter et modifier l\'inscription de ' : 'Accepter et inscrire ') + who + ' à « ' + o.name + ' » ?\n\n' + who + (guests.length ? ' + ' + guests.map(function (g) { return g.name + ' (' + regGuestKind(g).toLowerCase() + ')'; }).join(', ') : '') + full))) return false;
       if (reg) { reg.guests = guests; if (x.note) reg.note = (reg.note ? reg.note + ' · ' : '') + x.note; }
       else {
         reg = { id: Date.now(), outingId: o.id, employeeId: e.id, employeePrice: p.employee, guests: guests, paymentMethod: '', paid: false, paidDate: '', dueDate: '', note: 'Demande depuis son espace' + (x.note ? ' : ' + x.note : '') };

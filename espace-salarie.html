@@ -132,7 +132,7 @@ textarea{min-height:70px}
 @media(max-width:520px){.grid2{grid-template-columns:1fr}header h1{font-size:21px}.logo{width:52px;height:52px;border-radius:15px}}
 .empty{color:var(--mute);font-size:14px;padding:6px 0}
 .msg{padding:10px 12px;border-radius:12px;font-weight:600;font-size:14px;margin-top:10px}
-.guest{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin-top:6px}
+.guest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:6px;align-items:center;margin-top:6px}
 .guest input{padding:8px}
 .guest label{margin:0;font-weight:500;display:flex;gap:4px;align-items:center}
 .guest label input{width:auto}
@@ -451,7 +451,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         prets: [{ debut: plus(5), fin: plus(7), items: '4 x Tables pliantes, 8 x Bancs', statut: 'Réservé' }, { debut: d(8, 20), fin: d(8, 22), items: '1 x Chapiteau 3x6', statut: 'Rendu' }] },
       pub: { caution: { montant: 100, jours: 7 }, cse: { nom: 'CSE (exemple)', email: '' }, swile: { url: '', texte: 'Cinéma, parcs, spectacles : vos billets à prix CSE, avec la subvention déjà déduite.' }, cv: { ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' }, cvCamps: [{ annee: y, ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' }, { annee: y + 1, ouvert: true, texte: 'Préparez dès maintenant vos chèques vacances ' + (y + 1) + '.', offre: 150, minSal: 200 }],
         sorties: [{ id: 901, nom: 'Marché de Noël de Strasbourg', date: plus(12), lieu: 'Strasbourg', notes: 'Départ en car à 8 h du parking de l\'usine.', limite: plus(5), prix: { salarie: 15, adulte: 20, enfant: 10 }, places: 50, restantes: 12 },
-          { id: 902, nom: 'Karting en famille', date: plus(26), lieu: 'Épinal', notes: '', limite: plus(18), prix: { salarie: 10, adulte: 25, enfant: 15 }, places: 30, restantes: 8 },
+          { id: 902, nom: 'Karting en famille', date: plus(26), lieu: 'Épinal', notes: '', limite: plus(18), prix: { salarie: 10, adulte: 25, enfant: 15, enfantFam: 8 }, places: 30, restantes: 8 },
+          { id: 904, nom: 'Pique-nique du CSE', date: plus(33), lieu: 'Parc de l\'usine', notes: '', limite: plus(25), prix: { salarie: 0, adulte: 0, enfant: 0, adulteFam: 0, enfantFam: 0 }, invites: false, places: null, restantes: null },
           { id: 903, nom: 'Concert au Zénith', date: plus(40), lieu: 'Nancy', notes: '', limite: plus(30), prix: { salarie: 20, adulte: 35, enfant: 35 }, places: 20, restantes: 0 }],
         permanence: 'Le vendredi de 11h à 13h30', payLinks: [{ label: 'chèques vacances', url: 'https://pay.sumup.com/b2c/exemple1', kinds: ['cv'] }, { label: 'Marché de Noël', url: 'https://pay.sumup.com/b2c/exemple2', kinds: ['registrations'] }, { label: 'Billetterie', url: 'https://pay.sumup.com/b2c/exemple3', kinds: ['sales'] }],
         annonces: [{ id: 'a1', titre: 'Nouveaux billets Europa Park disponibles !', texte: 'Les billets 2027 sont arrivés : 30 € au lieu de 62 €. À prendre à la permanence ou sur Swile.', important: true, date: plus(-1) }],
@@ -1997,7 +1998,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<a class="btn" href="mailto:?subject=' + encodeURIComponent(titre) + '&body=' + encodeURIComponent(t) + '">📧 E-mail</a>'
       + '<button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(' + E(JSON.stringify(t)) + ').then(function(){cseConfetti(\'📋 Copié\')})">📋 Copier le texte</button></div>');
   };
-  function v11SortieTxt(o) { return '🎭 ' + o.nom + (o.date ? ' — ' + fd(o.date) : '') + (o.lieu ? ' — ' + o.lieu : '') + (o.prix && o.prix.adulte != null ? '\nPrix invité adulte : ' + eur(o.prix.adulte) + (o.prix.enfant != null ? ', enfant : ' + eur(o.prix.enfant) : '') : '') + (o.limite ? '\nInscriptions jusqu\'au ' + fd(o.limite) : '') + '\nOn y va ?'; }
+  function v11SortieTxt(o) { return '🎭 ' + o.nom + (o.date ? ' — ' + fd(o.date) : '') + (o.lieu ? ' — ' + o.lieu : '') + (o.prix ? '\n' + prixTxt(o) : '') + (o.limite ? '\nInscriptions jusqu\'au ' + fd(o.limite) : '') + '\nOn y va ?'; }
   function v11SortieBtns(o) {
     var k = 's' + o.id; window.__v11S = window.__v11S || {}; window.__v11S[k] = o;
     return '<div class="v11-act"><button class="btn s" type="button" onclick="cseV11PartS(\'' + k + '\')">📲 Partager</button>' + (o.date ? agBtn({ t: 'Sortie CSE : ' + o.nom, d: o.date, lieu: o.lieu || '', desc: o.notes || '' }) : '') + '</div>';
@@ -2971,7 +2972,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var mine = f.sorties || [], open = (P.sorties || []).filter(function (o) { return !mine.some(function (x) { return x.outingId === o.id; }); });
         h += '<div class="card"><h2>✅ Mes inscriptions</h2>' + (mine.length ? mine.map(function (x) {
           var o = (P.sorties || []).filter(function (s) { return s.id === x.outingId; })[0], fut = x.date >= today();
-          return '<div class="row"><div class="l"><b>' + E(x.nom) + '</b><div class="mute">' + fd(x.date) + (x.lieu ? ' · ' + E(x.lieu) : '') + '</div><div class="mute">Vous' + ((x.invites || []).length ? ' + ' + x.invites.map(function (g) { return E(g.name) + (g.isChild ? ' (enfant)' : ''); }).join(', ') : '') + '</div>'
+          return '<div class="row"><div class="l"><b>' + E(x.nom) + '</b><div class="mute">' + fd(x.date) + (x.lieu ? ' · ' + E(x.lieu) : '') + '</div><div class="mute">Vous' + ((x.invites || []).length ? ' + ' + x.invites.map(function (g) { return E(g.name) + (g.isChild ? ' (enfant)' : '') + (g.fam ? '' : ' · invité'); }).join(', ') : '') + '</div>'
             + (fut ? '<div style="margin-top:6px">' + (o ? '<button class="btn s" onclick="cseSortie(' + x.outingId + ',' + x.regId + ')">Modifier</button> <button class="btn s" onclick="cseAnnul(' + x.outingId + ',' + x.regId + ')">Annuler</button> ' : '') + agBtn({ t: 'Sortie CSE : ' + x.nom, d: x.date, h: /^\d{1,2}:\d{2}$/.test(x.heure || (o && o.heure) || '') ? (x.heure || o.heure) : '', lieu: x.lieu || '' }) + '</div>' : '')
             + '</div><div class="r">' + eur(x.montant) + '<br>' + (x.regle ? '<span class="tag ok">Réglé</span>' : '<span class="tag warn">À régler</span>' + (x.aRegler > 0 ? '<br><span style="display:inline-block;margin-top:6px">' + payBtn('sorties', 'Sortie : ' + x.nom, x.aRegler) + '</span>' : '')) + '</div></div>';
         }).join('') : '<p class="empty">Vous n\'êtes inscrit à aucune sortie.</p>') + '</div>';
@@ -3180,10 +3181,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<a class="btn s" href="https://apps.apple.com/fr/app/swile/id1190612035" target="_blank" rel="noopener">🍏 iPhone (App Store)</a></div></div>';
   }
   function outingRow(o) { return outingRow0(o).replace('</div><div class="r">', v11SortieBtns(o) + '</div><div class="r">'); }
+  // 11.14.21 : tarifs par personne (famille du salarié / invités extérieurs)
+  function pxE(v) { return Number(v) > 0 ? eur(v) : 'gratuit'; }
+  function pxC(v) { v = Number(v) || 0; return v > 0 ? (Math.round(v * 100) % 100 ? eur(v) : Math.round(v) + ' €') : 'gratuit'; }
+  function pxFam(o, enfant) { var p = o.prix || {}; return enfant ? (p.enfantFam != null ? p.enfantFam : p.enfant) : p.adulte; }
+  function pxDe(o, g) { var p = o.prix || {}; return g.fam ? pxFam(o, g.isChild) : (g.isChild ? p.enfant : p.adulte); }
+  function prixTxt(o) {
+    var p = o.prix || {}, ef = pxFam(o, 1);
+    if (o.invites === false) return (Number(p.salarie) || Number(ef) ? 'Vous : ' + pxE(p.salarie) + ' · vos enfants : ' + pxE(ef) : '🎁 Gratuit') + ' · 👥 sans invités';
+    if (!(Number(p.salarie) || Number(ef) || Number(p.adulte) || Number(p.enfant))) return '🎁 Gratuit pour tous';
+    return 'Vous : ' + pxE(p.salarie) + (Number(ef) === Number(p.enfant) ? ' · enfant : ' + pxE(p.enfant) : ' · vos enfants : ' + pxE(ef) + ' · enfant invité : ' + pxE(p.enfant)) + ' · adulte invité : ' + pxE(p.adulte);
+  }
   function outingRow0(o) {
     var full = o.places != null && o.restantes <= 0, late = o.limite && o.limite < today();
     return (o.photo ? '<img class="ph" loading="lazy" src="' + E(phUrl(o.photo)) + '" alt="">' : '') + '<div class="row"' + (o.photo ? ' style="border-top:0;padding-top:0"' : '') + '><div class="l"><b>' + E(o.nom) + '</b><div class="mute">' + fd(o.date) + (o.lieu ? ' · ' + E(o.lieu) : '') + '</div>'
-      + '<div class="mute">Vous : ' + eur(o.prix.salarie) + ' · invité adulte : ' + eur(o.prix.adulte) + ' · enfant : ' + eur(o.prix.enfant) + '</div>'
+      + '<div class="mute">' + prixTxt(o) + '</div>'
       + (o.limite ? '<div class="mute">Inscriptions jusqu\'au ' + fd(o.limite) + '</div>' : '') + (o.notes ? '<div class="mute">' + E(o.notes) + '</div>' : '') + '</div>'
       + '<div class="r">' + (o.places != null ? '<span class="tag ' + (full ? 'bad' : 'info') + '">' + (full ? 'Complet' : o.restantes + ' place(s)') + '</span><br>' : '')
       + (late ? '<span class="tag warn">Clôturé</span>' : '<button class="btn s p" style="margin-top:6px" onclick="cseSortie(' + o.id + ')">' + (full ? 'Liste d\'attente' : 'S\'inscrire') + '</button>') + '</div></div>';
@@ -3198,7 +3210,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.20', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.23', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3284,25 +3296,41 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var mine = regId ? (D.fiche.sorties || []).filter(function (x) { return x.regId === regId; })[0] : null;
     var guests = mine ? JSON.parse(JSON.stringify(mine.invites || [])) : [];
     sheet(head(regId ? 'Modifier mon inscription' : 'M\'inscrire : ' + o.nom, fd(o.date) + (o.lieu ? ' · ' + E(o.lieu) : ''))
-      + '<p>Inscription au nom de <b>' + E(D.fiche.nom) + '</b>.</p><label>Personnes qui viennent avec vous</label><div id="g-list"></div>'
+      + '<p>Inscription au nom de <b>' + E(D.fiche.nom) + '</b>.</p><p class="mute" style="margin:0 0 6px">' + prixTxt(o) + '</p><label>' + (o.invites === false ? 'Vos enfants qui viennent avec vous' : 'Personnes qui viennent avec vous') + '</label><div id="g-list"></div>'
+      + '<div id="g-fam" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>'
       + '<button class="btn s" id="g-add" style="margin-top:6px">+ Ajouter une personne</button>'
-      + '<div id="g-tot" class="row" style="margin-top:10px"></div>' + (regId ? '' : payChoix()) + '<label>Remarque (facultatif)</label><textarea id="g-note"></textarea>'
+      + '<div id="g-tot" class="row" style="margin-top:10px"></div>' + (regId ? '' : '<div id="g-pay">' + payChoix() + '</div>') + '<label>Remarque (facultatif)</label><textarea id="g-note"></textarea>'
       + '<div style="margin-top:12px"><button class="btn p" id="g-go">' + (regId ? 'Envoyer la modification' : 'Envoyer mon inscription') + '</button></div><div id="g-msg"></div>');
-    function tot() { return o.prix.salarie + guests.reduce(function (s, g) { return s + (g.isChild ? o.prix.enfant : o.prix.adulte); }, 0); }
+    function tot() { return (Number(o.prix.salarie) || 0) + guests.reduce(function (s, g) { return s + (Number(pxDe(o, g)) || 0); }, 0); }
+    var KINDS = [['ef', 'Mon enfant', 1, 1], ['ai', 'Adulte invité', 0, 0], ['ei', 'Enfant invité', 0, 1]];
+    function kindOf(g) { return g.isChild ? (g.fam ? 'ef' : 'ei') : 'ai'; }
+    var fam = [].concat(D.fiche.spouse && D.fiche.spouse.name && o.invites !== false ? [{ n: D.fiche.spouse.name, c: false }] : [], (D.fiche.children || []).filter(function (k) { return k && String(k.name || '').trim(); }).map(function (k) { return { n: k.name, c: true }; }));
+    function majTot() {
+      var T = tot();
+      $('g-tot').innerHTML = '<div class="l">Total à régler au CSE</div><div class="r">' + (T > 0 ? eur(T) : '🎁 Gratuit') + '</div>';
+      var gp = $('g-pay'), mode = T > 0 ? 'paye' : 'gratuit';
+      if (gp && gp.dataset.m !== mode) { gp.dataset.m = mode; gp.innerHTML = T > 0 ? payChoix() : '<label>Paiement</label><label class="gratuit" style="display:flex;gap:8px;align-items:center;font-weight:400;margin:0;padding:10px;border:1px solid var(--line,#ddd);border-radius:12px;cursor:pointer"><input type="radio" name="paych" value="gratuit" id="g-gratuit" style="width:auto"><span><b>🎁 Gratuit</b><br><span class="mute">Rien à payer : cliquez ici pour valider.</span></span></label>'; }
+    }
     function draw() {
-      $('g-list').innerHTML = guests.map(function (g, i) { return '<div class="guest"><input placeholder="Prénom Nom" value="' + E(g.name) + '" data-i="' + i + '"><label><input type="checkbox" data-c="' + i + '"' + (g.isChild ? ' checked' : '') + '> enfant</label><button class="btn s" data-d="' + i + '">✕</button></div>'; }).join('') || '<p class="empty">Personne d\'autre.</p>';
+      $('g-list').innerHTML = guests.map(function (g, i) { var k = kindOf(g); return '<div class="guest"><input placeholder="Prénom Nom" value="' + E(g.name) + '" data-i="' + i + '"><select data-c="' + i + '" style="width:100%;min-width:0;padding:8px">' + KINDS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === k ? ' selected' : '') + (o.invites === false && q[0] !== 'ef' ? ' disabled' : '') + '>' + q[1] + (o.invites === false && q[0] !== 'ef' ? ' · non autorisé' : ' · ' + pxC(pxDe(o, { fam: q[2], isChild: q[3] }))) + '</option>'; }).join('') + '</select><button class="btn s" data-d="' + i + '">✕</button></div>'; }).join('') || '<p class="empty">Personne d\'autre.</p>';
       $('g-list').querySelectorAll('[data-i]').forEach(function (inp) { inp.oninput = function () { guests[inp.dataset.i].name = inp.value; }; });
-      $('g-list').querySelectorAll('[data-c]').forEach(function (inp) { inp.onchange = function () { guests[inp.dataset.c].isChild = inp.checked; $('g-tot').innerHTML = '<div class="l">Total à régler au CSE</div><div class="r">' + eur(tot()) + '</div>'; }; });
+      $('g-list').querySelectorAll('[data-c]').forEach(function (inp) { inp.onchange = function () { var q = KINDS.filter(function (z) { return z[0] === inp.value; })[0]; guests[inp.dataset.c].fam = !!q[2]; guests[inp.dataset.c].isChild = !!q[3]; majTot(); }; });
       $('g-list').querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { guests.splice(Number(b.dataset.d), 1); draw(); }; });
-      $('g-tot').innerHTML = '<div class="l">Total à régler au CSE</div><div class="r">' + eur(tot()) + '</div>';
+      var libres = fam.filter(function (f) { return !guests.some(function (g) { return String(g.name || '').trim().toLowerCase() === f.n.trim().toLowerCase(); }); });
+      $('g-fam').innerHTML = libres.map(function (f, i) { return '<button class="btn s" data-f="' + i + '">+ ' + E(f.n) + (f.c ? ' (enfant)' : '') + '</button>'; }).join('');
+      $('g-fam').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { var f = libres[Number(b.dataset.f)]; guests.push({ name: f.n, isChild: f.c, fam: !!f.c }); draw(); }; });
+      majTot();
     }
     draw();
-    $('g-add').onclick = function () { guests.push({ name: '', isChild: false }); draw(); };
+    if (o.invites === false) { $('g-add').textContent = '+ Ajouter un de mes enfants'; guests.forEach(function (g) { if (!(g.isChild && g.fam)) g.bad = 1; }); }
+    $('g-add').onclick = function () { guests.push(o.invites === false ? { name: '', isChild: true, fam: true } : { name: '', isChild: false, fam: false }); draw(); };
     $('g-go').onclick = function () {
       if (guests.some(function (g) { return !String(g.name || '').trim(); })) return say('g-msg', 'Indiquez le nom de chaque personne (ou retirez-la).', 'bad');
-      var G = guests.map(function (g) { return { name: g.name.trim(), isChild: !!g.isChild }; }), T = tot(), pc = regId ? '' : payChoixVal();
-      send(regId ? 'sortie-modif' : 'sortie', { outingId: outingId, regId: regId || null, sortie: o.nom, invites: G, note: $('g-note').value.trim(), total: T, paiement: pc === 'cb' ? 'carte en ligne' : pc === 'vir' ? 'virement' : pc ? 'plus tard' : '' },
-        (regId ? 'Modifier mon inscription : ' : 'Inscription : ') + o.nom + ' (' + fd(o.date) + ') : moi' + (G.length ? ' + ' + G.length + ' personne(s)' : '') + (pc === 'cb' ? ' · paie par carte en ligne' : pc === 'vir' ? ' · paie par virement' : pc ? ' · paiera plus tard' : ''), 'g-msg', 'g-go',
+      if (o.invites === false && guests.some(function (g) { return !(g.isChild && g.fam); })) return say('g-msg', 'Cette sortie est sans invités : seuls vos enfants peuvent venir avec vous. Retirez les autres personnes.', 'bad');
+      if (!regId && !(tot() > 0) && $('g-gratuit') && !$('g-gratuit').checked) return say('g-msg', 'Cliquez sur « 🎁 Gratuit » pour valider.', 'bad');
+      var G = guests.map(function (g) { return { name: g.name.trim(), isChild: !!g.isChild, fam: !!(g.fam && g.isChild) }; }), T = tot(), pc = regId || !(T > 0) ? '' : payChoixVal();
+      send(regId ? 'sortie-modif' : 'sortie', { outingId: outingId, regId: regId || null, sortie: o.nom, invites: G, note: $('g-note').value.trim(), total: T, paiement: !(T > 0) ? 'gratuit' : pc === 'cb' ? 'carte en ligne' : pc === 'vir' ? 'virement' : pc ? 'plus tard' : '' },
+        (regId ? 'Modifier mon inscription : ' : 'Inscription : ') + o.nom + ' (' + fd(o.date) + ') : moi' + (G.length ? ' + ' + G.length + ' personne(s)' : '') + (!(T > 0) ? ' · gratuit' : '') + (pc === 'cb' ? ' · paie par carte en ligne' : pc === 'vir' ? ' · paie par virement' : pc ? ' · paiera plus tard' : ''), 'g-msg', 'g-go',
         (pc === 'cb' || pc === 'vir') && T > 0 ? function () { payApres('g-msg', 'Sortie : ' + o.nom, T, 'sorties', pc === 'vir'); } : null);
     };
   };
