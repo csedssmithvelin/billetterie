@@ -6992,7 +6992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.13";
+        const APP_VERSION = "V.11.14.14";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -7166,9 +7166,16 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         function cvStampInstallmentDates(inst, date) {
             const now = new Date();
             const today = date || `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+            const avaitRecu = !!inst.receivedDate;
             if (inst.status === 'attente') { inst.receivedDate = ''; inst.paidDate = ''; }
             else if (inst.status === 'recu') { inst.receivedDate = today; inst.paidDate = ''; }
             else if (inst.status === 'paye') { inst.paidDate = today; if (!inst.receivedDate) inst.receivedDate = today; }
+            // V.11.14.14 : la date de l'échéance prend la date du paiement validé (la date prévue est gardée pour pouvoir revenir en arrière)
+            if (inst.status === 'attente') { if (inst.dueDatePrevue != null) { inst.dueDate = inst.dueDatePrevue; delete inst.dueDatePrevue; } }
+            else if (inst.status === 'recu' || !avaitRecu) {
+                const p = parseDateParts(today);
+                if (p) { if (inst.dueDatePrevue == null) inst.dueDatePrevue = inst.dueDate || ''; inst.dueDate = `${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`; }
+            }
         }
 
         // Demande la date du règlement quand on valide une échéance (passage à « Reçu » ou « Payé »).
@@ -21608,6 +21615,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.14', date: '2026-12-07', items: ['Chèques vacances : quand vous validez la date de paiement d\'une échéance, la date de l\'échéance dans le dossier prend cette date (la date prévue revient si vous annulez). Les e-mails « versement reçu » et « chèque bien reçu » donnent la date du paiement.'] },
             { v: 'V.11.14.13', date: '2026-12-06', items: ['Équipes : le choix du poste des groupes A, B, C reste bien enregistré (il revenait toujours à « Matin »). Le 3x8 (A, B, C) et le 5x8 (5 équipes A à E) fonctionnent ensemble : chaque salarié est dans une seule équipe. Calendrier : les lettres des équipes du matin, de l\'après-midi et de nuit sur chaque jour, et en cliquant un jour, la liste des salariés qui travaillent à l\'usine, poste par poste.'] },
             { v: 'V.11.14.12', date: '2026-12-06', items: ['Équipes : correction de la date « Na/NaN/NaN » (le roulement ne trouvait plus le poste de la semaine). Nouveau : organisation en 5x8, 5 équipes A à E, roulement jour par jour selon un cycle réglable (ex. MMAANNRRRR), jour de départ de l\'équipe A et décalage entre équipes, avec un aperçu des 7 prochains jours.'] },
             { v: 'V.11.14.11', date: '2026-12-06', items: ['Prix publics : retour à la version complète demandée (date habituelle de hausse par billet, 1er janvier si vide) + lien 🔗 de la page des tarifs.'] },
@@ -47563,8 +47571,8 @@ var qrcode = function() {
       if (x.etape === 'paye') return { subject: 'Prestation du CSE : ' + bn, body: bj + 'Le CSE vous a ' + (/esp[eè]ces|bon|ch[eè]que cadeau/i.test(q.paymentMethod || '') ? 'remis' : 'versé') + ' ' + eur(mt) + ' pour « ' + bn + ' »' + pb + ' le ' + fd(q.paidDate || today()) + (q.paymentMethod ? ' (' + String(q.paymentMethod).toLowerCase() + ')' : '') + '.\n\nMerci et à bientôt.' + fin };
       if (x.etape === 'refus') return { subject: 'Votre demande « ' + bn + ' »', body: bj + 'Après examen, le CSE n\'a pas pu accepter votre demande « ' + bn + ' »' + pb + ' du ' + fd(q.date || today()) + '.' + (q.refusedReason ? '\n\nMotif : ' + q.refusedReason : '') + '\n\nPour toute question, écrivez-nous depuis votre espace CSE (Messages) ou passez à la permanence.' };
     }
-    if (x.type === 'paiement' && x.cheque) return { subject: 'Chèques vacances : chèque bien reçu', body: bj + 'Le CSE a bien reçu votre chèque' + (cvNumDe(x.ref) ? ' n° ' + cvNumDe(x.ref) : '') + ' de ' + eur(x.montant || 0) + ' pour : ' + (x.lib || 'vos chèques vacances') + '.\n\nIl n\'est pas encore encaissé : vous recevrez un message avec la date à laquelle il sera déposé à la banque.' + cvResteTxt(String(x.ref).split(':')[1]) + fin };
-    if (x.type === 'paiement') { var mk = amCle(x), mdp = modePaie(x.ref); if (mk === 'paiement-cv') return { subject: 'Chèques vacances : versement reçu', body: bj + 'Le CSE a bien reçu votre versement de ' + eur(x.montant || 0) + (mdp ? ' (' + String(mdp).toLowerCase() + (cvNumDe(x.ref) ? ' n° ' + cvNumDe(x.ref) : '') + ')' : '') + ' pour : ' + (x.lib || 'vos chèques vacances') + '.' + cvResteTxt(String(x.ref).split(':')[1]) + fin };
+    if (x.type === 'paiement' && x.cheque) return { subject: 'Chèques vacances : chèque bien reçu', body: bj + 'Le CSE a bien reçu' + cvDateDe(x.ref) + ' votre chèque' + (cvNumDe(x.ref) ? ' n° ' + cvNumDe(x.ref) : '') + ' de ' + eur(x.montant || 0) + ' pour : ' + (x.lib || 'vos chèques vacances') + '.\n\nIl n\'est pas encore encaissé : vous recevrez un message avec la date à laquelle il sera déposé à la banque.' + cvResteTxt(String(x.ref).split(':')[1]) + fin };
+    if (x.type === 'paiement') { var mk = amCle(x), mdp = modePaie(x.ref); if (mk === 'paiement-cv') return { subject: 'Chèques vacances : versement reçu', body: bj + 'Le CSE a bien reçu' + cvDateDe(x.ref) + ' votre versement de ' + eur(x.montant || 0) + (mdp ? ' (' + String(mdp).toLowerCase() + (cvNumDe(x.ref) ? ' n° ' + cvNumDe(x.ref) : '') + ')' : '') + ' pour : ' + (x.lib || 'vos chèques vacances') + '.' + cvResteTxt(String(x.ref).split(':')[1]) + fin };
       if (mk === 'paiement-virement') return { subject: 'Virement reçu par le CSE', body: bj + 'Le CSE a bien reçu votre virement de ' + eur(x.montant || 0) + ' pour : ' + (x.lib || 'votre achat') + '.\n\nMerci !' + fin };
       return { subject: 'Paiement reçu par le CSE', body: bj + 'Le CSE a bien reçu votre paiement de ' + eur(x.montant || 0) + (mdp ? ' (' + String(mdp).toLowerCase() + ')' : '') + ' pour : ' + (x.lib || 'votre achat') + '.\n\nMerci !' + fin }; }
     if (x.type === 'cv') {
@@ -47579,7 +47587,7 @@ var qrcode = function() {
   }
   // V.10.5.4 : textes des e-mails modifiables, type par type ({prenom}, {montant}…)
   var AM_TPL = [['vente', '🎟️ Vente de billets'], ['inscription', '🎭 Inscription à une sortie'], ['colis', '🎁 Colis récupéré'], ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu (CB, espèces, chèque…)'], ['paiement-virement', '🏦 Virement reçu'], ['paiement-cv', '🏖️ Chèques vacances : versement reçu'], ['prest-enreg', '🤝 Prestation : demande reçue'], ['prest-valid', '🤝 Prestation : demande acceptée'], ['prest-paye', '🤝 Prestation : versée ou remise'], ['prest-refus', '🤝 Prestation : demande refusée'], ['remise', '🏦 Chèques déposés en banque'], ['cv', '🏖️ Chèques vacances : inscription enregistrée'], ['cv-cheque', '🏖️ Chèques vacances : chèque reçu (pas encore encaissé)']];
-  var AM_VARS = [['prenom', 'prénom du salarié'], ['nom', 'nom complet'], ['montant', 'montant'], ['pour', 'ce qui est payé'], ['mode', 'mode de paiement'], ['details', 'liste (billets, matériel…)'], ['sortie', 'nom de la sortie'], ['date_sortie', 'date de la sortie'], ['lieu', 'lieu'], ['rendre', 'date de retour du matériel'], ['colis', 'nom du colis'], ['beneficiaire', 'bénéficiaire (enfant…)'], ['motif', 'motif du refus'], ['date', 'date du jour'], ['permanence', 'horaires de permanence'], ['date_depot', 'date de dépôt des chèques en banque'], ['num_cheque', 'n° du chèque (chèques vacances)']];
+  var AM_VARS = [['prenom', 'prénom du salarié'], ['nom', 'nom complet'], ['montant', 'montant'], ['pour', 'ce qui est payé'], ['mode', 'mode de paiement'], ['details', 'liste (billets, matériel…)'], ['sortie', 'nom de la sortie'], ['date_sortie', 'date de la sortie'], ['lieu', 'lieu'], ['rendre', 'date de retour du matériel'], ['colis', 'nom du colis'], ['beneficiaire', 'bénéficiaire (enfant…)'], ['motif', 'motif du refus'], ['date', 'date du jour (pour un paiement : date du paiement validé)'], ['date_paiement', 'date du paiement validé'], ['permanence', 'horaires de permanence'], ['date_depot', 'date de dépôt des chèques en banque'], ['num_cheque', 'n° du chèque (chèques vacances)']];
   function prReq(id) { return (db.socialRequests || []).filter(function (r) { return String(r.id) === String(id); })[0] || null; }
   function prNom(q) { var b = q && (db.socialBenefits || []).filter(function (y) { return String(y.id) === String(q.benefitId); })[0]; return (b && b.name) || 'prestation'; }
   // V.11.10.11 : ce qu'il reste à régler sur un dossier de chèques vacances (échéances pas encore reçues)
@@ -47592,6 +47600,7 @@ var qrcode = function() {
     return '\n\nReste à régler pour vos chèques vacances' + an + ' : ' + eur(tot) + (L.length > 1 ? ' (' + L.length + ' échéances)' : '') + '.\nProchaine échéance : ' + eur(n.amount) + (n.dueDate ? ' le ' + fd(n.dueDate) : '') + (n.method ? ' par ' + String(n.method).toLowerCase() : '') + '.';
   }
   // V.11.10.16 : n° du chèque d'une échéance de chèques vacances (réf. c:id:k)
+  function cvDateDe(ref) { var k = String(ref || '').split(':'); if (k[0] !== 'c') return ''; var c = (db.chequesVacances || []).filter(function (y) { return String(y.id) === k[1]; })[0], i = c && (c.installments || [])[Number(k[2])]; var d = i && (i.receivedDate || i.paidDate); return d ? ' le ' + fd(typeof ccIso === 'function' ? ccIso(d) || d : d) : ''; }
   function cvNumDe(ref) { var k = String(ref || '').split(':'); if (k[0] !== 'c') return ''; var c = (db.chequesVacances || []).filter(function (y) { return String(y.id) === k[1]; })[0], i = c && (c.installments || [])[Number(k[2])]; return i && i.chequeNum ? String(i.chequeNum) : ''; }
   function amCle(x) { if (x.type === 'prestation') return 'prest-' + (x.etape || 'enreg'); if (x.type !== 'paiement') return x.type; var r = String(x.ref || ''), m = modePaie(r); if (r.indexOf('c:') === 0) return x.cheque ? 'cv-cheque' : 'paiement-cv'; if (/virement/i.test(m)) return 'paiement-virement'; return 'paiement'; }
   function amVars(x) {
@@ -47603,6 +47612,7 @@ var qrcode = function() {
       if (x.type === 'colis') { var d = (db.distributions || []).filter(function (y) { return String(y.id) === String(x.ref); })[0] || {}; V.colis = (d.name || 'colis du CSE') + (x.enfant ? ' de ' + x.enfant : ''); }
       if (x.type === 'pret' || x.type === 'retour') { var l = (db.loans || []).filter(function (y) { return String(y.id) === String(x.ref); })[0] || {}; V.details = (l.items || []).map(function (i) { return '- ' + (i.qty || 1) + ' × ' + (i.equipmentName || 'matériel'); }).join('\n'); V.rendre = l.endDate ? fd(l.endDate) : ''; }
       if (x.type === 'remise') { V.details = (x.lignes || []).map(function (l) { return '- ' + l.t + ' : ' + eur(l.m); }).join('\n'); V.montant = eur(x.montant || 0); V.date_depot = fd(x.date); V.pour = 'chèques déposés en banque'; }
+      if (x.type === 'paiement') { var dp = cvDateDe(x.ref).replace(/^ le /, ''); V.date_paiement = dp || fd(today()); if (dp) V.date = dp; }
     } catch (er) { }
     return V;
   }
@@ -47613,6 +47623,7 @@ var qrcode = function() {
     if (!T || !(T.subject || T.body)) return t;
     var V = amVars(x); return { subject: T.subject ? amRemplir(T.subject, V) : t.subject, body: T.body ? amRemplir(T.body, V) : t.body };
   }
+  window.cseAmTexte = function (x) { return amTexte(x); };
   function amExemple(k) {
     if (k === 'cvpaie') k = 'paiement-cv';
     var e = (db.employees || []).filter(function (x) { return x.active !== false; })[0] || { id: 0, firstname: 'Camille' }, ty = k.indexOf('paiement') === 0 ? 'paiement' : k.indexOf('prest-') === 0 ? 'prestation' : k;
