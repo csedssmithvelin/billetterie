@@ -3198,7 +3198,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.19', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.20', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3369,6 +3369,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<div class="grid2"><div><label>Payer ma part en</label><select id="c-nb">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(function (n) { return n <= cvMois().max; }).map(function (n) { return '<option value="' + n + '">' + (n === 1 ? '1 fois' : n + ' fois') + '</option>'; }).join('') + '</select></div>'
       + '<div><label>Moyen de paiement</label><select id="c-mo"><option>Chèque</option><option>Carte Bancaire</option><option>Virement</option><option>Espèces</option><option>À voir avec le CSE</option></select></div></div>'
       + '<p class="mute">Paiement mensuel à partir de <b>' + cvMois().debut + '</b>, jusqu\'en décembre (12 fois maximum en commençant en janvier). Par chèque : vous remettez tous vos chèques au CSE, qui les garde et les encaisse au fur et à mesure des mois.</p>'
+      + '<div id="c-ech"></div>'
       + '<label>Remarque (facultatif)</label><textarea id="c-n"></textarea><p class="mute">Le CSE valide votre inscription et vous indique votre part et les dates des échéances. Les paiements sont enregistrés uniquement par le CSE.</p>'
       + '<div style="margin-top:12px"><button class="btn p" id="c-go">Envoyer mon inscription</button></div><div id="c-msg"></div>');
     var val = function (id) { return Math.max(0, parseFloat($(id).value) || 0); };
@@ -3382,7 +3383,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         + (pc.exact ? '' : '<p class="mute">Estimation : le CSE vous confirme le montant exact en validant votre inscription.</p>');
       z.innerHTML = h; return t;
     };
-    ['c-pa', 'c-co', 'c-sw'].forEach(function (id) { $(id).oninput = tot; }); $('c-nb').onchange = tot;
+    // 11.14.20 : le salarié indique, pour chaque échéance, le montant, le moyen de paiement et la date où il pense payer
+    var ECH = [], ECHk = '';
+    var dEch = function (i) { var d = new Date(), y = d.getFullYear(), m = d.getMonth(); if (m >= 10) { y++; m = 0; } var x = new Date(y, m + i, 5); if (x < d) x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    var MODES = ['Chèque', 'Carte Bancaire', 'Virement', 'Espèces'];
+    var echRe = function (force) {
+      var z = $('c-ech'); if (!z) return; var t = val('c-pa') + val('c-co') + val('c-sw'), pc = cvPartCse(t || 0), reste = t ? Math.max(0, Math.round((t - (pc.connu ? pc.part : 0)) * 100) / 100) : 0, nb = Number(($('c-nb') || {}).value) || 1, mo = ($('c-mo') || {}).value;
+      if (!t) { z.innerHTML = ''; ECH = []; ECHk = ''; return; }
+      var k = nb + '|' + reste;
+      if (force || k !== ECHk) { var base = Math.floor(reste / nb * 100) / 100; ECH = []; for (var i = 0; i < nb; i++) { var o = ECH[i] || {}; ECH.push({ montant: i === nb - 1 ? Math.round((reste - base * (nb - 1)) * 100) / 100 : base, mode: MODES.indexOf(mo) >= 0 ? mo : 'Chèque', date: dEch(i) }); } ECHk = k; }
+      var som = ECH.reduce(function (a, e) { return a + (Number(e.montant) || 0); }, 0), ok = Math.abs(som - reste) < 0.01;
+      z.innerHTML = '<label>📅 Mes échéances : quand et comment je pense payer</label><p class="mute">Pour chaque paiement, indiquez le montant, le moyen et la date prévue' + (ECH.some(function (e) { return e.mode === 'Chèque'; }) ? ' (pour un chèque : la date où vous souhaitez qu\'il soit encaissé)' : '') + '. Le CSE confirme en validant votre inscription.</p>'
+        + ECH.map(function (e, i) { return '<div class="grid2" style="grid-template-columns:28px 1fr 1.3fr 1.3fr;gap:6px;align-items:center;margin-top:6px"><b class="mute">' + (i + 1) + '</b><input type="number" min="0" step="1" data-e="montant" data-i="' + i + '" value="' + e.montant + '" aria-label="Montant échéance ' + (i + 1) + '"><select data-e="mode" data-i="' + i + '">' + MODES.map(function (m) { return '<option' + (m === e.mode ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><input type="date" data-e="date" data-i="' + i + '" value="' + e.date + '"></div>'; }).join('')
+        + '<p class="mute" style="margin-top:6px">Total de mes échéances : <b style="color:' + (ok ? 'var(--ok)' : 'var(--bad,#e11d48)') + '">' + eur(som) + '</b>' + (pc.connu ? ' sur ' + eur(reste) + ' à payer' + (ok ? ' ✔' : ' : à corriger') : '') + '</p>';
+      [].forEach.call(z.querySelectorAll('[data-e]'), function (el) { el.onchange = function () { var i = Number(el.getAttribute('data-i')), f = el.getAttribute('data-e'); ECH[i][f] = f === 'montant' ? Math.max(0, parseFloat(String(el.value).replace(',', '.')) || 0) : el.value; echRe(); }; });
+    };
+    ['c-pa', 'c-co', 'c-sw'].forEach(function (id) { $(id).oninput = function () { tot(); echRe(); }; }); $('c-nb').onchange = function () { tot(); echRe(); };
+    $('c-mo').onchange = function () { var mo = $('c-mo').value; if (MODES.indexOf(mo) >= 0) ECH.forEach(function (e) { e.mode = mo; }); echRe(); };
     $('c-go').onclick = function () {
       var m = tot(); if (m <= 0) return say('c-msg', 'Indiquez un montant dans au moins un format.', 'bad');
       var mn0 = Number(cvCampC().minSal) || 0, pc0 = cvPartCse(m); if (mn0 && m - (pc0.connu ? pc0.part : 0) < mn0 - 0.009) return say('c-msg', 'Votre part doit être d\'au moins ' + eur(mn0) + (pc0.connu ? ' : choisissez au moins ' + eur(mn0 + pc0.part) + ' de chèques vacances.' : '.'), 'bad');
@@ -3391,6 +3408,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var pay = (nb === 1 ? 'en 1 fois' : 'en ' + nb + ' fois') + ' · ' + mo;
       var pc = cvPartCse(m), dta = { annee: cvAnnee(), montant: m, formats: fm, format: fs, nb: nb, mode: mo, paiement: pay, note: $('c-n').value.trim() };
       if (pc.connu) { dta.partCse = pc.part; dta.resteSalarie = Math.max(0, Math.round((m - pc.part) * 100) / 100); }
+      if (ECH.length) {
+        var som = ECH.reduce(function (a, e) { return a + (Number(e.montant) || 0); }, 0);
+        if (ECH.some(function (e) { return !e.date || !(Number(e.montant) > 0); })) return say('c-msg', 'Indiquez un montant et une date pour chaque échéance.', 'bad');
+        if (pc.connu && Math.abs(som - dta.resteSalarie) >= 0.01) return say('c-msg', 'Le total de vos échéances (' + eur(som) + ') doit faire ' + eur(dta.resteSalarie) + '.', 'bad');
+        dta.echeances = ECH.map(function (e) { return { montant: Number(e.montant) || 0, mode: e.mode, date: e.date }; });
+        var modes = ECH.map(function (e) { return e.mode; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); dta.mode = modes.join(' + '); dta.paiement = (nb === 1 ? 'en 1 fois' : 'en ' + nb + ' fois') + ' · ' + dta.mode;
+        pay = dta.paiement;
+      }
       send('cv', dta, 'Chèques vacances : ' + eur(m) + ' (' + fs + ', ' + pay + ')' + (pc.connu ? ' · part CSE ' + eur(pc.part) + ', à payer ' + eur(dta.resteSalarie) : ''), 'c-msg', 'c-go');
     };
   };

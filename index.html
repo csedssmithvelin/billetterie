@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"2SAcvCiWbl8sqzd2vhvXTg==","iv":"lyTr2LovtCwv52/X","rev":"boot","lastModified":"2026-12-07T09:55:26.499Z","by":"Michaël GROSJEAN","data":"50hUs+ys9H53cs7/YA/49sgCX3v3h54FQkwAj6ZMkjQTizt7rgSGAw1THVAebCIyE293IKFtDemhr5CDazjSzQ=="},"at":"2026-12-07T09:55:26.541Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"6ApEhQiEmtO91k+cPxuIqA==","iv":"TQ8PbbyMtYdA+iWb","rev":"boot","lastModified":"2026-12-07T10:06:49.340Z","by":"Michaël GROSJEAN","data":"l0a9jAspzrFQDAhq+M6hU6PQDeQ/U51YjMG0rs25GaJ/FE16RGUVtVavvlkfUnY1Fv0h1Rh6XBy/Y3gD+L7jKw=="},"at":"2026-12-07T10:06:49.374Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -6993,7 +6993,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.19";
+        const APP_VERSION = "V.11.14.20";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21624,6 +21624,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.20', date: '2026-12-07', items: ['Chèques vacances : à l\'inscription dans l\'espace, le salarié indique pour chaque échéance le montant, le moyen de paiement (chèque, carte, virement, espèces) et la date où il pense payer (pour un chèque : la date d\'encaissement souhaitée). Ces échéances s\'affichent dans la demande et remplissent le dossier en un clic, modifiables avant d\'enregistrer.'] },
             { v: 'V.11.14.19', date: '2026-12-07', items: ['Chèques vacances : en cliquant sur l\'onglet d\'une campagne, la barre (ouvert ou fermé, montants, message) suit bien l\'année choisie ; ouvrir ou fermer une campagne ne change que celle-là. Chaque onglet affiche « ouvert » ou « fermé ».'] },
             { v: 'V.11.14.18', date: '2026-12-07', items: ['Chèques vacances : part minimum à la charge du salarié par campagne (200 € par défaut), affichée dans l\'espace avec la part du CSE (« 200 € minimum + 150 € du CSE = 350 € de chèques vacances au minimum »), vérifiée à l\'inscription dans l\'espace et dans le contrôle des dossiers.'] },
             { v: 'V.11.14.17', date: '2026-12-07', items: ['Chèques vacances : montant offert par le CSE réglable pour chaque campagne (150 € par salarié par défaut), en haut de la page. Il sert au calcul des nouveaux dossiers, au contrôle « part du CSE », et s\'affiche dans l\'espace. En le changeant, l\'appli propose de mettre à jour les dossiers de cette campagne seulement.'] },
@@ -43718,7 +43719,7 @@ var qrcode = function() {
     else if (d.type === 'paiement') h = '<div>Le salarié dit avoir payé en ligne <b>' + eur(x.montant || 0) + '</b> (' + E(x.quoi || '') + '). Vérifiez la notification SumUp / le relevé, puis validez le paiement dans l\'appli.</div>';
     else if (d.type === 'aide') h = '<div>🤝 <b>' + E(x.aide || 'Aide') + '</b>' + (x.date ? ' · événement du ' + fd(x.date) : '') + (x.montant ? ' · montant prévu ' + eur(x.montant) : '') + '</div>' + (x.justificatif && x.justificatif.url ? '<div><a href="' + E(x.justificatif.url) + '" target="_blank" rel="noopener" class="text-indigo-700 underline">📎 Justificatif : ' + E(x.justificatif.nom || 'ouvrir') + '</a> <span class="text-slate-400">(rangé dans CSE - Documents › Demandes d\'aide)</span></div>' : '<div class="text-amber-700">Pas de justificatif joint.</div>');
     else if (d.type === 'evenement') h = '<div>🎉 <b>' + E(x.evenement || 'Événement') + '</b>' + (x.date ? ' · le ' + fd(x.date) : '') + (x.cadeau ? ' · cadeau prévu : ' + E(x.cadeau) : '') + (x.montant ? ' (' + eur(x.montant) + ')' : '') + '</div>' + (x.justificatif && x.justificatif.url ? '<div><a href="' + E(x.justificatif.url) + '" target="_blank" rel="noopener" class="text-indigo-700 underline">📎 Justificatif : ' + E(x.justificatif.nom || 'ouvrir') + '</a> <span class="text-slate-400">(privé, CSE - Documents › Événements de vie)</span></div>' : '') + ((db.vieLog || []).some(function (v) { return v.demId === d.id; }) ? '<div class="text-emerald-700 font-semibold">🎁 Cadeau remis</div>' : '<div><button type="button" class="' + V59_BTN + '" onclick="cseVieCadeau(' + JSON.stringify({ id: d.id, empId: d.empId, evt: x.evt, evenement: x.evenement, date: x.date, cadeau: x.cadeau, montant: x.montant || 0 }).replace(/"/g, '&quot;') + ')">🎁 Cadeau remis</button></div>');
-    else if (d.type === 'cv') h = '<div>Montant souhaité <b>' + eur(x.montant) + '</b> · ' + E(x.format) + ' · paiement : ' + E(x.paiement) + (x.partCse != null ? ' · part CSE annoncée <b>' + eur(x.partCse) + '</b> · reste au salarié <b>' + eur(x.resteSalarie) + '</b>' : '') + '</div>';
+    else if (d.type === 'cv') h = '<div>Montant souhaité <b>' + eur(x.montant) + '</b> · ' + E(x.format) + ' · paiement : ' + E(x.paiement) + (x.partCse != null ? ' · part CSE annoncée <b>' + eur(x.partCse) + '</b> · reste au salarié <b>' + eur(x.resteSalarie) + '</b>' : '') + '</div>' + (Array.isArray(x.echeances) && x.echeances.length ? '<div class="mt-1 text-xs"><b>📅 Échéances prévues par le salarié :</b><ul class="list-disc pl-5">' + x.echeances.map(function (q, i) { return '<li>' + (i + 1) + ' : ' + eur(q.montant) + ' · ' + E(q.mode || '') + ' · le ' + E(fd(q.date)) + '</li>'; }).join('') + '</ul><span class="text-slate-500">Reprises dans le dossier en cliquant « Créer le dossier » : vous pouvez les modifier avant d\'enregistrer.</span></div>' : '');
     else if (d.type === 'fiche') {
       var c = x.changes || {}, lab = { address: 'Adresse', phone: 'Téléphone', email: 'E-mail' };
       h = '<table class="w-full text-xs"><tr class="text-slate-500"><th class="text-left p-1">Champ</th><th class="text-left p-1">Actuel</th><th class="text-left p-1">Demandé</th></tr>'
@@ -43807,6 +43808,9 @@ var qrcode = function() {
       else { var inp = document.getElementById('cv-format-' + k); if (inp) inp.value = x.montant || 0; }
       try { updateCVRemainingDisplay(); } catch (er) { }
       try { cvCalcButton(); } catch (er) { }
+      if (Array.isArray(x.echeances) && x.echeances.length) {   // V.11.14.20 : échéances choisies par le salarié (montant, moyen, date)
+        try { cvInstallments = x.echeances.map(function (q) { var mo = String(q.mode || ''); mo = /ch[eè]que/i.test(mo) ? 'Chèque' : /carte|cb/i.test(mo) ? 'Carte Bancaire' : /vir/i.test(mo) ? 'Virement' : /esp/i.test(mo) ? 'Espèces' : CV_PAYMENT_METHODS[0]; return { method: mo, amount: Number(q.montant) || 0, dueDate: /^\d{4}-\d{2}-\d{2}$/.test(q.date || '') ? q.date : '', status: 'attente', paidDate: '' }; }); renderCVInstallmentRows(); } catch (er) { console.warn('[échéances salarié]', er); }
+      }
       say('Dossier prérempli (' + eur(x.montant) + ', ' + x.format + ', paiement souhaité : ' + x.paiement + ') : part du CSE calculée' + (x.partCse != null ? ' (annoncée au salarié : ' + eur(x.partCse) + ')' : '') + '. Vérifiez les échéances, enregistrez, puis « Accepter ».', 'info');
     }
   };
