@@ -449,7 +449,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         foyer: 4, pris: { 11: 4, 12: 2 }, cinePris: 4,
         idees: [{ date: plus(-20), type: 'sortie', texte: 'Pourquoi pas une sortie au parc Walygator l\'été prochain ?', statut: 'Retenue', reponse: 'Bonne idée, on la met au programme 2027 !' }],
         prets: [{ debut: plus(5), fin: plus(7), items: '4 x Tables pliantes, 8 x Bancs', statut: 'Réservé' }, { debut: d(8, 20), fin: d(8, 22), items: '1 x Chapiteau 3x6', statut: 'Rendu' }] },
-      pub: { caution: { montant: 100, jours: 7 }, cse: { nom: 'CSE (exemple)', email: '' }, swile: { url: '', texte: 'Cinéma, parcs, spectacles : vos billets à prix CSE, avec la subvention déjà déduite.' }, cv: { ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' },
+      pub: { caution: { montant: 100, jours: 7 }, cse: { nom: 'CSE (exemple)', email: '' }, swile: { url: '', texte: 'Cinéma, parcs, spectacles : vos billets à prix CSE, avec la subvention déjà déduite.' }, cv: { ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' }, cvCamps: [{ annee: y, ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' }, { annee: y + 1, ouvert: true, texte: 'Préparez dès maintenant vos chèques vacances ' + (y + 1) + '.' }],
         sorties: [{ id: 901, nom: 'Marché de Noël de Strasbourg', date: plus(12), lieu: 'Strasbourg', notes: 'Départ en car à 8 h du parking de l\'usine.', limite: plus(5), prix: { salarie: 15, adulte: 20, enfant: 10 }, places: 50, restantes: 12 },
           { id: 902, nom: 'Karting en famille', date: plus(26), lieu: 'Épinal', notes: '', limite: plus(18), prix: { salarie: 10, adulte: 25, enfant: 15 }, places: 30, restantes: 8 },
           { id: 903, nom: 'Concert au Zénith', date: plus(40), lieu: 'Nancy', notes: '', limite: plus(30), prix: { salarie: 20, adulte: 35, enfant: 35 }, places: 20, restantes: 0 }],
@@ -2964,7 +2964,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             + (c.livraison ? '<p class="mute">' + E(c.livraison) + '</p>' : '');
         }).join('') : '<p class="empty">Aucun dossier de chèques vacances.</p>';
         h += '</div>';
-        if (P.cv && P.cv.ouvert) h += cvCard('S\'inscrire');
+        if (cvCamps().length) h += cvCard('S\'inscrire');
         else h += '<p class="mute">Les inscriptions aux chèques vacances ne sont pas ouvertes en ce moment.</p>';
       },
       sorties: function () {
@@ -3198,7 +3198,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.13', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.16', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3319,7 +3319,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // Paiement de la part du salarié : mensuel, à partir de janvier (12 fois max), jusqu'en décembre.
   function cvMois() { var d = new Date(), m = d.getMonth(); if (m >= 10) return { debut: 'janvier ' + (d.getFullYear() + 1), max: 12 }; var N = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre']; return { debut: N[m] + ' ' + d.getFullYear(), max: 12 - m }; }
-  function cvAnnee() { return String((D.pub.cv && D.pub.cv.annee) || new Date().getFullYear()); }
+  function cvAnnee() { return String(window.__cvA || (D.pub.cv && D.pub.cv.annee) || new Date().getFullYear()); }
+  // 11.14.16 : plusieurs campagnes de chèques vacances ouvertes en même temps (2027, 2028…)
+  function cvCamps() { var L = (D.pub && D.pub.cvCamps) || null; if (L && L.length) return L; var C = (D.pub && D.pub.cv) || {}; return C.ouvert ? [{ annee: C.annee, ouvert: true, texte: C.texte }] : []; }
+  function cvCampC() { var a = cvAnnee(), c = cvCamps().filter(function (x) { return String(x.annee) === a; })[0]; return Object.assign({}, D.pub.cv || {}, c || {}); }
+  window.cseCvA = function (y) { window.__cvA = String(y); cseCv(); };
   function cvBloque() {
     var a = cvAnnee();
     if ((D.fiche.cv || []).some(function (c) { return String(c.annee) === a; })) return 'Vous avez déjà un dossier de chèques vacances pour ' + a + '.';
@@ -3342,16 +3346,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return '';
   }
   function cvCard(titre) {
-    var C = D.pub.cv || {}; if (!C.ouvert) return '';
-    var b = cvBloque();
-    return '<div class="card"><h2>' + titre + '</h2><p>' + E(C.texte || 'Les inscriptions aux chèques vacances ' + cvAnnee() + ' sont ouvertes.') + '</p>'
-      + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '')
-      + (b ? '<div class="msg info">' + E(b) + '</div>' : '<button class="btn p" onclick="cseCv()">S\'inscrire aux chèques vacances ' + cvAnnee() + '</button>') + '</div>';
+    var L = cvCamps(); if (!L.length) return ''; var h = '', av = window.__cvA;
+    L.forEach(function (C) {
+      window.__cvA = String(C.annee); var b = cvBloque();
+      h += '<div class="card"><h2>' + titre + (L.length > 1 ? ' ' + E(C.annee) : '') + '</h2><p>' + E(C.texte || 'Les inscriptions aux chèques vacances ' + cvAnnee() + ' sont ouvertes.') + '</p>'
+        + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '')
+        + (b ? '<div class="msg info">' + E(b) + '</div>' : '<button class="btn p" onclick="cseCvA(\'' + E(C.annee) + '\')">S\'inscrire aux chèques vacances ' + cvAnnee() + '</button>') + '</div>';
+    });
+    window.__cvA = av; return h;
   }
   window.cseCv = function () {
-    var C = D.pub.cv || {};
+    if (!window.__cvA && cvCamps().length) window.__cvA = String(cvCamps()[cvCamps().length - 1].annee);
+    var C = cvCampC();
     if (cvBloque()) { alertBox(cvBloque()); return; }
-    sheet(head('S\'inscrire aux chèques vacances') + (C.texte ? '<p>' + E(C.texte) + '</p>' : '') + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '')
+    sheet(head('S\'inscrire aux chèques vacances ' + cvAnnee()) + (C.texte ? '<p>' + E(C.texte) + '</p>' : '') + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '')
       + '<label>Montant de chèques souhaité, par format (€)</label><div class="grid2" style="grid-template-columns:repeat(3,1fr)">'
       + '<div><label style="margin-top:0">📄 Papier</label><input id="c-pa" type="number" min="0" step="10" placeholder="0"></div>'
       + '<div><label style="margin-top:0">📱 Connect</label><input id="c-co" type="number" min="0" step="10" placeholder="0"></div>'
