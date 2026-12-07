@@ -136,9 +136,9 @@ textarea{min-height:70px}
 .guest input{padding:8px}
 .guest label{margin:0;font-weight:500;display:flex;gap:4px;align-items:center}
 .guest label input{width:auto}
-#overlay{position:fixed;inset:0;background:#0f172a99;display:none;align-items:flex-end;justify-content:center;z-index:9;backdrop-filter:blur(2px)}
+#overlay{position:fixed;inset:0;background:#0f172a99;display:none;align-items:flex-end;justify-content:center;z-index:95;backdrop-filter:blur(2px)}
 #overlay.on{display:flex}
-#sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 26px}
+#sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:18px 18px calc(30px + env(safe-area-inset-bottom))}
 @media(min-width:620px){#overlay{align-items:center}#sheet{border-radius:22px}}
 #sheet h2{margin:0 0 4px;font-size:18px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -449,7 +449,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         foyer: 4, pris: { 11: 4, 12: 2 }, cinePris: 4,
         idees: [{ date: plus(-20), type: 'sortie', texte: 'Pourquoi pas une sortie au parc Walygator l\'été prochain ?', statut: 'Retenue', reponse: 'Bonne idée, on la met au programme 2027 !' }],
         prets: [{ debut: plus(5), fin: plus(7), items: '4 x Tables pliantes, 8 x Bancs', statut: 'Réservé' }, { debut: d(8, 20), fin: d(8, 22), items: '1 x Chapiteau 3x6', statut: 'Rendu' }] },
-      pub: { caution: { montant: 100, jours: 7 }, cse: { nom: 'CSE (exemple)', email: '' }, swile: { url: '', texte: 'Cinéma, parcs, spectacles : vos billets à prix CSE, avec la subvention déjà déduite.' }, cv: { ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' }, cvCamps: [{ annee: y, ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' }, { annee: y + 1, ouvert: true, texte: 'Préparez dès maintenant vos chèques vacances ' + (y + 1) + '.' }],
+      pub: { caution: { montant: 100, jours: 7 }, cse: { nom: 'CSE (exemple)', email: '' }, swile: { url: '', texte: 'Cinéma, parcs, spectacles : vos billets à prix CSE, avec la subvention déjà déduite.' }, cv: { ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' }, cvCamps: [{ annee: y, ouvert: true, texte: 'Inscriptions ouvertes jusqu\'au 15 mars. Montant de 100 € à 600 €, participation du CSE selon le quotient familial.' }, { annee: y + 1, ouvert: true, texte: 'Préparez dès maintenant vos chèques vacances ' + (y + 1) + '.', offre: 150, minSal: 200 }],
         sorties: [{ id: 901, nom: 'Marché de Noël de Strasbourg', date: plus(12), lieu: 'Strasbourg', notes: 'Départ en car à 8 h du parking de l\'usine.', limite: plus(5), prix: { salarie: 15, adulte: 20, enfant: 10 }, places: 50, restantes: 12 },
           { id: 902, nom: 'Karting en famille', date: plus(26), lieu: 'Épinal', notes: '', limite: plus(18), prix: { salarie: 10, adulte: 25, enfant: 15 }, places: 30, restantes: 8 },
           { id: 903, nom: 'Concert au Zénith', date: plus(40), lieu: 'Nancy', notes: '', limite: plus(30), prix: { salarie: 20, adulte: 35, enfant: 35 }, places: 20, restantes: 0 }],
@@ -3198,7 +3198,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.17', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.19', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3323,6 +3323,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // 11.14.16 : plusieurs campagnes de chèques vacances ouvertes en même temps (2027, 2028…)
   function cvCamps() { var L = (D.pub && D.pub.cvCamps) || null; if (L && L.length) return L; var C = (D.pub && D.pub.cv) || {}; return C.ouvert ? [{ annee: C.annee, ouvert: true, texte: C.texte }] : []; }
   function cvCampC() { var a = cvAnnee(), c = cvCamps().filter(function (x) { return String(x.annee) === a; })[0]; return Object.assign({}, D.pub.cv || {}, c || {}); }
+  function cvMinTxt() { var C = cvCampC(), mn = Number(C.minSal) || 0, of = Number(C.offre) || 0; if (!mn) return ''; return 'Vous choisissez le montant de vos chèques vacances, avec une part à votre charge de <b>' + eur(mn) + ' minimum</b>.' + (of ? ' Le CSE ajoute <b>' + eur(of) + '</b> pour tous : soit <b>' + eur(mn + of) + '</b> de chèques vacances au minimum.' : ''); }
   window.cseCvA = function (y) { window.__cvA = String(y); cseCv(); };
   function cvBloque() {
     var a = cvAnnee();
@@ -3350,7 +3351,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     L.forEach(function (C) {
       window.__cvA = String(C.annee); var b = cvBloque();
       h += '<div class="card"><h2>' + titre + (L.length > 1 ? ' ' + E(C.annee) : '') + '</h2><p>' + E(C.texte || 'Les inscriptions aux chèques vacances ' + cvAnnee() + ' sont ouvertes.') + '</p>'
-        + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '')
+        + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '') + (cvMinTxt() ? '<p class="mute">' + cvMinTxt() + '</p>' : '')
         + (b ? '<div class="msg info">' + E(b) + '</div>' : '<button class="btn p" onclick="cseCvA(\'' + E(C.annee) + '\')">S\'inscrire aux chèques vacances ' + cvAnnee() + '</button>') + '</div>';
     });
     window.__cvA = av; return h;
@@ -3359,7 +3360,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!window.__cvA && cvCamps().length) window.__cvA = String(cvCamps()[cvCamps().length - 1].annee);
     var C = cvCampC();
     if (cvBloque()) { alertBox(cvBloque()); return; }
-    sheet(head('S\'inscrire aux chèques vacances ' + cvAnnee()) + (C.texte ? '<p>' + E(C.texte) + '</p>' : '') + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '')
+    sheet(head('S\'inscrire aux chèques vacances ' + cvAnnee()) + (C.texte ? '<p>' + E(C.texte) + '</p>' : '') + (cvOffreTxt() ? '<div class="msg ok" style="margin:8px 0">' + cvOffreTxt() + '</div>' : '') + (cvMinTxt() ? '<div class="msg info" style="margin:8px 0">' + cvMinTxt() + '</div>' : '')
       + '<label>Montant de chèques souhaité, par format (€)</label><div class="grid2" style="grid-template-columns:repeat(3,1fr)">'
       + '<div><label style="margin-top:0">📄 Papier</label><input id="c-pa" type="number" min="0" step="10" placeholder="0"></div>'
       + '<div><label style="margin-top:0">📱 Connect</label><input id="c-co" type="number" min="0" step="10" placeholder="0"></div>'
@@ -3384,6 +3385,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ['c-pa', 'c-co', 'c-sw'].forEach(function (id) { $(id).oninput = tot; }); $('c-nb').onchange = tot;
     $('c-go').onclick = function () {
       var m = tot(); if (m <= 0) return say('c-msg', 'Indiquez un montant dans au moins un format.', 'bad');
+      var mn0 = Number(cvCampC().minSal) || 0, pc0 = cvPartCse(m); if (mn0 && m - (pc0.connu ? pc0.part : 0) < mn0 - 0.009) return say('c-msg', 'Votre part doit être d\'au moins ' + eur(mn0) + (pc0.connu ? ' : choisissez au moins ' + eur(mn0 + pc0.part) + ' de chèques vacances.' : '.'), 'bad');
       var fm = { paper: val('c-pa'), connect: val('c-co'), swile: val('c-sw') }, nb = Number($('c-nb').value) || 1, mo = $('c-mo').value;
       var fs = [fm.paper ? 'Papier ' + eur(fm.paper) : '', fm.connect ? 'Connect ' + eur(fm.connect) : '', fm.swile ? 'Swile ' + eur(fm.swile) : ''].filter(Boolean).join(' + ');
       var pay = (nb === 1 ? 'en 1 fois' : 'en ' + nb + ' fois') + ' · ' + mo;
