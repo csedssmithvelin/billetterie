@@ -6993,7 +6993,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.18";
+        const APP_VERSION = "V.11.14.19";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21624,6 +21624,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.19', date: '2026-12-07', items: ['Chèques vacances : en cliquant sur l\'onglet d\'une campagne, la barre (ouvert ou fermé, montants, message) suit bien l\'année choisie ; ouvrir ou fermer une campagne ne change que celle-là. Chaque onglet affiche « ouvert » ou « fermé ».'] },
             { v: 'V.11.14.18', date: '2026-12-07', items: ['Chèques vacances : part minimum à la charge du salarié par campagne (200 € par défaut), affichée dans l\'espace avec la part du CSE (« 200 € minimum + 150 € du CSE = 350 € de chèques vacances au minimum »), vérifiée à l\'inscription dans l\'espace et dans le contrôle des dossiers.'] },
             { v: 'V.11.14.17', date: '2026-12-07', items: ['Chèques vacances : montant offert par le CSE réglable pour chaque campagne (150 € par salarié par défaut), en haut de la page. Il sert au calcul des nouveaux dossiers, au contrôle « part du CSE », et s\'affiche dans l\'espace. En le changeant, l\'appli propose de mettre à jour les dossiers de cette campagne seulement.'] },
             { v: 'V.11.14.16', date: '2026-12-07', items: ['Chèques vacances : une page par campagne (2027, 2028…) avec ses propres dossiers, totaux ANCV, commandes, récapitulatifs et export Excel. Chaque campagne a sa case « Ouvert aux salariés » et son message ; « + Préparer 2029 » crée la suivante, vide. Un dossier de la campagne N compte dans l\'exercice N-1. Dans l\'espace, le salarié peut s\'inscrire à chaque campagne ouverte.'] },
@@ -52158,7 +52159,7 @@ var qrcode = function() {
   }
   window.cseCvCampVoir = function (y) {
     y = Number(y); if (!(y > 2000)) return; window.__cvCampSel = y; try { localStorage.setItem('cse_cv_camp', String(y)); } catch (e) { }
-    var z = $('cv-campagne'); if (z) z.dataset.h = ''; try { renderCVTable(); } catch (e) { } carte();
+    var z = $('cv-campagne'); if (z) z.dataset.h = ''; try { renderCVTable(); } catch (e) { } carte(true);
   };
   // V.11.14.17 : participation du CSE par campagne (même montant pour tous, 150 € par défaut)
   var cvRule0 = window.cvRule;
@@ -52175,14 +52176,14 @@ var qrcode = function() {
       ok.forEach(function (x) { x.cv.cseAmount = x.nv; x.last.amount = Math.round(((Number(x.last.amount) || 0) - x.d) * 100) / 100; });
       try { logAction('Modification', 'cv', ok.length + ' dossier(s) ' + Y + ' mis à jour : part du CSE ' + eur(n)); } catch (e) { }
     }
-    saveDB(); var z = $('cv-campagne'); if (z) z.dataset.h = ''; carte(); try { renderCVTable(); } catch (e) { }
+    saveDB(); var z = $('cv-campagne'); if (z) z.dataset.h = ''; carte(true); try { renderCVTable(); } catch (e) { }
     toastP('🎁 Chèques vacances ' + Y + ' : le CSE offre ' + eur(n) + ' par salarié.');
   };
   function eur(x) { try { return formatEuro(x); } catch (e) { return x + ' €'; } }
   // V.11.14.18 : part minimum à la charge du salarié (200 € par défaut), en plus de la part du CSE
   function minDe(Y) { var C = cc()[Y]; return C && C.minSal != null && C.minSal !== '' ? Number(C.minSal) || 0 : 200; }
   window.cseCvMinSal = function (y) { return minDe(Number(y) || sel()); };
-  window.cseCvCampMin = function (v) { var Y = sel(), C = cc(); C[Y] = C[Y] || { ouvert: false, texte: '' }; C[Y].minSal = Math.max(0, Math.round(parseFloat(String(v).replace(',', '.')) || 0)); try { logAction('Modification', 'cv', 'Chèques vacances ' + Y + ' : part du salarié ' + eur(C[Y].minSal) + ' minimum'); } catch (e) { } saveDB(); var z = $('cv-campagne'); if (z) z.dataset.h = ''; carte(); try { renderCVTable(); } catch (e) { } };
+  window.cseCvCampMin = function (v) { var Y = sel(), C = cc(); C[Y] = C[Y] || { ouvert: false, texte: '' }; C[Y].minSal = Math.max(0, Math.round(parseFloat(String(v).replace(',', '.')) || 0)); try { logAction('Modification', 'cv', 'Chèques vacances ' + Y + ' : part du salarié ' + eur(C[Y].minSal) + ' minimum'); } catch (e) { } saveDB(); var z = $('cv-campagne'); if (z) z.dataset.h = ''; carte(true); try { renderCVTable(); } catch (e) { } };
   window.cseCvCampNouvelle = function () { var L = campsListe(); cseCvCampVoir(L[L.length - 1] + 1); };
   window.cseCvCampSet = function (k, v) {
     var C = cc(), Y = sel(); C[Y] = C[Y] || { ouvert: false, texte: '' };
@@ -52190,20 +52191,20 @@ var qrcode = function() {
     if (k === 'texte') C[Y].texte = String(v || '').trim();
     syncAncien();
     try { logAction('Modification', 'cv', 'Chèques vacances ' + Y + ' dans l\'espace : ' + (C[Y].ouvert ? 'inscriptions ouvertes' : 'inscriptions fermées')); } catch (e) { }
-    saveDB(); var z = $('cv-campagne'); if (z) z.dataset.h = ''; carte();
+    saveDB(); var z = $('cv-campagne'); if (z) z.dataset.h = ''; carte(true);
     if (k === 'ouvert') toastP(v ? '🏖️ Les salariés voient « S\'inscrire aux chèques vacances ' + Y + ' » dans leur espace.' : 'Inscriptions aux chèques vacances ' + Y + ' fermées dans l\'espace.');
   };
-  function carte() {
+  function carte(force) {
     var tab = $('tab-cheques-vacances'); if (!tab || tab.classList.contains('hidden') || typeof db === 'undefined' || !db) return;
     var z = $('cv-campagne'); if (!z) { z = document.createElement('div'); z.id = 'cv-campagne'; tab.insertBefore(z, tab.firstChild); }
-    if (z.contains(document.activeElement)) return;
+    var ae = document.activeElement; if (!force && z.contains(ae) && ae.tagName === 'INPUT' && ae.type !== 'checkbox') return;   // ne pas couper une saisie en cours
     var c = cfg(), C = cc(), Y = sel(), L = campsListe(), cur = C[Y] || {}, on = !!cur.ouvert, nb = {};
     (db.chequesVacances || []).forEach(function (cv) { var y = campDe(cv); nb[y] = (nb[y] || 0) + 1; });
     var h = '<div class="rounded-2xl border border-slate-200 bg-white p-3 space-y-2 shadow-sm">'
-      + '<div class="flex flex-wrap items-center gap-2">' + L.map(function (y) { var o = C[y] && C[y].ouvert, a = y === Y; return '<button type="button" onclick="cseCvCampVoir(' + y + ')" class="px-3 py-2 rounded-xl border text-sm font-bold transition ' + (a ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50') + '">🏖️ Chèques vacances ' + y + ' <span class="font-normal ' + (a ? 'text-slate-300' : 'text-slate-400') + '">· ' + (nb[y] || 0) + '</span>' + (o ? ' <span title="Ouvert aux salariés">🟢</span>' : '') + '</button>'; }).join('')
+      + '<div class="flex flex-wrap items-center gap-2">' + L.map(function (y) { var o = C[y] && C[y].ouvert, a = y === Y; return '<button type="button" onclick="cseCvCampVoir(' + y + ')" class="px-3 py-2 rounded-xl border text-sm font-bold transition ' + (a ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50') + '">🏖️ Chèques vacances ' + y + ' <span class="font-normal ' + (a ? 'text-slate-300' : 'text-slate-400') + '">· ' + (nb[y] || 0) + ' dossier(s)</span> <span class="ml-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold ' + (o ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600') + '">' + (o ? 'ouvert' : 'fermé') + '</span></button>'; }).join('')
       + '<button type="button" onclick="cseCvCampNouvelle()" class="px-3 py-2 rounded-xl border border-dashed border-slate-300 text-sm text-slate-500 hover:bg-slate-50">+ Préparer ' + (L[L.length - 1] + 1) + '</button></div>'
       + '<div class="flex flex-wrap items-center gap-3 rounded-xl p-2.5 ' + (on ? 'bg-emerald-50 border border-emerald-300' : 'bg-slate-50 border border-slate-200') + '">'
-      + '<label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" class="w-5 h-5"' + (on ? ' checked' : '') + ' onchange="cseCvCampSet(\'ouvert\',this.checked)"> <span class="font-bold ' + (on ? 'text-emerald-800' : 'text-slate-600') + '">' + (on ? 'Ouvert aux salariés' : 'Fermé aux salariés (en préparation)') + '</span></label>'
+      + '<label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" class="w-5 h-5"' + (on ? ' checked' : '') + ' onchange="cseCvCampSet(\'ouvert\',this.checked)"> <span class="font-bold ' + (on ? 'text-emerald-800' : 'text-slate-600') + '">' + Y + ' : ' + (on ? '🟢 Ouvert aux salariés' : '⚪ Fermé aux salariés (en préparation)') + '</span></label>'
       + '<label class="text-xs font-bold text-emerald-800 flex items-center gap-1">🎁 Offert par le CSE <input type="number" min="0" step="1" class="w-20 p-1.5 border rounded-lg text-sm font-bold bg-white" value="' + offreDe(Y) + '" onchange="cseCvCampOffre(this.value)"> € par salarié</label>'
       + '<label class="text-xs font-bold text-slate-700 flex items-center gap-1">👤 Part du salarié : <input type="number" min="0" step="10" class="w-20 p-1.5 border rounded-lg text-sm font-bold bg-white" value="' + minDe(Y) + '" onchange="cseCvCampMin(this.value)"> € minimum</label>'
       + '<input class="flex-1 min-w-[180px] p-1.5 border rounded-lg text-xs bg-white" placeholder="Message pour les salariés (facultatif, ex. : inscriptions jusqu\'au 31 janvier)" value="' + E(cur.texte || '') + '" onchange="cseCvCampSet(\'texte\',this.value)">'
