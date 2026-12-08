@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"kuR2WDT6gEjwjW+Az3cjKg==","iv":"2lWmoexNRJn+KDEo","rev":"boot","lastModified":"2026-12-08T12:19:38.161Z","by":"Michaël GROSJEAN","data":"Awv6H1FYGa7v3ELVlnRN0AOwIlxxcGAFpeW4KS6AaNWGuHlxkb04wM+gDhT3L2qUEzGFnVppkUc311O1dfQB3w=="},"at":"2026-12-08T12:19:38.203Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"L0xssQeUjRcu59yjSsFAEw==","iv":"DeXJapvkP7L0L3CS","rev":"boot","lastModified":"2026-12-08T12:53:56.493Z","by":"Michaël GROSJEAN","data":"tcfxYSHnJP/LP/MaGGBCvooFzZBvuubXU7yxtlCcdlJe1n6cgm1nNvfN4H9g5KvpyYufbzDanSkdgdv7q9kMGw=="},"at":"2026-12-08T12:53:56.528Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.28";
+        const APP_VERSION = "V.11.14.29";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21679,6 +21679,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.29', date: '2026-12-08', items: ["Espace salarié, « Mon calendrier » : le rythme de travail est publié jusqu'à la fin de l'année + 2 (fin 2028 aujourd'hui), au lieu de 5 mois."] },
             { v: 'V.11.14.28', date: '2026-12-08', items: ["Équipes : les jours fériés, le 3x8 et la journée ne travaillent pas ; le 5x8 travaille, sauf Noël, le Jour de l'an et le 1er mai (calendrier de l'appli, « qui travaille » et calendrier de l'espace)."] },
             { v: 'V.11.14.27', date: '2026-12-08', items: ["Espace salarié : nouvelle page « 📆 Mon calendrier » avec le rythme de travail de chaque jour (son équipe seulement), les sorties, réunions, permanences, fermetures, jours fériés et prêts. Bouton « Ce n'est pas mon rythme » pour prévenir le CSE."] },
             { v: 'V.11.14.26', date: '2026-12-08', items: ["Délégation : on peut envoyer une feuille avec 0 h de délégation et seulement une absence autorisée (appli et espace, bouton « Seulement une absence autorisée »).", "Espace : les menus et champs ne sont plus noirs sur fond blanc en mode sombre."] },
@@ -50583,7 +50584,10 @@ var qrcode = function() {
     if (prev) { try { prev(f, e); } catch (er) { } }
     try { if (e && e.groupe) { var p = posteDe(e.groupe); f.equipe = { groupe: e.groupe, nom: gNom(e.groupe, true), poste: p, texte: posteTxt(p) }; if (est5(e.groupe)) { var J = {}; for (var i = 0; i < 21; i++) { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + i); var k = d.toISOString().slice(0, 10); J[k] = poste5(e.groupe, k); } f.equipe.jours = J; var R5 = rl(), C5 = cyc5(); f.equipe.cyc = { c: C5, ref: R5.ref5 || today(), dec: R5.decal5 != null && R5.decal5 !== '' ? Number(R5.decal5) : Math.round(C5.length / 5), k: 'ABCDE'.indexOf(e.groupe.slice(-1)) }; }
       // V.11.14.27 : calendrier personnel de l'espace (du 1er du mois précédent à +4 mois) : poste travaillé chaque jour, '' = pas au travail
-      if (typeof window.csePosteJour === 'function') { var C = {}, d0 = new Date(today() + 'T12:00:00'); d0.setDate(1); d0.setMonth(d0.getMonth() - 1); for (var j = 0; j < 160; j++) { var dd = new Date(d0); dd.setDate(dd.getDate() + j); var kk = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'); C[kk] = window.csePosteJour(e.groupe, kk) || ''; } f.equipe.cal = C; f.equipe.type = e.groupe === 'J' ? 'journée' : est5(e.groupe) ? '5x8' : '3x8'; f.equipe.horaires = { matin: window.csePosteTxt('matin'), 'apres-midi': window.csePosteTxt('apres-midi'), nuit: window.csePosteTxt('nuit'), journee: 'Journée' }; }
+      if (typeof window.csePosteJour === 'function') { var CS = '', CL = { matin: 'M', 'apres-midi': 'A', nuit: 'N', journee: 'J' }, d0 = new Date(today() + 'T12:00:00'); d0.setDate(1); d0.setMonth(d0.getMonth() - 1); var fin = new Date(d0.getFullYear() + 2, 11, 31, 12), d0k = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-01';
+        // V.11.14.29 : jusqu'au 31/12 de l'année + 2 (ex. fin 2028), une lettre par jour (M, A, N, J ou - = pas au travail)
+        for (var dd = new Date(d0); dd <= fin; dd.setDate(dd.getDate() + 1)) { var kk = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'); CS += CL[window.csePosteJour(e.groupe, kk)] || '-'; }
+        f.equipe.calS = { d0: d0k, s: CS }; f.equipe.type = e.groupe === 'J' ? 'journée' : est5(e.groupe) ? '5x8' : '3x8'; f.equipe.horaires = { matin: window.csePosteTxt('matin'), 'apres-midi': window.csePosteTxt('apres-midi'), nuit: window.csePosteTxt('nuit'), journee: 'Journée' }; }
     } } catch (er) { }
   }; })();
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try { if (e.birthdate && /^\d{4}-\d{2}-\d{2}/.test(e.birthdate)) f.anniv = String(e.birthdate).slice(5, 10); } catch (er) { } }; })();
