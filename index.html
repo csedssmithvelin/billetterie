@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"S0AbwaKsqW7tSeTbpN3BCQ==","iv":"8a4DWc0Cv9dnk29h","rev":"boot","lastModified":"2026-12-07T12:20:26.383Z","by":"Michaël GROSJEAN","data":"CqVK0psNM+EeaXaEXfG9a7pwZep7shLEIRgYFoUbDXxOYv6l96aXK2NvS5UG9ZKcAgJHUz/oFHv1U+9pAdBPaw=="},"at":"2026-12-07T12:20:26.422Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"mz7xD7sy9eVav5YPo0mu9Q==","iv":"jqfld3bO+80LHGDZ","rev":"boot","lastModified":"2026-12-08T11:53:53.675Z","by":"Michaël GROSJEAN","data":"M+izOo9eWgUXgmTsxv3qysmS3btqNPwQEmUdggOhp0p1x+jtfA0jagPesEVq1PvTw44UNotAtlznsxk+0/YPqg=="},"at":"2026-12-08T11:53:53.719Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -506,6 +506,10 @@ html.dark .custom-scrollbar::-webkit-scrollbar-track { background:var(--dk-bg-de
 html.dark .custom-scrollbar::-webkit-scrollbar-thumb { background:var(--dk-surface-3); }
 html.dark input::placeholder, html.dark textarea::placeholder { color:var(--dk-placeholder); }
 html.dark input[type="date"], html.dark input[type="month"], html.dark input[type="time"] { color-scheme: dark; }
+/* V.11.14.25 : un menu ou un champ sans fond défini ne doit jamais devenir noir sur fond clair (Windows / Chrome) */
+html:not(.dark) select:not([class*="bg-"]), html:not(.dark) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([class*="bg-"]) { background-color:#fff; color:#1e293b; color-scheme:light; }
+html:not(.dark) select option { background-color:#fff; color:#1e293b; }
+html.dark select:not([class*="bg-"]), html.dark input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([class*="bg-"]) { background-color:var(--dk-surface-2); color:var(--dk-text); }
 html.dark .shadow-sm, html.dark .shadow, html.dark .shadow-xl, html.dark .shadow-2xl { --tw-shadow-color: rgba(0,0,0,.5); }
 html.dark mark.ui-hl { background: rgba(250,204,21,.35); color: inherit; }
 }
@@ -7000,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.24";
+        const APP_VERSION = "V.11.14.26";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21675,6 +21679,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.26', date: '2026-12-08', items: ["Délégation : on peut envoyer une feuille avec 0 h de délégation et seulement une absence autorisée (appli et espace, bouton « Seulement une absence autorisée »).", "Espace : les menus et champs ne sont plus noirs sur fond blanc en mode sombre."] },
+            { v: 'V.11.14.25', date: '2026-12-08', items: ["Planning des élus : les menus « + Ajouter un élu… » et le nombre d'élus par permanence étaient noirs et illisibles sur certains PC. Ils sont maintenant blancs avec le texte foncé (et les autres menus sans couleur aussi)."] },
             { v: 'V.11.14.24', date: '2026-12-07', items: ["Sorties : case « Invités autorisés » dans la fiche. Décochée, la sortie est réservée au salarié et à ses propres enfants (appli : avertissement à l'inscription ; espace : on ne peut ajouter que ses enfants)."] },
             { v: 'V.11.14.23', date: '2026-12-07', items: ["Sorties : plus de tarif « adulte de la famille ». Il reste 4 tarifs : salarié, enfant du salarié, adulte invité (conjoint compris), enfant invité.", "Espace salarié : quand l'inscription ne coûte rien, le salarié clique sur « 🎁 Gratuit » à la place du paiement."] },
             { v: 'V.11.14.22', date: '2026-12-07', items: ["Sorties : tarifs par personne. En plus du tarif salarié : adulte et enfant de la famille (conjoint, enfants), adulte invité et enfant invité.", "Inscription : case « Famille » sur chaque accompagnant (cochée toute seule quand on choisit le conjoint ou un enfant connu), le tarif se met tout seul.", "Si le total de l'inscription fait 0 €, le paiement passe en « Gratuit » et l'inscription est validée (payée).", "Espace salarié : les 4 tarifs sont affichés, chaque personne est « de ma famille » ou « invitée », boutons pour ajouter son conjoint et ses enfants, « Gratuit » quand il n'y a rien à payer."] },
@@ -44758,7 +44764,7 @@ var qrcode = function() {
     var E2 = elus(), D = permDays(12), me = moi(), N = Number(cfg().planningN) || 1;
     var b = v59Modal('modal-v89-elus', 'Planning des élus : permanence', 'fa-user-clock');
     var opt = function (sel) { return '<option value="">+ Ajouter un élu…</option>' + E2.filter(function (e) { return sel.indexOf(e.id) < 0; }).map(function (e) { return '<option value="' + E(String(e.id)) + '">' + E(nm(e)) + '</option>'; }).join(''); };
-    b.innerHTML = '<div class="flex flex-wrap gap-2 items-center"><span class="text-slate-600">' + E(permText()) + ' · </span><label class="flex items-center gap-1">Élus par permanence <input type="number" min="1" max="6" value="' + N + '" class="w-12 p-1 border rounded" onchange="cseElusN(this.value)"></label>'
+    b.innerHTML = '<div class="flex flex-wrap gap-2 items-center"><span class="text-slate-600">' + E(permText()) + ' · </span><label class="flex items-center gap-1">Élus par permanence <input type="number" min="1" max="6" value="' + N + '" class="w-12 p-1 border rounded bg-white text-slate-800" onchange="cseElusN(this.value)"></label>'
       + '<button type="button" class="' + V59_BTN + '" onclick="cseElusAuto()"><i class="fa-solid fa-wand-magic-sparkles"></i> Remplir les vides à tour de rôle</button></div>'
       + (E2.length ? '' : '<p class="text-amber-700 font-semibold">Aucun élu trouvé : les élus sont les salariés reliés à un utilisateur (Paramètres › Utilisateurs) avec un rôle élu, trésorier, secrétaire, admin ou permanence.</p>')
       + '<div class="space-y-2">' + D.map(function (d) {
@@ -44769,7 +44775,7 @@ var qrcode = function() {
         var mine = me && (sel.indexOf(me.id) >= 0 || rp.indexOf(me.id) >= 0);
         return '<div class="rounded-xl border ' + (off ? 'border-slate-200 bg-slate-50 opacity-70' : soon && pr.length < 1 ? 'border-rose-300' : 'border-slate-200') + ' p-2 space-y-1"><div class="flex flex-wrap items-center gap-2"><b class="text-slate-800 capitalize">' + E(new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) + '</b>' + warn
           + (off ? '<span class="text-slate-500">🚫 Pas de permanence</span>' : '<span class="flex-1"></span>' + (me && !mine && pr.length < N ? '<button type="button" class="' + V59_BTN + '" onclick="cseElusMoi(\'' + d + '\')">✋ Je viens</button>' : '') + (me && mine && (ab.indexOf(me.id) < 0) ? '<button type="button" class="' + V59_BTN + '" onclick="cseElusAbs(\'' + d + '\',\'' + E(String(me.id)) + '\',true)">Je ne peux pas</button>' : '')) + '</div>'
-          + (off ? '' : '<div class="flex flex-wrap items-center gap-1">' + chips + '<select class="p-1 border rounded text-[11px]" onchange="cseElusAdd(\'' + d + '\',this.value)">' + opt(sel.concat(rp)) + '</select></div>') + '</div>';
+          + (off ? '' : '<div class="flex flex-wrap items-center gap-1">' + chips + '<select class="p-1 border rounded text-[11px] bg-white text-slate-700" onchange="cseElusAdd(\'' + d + '\',this.value)">' + opt(sel.concat(rp)) + '</select></div>') + '</div>';
       }).join('') + '</div>'
       + '<p class="text-[11px] text-slate-400">« Je ne peux pas » prévient les autres élus par notification pour trouver un remplaçant. La veille, l\'élu de service reçoit un rappel (si les rappels en notification sont activés). Les vendredis fermés viennent des « Fermetures de la permanence » et de l\'agenda (Communication).</p>';
   };
@@ -44962,6 +44968,7 @@ var qrcode = function() {
     var x = { du: gv('dg2-du'), au: gv('dg2-au') || gv('dg2-du'), de: (PL[0] || {}).de || gv('dg2-de'), a: (PL[PL.length - 1] || {}).a || gv('dg2-a'), plages: PL.length > 1 ? PL : null, heures: Math.round(dgParseH(gv('dg2-h')) * 10000) / 10000, motif: gv('dg2-motif'), note: gv('dg2-note'), equipe: gv('dg2-eq') };
     var ab = document.getElementById('dg2-abs-on'); if (ab && ab.checked) { x.absDe = gv('dg2-abs-de'); x.absA = gv('dg2-abs-a'); x.absence = Math.round(dgParseH(gv('dg2-abs-h')) * 10000) / 10000; if (!x.absDe || !x.absA || !(x.absence > 0)) { say('Absence autorisée : indiquez l\'horaire (de … à …) et les heures.', 'warning'); return; } } else { x.absence = 0; x.absDe = ''; x.absA = ''; }
     if (!x.du || !(x.heures > 0 || x.absence > 0)) { say('Indiquez la date et le nombre d\'heures.', 'warning'); return; }
+    if (x.absence > 0 && !(x.heures > 0)) { x.heures = 0; x.de = ''; x.a = ''; x.plages = null; }   // V.11.14.26 : absence autorisée seule
     if (!x.equipe) { say('Choisissez l\'horaire de travail habituel (équipe ou repos).', 'warning'); return; }
     try { localStorage.setItem('cse_dg_eq_' + el.id, x.equipe); } catch (er) { }
     var D = dgD();

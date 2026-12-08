@@ -72,6 +72,9 @@ html.dark{--bg:#0b1120;--card:#111a2e;--ink:#e5e9f2;--mute:#94a3b8;--line:#22304
 html.dark .btn{background:#17223a;color:var(--ink);border-color:var(--line)}
 html.dark label{color:#cbd5e1}html.dark .btn.p{background:linear-gradient(135deg,var(--brand),var(--brand-d));border-color:transparent;color:#fff}
 html.dark input,html.dark select,html.dark textarea{background:#0f172a;border-color:#2a3a58;color:var(--ink)}
+html{color-scheme:light}html.dark{color-scheme:dark}
+select option{background:#fff;color:#0f172a}html.dark select option{background:#0f172a;color:#e5e9f2}
+html.dark :is([style*="background:#fff"],[style*="background: #fff"],[style*="background:#ffffff"],[style*="background:white"],[style*="background:#eef2ff"],[style*="background:#f8fafc"]) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fff;color:#0f172a;border-color:#cbd5e1;color-scheme:light}
 html.dark #sheet{background:var(--card);color:var(--ink)}
 html.dark nav button:hover{background:#1b2742}
 html.dark .logo{background:#fff}
@@ -1510,6 +1513,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'dg-h') { try { dgAlerte(); } catch (er) { } } });
   window.cseDgAbs = function () { var on = $('dg-abs-on') && $('dg-abs-on').checked, b = $('dg-abs'); if (!b) return; b.style.display = on ? '' : 'none'; var de = $('dg-abs-de').value, a = $('dg-abs-a').value, h = $('dg-abs-h'); if (on && de && a && de !== a && !h.dataset.edit) h.value = dgFmtH(dgPlMin({ de: de, a: a })); };
+  window.cseDgAbsSeule = function () {
+    ['dg-de', 'dg-a', 'dg-de2', 'dg-a2', 'dg-de3', 'dg-a3'].forEach(function (k) { if ($(k)) $(k).value = ''; });
+    ['dg-pl2', 'dg-pl3'].forEach(function (k) { if ($(k)) $(k).style.display = 'none'; });
+    var h = $('dg-h'); h.value = '0:00'; h.dataset.edit = 1;
+    say('dg-msg', 'Délégation à 0 h : seule l\'absence autorisée sera sur la feuille. Indiquez son horaire.', 'info');
+  };
   window.cseDgCalc = function (force) {
     var PL = dgPlagesForm(), du = $('dg-du').value, hEl = $('dg-h');
     var nuit = PL.some(function (x) { return dgMins(x.a) <= dgMins(x.de); });
@@ -1531,7 +1540,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     x.equipe = ($('dg-eq') || {}).value || ''; if (!x.equipe) return say('dg-msg', 'Choisissez votre horaire de travail habituel (équipe ou repos).', 'bad');
     try { localStorage.setItem('cse_dg_eq', x.equipe); } catch (e) { }
     if ($('dg-abs-on') && $('dg-abs-on').checked) { x.absDe = $('dg-abs-de').value; x.absA = $('dg-abs-a').value; x.absence = Math.round(dgParseH($('dg-abs-h').value) * 10000) / 10000; if (!x.absDe || !x.absA || !(x.absence > 0)) return say('dg-msg', 'Absence autorisée : indiquez l\'horaire (de … à …) et les heures.', 'bad'); }
-    if (!x.de || !x.a) return say('dg-msg', 'Indiquez l\'horaire (de … à …).', 'bad');
+    // 11.14.24 : absence autorisée seule (0 h de délégation) : pas d'horaire de délégation demandé
+    var absSeule = x.absence > 0 && (!(x.heures > 0) || !PL.length);
+    if (absSeule) { x.heures = 0; x.de = ''; x.a = ''; PL = []; }
+    else if (!x.de || !x.a) return say('dg-msg', 'Indiquez l\'horaire (de … à …).', 'bad');
     if (PL.length > 1) x.plages = PL;
     if (!(x.heures > 0) && !(x.absence > 0)) return say('dg-msg', 'Indiquez le nombre d\'heures.', 'bad');
     var ax = dgApres(); if (ax && ax.apres > ax.c.plafond + 1e-9 && !confirm('Avec ces heures, vous arrivez à ' + hFr(ax.apres) + ' ce mois, au-delà du maximum de ' + hFr(ax.c.plafond) + '.\n\nPoser quand même ?')) return;
@@ -1665,7 +1677,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + [2, 3].map(function (k) { return '<div class="grid2" id="dg-pl' + k + '" style="display:none"><div><label>puis de</label><input type="time" id="dg-de' + k + '" onchange="cseDgCalc()"></div><div><label>à <a href="#" onclick="cseDgPlage(' + k + ');return false" style="float:right">✕ retirer</a></label><input type="time" id="dg-a' + k + '" onchange="cseDgCalc()"></div></div>'; }).join('')
       + '<p style="margin:4px 0 8px"><button class="btn" id="dg-plus" type="button" onclick="cseDgPlage()">➕ une autre plage le même jour</button></p><p class="mute" style="margin:0 0 8px">De nuit (ex. 21:00 à 05:00) : la fin est comptée le lendemain automatiquement.</p>'
       + '<label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0 8px"><input type="checkbox" id="dg-abs-on" style="width:auto;margin:0" onchange="cseDgAbs()"> ➕ Ajouter une absence autorisée</label>'
-      + '<div id="dg-abs" style="display:none"><div class="grid2"><div><label>Absence autorisée : de</label><input type="time" id="dg-abs-de" onchange="cseDgAbs()"></div><div><label>à</label><input type="time" id="dg-abs-a" onchange="cseDgAbs()"></div></div><label>Heures d\'absence autorisée (ex. 2:00)</label><input id="dg-abs-h" placeholder="h:mm" oninput="this.dataset.edit=1"><p class="mute" style="margin:4px 0 8px">Ces heures ne sont pas déduites de votre crédit de délégation. Si vous ne posez que de l\'absence autorisée, mettez 0 au total des heures de délégation.</p></div>'
+      + '<div id="dg-abs" style="display:none"><div class="grid2"><div><label>Absence autorisée : de</label><input type="time" id="dg-abs-de" onchange="cseDgAbs()"></div><div><label>à</label><input type="time" id="dg-abs-a" onchange="cseDgAbs()"></div></div><p style="margin:2px 0 8px"><button class="btn s" type="button" onclick="cseDgAbsSeule()">Seulement une absence autorisée (0 h de délégation)</button></p><label>Heures d\'absence autorisée (ex. 2:00)</label><input id="dg-abs-h" placeholder="h:mm" oninput="this.dataset.edit=1"><p class="mute" style="margin:4px 0 8px">Ces heures ne sont pas déduites de votre crédit de délégation. Si vous ne posez que de l\'absence autorisée, mettez 0 au total des heures de délégation.</p></div>'
       + '<div class="grid2"><div><label>Total des heures de délégation (ex. 8:15)</label><input id="dg-h" placeholder="h:mm" oninput="this.dataset.edit=1"></div><div><label>Motif (facultatif)</label><input id="dg-motif" maxlength="200" placeholder="Réunion CSE, CSSCT…"></div></div>'
       + '<div class="msg info" id="dg-resume" style="margin:10px 0"></div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="dg-go" onclick="cseDgPoser()">✍️ Signer et envoyer</button><button class="btn" id="dg-old" onclick="cseDgPoser(\'sans\')">➕ Déjà prise : ajouter sans feuille</button></div><p class="mute" style="margin-top:6px">« Déjà prise » : pour ajouter à votre compteur une délégation de ce mois (ou d\'avant) dont la feuille est déjà faite. Rien n\'est envoyé.</p><div id="dg-msg"></div></div>';
@@ -3210,7 +3222,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.23', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.24', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
