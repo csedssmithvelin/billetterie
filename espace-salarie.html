@@ -442,7 +442,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var ELU = /elu/i.test(location.hash || '');
     return { ok: true, le: new Date().toISOString(), baro: /baro/i.test(location.hash || '') ? { id: 'demo', titre: 'Baromètre des conditions de travail', fin: plus(14), questions: ['Ma charge de travail est raisonnable', 'Je me sens en sécurité à mon poste', 'L\'ambiance dans mon équipe est bonne', 'J\'ai le matériel qu\'il faut pour bien travailler', 'Mon responsable est à l\'écoute', 'Mes horaires me permettent une vie personnelle équilibrée', 'Je suis informé(e) de ce qui se passe dans l\'entreprise', 'Je me sens reconnu(e) pour mon travail'], repondu: false } : null,
       deleg: ELU ? { profil: { mail: 'camille.exemple@exemple.fr', rh: 'rh@exemple.fr', resp: 'chef@exemple.fr', respNom: 'M. Exemple', sig: '' }, liste: [{ id: 'd1', at: plus(-6) + 'T09:00:00Z', le: plus(-6), du: plus(-5), au: plus(-5), de: '08:00', a: '12:00', heures: 4, motif: 'Réunion CSE', statut: 'envoyée', vu: { at: plus(-4) + 'T10:00:00Z' } }, { id: 'd2', at: plus(-2) + 'T09:00:00Z', le: plus(-2), du: plus(-1), au: plus(-1), de: '13:30', a: '15:00', heures: 1.5, motif: '', statut: 'envoyée', vu: null, envoye: ['rh@exemple.fr', 'chef@exemple.fr'], cc: 'camille.exemple@exemple.fr', pdfUrl: 'https://drive.google.com/file/d/exemple/view' }], dossier: 'https://drive.google.com/drive/folders/exemple' } : null,
-      fiche: { documents: [{ date: plus(-2), titre: 'Reçu de billetterie signé : Reçu de billetterie B-2026-112', url: 'https://drive.google.com/file/d/exemple/view' }, { date: plus(-20), titre: 'Attestation de paiement', url: 'https://drive.google.com/file/d/exemple2/view' }], aSigner: [{ id: 'demo-sg1', kind: 'pret', type: 'Prêt de matériel', titre: 'Prêt de matériel du ' + plus(2).split('-').reverse().join('/') + ' au ' + plus(5).split('-').reverse().join('/'), date: plus(2), lignes: [['1 × Barnum 3×3 m', ''], ['2 × Table pliante', '']], montant: 0, texte: 'Je soussigné(e) reconnais avoir emprunté le matériel ci-dessus au CSE et m\'engage à le rendre complet et en bon état à la date prévue.' }], colis: [{ nom: 'Colis de Noël ' + y, date: plus(10), moi: { remis: false, le: '' }, enfants: [{ nom: 'Léa', age: 11, remis: true, le: plus(-1) }, { nom: 'Hugo', age: 7, remis: false, le: '' }] }], id: 1, nom: 'EXEMPLE Camille', prenom: 'Camille', email: 'camille.exemple@exemple.fr', deleg: { credit: 22, entries: [{ id: 'a1', du: plus(-12), au: plus(-12), de: '09:00', a: '11:00', heures: 2, motif: 'Préparation de réunion', type: 'ancienne' }, { id: 'a9', du: plus(12), au: plus(12), de: '08:00', a: '12:00', heures: 4, motif: 'Réunion CSSCT', type: 'feuille' }], tous: [{ nom: 'Camille EXEMPLE', credit: 22, mois: 9.5, reste: 12.5, plafond: 33, reste33: 23.5, etat: 'ok', an: 31, moi: true }, { nom: 'Dominique MARTIN', credit: 22, mois: 26, reste: -4, plafond: 33, reste33: 7, etat: 'report', an: 60 }, { nom: 'Lou PETIT', credit: 22, mois: 35, reste: -13, plafond: 33, reste33: -2, etat: 'trop', an: 80 }] }, membreCse: /elu/i.test(location.hash || ''), permVides: [{ date: plus(2), presents: [] }, { date: plus(9), presents: ['Dominique MARTIN'] }], permMoi: [plus(16)], permTexte: 'Le vendredi de 11h à 13h30', reunions: [{ date: plus(6), heure: '14:00', lieu: 'Salle du CSE', titre: 'Réunion ordinaire', type: 'Réunion ordinaire', points: ['Approbation du procès-verbal précédent', 'Point sur les activités sociales', 'Questions des salariés'], odj: { le: plus(-1), url: '' }, pv: null }, { date: plus(-24), heure: '14:00', lieu: 'Salle du CSE', titre: 'Réunion ordinaire', type: 'Réunion ordinaire', points: ['Bilan des sorties', 'Colis de Noël'], odj: { le: plus(-30), url: '' }, pv: { le: plus(-12), url: '' } }], phone: '06 12 34 56 78', address: '12 rue des Lilas, 88000 Épinal', service: 'Production', equipe: { groupe: 'B', poste: 'nuit', texte: 'Nuit (21h–5h)' },
+      fiche: { documents: [{ date: plus(-2), titre: 'Reçu de billetterie signé : Reçu de billetterie B-2026-112', url: 'https://drive.google.com/file/d/exemple/view' }, { date: plus(-20), titre: 'Attestation de paiement', url: 'https://drive.google.com/file/d/exemple2/view' }], aSigner: [{ id: 'demo-sg1', kind: 'pret', type: 'Prêt de matériel', titre: 'Prêt de matériel du ' + plus(2).split('-').reverse().join('/') + ' au ' + plus(5).split('-').reverse().join('/'), date: plus(2), lignes: [['1 × Barnum 3×3 m', ''], ['2 × Table pliante', '']], montant: 0, texte: 'Je soussigné(e) reconnais avoir emprunté le matériel ci-dessus au CSE et m\'engage à le rendre complet et en bon état à la date prévue.' }], colis: [{ nom: 'Colis de Noël ' + y, date: plus(10), moi: { remis: false, le: '' }, enfants: [{ nom: 'Léa', age: 11, remis: true, le: plus(-1) }, { nom: 'Hugo', age: 7, remis: false, le: '' }] }], id: 1, nom: 'EXEMPLE Camille', prenom: 'Camille', email: 'camille.exemple@exemple.fr', deleg: { credit: 22, entries: [{ id: 'a1', du: plus(-12), au: plus(-12), de: '09:00', a: '11:00', heures: 2, motif: 'Préparation de réunion', type: 'ancienne' }, { id: 'a9', du: plus(12), au: plus(12), de: '08:00', a: '12:00', heures: 4, motif: 'Réunion CSSCT', type: 'feuille' }], tous: [{ nom: 'Camille EXEMPLE', credit: 22, mois: 9.5, reste: 12.5, plafond: 33, reste33: 23.5, etat: 'ok', an: 31, moi: true }, { nom: 'Dominique MARTIN', credit: 22, mois: 26, reste: -4, plafond: 33, reste33: 7, etat: 'report', an: 60 }, { nom: 'Lou PETIT', credit: 22, mois: 35, reste: -13, plafond: 33, reste33: -2, etat: 'trop', an: 80 }] }, membreCse: /elu/i.test(location.hash || ''), permVides: [{ date: plus(2), presents: [] }, { date: plus(9), presents: ['Dominique MARTIN'] }], permMoi: [plus(16)], permTexte: 'Le vendredi de 11h à 13h30', reunions: [{ date: plus(6), heure: '14:00', lieu: 'Salle du CSE', titre: 'Réunion ordinaire', type: 'Réunion ordinaire', points: ['Approbation du procès-verbal précédent', 'Point sur les activités sociales', 'Questions des salariés'], odj: { le: plus(-1), url: '' }, pv: null }, { date: plus(-24), heure: '14:00', lieu: 'Salle du CSE', titre: 'Réunion ordinaire', type: 'Réunion ordinaire', points: ['Bilan des sorties', 'Colis de Noël'], odj: { le: plus(-30), url: '' }, pv: { le: plus(-12), url: '' } }], phone: '06 12 34 56 78', address: '12 rue des Lilas, 88000 Épinal', service: 'Production', equipe: { groupe: 'B', nom: 'Équipe B', poste: 'nuit', texte: 'Nuit (21h–5h)', type: '3x8', horaires: { matin: 'Matin (5h–13h)', 'apres-midi': 'Après-midi (13h–21h)', nuit: 'Nuit (21h–5h)' }, cal: (function () { var C = {}, P = ['nuit', 'matin', 'apres-midi'], d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 1); for (var j = 0; j < 160; j++) { var d = new Date(d0); d.setDate(d.getDate() + j); var w = d.getDay(), mon = new Date(d); mon.setDate(d.getDate() - ((w + 6) % 7)); var wk = Math.floor(mon.getTime() / 6048e5); C[d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')] = w === 0 || w === 6 ? '' : P[((wk % 3) + 3) % 3]; } return C; })() },
         children: [{ name: 'Léa Exemple', birthdate: '2015-04-12' }, { name: 'Hugo Exemple', birthdate: '2019-09-30' }], spouse: { name: 'Alex Exemple', birthdate: '1988-02-03' },
         achats: [{ date: d(10, 18), desc: '4 x Cinéma', total: 24, regle: true, mode: 'Carte Bancaire' }, { date: d(7, 2), desc: '2 x Parc Astérix', total: 70, regle: true, mode: 'Chèque' }, { date: d(11, 20), desc: '2 x Fraispertuis', total: 30, regle: false, mode: '' }, { date: d(12, 5, y - 1), desc: '3 x Cinéma', total: 18, regle: true, mode: 'Espèces' }],
         offert: [{ date: d(10, 18), label: 'Billets : 4 x Cinéma', montant: 12, type: 'Billetterie' }, { date: d(7, 2), label: 'Billets : 2 x Parc Astérix', montant: 40, type: 'Billetterie' }, { date: d(11, 20), label: 'Billets : 2 x Fraispertuis', montant: 18, type: 'Billetterie' }, { date: d(3, 15), label: 'Chèques vacances (part du CSE)', montant: 200, type: 'Chèques vacances' }, { date: d(12, 1), label: 'Bon de Noël', montant: 50, type: 'Œuvres sociales' }, { date: d(6, 10), label: 'Rentrée scolaire (Léa Exemple)', montant: 40, type: 'Œuvres sociales' }, { date: d(12, 10, y - 1), label: 'Bon de Noël', montant: 50, type: 'Œuvres sociales' }],
@@ -2658,6 +2658,107 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   TKW.chiffres = 'chiffres bilan budget transparence depenses beneficiaires'; TIC.chiffres = '📊';
   var tbAll1 = tbAll; tbAll = function () { var TB = tbAll1(); if (D && D.pub && D.pub.chiffres) TB.splice(TB.length - 2, 0, ['chiffres', '📊 Mon CSE en chiffres']); return TB; };
 
+  // ---------- 11.14.25 : Mon calendrier (mon rythme de travail + ce qui me concerne) ----------
+  var MCAL = { m: 0, sel: '' };
+  var MC_P = { matin: ['M', 'Matin', '#f59e0b'], 'apres-midi': ['AM', 'Après-midi', '#3b82f6'], nuit: ['N', 'Nuit', '#7c3aed'], journee: ['J', 'Journée', '#059669'] };
+  function mcIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function mcPoste(k) {
+    var q = (D.fiche || {}).equipe; if (!q) return null;
+    if (q.cal && k in q.cal) return q.cal[k];
+    if (q.cyc && q.cyc.c && q.cyc.ref) { var n = Math.round((new Date(k + 'T12:00:00') - new Date(q.cyc.ref + 'T12:00:00')) / 864e5), L = q.cyc.c.length, c = q.cyc.c[(((n - q.cyc.k * q.cyc.dec) % L) + L) % L]; return ({ M: 'matin', A: 'apres-midi', N: 'nuit', R: '' })[c] || null; }
+    if (q.jours && k in q.jours) return q.jours[k] === 'repos' ? '' : q.jours[k];
+    return null;
+  }
+  function mcEvts() {
+    var f = D.fiche || {}, P = D.pub || {}, ev = {}, add = function (d, ic, t, sub, cl) { if (!d) return; d = String(d).slice(0, 10); (ev[d] = ev[d] || []).push({ ic: ic, t: t, sub: sub || '', cl: cl || '' }); };
+    var mes = {}; (f.sorties || []).forEach(function (x) { mes[x.outingId] = 1; add(x.date, '🎭', x.nom, 'Je suis inscrit' + ((x.invites || []).length ? ' + ' + x.invites.length + ' personne(s)' : '') + (x.lieu ? ' · ' + x.lieu : ''), 'moi'); });
+    (P.sorties || []).forEach(function (o) { if (mes[o.id]) return; add(o.date, '🎭', o.nom, 'Sortie du CSE' + (o.lieu ? ' · ' + o.lieu : '') + (o.limite ? ' · inscriptions jusqu\'au ' + fd(o.limite) : ''), 'cse'); if (o.limite && o.limite >= today()) add(o.limite, '⏳', 'Dernier jour pour s\'inscrire : ' + o.nom, '', 'cse'); });
+    (P.agenda || []).forEach(function (a) { if (a.type === 'sortie' && (P.sorties || []).some(function (o) { return o.date === a.date; })) return; add(a.date, ({ reunion: '🏛️', permanence: '🕚', fermeture: '🚫', evenement: '🎉', sortie: '🎭' })[a.type] || '📌', a.titre, [a.heure, a.texte].filter(Boolean).join(' · '), a.type === 'fermeture' ? 'bad' : 'cse'); });
+    (f.reunions || []).forEach(function (r) { add(r.date, '🏛️', r.titre || 'Réunion du CSE', [r.heure, r.lieu].filter(Boolean).join(' · '), 'moi'); });
+    (f.permMoi || []).forEach(function (d) { add(d, '🕚', 'Ma permanence au CSE', (f.permTexte || ''), 'moi'); });
+    (f.prets || []).forEach(function (p) { if (p.statut === 'Annulé') return; add(p.debut, '⛺', 'Matériel à retirer', p.items, 'moi'); if (p.fin && p.fin !== p.debut) add(p.fin, '⛺', 'Matériel à rendre', p.items, 'moi'); });
+    try { var y = new Date().getFullYear(); [y, y + 1].forEach(function (yy) { feries(yy).forEach(function (x) { add(mcIso(x[0]), '🇫🇷', x[1], 'Jour férié', ''); }); }); } catch (e) { }
+    // 11.14.27 : changement d'heure (dernier dimanche de mars et d'octobre)
+    try { [y - 0, y + 1].forEach(function (yy) { [[2, 'Passage à l\'heure d\'été', 'Cette nuit à 2 h, il sera 3 h : on avance d\'une heure (une heure de sommeil en moins). Nuit plus courte pour l\'équipe de nuit.'], [9, 'Passage à l\'heure d\'hiver', 'Cette nuit à 3 h, il sera 2 h : on recule d\'une heure. Nuit plus longue pour l\'équipe de nuit.']].forEach(function (c) { var d = new Date(yy, c[0] + 1, 0, 12); d.setDate(d.getDate() - d.getDay()); add(mcIso(d), '🕐', c[1], c[2], ''); }); }); } catch (e) { }
+    // Permanence du CSE : jour et horaires repris du réglage de l'appli (suit si le CSE change de jour)
+    try {
+      var pt = String(P.permanence || ''), JR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], wds = [];
+      JR.forEach(function (j, i) { if (new RegExp(j, 'i').test(pt)) wds.push(i); });
+      if (wds.length) {
+        var fer = {}, fe = {}; Object.keys(ev).forEach(function (k) { ev[k].forEach(function (x) { if (x.t && x.sub === 'Jour férié') fer[k] = 1; if (x.cl === 'bad') fe[k] = 1; if (x.ic === '🕚') fe[k] = fe[k] || 2; }); });
+        var d0 = new Date(today() + 'T12:00:00'); d0.setDate(1); d0.setMonth(d0.getMonth() - 1);
+        for (var j = 0; j < 160; j++) { var dd = new Date(d0); dd.setDate(dd.getDate() + j); var kk = mcIso(dd); if (wds.indexOf(dd.getDay()) < 0 || fer[kk] || fe[kk]) continue; add(kk, '🕚', 'Permanence du CSE', pt.replace(/^le\s+\w+\s*/i, '').trim() || pt, 'cse'); }
+      }
+    } catch (e) { }
+    // Vacances scolaires de la zone du CSE (liste officielle, gardée 7 jours sur l'appareil)
+    try { mcVacances().forEach(function (v) { add(v.debut, '🎒', 'Début des ' + v.nom, 'Vacances scolaires · zone ' + v.z, ''); if (v.fin) add(v.fin, '🎒', 'Fin des ' + v.nom, 'Reprise des cours le lendemain', ''); }); } catch (e) { }
+    return ev;
+  }
+  var MCV = null;
+  function mcVacances() {
+    var z = ((typeof INFO === 'function' ? INFO() : {}).zone || '').toUpperCase(); if (!/^[ABC]$/.test(z)) return [];
+    if (MCV && MCV.z === z) return MCV.l;
+    try { var c = JSON.parse(localStorage.getItem('cse_mcal_vac') || 'null'); if (c && c.z === z && c.at > Date.now() - 7 * 864e5) { MCV = c; return c.l; } } catch (e) { }
+    MCV = { z: z, at: Date.now(), l: [] };
+    var u = 'https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?limit=40&order_by=start_date&where=' + encodeURIComponent('zones="Zone ' + z + '" and end_date>="' + today() + '"');
+    fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+      var vu = {}, L = (j.results || []).filter(function (x) { return x.start_date && x.description && !/enseignants/i.test(x.population || ''); }).map(function (x) { return { z: z, nom: String(x.description), debut: String(x.start_date).slice(0, 10), fin: String(x.end_date || '').slice(0, 10) }; }).filter(function (v) { var k = v.nom + v.debut; if (vu[k]) return false; vu[k] = 1; return true; });
+      MCV = { z: z, at: Date.now(), l: L }; try { localStorage.setItem('cse_mcal_vac', JSON.stringify(MCV)); } catch (e) { }
+      if (TAB === 'moncal' && L.length) render();
+    }).catch(function () { });
+    return [];
+  }
+  function moncalPage() {
+    var f = D.fiche || {}, q = f.equipe, t = today(), ev = mcEvts(), base = new Date(t + 'T12:00:00'); base.setDate(1); base.setMonth(base.getMonth() + MCAL.m);
+    var mois = base.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), first = (base.getDay() + 6) % 7, nbj = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+    var nomEq = q ? (q.nom || q.groupe || '') : '', typ = q && q.type ? ' (' + q.type + ')' : '';
+    var h = '<div class="card"><h2>📆 Mon calendrier</h2>'
+      + (q ? '<p class="mute" style="margin:0 0 8px">👷 Votre rythme : <b>' + E(nomEq) + E(typ) + '</b>.</p>' : '<p class="msg warn" style="margin:0 0 8px">Votre rythme de travail n\'est pas encore renseigné par le CSE.</p>')
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px"><button class="btn s" onclick="cseMcal(-1)" aria-label="Mois précédent">‹</button><b style="text-transform:capitalize;font-size:17px">' + E(mois) + '</b><button class="btn s" onclick="cseMcal(1)" aria-label="Mois suivant">›</button></div>'
+      + '<div class="mcal">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<div class="mch">' + x + '</div>'; }).join('');
+    for (var i = 0; i < first; i++) h += '<div></div>';
+    for (var dn = 1; dn <= nbj; dn++) {
+      var k = base.getFullYear() + '-' + String(base.getMonth() + 1).padStart(2, '0') + '-' + String(dn).padStart(2, '0'), p = mcPoste(k), P2 = p ? MC_P[p] : null, L = ev[k] || [];
+      h += '<button class="mcd' + (k === t ? ' auj' : '') + (k === MCAL.sel ? ' sel' : '') + (p === '' ? ' rep' : '') + '" onclick="cseMcalJour(\'' + k + '\')"><span class="mcn">' + dn + '</span>'
+        + (P2 ? '<span class="mcp" style="background:' + P2[2] + '">' + P2[0] + '</span>' : '') + (L.length ? '<span class="mce">' + L.slice(0, 3).map(function (x) { return x.ic; }).join('') + '</span>' : '') + '</button>';
+    }
+    h += '</div><div class="mcleg">' + Object.keys(MC_P).filter(function (k) { return !q || q.type !== 'journée' ? k !== 'journee' : k === 'journee'; }).map(function (k) { return '<span><i style="background:' + MC_P[k][2] + '"></i>' + E((q && q.horaires && q.horaires[k]) || MC_P[k][1]) + '</span>'; }).join('') + '<span><i style="background:transparent;border:1px dashed var(--mute)"></i>Repos</span></div><p class="mute" style="font-size:12.5px;margin:6px 0 0">🎭 sortie · 🏛️ réunion · 🕚 permanence · 🇫🇷 férié · 🎒 vacances scolaires · 🕐 changement d\'heure · ⛺ matériel · 🚫 CSE fermé</p>';
+    var sel = MCAL.sel || t, Ls = ev[sel] || [], ps = mcPoste(sel);
+    h += '<div id="mc-jour" style="margin-top:10px"><h3 style="margin:0 0 6px;text-transform:capitalize">' + E(new Date(sel + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h3>'
+      + (ps != null ? '<div class="row"><div class="l"><b>👷 ' + (ps ? E((q.horaires && q.horaires[ps]) || MC_P[ps][1]) : 'Repos') + '</b></div></div>' : '')
+      + (Ls.length ? Ls.map(function (x) { return '<div class="row"><div class="l"><b>' + x.ic + ' ' + E(x.t) + '</b>' + (x.sub ? '<div class="mute">' + E(x.sub) + '</div>' : '') + '</div>' + (x.cl === 'moi' ? '<div class="r"><span class="tag ok">pour moi</span></div>' : x.cl === 'bad' ? '<div class="r"><span class="tag bad">Fermé</span></div>' : '') + '</div>'; }).join('') : '<p class="mute" style="margin:4px 0">Rien de prévu par le CSE ce jour-là.</p>') + '</div></div>';
+    // Ce qui arrive dans les 30 jours
+    var lim = new Date(t + 'T12:00:00'); lim.setDate(lim.getDate() + 30); var limK = mcIso(lim), prochains = Object.keys(ev).filter(function (k) { return k >= t && k <= limK; }).sort();
+    h += '<div class="card"><h2>🗓️ Les 30 prochains jours</h2>' + (prochains.length ? prochains.map(function (k) { return ev[k].map(function (x) { return '<div class="row"><div class="l"><b>' + x.ic + ' ' + E(x.t) + '</b><div class="mute">' + fd(k) + (x.sub ? ' · ' + E(x.sub) : '') + '</div></div></div>'; }).join(''); }).join('') : '<p class="empty">Rien de prévu pour le moment.</p>') + '</div>';
+    h += '<div class="card"><h2>✋ Ce n\'est pas votre rythme ?</h2><p class="mute">Si l\'équipe ou les horaires affichés ne correspondent pas à votre travail, prévenez le CSE : il corrigera votre fiche.</p><button class="btn p" onclick="cseMcalSignaler()">Signaler une erreur de rythme</button></div>';
+    return h;
+  }
+  window.cseMcal = function (d) { MCAL.m = Math.max(-1, Math.min(3, MCAL.m + d)); MCAL.sel = ''; render(); };
+  window.cseMcalJour = function (k) { MCAL.sel = k; render(); setTimeout(function () { var j = $('mc-jour'); if (j && j.scrollIntoView) j.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); };
+  window.cseMcalSignaler = function () {
+    var q = (D.fiche || {}).equipe, act = q ? (q.nom || q.groupe) + (q.type ? ' (' + q.type + ')' : '') : 'non renseigné';
+    sheet(head('Signaler une erreur de rythme', 'Actuellement : ' + E(act))
+      + '<label>Votre vrai rythme</label><select id="mr-t"><option value="">— Choisir —</option><option>3x8 (matin, après-midi, nuit)</option><option>5x8</option><option>Journée</option><option>Autre</option></select>'
+      + '<label>Votre équipe ou vos horaires (ex. équipe B, 5C, 8h–16h…)</label><input id="mr-e" maxlength="80">'
+      + '<label>Précisions (facultatif)</label><textarea id="mr-n" placeholder="ex. je change d\'équipe à partir du 1er janvier"></textarea>'
+      + '<div style="margin-top:12px"><button class="btn p" id="mr-go">Envoyer au CSE</button></div><div id="mr-msg"></div>');
+    $('mr-go').onclick = function () {
+      var t = $('mr-t').value, e = $('mr-e').value.trim(), n = $('mr-n').value.trim();
+      if (!t && !e) return say('mr-msg', 'Indiquez votre vrai rythme ou votre équipe.', 'bad');
+      var txt = 'Mon rythme de travail affiché dans mon espace n\'est pas le bon.\nAffiché : ' + act + '\nMon vrai rythme : ' + [t, e].filter(Boolean).join(' · ') + (n ? '\nPrécisions : ' + n : '');
+      send('message', { texte: txt }, 'Rythme de travail à corriger : ' + [t, e].filter(Boolean).join(' · '), 'mr-msg', 'mr-go');
+    };
+  };
+  (function () { var st = document.createElement('style'); st.textContent = '.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mch{text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:2px 0}'
+    + '.mcd{position:relative;min-height:54px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit}'
+    + '.mcd.rep{background:transparent;border-style:dashed}.mcd.auj{outline:2px solid var(--brand)}.mcd.sel{background:var(--brand2,#eef2ff)}'
+    + '.mcn{font-size:13px;font-weight:700;line-height:1}.mcp{color:#fff;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 5px;line-height:1.3}.mce{font-size:11px;line-height:1;letter-spacing:-1px}'
+    + '.mcleg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12.5px;color:var(--mute)}.mcleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}'
+    + '@media(max-width:380px){.mcd{min-height:48px}.mce{display:none}}'; document.head.appendChild(st); })();
+  GRP.forEach(function (g) { if (g[0] === 'dossier') g[4].unshift('moncal'); });
+  TKW.moncal = 'calendrier planning rythme equipe poste horaire travail 3x8 5x8 nuit matin'; TIC.moncal = '📆';
+  var tbAll2 = tbAll; tbAll = function () { var TB = tbAll2(); if (D && D.fiche) TB.splice(TB.length - 2, 0, ['moncal', '📆 Mon calendrier']); return TB; };
+
   // ---------- V.11.9 : météo de l'usine + alerte chaleur/froid, jours fériés officiels, programme des cinémas ----------
   var V119 = { met: null, charge: 0 };
   var WMO = function (c) { c = Number(c); return c === 0 ? ['☀️', 'Ensoleillé'] : c <= 2 ? ['🌤️', 'Éclaircies'] : c === 3 ? ['☁️', 'Couvert'] : c <= 48 ? ['🌫️', 'Brouillard'] : c <= 57 ? ['🌦️', 'Bruine'] : c <= 67 ? ['🌧️', 'Pluie'] : c <= 77 ? ['❄️', 'Neige'] : c <= 82 ? ['🌧️', 'Averses'] : c <= 86 ? ['🌨️', 'Averses de neige'] : ['⛈️', 'Orages']; };
@@ -2888,6 +2989,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       carte: function () { h += v12CartePage(); },
       reglages: function () { h += reglagesPage(); },
       droits: function () { h += droitsPage(); },
+      moncal: function () { h += moncalPage(); },
       aide: function () { h += aidePage(); },
       mutuelle: function () { h += mutPage(); },
       vie: function () { h += viePage(); },
@@ -2905,7 +3007,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         N += uneHtml(open);
         N = v117Accueil() + N;
         if (!SIMPLE) I = v117SvCarte() + I;
-        if (f.equipe && f.equipe.jours) { var EQN = { matin: 'du matin', 'apres-midi': 'd\'après-midi', nuit: 'de nuit', repos: 'en repos' }, eqJ = function (k) { var p = f.equipe.jours[k], y = f.equipe.cyc; if (y && y.c && y.ref) { var n = Math.round((new Date(k + 'T12:00:00') - new Date(y.ref + 'T12:00:00')) / 864e5), L = y.c.length; p = ({ M: 'matin', A: 'apres-midi', N: 'nuit', R: 'repos' })[y.c[(((n - y.k * y.dec) % L) + L) % L]] || p; } return p ? (p === 'repos' ? 'repos' : 'poste ' + EQN[p]) : ''; }, dem = (function () { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+        if (f.equipe && f.equipe.jours) { var EQN = { matin: 'du matin', 'apres-midi': 'd\'après-midi', nuit: 'de nuit', repos: 'en repos' }, eqJ = function (k) { var p = f.equipe.jours[k], y = f.equipe.cyc; if (f.equipe.cal && k in f.equipe.cal) { p = f.equipe.cal[k] || 'repos'; y = null; } if (y && y.c && y.ref) { var n = Math.round((new Date(k + 'T12:00:00') - new Date(y.ref + 'T12:00:00')) / 864e5), L = y.c.length; p = ({ M: 'matin', A: 'apres-midi', N: 'nuit', R: 'repos' })[y.c[(((n - y.k * y.dec) % L) + L) % L]] || p; } return p ? (p === 'repos' ? 'repos' : 'poste ' + EQN[p]) : ''; }, dem = (function () { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
           if (eqJ(today())) I += '<div class="msg" style="margin:0 0 10px">👷 Aujourd\'hui : <b>' + E(eqJ(today())) + '</b>' + (eqJ(dem) ? ' · demain : <b>' + E(eqJ(dem)) + '</b>' : '') + ' <span class="mute">(' + E(f.equipe.nom || f.equipe.groupe) + ')</span></div>'; }
         else if (f.equipe && f.equipe.texte) I += '<div class="msg" style="margin:0 0 10px">👷 Cette semaine, vous êtes en <b>' + E(({ matin: 'équipe du matin', 'apres-midi': 'équipe d\'après-midi', nuit: 'équipe de nuit', journee: 'journée' })[f.equipe.poste] || f.equipe.texte) + (/\(/.test(f.equipe.texte) ? ' ' + E(f.equipe.texte.replace(/^[^(]*/, '')) : '') + '</b>.</div>';
         h += tilesHtml(open);
@@ -3222,7 +3324,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.24', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.28', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();

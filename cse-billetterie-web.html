@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.26";
+        const APP_VERSION = "V.11.14.28";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21679,6 +21679,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.28', date: '2026-12-08', items: ["Équipes : les jours fériés, le 3x8 et la journée ne travaillent pas ; le 5x8 travaille, sauf Noël, le Jour de l'an et le 1er mai (calendrier de l'appli, « qui travaille » et calendrier de l'espace)."] },
+            { v: 'V.11.14.27', date: '2026-12-08', items: ["Espace salarié : nouvelle page « 📆 Mon calendrier » avec le rythme de travail de chaque jour (son équipe seulement), les sorties, réunions, permanences, fermetures, jours fériés et prêts. Bouton « Ce n'est pas mon rythme » pour prévenir le CSE."] },
             { v: 'V.11.14.26', date: '2026-12-08', items: ["Délégation : on peut envoyer une feuille avec 0 h de délégation et seulement une absence autorisée (appli et espace, bouton « Seulement une absence autorisée »).", "Espace : les menus et champs ne sont plus noirs sur fond blanc en mode sombre."] },
             { v: 'V.11.14.25', date: '2026-12-08', items: ["Planning des élus : les menus « + Ajouter un élu… » et le nombre d'élus par permanence étaient noirs et illisibles sur certains PC. Ils sont maintenant blancs avec le texte foncé (et les autres menus sans couleur aussi)."] },
             { v: 'V.11.14.24', date: '2026-12-07', items: ["Sorties : case « Invités autorisés » dans la fiche. Décochée, la sortie est réservée au salarié et à ses propres enfants (appli : avertissement à l'inscription ; espace : on ne peut ajouter que ses enfants)."] },
@@ -48392,12 +48394,25 @@ var qrcode = function() {
   var EQP = [['matin', 'M', '#fde68a', 'Matin'], ['apres-midi', 'AM', '#bae6fd', 'Après-midi'], ['nuit', 'N', '#c7d2fe', 'Nuit']];
   function weJour(iso) { var w = new Date(iso + 'T12:00:00').getDay(); return w === 0 || w === 6; }
   function eqUtile() { var R = rl(); return on5() || (db.employees || []).some(function (e) { return e.groupe; }) || !!R.vu; }
+  // V.11.14.28 (règle du CSE) : jours fériés, le 3x8 et la journée ne travaillent pas ; le 5x8 travaille sauf Noël, Jour de l'an et 1er mai.
+  var FERC = {};
+  function ferieJ(iso) {
+    var y = Number(String(iso).slice(0, 4)); if (!FERC[y]) {
+      var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+      var P = new Date(y, mo - 1, da, 12), plus = function (n) { var x = new Date(P); x.setDate(x.getDate() + n); return String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+      var S = {}; ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25', plus(1), plus(39), plus(50)].forEach(function (z) { S[z] = 1; }); FERC[y] = S;
+    }
+    return !!FERC[y][String(iso).slice(5, 10)];
+  }
+  window.cseFerieJ = ferieJ;
   function posteJour(g, iso) {   // poste réellement travaillé ce jour-là ('' = pas au travail)
+    if (ferieJ(iso)) { if (!est5(g)) return ''; if (['12-25', '01-01', '05-01'].indexOf(String(iso).slice(5, 10)) >= 0) return ''; }
     if (g === 'J') return weJour(iso) ? '' : 'journee';
     if (est5(g)) { var p = poste5(g, iso); return p === 'repos' ? '' : p; }
     if (G3.indexOf(g) >= 0) return weJour(iso) && !rl().we3 ? '' : posteDe(g, iso);
     return '';
   }
+  window.csePosteJour = posteJour; window.csePosteTxt = function (p) { return p === 'journee' ? 'Journée' : POSTES[p] || ''; };
   function eqJour(iso) { var o = { matin: [], 'apres-midi': [], nuit: [], repos: [] }; groupes().forEach(function (g) { var p = posteJour(g, iso); if (o[p]) o[p].push(g); else if (est5(g)) o.repos.push(g); }); return o; }
   function lettre(g) { return est5(g) ? '<b style="color:#7c3aed">' + g.slice(1) + '</b>' : '<b>' + g + '</b>'; }
   function calOn() { return cfg().eqCal !== false && eqUtile(); }
@@ -50566,7 +50581,10 @@ var qrcode = function() {
   } catch (er) { } }; })();
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) {
     if (prev) { try { prev(f, e); } catch (er) { } }
-    try { if (e && e.groupe) { var p = posteDe(e.groupe); f.equipe = { groupe: e.groupe, nom: gNom(e.groupe, true), poste: p, texte: posteTxt(p) }; if (est5(e.groupe)) { var J = {}; for (var i = 0; i < 21; i++) { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + i); var k = d.toISOString().slice(0, 10); J[k] = poste5(e.groupe, k); } f.equipe.jours = J; var R5 = rl(), C5 = cyc5(); f.equipe.cyc = { c: C5, ref: R5.ref5 || today(), dec: R5.decal5 != null && R5.decal5 !== '' ? Number(R5.decal5) : Math.round(C5.length / 5), k: 'ABCDE'.indexOf(e.groupe.slice(-1)) }; } } } catch (er) { }
+    try { if (e && e.groupe) { var p = posteDe(e.groupe); f.equipe = { groupe: e.groupe, nom: gNom(e.groupe, true), poste: p, texte: posteTxt(p) }; if (est5(e.groupe)) { var J = {}; for (var i = 0; i < 21; i++) { var d = new Date(today() + 'T12:00:00'); d.setDate(d.getDate() + i); var k = d.toISOString().slice(0, 10); J[k] = poste5(e.groupe, k); } f.equipe.jours = J; var R5 = rl(), C5 = cyc5(); f.equipe.cyc = { c: C5, ref: R5.ref5 || today(), dec: R5.decal5 != null && R5.decal5 !== '' ? Number(R5.decal5) : Math.round(C5.length / 5), k: 'ABCDE'.indexOf(e.groupe.slice(-1)) }; }
+      // V.11.14.27 : calendrier personnel de l'espace (du 1er du mois précédent à +4 mois) : poste travaillé chaque jour, '' = pas au travail
+      if (typeof window.csePosteJour === 'function') { var C = {}, d0 = new Date(today() + 'T12:00:00'); d0.setDate(1); d0.setMonth(d0.getMonth() - 1); for (var j = 0; j < 160; j++) { var dd = new Date(d0); dd.setDate(dd.getDate() + j); var kk = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'); C[kk] = window.csePosteJour(e.groupe, kk) || ''; } f.equipe.cal = C; f.equipe.type = e.groupe === 'J' ? 'journée' : est5(e.groupe) ? '5x8' : '3x8'; f.equipe.horaires = { matin: window.csePosteTxt('matin'), 'apres-midi': window.csePosteTxt('apres-midi'), nuit: window.csePosteTxt('nuit'), journee: 'Journée' }; }
+    } } catch (er) { }
   }; })();
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try { if (e.birthdate && /^\d{4}-\d{2}-\d{2}/.test(e.birthdate)) f.anniv = String(e.birthdate).slice(5, 10); } catch (er) { } }; })();
 
