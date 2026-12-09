@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.31";
+        const APP_VERSION = "V.11.14.33";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -16793,6 +16793,14 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     // à la même date, dans le même sens et du même montant (compté : 3 virements de 50 € le même jour = 3).
                     const looseKey = (d, t, a, env, acc) => [ccIso(d), t, Number(a).toFixed(2), env, acc || 'courant'].join('|');
                     const looseCount = new Map();
+                    // V.11.14.32 : même opération déjà là avec un libellé un peu différent (PDF puis Excel, libellé coupé)
+                    const nearMap = new Map();
+                    (db.budgetEntries || []).forEach(b => {
+                        const add = x => { const k = looseKey(x.date, x.type, x.amount, x.envelope, x.account); if (!nearMap.has(k)) nearMap.set(k, []); nearMap.get(k).push(reconAlnum(x.label)); };
+                        if (b.fromBank || b.bankKnown) add(b);
+                        if (b.recon && b.recon.bankLine) add(b.recon.bankLine);
+                    });
+                    const nearHit = (k, lbl) => { const L = nearMap.get(k); if (!L || !L.length) return false; const a = reconAlnum(lbl); const i = L.findIndex(x => x && a && (x.startsWith(a) || a.startsWith(x) || (a.length >= 20 && x.slice(0, 30) === a.slice(0, 30)))); if (i < 0) return false; L.splice(i, 1); return true; };
                     if (opts.loose) (db.budgetEntries || []).forEach(b => {
                         const add = x => { const k = looseKey(x.date, x.type, x.amount, x.envelope, x.account); looseCount.set(k, (looseCount.get(k) || 0) + 1); };
                         if (b.fromBank || b.bankKnown) add(b);
@@ -16845,6 +16853,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                         }
                         const k = bankKey(dateVal, type, amount, label, envelope, accountType);
                         if (knownBank.has(k)) { alreadyThere++; return; }
+                        if (nearHit(looseKey(dateVal, type, amount, envelope, accountType), label)) { alreadyThere++; return; }
                         knownBank.add(k);
                         const nid = generateUniqueId();
                         db.budgetEntries.push({ id: nid, date: dateVal, label, category, envelope, account: accountType, type, status: 'reel', amount, recurring: false, recurringFrequency: null, fromBank: true, bankImportId: importId });
@@ -17297,7 +17306,12 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 }
                 reconLearn(inv, L.label);
             } else if (c.kind === 'entry') reconMerge(L, c.entry, Object.assign(base, { kind: 'entry-merge' }));
-            else if (c.kind === 'cash') { c.move.bankReconciledId = L.id; L.recon = Object.assign(base, { kind: 'cash', cashMovementId: c.move.id }); }
+            else if (c.kind === 'cash') {
+                // V.11.14.32 : la ligne « Dépôt d'espèces de la caisse » saisie par l'appli est fusionnée avec la ligne du relevé (sinon la recette compte deux fois)
+                const DE = (db.budgetEntries || []).find(b => !b.fromBank && !b.recon && b.id !== L.id && (String(b.cashMovementId) === String(c.move.id) || (c.move.budgetEntryId != null && String(b.id) === String(c.move.budgetEntryId))));
+                if (DE) { reconMerge(L, DE, Object.assign(base, { kind: 'cash', cashMovementId: c.move.id })); c.move.bankReconciledId = DE.id; }
+                else { c.move.bankReconciledId = L.id; L.recon = Object.assign(base, { kind: 'cash', cashMovementId: c.move.id }); }
+            }
             else if (c.kind === 'payment') { c.group.refs.forEach(r => { const o = reconPaymentRef(r); if (o) o.bankReconciledId = L.id; }); L.recon = Object.assign(base, { kind: 'payment', refs: c.group.refs, ref: c.group.label }); if (c.group.remitId) { const R = remitFind(c.group.remitId); if (R) R.bankEntryId = L.id; L.recon.remitId = c.group.remitId; } }
         }
         // La ligne existante est conservée (elle peut être liée à d'autres modules) ; la ligne du relevé,
@@ -17328,9 +17342,30 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const p = pid && pays.find(p => xPidOf(p.id) === pid);
             return p && reconSameAmount(p.net, L.amount) && !links[p.id] ? p : null;
         }
+        // V.11.14.33 : dépôt d'espèces de la caisse versé en 2 ou 3 fois (« VERSEMENT … » 200 € + 230 € pour un dépôt de 430 €)
+        function reconCashSplit() {
+            let n = 0;
+            (db.cashMovements || []).filter(m => m.type === 'Dépôt Banque ASC' && !m.bankReconciledId && Number(m.total) > 0).forEach(m => {
+                const DE = (db.budgetEntries || []).find(b => !b.fromBank && !b.recon && b.type === 'income' && (String(b.cashMovementId) === String(m.id) || (m.budgetEntryId != null && String(b.id) === String(m.budgetEntryId))));
+                const P = reconPending().filter(L => L.type === 'income' && (L.envelope || 'ASC') === ((DE && DE.envelope) || 'ASC') && reconDays(L.date, m.date) <= 7 && /VERSEMENT|VERST|ESPECE|DEPOT/.test(reconNorm(L.label))).slice(0, 40);
+                const cible = Math.round(Number(m.total) * 100), v = P.map(L => Math.round(Number(L.amount) * 100));
+                let g = null;
+                for (let i = 0; i < P.length && !g; i++) for (let j = i + 1; j < P.length && !g; j++) {
+                    if (v[i] + v[j] === cible) { g = [P[i], P[j]]; break; }
+                    for (let k = j + 1; k < P.length; k++) if (v[i] + v[j] + v[k] === cible) { g = [P[i], P[j], P[k]]; break; }
+                }
+                if (!g) return;
+                const split = 'cs' + m.id, at = new Date().toISOString(), by = getCurrentUserName() || '';
+                g.forEach((L, i) => { L.recon = { at, by, how: 'auto', kind: 'cash', cashMovementId: m.id, split, note: `Dépôt d'espèces du ${formatDateDisplay(m.date)} (${formatEuro(m.total)}) versé en ${g.length} fois`, appLine: i === 0 && DE ? JSON.parse(JSON.stringify(DE)) : null }; });
+                if (DE) db.budgetEntries = db.budgetEntries.filter(b => b.id !== DE.id);
+                m.bankReconciledId = g[0].id; n += g.length;
+            });
+            return n;
+        }
         function reconAuto(ids) {
             const idSet = ids ? new Set(ids.map(String)) : null;
             let n = 0;
+            try { n += reconCashSplit(); } catch (e) { console.warn('Dépôt en plusieurs fois', e); }
             reconPending().filter(L => !idSet || idSet.has(String(L.id))).forEach(L => {
                 if (reconIsMonthlySubsidy(L)) { L.recon = { at: new Date().toISOString(), by: getCurrentUserName() || '', how: 'auto', kind: 'none', note: 'Subvention mensuelle de l\'entreprise' }; n++; return; }
                 // Ligne du relevé déjà liée à sa facture (lien posé depuis la facture) mais jamais marquée rapprochée.
@@ -17373,7 +17408,20 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         }
         // V.11.14.30 : rapprochement sûr refait sans clic (versement d'une aide, ouverture du budget)
         let reconSilentDone = false;
+        // V.11.14.32 : anciens dépôts d'espèces comptés deux fois (ligne du relevé rapprochée « dépôt » + ligne de l'appli)
+        function reconFixCashDoubles() {
+            let n = 0;
+            (db.budgetEntries || []).filter(L => L.fromBank && L.recon && L.recon.kind === 'cash' && L.recon.cashMovementId != null).forEach(L => {
+                const m = (db.cashMovements || []).find(x => String(x.id) === String(L.recon.cashMovementId));
+                const DE = (db.budgetEntries || []).find(b => !b.fromBank && !b.recon && b.type === 'income' && (String(b.cashMovementId) === String(L.recon.cashMovementId) || (m && m.budgetEntryId != null && String(b.id) === String(m.budgetEntryId))));
+                if (!DE || !reconSameAmount(DE.amount, L.amount)) return;
+                const rec = Object.assign({}, L.recon); delete L.recon;
+                reconMerge(L, DE, rec); if (m) m.bankReconciledId = DE.id; n++;
+            });
+            return n;
+        }
         function reconAutoSilent(why) {
+            if (reconCanEdit()) { let f = 0; try { f = reconFixCashDoubles(); } catch (e) { } if (f) { try { logAction('Modification', 'budget', `Dépôts d'espèces comptés deux fois corrigés : ${f}`); toast(`💶 ${pluralFr(f, 'dépôt d\'espèces compté', 'dépôts d\'espèces comptés')} deux fois : corrigé.`, 'success', { ms: 6000 }); } catch (e) { } if (!reconPending().length) { try { saveDB(); } catch (e) { } return f; } } }
             if (!reconCanEdit() || !reconPending().length) return 0;
             let n = 0; try { n = reconAuto(); } catch (e) { console.warn('Rapprochement', e); return 0; }
             if (n) { try { logAction('Modification', 'budget', `Rapprochement bancaire automatique (${why}) : ${pluralFr(n, 'opération')} rapprochée(s)`); } catch (e) { }
@@ -17413,6 +17461,11 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const E = reconFind(id); if (!E || !E.recon) return;
             const r = E.recon;
             if (!(await uiConfirm(`Annuler ce rapprochement ?${r.kind === 'invoice-pay' ? `\n\nLa facture ${r.ref} repassera « à payer ».` : ''}${r.bankLine ? '\n\nLa ligne du relevé réapparaîtra dans les opérations à rapprocher.' : ''}`, { tone: 'warning', okLabel: 'Annuler le rapprochement', cancelLabel: 'Garder' }))) return;
+            if (r.split) {   // V.11.14.33 : dépôt versé en plusieurs fois → on défait toutes les lignes
+                (db.budgetEntries || []).filter(b => b.recon && b.recon.split === r.split).forEach(b => { if (b.recon.appLine) db.budgetEntries.push(b.recon.appLine); delete b.recon; });
+                const m = (db.cashMovements || []).find(x => String(x.id) === String(r.cashMovementId)); if (m) delete m.bankReconciledId;
+                logAction('Modification', 'budget', `Rapprochement annulé : dépôt d'espèces versé en plusieurs fois`); saveDB(); return;
+            }
             const inv = r.invoiceId ? (db.supplierInvoices || []).find(i => i.id === r.invoiceId) : null;
             if (r.kind === 'invoice-pay' && inv) {
                 inv.status = 'apayer';
@@ -21703,6 +21756,13 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.33", date: "2026-12-09", items: [
+                "💶 Un dépôt d'espèces versé à la banque en plusieurs fois (ex. 430 € = versements de 200 € + 230 € le même jour) est reconnu : les lignes du relevé sont rapprochées avec le dépôt de la caisse et la ligne « Dépôt d'espèces de la caisse » n'est plus comptée en plus. « Annuler » sur l'une des lignes défait tout."
+            ] },
+            { v: "V.11.14.32", date: "2026-12-09", items: [
+                "🧾 Import des relevés : une opération déjà importée n'est plus recréée quand son libellé est un peu différent (relevé PDF puis Excel, libellé coupé ou rallongé) : même date, même montant, même compte et même début de libellé = déjà là.",
+                "💶 Dépôt d'espèces rapproché avec la ligne du relevé : la ligne « Dépôt d'espèces de la caisse » est maintenant fusionnée avec la ligne du relevé (avant, la recette comptait deux fois). Les anciens cas sont corrigés à l'ouverture du budget."
+            ] },
             { v: "V.11.14.31", date: "2026-12-09", items: [
                 "🔍 Suivi budgétaire › « Solde actuel » : bouton « Trouver l'écart ». Vous recopiez le solde du relevé à une date ; l'appli calcule le sien à la même date, montre l'écart et les lignes qui l'expliquent (combinaison exacte, lignes saisies sans ligne du relevé avec « doublon probable », relevé importé deux fois, solde de départ)."
             ] },
