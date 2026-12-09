@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"UxqZQ/Oi7XDwgGMZGAqyAw==","iv":"59d52WMAVWxv/RFB","rev":"boot","lastModified":"2026-12-09T11:22:12.576Z","by":"Michaël GROSJEAN","data":"XfRHMIROaS6n+A4gFjkRqTol2ce3dL0/JtT8pWJNRyYc1D6Gpwc4WuV4v6Ho/6R7MQ0R1u8dB1zWg0E7KTiy6w=="},"at":"2026-12-09T11:22:12.615Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"BsMAuwvQ88H+aHDd0zV74Q==","iv":"ToFkSfEDJfNnEsqo","rev":"boot","lastModified":"2026-12-09T13:41:04.561Z","by":"Michaël GROSJEAN","data":"+Grn6QkKvWaKi59LhE1mvwAzyjdgQ4MR2KIKGVuDiCdVDB0OU0zhLY1XknqvhO0Iq6hiUBnwUotAOgbwmAAA1g=="},"at":"2026-12-09T13:41:04.608Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.34";
+        const APP_VERSION = "V.11.14.36";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -17378,7 +17378,8 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 if (sp) {
                     if (!db.sumupPayoutLinks || typeof db.sumupPayoutLinks !== 'object') db.sumupPayoutLinks = {};
                     db.sumupPayoutLinks[sp.id] = L.id;
-                    L.recon = { at: new Date().toISOString(), by: getCurrentUserName() || '', how: 'auto', score: 100, kind: 'sumup', ref: sp.id, note: `Versement SumUp (${sp.n} paiement(s) carte)` };
+                    let per = ''; try { const ds = (db.sumupTx || []).filter(t => t.payout && t.payout.id === sp.id && t.day).map(t => t.day).sort(); if (ds.length) per = ds[0] === ds[ds.length - 1] ? ` — ventes du ${formatDateDisplay(ds[0])}` : ` — ventes du ${formatDateDisplay(ds[0])} au ${formatDateDisplay(ds[ds.length - 1])}`; } catch (e) { }
+                    L.recon = { at: new Date().toISOString(), by: getCurrentUserName() || '', how: 'auto', score: 100, kind: 'sumup', ref: sp.id, note: `Versement SumUp (${sp.n} paiement(s) carte)${per}` };
                     n++; return;
                 }
                 const c = reconCandidates(L, false);
@@ -21785,6 +21786,13 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.36", date: "2026-12-09", items: [
+                "⚖️ « Écart de caisse non justifié » (Points de contrôle et Clôture d'exercice) : l'explication écrite dans le commentaire de la clôture de caisse compte maintenant comme justification, comme dans « Fond de caisse et écarts ». Les écarts déjà expliqués ne remontent plus."
+            ] },
+            { v: "V.11.14.35", date: "2026-12-09", items: [
+                "💳 SumUp et fin d'année : la page Clôture d'exercice explique le décalage des versements par carte. Le versement reçu en janvier correspond aux ventes de décembre de l'année d'avant : il compte dans l'année où l'argent arrive sur le compte (comme sur le relevé). La carte montre les montants des deux côtés, pour pouvoir le dire dans le bilan.",
+                "🔗 Rapprochement : un versement SumUp indique maintenant les dates des ventes qu'il contient (ex. « ventes du 24/12/2025 au 31/12/2025 »)."
+            ] },
             { v: "V.11.14.34", date: "2026-12-09", items: [
                 "🧹 Lignes du relevé importées deux fois (même date, même montant, même compte, libellé identique ou coupé / avec « ; » au lieu de « - ») : fusionnées automatiquement à l'ouverture du budget. La ligne classée (catégorie précise, rapprochée) est gardée, l'autre va dans la Corbeille. Deux opérations identiques d'un même relevé ne sont pas touchées."
             ] },
@@ -36797,7 +36805,7 @@ function encCollect() {
             items: late.map(function (r) { return (r.emp ? esc(empFullName(r.emp)) : 'Inconnu') + ' · ' + esc(String(r.object || '').replace(/<[^>]+>/g, '')) + ' · <b>' + M(r.amount) + '</b> · ' + r.late + ' j de retard'; }), go: "switchTab('receivables')" });
     } catch (e) {}
     try {
-        var ec = cashEcartRows(new Date().getFullYear()).filter(function (x) { return !x.c.ecartNote; });
+        var ec = cashEcartRows(new Date().getFullYear()).filter(function (x) { return !String(x.c.ecartNote || x.c.comment || '').trim(); });
         add({ key: 'cash', level: 'orange', icon: 'fa-scale-unbalanced', label: 'Écart de caisse non justifié', desc: 'Clôture de caisse avec un écart entre le compté et le théorique, sans explication.', n: ec.length, amt: ec.reduce(function (a, x) { return a + Math.abs(x.e); }, 0),
             items: ec.map(function (x) { return 'Clôture n° ' + esc(x.c.number) + ' du ' + formatDateDisplay(x.c.date) + ' · écart <b>' + formatEuro(x.e) + '</b>'; }), go: "switchTab('cash')" });
     } catch (e) {}
@@ -36859,7 +36867,7 @@ function ycItems(y) {
         var closed = new Set((db.cashClosures || []).map(function (c) { return c.date; })), days = {};
         (db.sales || []).forEach(function (s) { if (s.paymentMethod !== 'Espèces') return; var d = xIso(s.settledDate || s.date); if (d.slice(0, 4) === Y && d <= today) days[d] = 1; });
         var open = Object.keys(days).filter(function (d) { return !closed.has(d); }).sort();
-        var ecN = 0; try { ecN = cashEcartRows(Number(y)).filter(function (x) { return !x.c.ecartNote; }).length; } catch (e) {}
+        var ecN = 0; try { ecN = cashEcartRows(Number(y)).filter(function (x) { return !String(x.c.ecartNote || x.c.comment || '').trim(); }).length; } catch (e) {}
         add({ key: 'cash', label: 'Toutes les caisses clôturées', status: open.length ? 'block' : ecN ? 'warn' : 'ok',
             detail: open.length ? pluralFr(open.length, 'jour', 'jours') + ' avec des ventes en espèces sans clôture de caisse : ' + open.slice(-5).map(formatDateDisplay).join(', ') + (open.length > 5 ? '…' : '') : ecN ? pluralFr(ecN, 'écart de caisse non justifié', 'écarts de caisse non justifiés') + '.' : 'Chaque jour de vente en espèces a sa clôture.', go: "switchTab('cash')" });
     } catch (e) {}
@@ -52534,6 +52542,36 @@ var qrcode = function() {
     g.parentNode.insertBefore(b, g.nextSibling);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouton); else bouton();
+})();
+</script>
+<script id="sumup-annee-11435">
+/* V.11.14.35 : décalage des versements SumUp d'une année sur l'autre (ventes de fin décembre versées en janvier). */
+(function () {
+  function iso(d) { try { return String(ccIso(d) || ''); } catch (e) { return ''; } }
+  window.cseSumupDecalage = function (Y) {
+    var r = { entree: { n: 0, brut: 0, net: 0 }, sortie: { n: 0, brut: 0, net: 0, attente: 0 } };
+    (db.sumupTx || []).forEach(function (t) {
+      if (t.type !== 'Vente' || (typeof sumupIsCancelled === 'function' && sumupIsCancelled(t)) || !t.day) return;
+      var vy = String(t.day).slice(0, 4), py = t.payout && t.payout.date ? iso(t.payout.date).slice(0, 4) : '';
+      if (vy === String(Y - 1) && py === String(Y)) { r.entree.n++; r.entree.brut += +t.amount || 0; r.entree.net += +t.net || 0; }
+      if (vy === String(Y) && py !== String(Y)) { r.sortie.n++; r.sortie.brut += +t.amount || 0; r.sortie.net += +t.net || 0; if (!py) r.sortie.attente++; }
+    });
+    return r;
+  };
+  function carte() {
+    var root = document.getElementById('yc-root'); if (!root || typeof ycYear !== 'function') return;
+    var Y = ycYear(), d = cseSumupDecalage(Y), M = function (n) { return formatEuro(Math.round(n * 100) / 100); };
+    var old = document.getElementById('yc-sumup'); if (old) old.remove();
+    var div = document.createElement('div'); div.id = 'yc-sumup'; div.className = 'bg-white p-5 rounded-2xl border border-sky-200 shadow-sm space-y-2 text-sm mt-4';
+    div.innerHTML = '<h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-credit-card text-sky-600"></i> Paiements par carte (SumUp) : décalage de fin d\'année</h3>'
+      + '<p class="text-xs text-slate-600">SumUp verse l\'argent sur le compte quelques jours après la vente. Les ventes des derniers jours de décembre arrivent donc en janvier. Dans l\'appli, comme sur le relevé, <b>un versement compte dans l\'année où l\'argent arrive sur le compte</b>. Chaque année a ainsi le même décalage : rien n\'est compté deux fois ni oublié, et le solde reste égal au relevé.</p>'
+      + '<div class="grid sm:grid-cols-2 gap-2 text-xs">'
+      + '<div class="rounded-xl bg-sky-50 border border-sky-100 p-3"><b>Reçu en ' + Y + ' pour des ventes de ' + (Y - 1) + '</b><br>' + (d.entree.n ? M(d.entree.net) + ' net (' + d.entree.n + ' paiement' + (d.entree.n > 1 ? 's' : '') + ', ' + M(d.entree.brut) + ' de ventes)' : 'Rien' + (Y <= (typeof cseAn0 === 'function' ? cseAn0() : 2026) ? ' dans l\'appli (ventes de ' + (Y - 1) + ' non enregistrées).' : '.')) + '</div>'
+      + '<div class="rounded-xl bg-amber-50 border border-amber-100 p-3"><b>Ventes de ' + Y + ' versées en ' + (Y + 1) + '</b><br>' + (d.sortie.n ? M(d.sortie.net) + ' net (' + d.sortie.n + ' paiement' + (d.sortie.n > 1 ? 's' : '') + ', ' + M(d.sortie.brut) + ' de ventes)' + (d.sortie.attente ? ' — dont ' + d.sortie.attente + ' pas encore versé(s) par SumUp' : '') + '<br><span class="text-amber-800">Elles compteront dans les comptes ' + (Y + 1) + '.</span>' : 'Rien pour l\'instant (à revoir après les ventes de fin décembre et l\'import SumUp).') + '</div>'
+      + '</div><p class="text-[11px] text-slate-500">À dire dans le bilan si on vous le demande : « Les ventes par carte de fin décembre sont encaissées en janvier et comptées dans l\'exercice suivant. »</p>';
+    root.appendChild(div);
+  }
+  var tries = 0; (function wrap() { if (typeof window.ycRender !== 'function') { if (tries++ < 50) setTimeout(wrap, 200); return; } if (window.ycRender.__sum) return; var o = window.ycRender; window.ycRender = function () { var r = o.apply(this, arguments); try { carte(); } catch (e) { console.warn('SumUp clôture', e); } return r; }; window.ycRender.__sum = true; })();
 })();
 </script>
 </body>
