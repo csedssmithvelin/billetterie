@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.33";
+        const APP_VERSION = "V.11.14.34";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -17408,6 +17408,32 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         }
         // V.11.14.30 : rapprochement sûr refait sans clic (versement d'une aide, ouverture du budget)
         let reconSilentDone = false;
+        // V.11.14.34 : même ligne du relevé importée deux fois (deux imports différents, libellé coupé ou ponctuation différente)
+        function reconFixBankDoubles() {
+            const key = b => [ccIso(b.date), b.type, Number(b.amount).toFixed(2), b.envelope || 'ASC', b.account || 'courant'].join('|');
+            const near = (a, b) => a && b && (a === b || a.startsWith(b) || b.startsWith(a) || (Math.min(a.length, b.length) >= 20 && a.slice(0, 30) === b.slice(0, 30)));
+            const rank = b => (b.recon ? 100 : 0) + (b.category && !/^Banque$/i.test(b.category) ? 10 : 0) + Math.min(9, Math.floor(String(b.label || '').length / 20));
+            const G = new Map();
+            (db.budgetEntries || []).filter(b => b.fromBank && !b.transfer).forEach(b => { const k = key(b); if (!G.has(k)) G.set(k, []); G.get(k).push(b); });
+            const out = [];
+            G.forEach(L => {
+                if (L.length < 2) return;
+                const gone = new Set();
+                for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+                    const a = L[i], b = L[j];
+                    if (gone.has(a.id) || gone.has(b.id) || (a.recon && b.recon)) continue;
+                    if (a.bankImportId && b.bankImportId && a.bankImportId === b.bankImportId) continue;   // même relevé : deux opérations réelles
+                    const la = reconAlnum(a.label), lb = reconAlnum(b.label);
+                    if (!near(la, lb)) continue;
+                    if (la === lb && !(a.bankImportId && b.bankImportId)) continue;   // libellé identique sans preuve de 2 imports : peut être 2 vraies opérations
+                    const keep = rank(a) >= rank(b) ? a : b, drop = keep === a ? b : a;
+                    keep.bankKnown = true; gone.add(drop.id); out.push(drop);
+                }
+            });
+            out.forEach(d => { try { moveToTrash('budget', `${d.label} (${formatEuro(d.amount)}) — doublon d'import`, d); } catch (e) { } });
+            if (out.length) { const ids = new Set(out.map(d => d.id)); db.budgetEntries = db.budgetEntries.filter(b => !ids.has(b.id)); }
+            return out.length;
+        }
         // V.11.14.32 : anciens dépôts d'espèces comptés deux fois (ligne du relevé rapprochée « dépôt » + ligne de l'appli)
         function reconFixCashDoubles() {
             let n = 0;
@@ -17421,12 +17447,15 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             return n;
         }
         function reconAutoSilent(why) {
-            if (reconCanEdit()) { let f = 0; try { f = reconFixCashDoubles(); } catch (e) { } if (f) { try { logAction('Modification', 'budget', `Dépôts d'espèces comptés deux fois corrigés : ${f}`); toast(`💶 ${pluralFr(f, 'dépôt d\'espèces compté', 'dépôts d\'espèces comptés')} deux fois : corrigé.`, 'success', { ms: 6000 }); } catch (e) { } if (!reconPending().length) { try { saveDB(); } catch (e) { } return f; } } }
-            if (!reconCanEdit() || !reconPending().length) return 0;
-            let n = 0; try { n = reconAuto(); } catch (e) { console.warn('Rapprochement', e); return 0; }
-            if (n) { try { logAction('Modification', 'budget', `Rapprochement bancaire automatique (${why}) : ${pluralFr(n, 'opération')} rapprochée(s)`); } catch (e) { }
-                try { toast(`🔗 ${pluralFr(n, 'ligne')} du relevé rapprochée${n > 1 ? 's' : ''} avec l'opération déjà saisie : plus de doublon.`, 'success', { ms: 6000 }); } catch (e) { } }
-            return n;
+            if (!reconCanEdit()) return 0;
+            let c = 0, d2 = 0, n = 0;
+            try { c = reconFixCashDoubles(); } catch (e) { console.warn('Dépôts', e); }
+            try { d2 = reconFixBankDoubles(); } catch (e) { console.warn('Doublons du relevé', e); }
+            if (c) { try { logAction('Modification', 'budget', `Dépôts d'espèces comptés deux fois corrigés : ${c}`); toast(`💶 ${pluralFr(c, 'dépôt d\'espèces compté', 'dépôts d\'espèces comptés')} deux fois : corrigé.`, 'success', { ms: 6000 }); } catch (e) { } }
+            if (d2) { try { logAction('Modification', 'budget', `Lignes du relevé importées deux fois supprimées : ${d2}`); toast(`🧹 ${pluralFr(d2, 'ligne du relevé importée', 'lignes du relevé importées')} deux fois : doublon retiré (dans la Corbeille).`, 'success', { ms: 7000 }); } catch (e) { } }
+            if (reconPending().length) { try { n = reconAuto(); } catch (e) { console.warn('Rapprochement', e); } }
+            if (n) { try { logAction('Modification', 'budget', `Rapprochement bancaire automatique (${why}) : ${pluralFr(n, 'opération')} rapprochée(s)`); toast(`🔗 ${pluralFr(n, 'ligne')} du relevé rapprochée${n > 1 ? 's' : ''} avec l'opération déjà saisie : plus de doublon.`, 'success', { ms: 6000 }); } catch (e) { } }
+            return c + d2 + n;
         }
         function reconPick(id, key) { reconSel[id] = key; reconRender(); }
         async function reconDo(id) {
@@ -21756,6 +21785,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.34", date: "2026-12-09", items: [
+                "🧹 Lignes du relevé importées deux fois (même date, même montant, même compte, libellé identique ou coupé / avec « ; » au lieu de « - ») : fusionnées automatiquement à l'ouverture du budget. La ligne classée (catégorie précise, rapprochée) est gardée, l'autre va dans la Corbeille. Deux opérations identiques d'un même relevé ne sont pas touchées."
+            ] },
             { v: "V.11.14.33", date: "2026-12-09", items: [
                 "💶 Un dépôt d'espèces versé à la banque en plusieurs fois (ex. 430 € = versements de 200 € + 230 € le même jour) est reconnu : les lignes du relevé sont rapprochées avec le dépôt de la caisse et la ligne « Dépôt d'espèces de la caisse » n'est plus comptée en plus. « Annuler » sur l'une des lignes défait tout."
             ] },
