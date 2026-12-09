@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.29";
+        const APP_VERSION = "V.11.14.30";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -17207,11 +17207,15 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 if (E.supplierInvoiceId && (db.supplierInvoices || []).some(i => i.id === E.supplierInvoiceId)) return; // traitée via la facture
                 const amountOk = reconSameAmount(E.amount, L.amount);
                 const dd = reconDays(L.date, E.date);
-                if (dd > (relaxed ? 45 : 20) || (!amountOk && !relaxed)) return;
+                // V.11.14.30 : nom du salarié (aide versée, ligne liée à une demande) trouvé dans le libellé du virement
+                let nameHit = 0;
+                try { const sr = E.socialRequestId && typeof socReq === 'function' ? socReq(E.socialRequestId) : null; const empId = sr ? sr.employeeId : (E.employeeId || null); if (empId != null) nameHit = reconNameHit(L.label, empId); } catch (e) { }
+                if (!nameHit) { const ew = reconWords(E.label).filter(w => lw.has(w)); if (ew.length >= 3) nameHit = 1; }
+                if (dd > (nameHit && amountOk ? 60 : relaxed ? 45 : 20) || (!amountOk && !relaxed)) return;
                 const lblOk = overlap(E.label);
-                const score = (amountOk ? 40 : 0) + (dd <= 3 ? 20 : dd <= 7 ? 10 : 0) + (lblOk ? 20 : 0) + (E.status === 'previsionnel' ? 5 : 0);
-                out.push({ key: 'ent:' + E.id, kind: 'entry', entry: E, score, amount: E.amount,
-                    checks: [['Montant', amountOk], ['Date', dd <= 7], ['Libellé', lblOk]],
+                const score = (amountOk ? 40 : 0) + (dd <= 3 ? 20 : dd <= 7 ? 10 : 0) + (lblOk ? 20 : 0) + (nameHit === 2 ? 30 : nameHit ? 15 : 0) + (E.status === 'previsionnel' ? 5 : 0);
+                out.push({ key: 'ent:' + E.id, kind: 'entry', entry: E, score, amount: E.amount, nameHit,
+                    checks: [['Montant', amountOk], ['Date', dd <= 7], ['Libellé', lblOk], ['Nom du salarié', nameHit > 0]],
                     label: `Ligne budget du ${formatDateDisplay(E.date)} — ${E.label} · ${formatEuro(E.amount)}${E.status === 'previsionnel' ? ' (prévisionnelle)' : ''}` });
             });
             // 3) Dépôts d'espèces de la caisse (recettes)
@@ -17357,6 +17361,25 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             else toast('Aucune nouvelle correspondance sûre : les opérations restantes sont à vérifier à la main.', 'info', { ms: 5000 });
         }
         function reconFind(id) { return (db.budgetEntries || []).find(b => String(b.id) === String(id)); }
+        // V.11.14.30 : clic sur « Non rapproché » → Rapprochement bancaire filtré sur cette ligne
+        function reconGoLine(id) {
+            const L = reconFind(id); if (!L) return;
+            try { switchTab('budget'); } catch (e) { }
+            try { budgetShowGroup('banque'); } catch (e) { }
+            const env = document.getElementById('recon-env'); if (env) env.value = '';
+            const q = document.getElementById('recon-search'); if (q) q.value = String(L.label || '').slice(0, 40);
+            try { reconRender(); } catch (e) { }
+            setTimeout(() => { const c = document.getElementById('recon-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
+        }
+        // V.11.14.30 : rapprochement sûr refait sans clic (versement d'une aide, ouverture du budget)
+        let reconSilentDone = false;
+        function reconAutoSilent(why) {
+            if (!reconCanEdit() || !reconPending().length) return 0;
+            let n = 0; try { n = reconAuto(); } catch (e) { console.warn('Rapprochement', e); return 0; }
+            if (n) { try { logAction('Modification', 'budget', `Rapprochement bancaire automatique (${why}) : ${pluralFr(n, 'opération')} rapprochée(s)`); } catch (e) { }
+                try { toast(`🔗 ${pluralFr(n, 'ligne')} du relevé rapprochée${n > 1 ? 's' : ''} avec l'opération déjà saisie : plus de doublon.`, 'success', { ms: 6000 }); } catch (e) { } }
+            return n;
+        }
         function reconPick(id, key) { reconSel[id] = key; reconRender(); }
         async function reconDo(id) {
             if (!reconCanEdit()) { rbacToast('Votre rôle ne permet pas de modifier le budget.'); return; }
@@ -17434,7 +17457,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
 
         function reconBadge(b) {
             if (b.recon) return ` <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Rapproché avec le relevé bancaire${b.recon.how === 'auto' ? ' (automatiquement)' : ''}"><i class="fa-solid fa-check"></i> Rapproché</span>`;
-            if (b.fromBank && !b.transfer) return ` <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200" title="Ligne du relevé sans pièce correspondante"><i class="fa-solid fa-circle-exclamation"></i> Non rapproché</span>`;
+            if (b.fromBank && !b.transfer) return ` <span onclick="event.stopPropagation();reconGoLine('${String(b.id).replace(/[^\w-]/g, '')}')" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer hover:bg-rose-100" title="Ligne du relevé sans pièce correspondante — cliquez pour la rapprocher (et supprimer un doublon)"><i class="fa-solid fa-circle-exclamation"></i> Non rapproché</span>`;
             return '';
         }
         function reconRender() {
@@ -17513,6 +17536,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
 
         function renderBudgetTab() {
             if (!db.budgetEntries) db.budgetEntries = [];
+            { const k = reconPending().length + ':' + db.budgetEntries.length; if (reconSilentDone !== k) { reconSilentDone = k; setTimeout(() => { if (reconAutoSilent('ouverture du budget')) saveDB(); }, 50); } }
             try { reconRender(); } catch (e) { console.warn('Rapprochement', e); }
             if (!db.budgetEnvelopes) db.budgetEnvelopes = [];
             if (!db.budgetCategories) db.budgetCategories = [];
@@ -21679,6 +21703,10 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.30", date: "2026-12-09", items: [
+                "🔗 Comptabilité : une ligne du relevé et la même dépense déjà saisie par l'appli (aide versée, naissance, mariage…) ne restent plus en double. Le nom du salarié trouvé dans le libellé du virement suffit à les reconnaître, et le rapprochement se fait tout seul (à l'import, au versement d'une aide et à l'ouverture du Suivi budgétaire).",
+                "👆 Le badge rouge « Non rapproché » se clique : il ouvre le Rapprochement bancaire sur cette ligne, avec la dépense correspondante déjà proposée. « Rapprocher » ne garde qu'une seule ligne."
+            ] },
             { v: 'V.11.14.29', date: '2026-12-08', items: ["Espace salarié, « Mon calendrier » : le rythme de travail est publié jusqu'à la fin de l'année + 2 (fin 2028 aujourd'hui), au lieu de 5 mois."] },
             { v: 'V.11.14.28', date: '2026-12-08', items: ["Équipes : les jours fériés, le 3x8 et la journée ne travaillent pas ; le 5x8 travaille, sauf Noël, le Jour de l'an et le 1er mai (calendrier de l'appli, « qui travaille » et calendrier de l'espace)."] },
             { v: 'V.11.14.27', date: '2026-12-08', items: ["Espace salarié : nouvelle page « 📆 Mon calendrier » avec le rythme de travail de chaque jour (son équipe seulement), les sorties, réunions, permanences, fermetures, jours fériés et prêts. Bouton « Ce n'est pas mon rythme » pour prévenir le CSE."] },
@@ -24611,6 +24639,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 if (!db.budgetEntries) db.budgetEntries = [];
                 db.budgetEntries.push(entry);
                 r.budgetEntryId = entry.id;
+                try { reconAutoSilent('aide versée'); } catch (e) { }
             }
             logAction('Règlement', 'socialRequest', `Paiement : ${r.ref} — ${emp ? empFullName(emp) : 'Inconnu'} — ${b ? b.name : 'prestation'} (${formatEuro(r.cseAmount || 0)}, ${method})`);
             socClosePay();
