@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"q1sI39wmZ8ImZA+ocaUP3w==","iv":"uZMj7ZFJgt/dr0lJ","rev":"boot","lastModified":"2026-12-09T15:27:58.517Z","by":"Michaël GROSJEAN","data":"Wn8jhZfpPHgNsrt7mtO8Vb9y4fg7ve5F0gdETX0UgEK+bPKBaUuQ9cCtEWzU+MRuDM7FrhwJb6Md1sqwS5nexQ=="},"at":"2026-12-09T15:27:58.562Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"C087r9Bp4tWqhhr84ljhVA==","iv":"aZE7lMM/b39DFDUx","rev":"boot","lastModified":"2026-12-09T15:35:09.606Z","by":"Michaël GROSJEAN","data":"I7caVlZ2JAPZySR2sXsoZbUKPLfXBMUHg+7DaOXyboZrvnGA0JW9NFFeAPgfSWC/Vw5zIXx0dDUdJweBnMW5XA=="},"at":"2026-12-09T15:35:09.642Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.39";
+        const APP_VERSION = "V.11.14.40";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21787,6 +21787,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.40", date: "2026-12-09", items: [
+                "📊 Espace « Mon CSE en chiffres » : le budget des activités sociales est détaillé par catégorie et sous-catégorie (à déplier), avec une courbe mois par mois. À partir de 2027, l'année d'avant reste visible : comparaison « à la même date » (écart en € et en %) et l'année d'avant complète. Réglages : sous-catégories oui/non, aides sociales en un seul total (coché par défaut)."
+            ] },
             { v: "V.11.14.39", date: "2026-12-09", items: [
                 "⚙️ Paramètres › Argent › « Catégories du budget » : case « Proposer les lignes semblables » (cochée par défaut) pour activer ou couper ce bandeau, et accès aux règles.",
                 "🏷️ Lignes semblables : « Voir et choisir les lignes » affiche le détail (date, libellé, catégorie actuelle, montant) avec une case par ligne ; seules les lignes cochées changent. Bouton « Ne plus me proposer » (réactivable dans « Règles »). Les mots trop courants (espèces, versement, dépôt, virement…) ne servent plus à trouver des ressemblances."
@@ -50118,7 +50121,30 @@ var qrcode = function() {
     return { an: Y, maj: today(), nbSal: B.nbSal, nbBenef: B.nbBenef, offert: Math.round(B.totOff), moy: Math.round(B.moy), depASC: Math.round(B.totDep), prevuASC: Math.round(prevu),
       parType: B.parType.slice(0, 6).map(function (x) { return [x[0], Math.round(x[1])]; }), dep: B.dep.slice(0, 6).map(function (x) { return [x[0], Math.round(x[1])]; }),
       billets: B.nbBil, sorties: nbSorties, participants: nbPart, listeSorties: B.sorties.slice(0, 12).map(function (x) { return String(x[0]); }),
-      cv: B.cv.n, cvCse: Math.round(B.cv.cse), colis: B.colis, prets: B.prets, mot: v8().chiffres.mot || '' };
+      cv: B.cv.n, cvCse: Math.round(B.cv.cse), colis: B.colis, prets: B.prets, mot: v8().chiffres.mot || '', bud: budPub(Number(Y), prevu) };
+  }
+  // V.11.14.40 : budget ASC détaillé (catégories / sous-catégories) et comparaison avec l'année d'avant à la même date
+  function budDetail(Y, upto) {
+    var r = { tot: 0, cats: {}, mois: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, V = v8().chiffres, detail = V.detail !== 'cat', masque = V.masqueSoc !== false, SEP = typeof BUDGET_CAT_SEP !== 'undefined' ? BUDGET_CAT_SEP : ' › ';
+    (db.budgetEntries || []).forEach(function (b) {
+      var d = String((typeof ccIso === 'function' ? ccIso(b.date) : b.date) || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d.slice(0, 4) !== String(Y) || (upto && d.slice(5) > upto)) return;
+      if (b.status !== 'reel' || b.type !== 'expense' || b.transfer || (b.envelope || 'ASC') !== 'ASC') return;
+      var cat = String(b.category || 'Autre'); if (/virement\s+interne/i.test(cat.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return;
+      var a = Math.abs(Number(b.amount) || 0), i = cat.indexOf(SEP), par = i >= 0 ? cat.slice(0, i) : cat, ch = i >= 0 ? cat.slice(i + SEP.length) : '';
+      if (masque && /oeuvres sociales|aides? social|secours|deces|naissance|mariage|pacs|maladie|evenements? de vie/i.test((par + ' ' + ch).replace(/œ/gi, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) ch = '';
+      if (!detail) ch = '';
+      var P = r.cats[par] = r.cats[par] || { t: 0, s: {} }; P.t += a; if (ch) P.s[ch] = (P.s[ch] || 0) + a;
+      r.tot += a; r.mois[Number(d.slice(5, 7)) - 1] += a;
+    });
+    var arr = Object.keys(r.cats).map(function (k) { var P = r.cats[k]; return [k, Math.round(P.t), Object.keys(P.s).map(function (c) { return [c, Math.round(P.s[c])]; }).sort(function (a, b) { return b[1] - a[1]; })]; }).sort(function (a, b) { return b[1] - a[1]; });
+    return { tot: Math.round(r.tot), cats: arr, mois: r.mois.map(Math.round) };
+  }
+  function budPrevu(Y) { var p = 0, Bc = (cfg().budgetCats || {})[String(Y)] || {}; Object.keys(Bc).forEach(function (k) { if (/^ASC/.test(k)) p += Number(Bc[k]) || 0; }); if (!p) (db.budgetEnvelopes || []).forEach(function (x) { if (Number(x.year) === Number(Y) && x.envelope === 'ASC') p += Number(x.amount) || 0; }); return Math.round(p); }
+  function budPub(Y, prevu) {
+    var an0 = typeof cseAn0 === 'function' ? cseAn0() : 2026, t = today(), mmdd = t.slice(5);
+    var out = { an: Y, le: t, prevu: Math.round(prevu || budPrevu(Y)), cur: budDetail(Y), prec: null };
+    if (Y - 1 >= an0) { var tot = budDetail(Y - 1); if (tot.tot > 0) out.prec = { an: Y - 1, prevu: budPrevu(Y - 1), aDate: budDetail(Y - 1, mmdd), tot: tot }; }
+    return out;
   }
   setTimeout(function () { var prev = window.cseEspacePubExtra; window.cseEspacePubExtra = function (P) {
     if (prev) { try { prev(P); } catch (er) { } }
@@ -50163,7 +50189,7 @@ var qrcode = function() {
     return out;
   }; })();
   // ---------- Réglages (dans la carte « Infos pratiques et vie de l'espace ») ----------
-  window.cseV8 = function (k, v) { var V = v8(); if (k === 'ch-on') V.chiffres.on = !!v; else if (k === 'ch-mot') V.chiffres.mot = v; else if (k === 'med-on') V.med.on = !!v; else if (k === 'dl-on') V.dl.on = !!v; else if (/^dl-/.test(k)) { if (k === 'dl-cvLimite' && v && !/^(19|20)\d{2}-/.test(v)) return; V.dl[k.slice(3)] = v; }
+  window.cseV8 = function (k, v) { var V = v8(); if (k === 'ch-on') V.chiffres.on = !!v; else if (k === 'ch-mot') V.chiffres.mot = v; else if (k === 'ch-sous') V.chiffres.detail = v ? 'sous' : 'cat'; else if (k === 'ch-soc') V.chiffres.masqueSoc = !!v; else if (k === 'med-on') V.med.on = !!v; else if (k === 'dl-on') V.dl.on = !!v; else if (/^dl-/.test(k)) { if (k === 'dl-cvLimite' && v && !/^(19|20)\d{2}-/.test(v)) return; V.dl[k.slice(3)] = v; }
     save(); if (typeof v === 'boolean') v7Re(); };
   function v8Secs(sec, sw) {
     var V = v8(), INPs = INP;
@@ -50171,6 +50197,9 @@ var qrcode = function() {
       var C = chiffresData();
       return sw2('ch-on', V.chiffres.on, 'Publier la page « Mon CSE en chiffres » dans l\'espace (chiffres de l\'année, sans aucun nom)')
         + '<p class="text-xs text-slate-600">' + C.an + ' à ce jour : ' + C.nbBenef + ' bénéficiaires sur ' + C.nbSal + ' salariés · ' + eur(C.offert) + ' offerts · ' + eur(C.depASC) + ' dépensés sur le budget ASC' + (C.prevuASC ? ' (prévu ' + eur(C.prevuASC) + ')' : '') + ' · ' + C.billets + ' billets · ' + C.sorties + ' sorties · ' + C.cv + ' dossiers chèques vacances · ' + C.colis + ' colis.</p>'
+        + sw2('ch-sous', V.chiffres.detail !== 'cat', 'Budget détaillé : montrer les sous-catégories (ex. Billetterie › Parcs, Noël › Colis)')
+        + sw2('ch-soc', V.chiffres.masqueSoc !== false, 'Aides sociales (naissance, mariage, décès…) : un seul total, sans détail (pour qu\'on ne puisse reconnaître personne)')
+        + '<p class="text-[11px] text-slate-500">L\'espace compare aussi avec l\'année d\'avant à la même date, et garde l\'année d\'avant complète visible (à partir de ' + ((typeof cseAn0 === 'function' ? cseAn0() : 2026) + 1) + ').</p>'
         + '<label class="text-xs text-slate-600 block">Le mot des élus (facultatif, en haut de la page)<textarea class="' + INPs + '" rows="2" onchange="cseV8(\'ch-mot\',this.value)">' + E(V.chiffres.mot || '') + '</textarea></label><p class="text-[11px] text-slate-500">Mis à jour à chaque publication de l\'espace. Les dépenses viennent du budget « réel ».</p>';
     })
       + sec('med', '🎖️ Médaille du travail', V.med.on ? 'Activé' : 'Coupé', function () {
