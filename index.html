@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"BsMAuwvQ88H+aHDd0zV74Q==","iv":"ToFkSfEDJfNnEsqo","rev":"boot","lastModified":"2026-12-09T13:41:04.561Z","by":"Michaël GROSJEAN","data":"+Grn6QkKvWaKi59LhE1mvwAzyjdgQ4MR2KIKGVuDiCdVDB0OU0zhLY1XknqvhO0Iq6hiUBnwUotAOgbwmAAA1g=="},"at":"2026-12-09T13:41:04.608Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"S89S97G8A0e6dKxMEk2zPQ==","iv":"zzkRjhgUaH2Z3m5Z","rev":"boot","lastModified":"2026-12-09T13:49:47.512Z","by":"Michaël GROSJEAN","data":"jEFTL3Pwr0uDqBr3PjXope6MRPMdQbC2w4aQdDGin/L+Hrq5vX3X37qxzNnS7/rfwyYQyPcz1FYFp/QaW+QbAQ=="},"at":"2026-12-09T13:49:47.554Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.36";
+        const APP_VERSION = "V.11.14.37";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21786,6 +21786,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.37", date: "2026-12-09", items: [
+                "📈 Prévision du budget : elle ne se base plus sur l'année d'avant quand celle-ci n'est pas gérée dans l'appli ou trop peu remplie (2025 : quelques lignes en fin d'année faisaient prévoir 1 459 984 €). Elle suit alors le rythme de l'année en cours, avec un garde-fou contre les prévisions absurdes. La courbe et les comparaisons « par rapport à 2025 » ne s'affichent plus avant la première année gérée."
+            ] },
             { v: "V.11.14.36", date: "2026-12-09", items: [
                 "⚖️ « Écart de caisse non justifié » (Points de contrôle et Clôture d'exercice) : l'explication écrite dans le commentaire de la clôture de caisse compte maintenant comme justification, comme dans « Fond de caisse et écarts ». Les écarts déjà expliqués ne remontent plus."
             ] },
@@ -51209,16 +51212,21 @@ var qrcode = function() {
   function cumul(a) { var s = 0; return a.map(function (v) { s += v; return s; }); }
   function prevision(env, y) {
     var now = new Date(), cy = now.getFullYear(), mNow = y < cy ? 12 : y > cy ? 0 : now.getMonth() + 1;
-    var A = depMois(env, y), B = depMois(env, y - 1), ca = cumul(A.m), cb = cumul(B.m);
+    var A = depMois(env, y), B = depMois(env, y - 1);
+    // V.11.14.37 : l'an dernier ne sert de modèle que s'il est géré dans l'appli et assez rempli (sinon ratio absurde)
+    var an0 = typeof cseAn0 === 'function' ? cseAn0() : 2026;
+    if (y - 1 < an0) B = { m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cat: {} };
+    var ca = cumul(A.m), cb = cumul(B.m), moisB = B.m.filter(function (v) { return v > 0; }).length;
     var alloc = (db.budgetEnvelopes || []).filter(function (x) { return x.year === y && (env === 'all' || x.envelope === env); }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
     var proj = null, methode = '', pDe = 0;
     if (y === cy && mNow > 0) {
       // Mois terminés = base ; le mois en cours et les suivants sont projetés (jamais en dessous du réel)
       var fini = mNow - 1, base = fini ? ca[fini - 1] : 0, frac = Math.max(0.1, (now.getDate() - 0.5) / new Date(cy, mNow, 0).getDate());
       proj = ca.slice(); pDe = Math.max(0, fini - 1);
-      if (fini && cb[11] > 0 && cb[fini - 1] > 0) {
+      if (fini && cb[11] > 0 && cb[fini - 1] > 0 && moisB >= 6 && cb[fini - 1] >= 0.2 * cb[11]) {
         methode = 'au même rythme que l\'an dernier, saisons comprises';
-        for (var i = fini; i < 12; i++) proj[i] = Math.max(base * cb[i] / cb[fini - 1], i === mNow - 1 ? ca[i] : 0);
+        var lin = 12 / fini;   // garde-fou : jamais plus de 2 fois la tendance moyenne
+        for (var i = fini; i < 12; i++) proj[i] = Math.max(base * Math.min(cb[i] / cb[fini - 1], lin * 2), i === mNow - 1 ? ca[i] : 0);
       } else {
         methode = 'au rythme moyen depuis janvier';
         var parMois = ca[mNow - 1] / (fini + frac);
@@ -51228,7 +51236,7 @@ var qrcode = function() {
       if (!fini) pDe = 0;
     }
     var ecarts = [];
-    if (mNow > 0) Object.keys(A.cat).forEach(function (k) {
+    if (mNow > 0 && y - 1 >= an0) Object.keys(A.cat).forEach(function (k) {
       var a = A.cat[k].slice(0, mNow).reduce(function (s, v) { return s + v; }, 0), b = (B.cat[k] || []).slice(0, mNow).reduce(function (s, v) { return s + v; }, 0);
       if (a - b > 50) ecarts.push({ k: k, a: a, b: b, d: a - b });
     });
