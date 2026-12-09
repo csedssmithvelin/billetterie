@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.30";
+        const APP_VERSION = "V.11.14.31";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21703,6 +21703,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.31", date: "2026-12-09", items: [
+                "🔍 Suivi budgétaire › « Solde actuel » : bouton « Trouver l'écart ». Vous recopiez le solde du relevé à une date ; l'appli calcule le sien à la même date, montre l'écart et les lignes qui l'expliquent (combinaison exacte, lignes saisies sans ligne du relevé avec « doublon probable », relevé importé deux fois, solde de départ)."
+            ] },
             { v: "V.11.14.30", date: "2026-12-09", items: [
                 "🔗 Comptabilité : une ligne du relevé et la même dépense déjà saisie par l'appli (aide versée, naissance, mariage…) ne restent plus en double. Le nom du salarié trouvé dans le libellé du virement suffit à les reconnaître, et le rapprochement se fait tout seul (à l'import, au versement d'une aide et à l'ouverture du Suivi budgétaire).",
                 "👆 Le badge rouge « Non rapproché » se clique : il ouvre le Rapprochement bancaire sur cette ligne, avec la dépense correspondante déjà proposée. « Rapprocher » ne garde qu'une seule ligne."
@@ -52338,6 +52341,107 @@ var qrcode = function() {
   function tick() { try { carte(); } catch (e) { console.warn('[campagne CV]', e); } }
   setTimeout(function () { try { APP_RENDER_HOOKS.push(tick); } catch (e) { } tick(); }, 0);
   document.addEventListener('click', function () { setTimeout(tick, 60); }, true);
+})();
+</script>
+<script id="ecart-11431">
+/* V.11.14.31 : « Trouver l'écart avec le relevé » — compare le solde de l'appli à une date avec le solde du relevé et montre les lignes suspectes. */
+(function () {
+  var ENVL = { ASC: 'Œuvres sociales (ASC)', FCT: 'Fonctionnement', PECHE: 'Pêche' };
+  function E(s) { return uiEsc(s); }
+  function M(n) { return formatEuro(Math.round((Number(n) || 0) * 100) / 100); }
+  function iso(d) { return (typeof ccIso === 'function' ? ccIso(d) : String(d || '').slice(0, 10)) || ''; }
+  function sg(b) { return (b.type === 'income' ? 1 : -1) * (Number(b.amount) || 0); }
+  function c2(n) { return Math.round(n * 100); }
+  function fd(d) { return formatDateDisplay(d); }
+  function lignes(env, acc) { return (db.budgetEntries || []).filter(function (b) { return (b.envelope || 'ASC') === env && (b.account || 'courant') === acc && b.status !== 'previsionnel' && iso(b.date); }); }
+  function estBanque(b) { return !!(b.fromBank || (b.recon && b.recon.bankLine)); }
+  function dernierSolde(env, acc) { var S = db.bankStatementBalances || {}; return S[env + '|' + acc] || null; }
+  window.cseEcartOuvrir = function (env, acc) {
+    env = env || 'ASC'; acc = acc || 'courant';
+    var m = document.getElementById('cse-ecart'); if (!m) { m = document.createElement('div'); m.id = 'cse-ecart'; m.className = 'fixed inset-0 z-[90] bg-slate-900/50 flex items-start justify-center p-3 overflow-y-auto'; m.onclick = function (e) { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+    var s = dernierSolde(env, acc);
+    m.innerHTML = '<div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-6 p-5 space-y-3 text-sm">'
+      + '<div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-800 text-base"><i class="fa-solid fa-magnifying-glass-dollar text-indigo-600 mr-1"></i> Trouver l\'écart avec le relevé</h3><button type="button" onclick="document.getElementById(\'cse-ecart\').remove()" class="w-8 h-8 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button></div>'
+      + '<p class="text-xs text-slate-500">Recopiez le solde écrit sur votre relevé (ou votre feuille) à une date. L\'appli calcule son propre solde à la même date et cherche les lignes qui expliquent la différence.</p>'
+      + '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">'
+      + '<label class="text-xs font-semibold text-slate-600">Compte<select id="ec-env" class="mt-1 w-full p-2 bg-white border border-slate-300 rounded-lg text-slate-800">' + ['ASC', 'FCT', 'PECHE'].map(function (k) { return '<option value="' + k + '"' + (k === env ? ' selected' : '') + '>' + ENVL[k] + '</option>'; }).join('') + '</select></label>'
+      + '<label class="text-xs font-semibold text-slate-600">Courant / livret<select id="ec-acc" class="mt-1 w-full p-2 bg-white border border-slate-300 rounded-lg text-slate-800"><option value="courant"' + (acc === 'courant' ? ' selected' : '') + '>Compte courant</option><option value="epargne"' + (acc === 'epargne' ? ' selected' : '') + '>Livret</option></select></label>'
+      + '<label class="text-xs font-semibold text-slate-600">Date du solde<input id="ec-date" type="date" value="' + E(s ? s.date : (typeof todayLocalISO === 'function' ? todayLocalISO() : new Date().toISOString().slice(0, 10))) + '" class="mt-1 w-full p-2 bg-white border border-slate-300 rounded-lg text-slate-800"></label>'
+      + '<label class="text-xs font-semibold text-slate-600">Solde du relevé (€)<input id="ec-sol" inputmode="decimal" placeholder="ex. 3626,04" value="' + (s ? String(s.balance).replace('.', ',') : '') + '" class="mt-1 w-full p-2 bg-white border border-slate-300 rounded-lg text-slate-800"></label>'
+      + '</div><label class="block text-xs font-semibold text-slate-600">Le solde était encore juste au (facultatif : ne cherche que les opérations après cette date)<input id="ec-ok" type="date" class="mt-1 p-2 bg-white border border-slate-300 rounded-lg text-slate-800"></label>'
+      + '<div class="flex gap-2"><button type="button" onclick="cseEcartCalc()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs"><i class="fa-solid fa-calculator mr-1"></i>Comparer</button></div>'
+      + '<div id="ec-res"></div></div>';
+    ['ec-env', 'ec-acc'].forEach(function (id) { document.getElementById(id).onchange = function () { var s2 = dernierSolde(document.getElementById('ec-env').value, document.getElementById('ec-acc').value); if (s2) { document.getElementById('ec-date').value = s2.date; document.getElementById('ec-sol').value = String(s2.balance).replace('.', ','); } }; });
+    if (s) cseEcartCalc();
+  };
+  // Combinaisons de 1 à 3 lignes dont le total = l'écart (au centime)
+  function combis(L, cible, max) {
+    var out = [], n = Math.min(L.length, 160), v = L.slice(0, n).map(function (b) { return c2(b.__s); });
+    for (var i = 0; i < n && out.length < max; i++) { if (v[i] === cible) out.push([i]); }
+    for (var i = 0; i < n && out.length < max; i++) for (var j = i + 1; j < n && out.length < max; j++) if (v[i] + v[j] === cible) out.push([i, j]);
+    if (out.length < max) for (var i = 0; i < n && out.length < max; i++) for (var j = i + 1; j < n && out.length < max; j++) { var r = cible - v[i] - v[j]; for (var k = j + 1; k < n && out.length < max; k++) if (v[k] === r) out.push([i, j, k]); }
+    return out.map(function (ix) { return ix.map(function (i) { return L[i]; }); });
+  }
+  function ligneHtml(b, extra) {
+    var id = String(b.id).replace(/'/g, '');
+    return '<div class="flex items-center gap-2 px-3 py-2 border-t border-slate-100 text-xs"><span class="text-slate-500 w-20 shrink-0">' + E(fd(b.date)) + '</span>'
+      + '<span class="flex-1 min-w-0 truncate" title="' + E(b.label) + '">' + (estBanque(b) ? '<i class="fa-solid fa-building-columns text-slate-400 mr-1" title="Ligne du relevé"></i>' : '<i class="fa-solid fa-pen text-slate-400 mr-1" title="Ligne saisie dans l\'appli"></i>') + E(b.label || b.category || '') + (extra || '') + '</span>'
+      + '<span class="font-bold whitespace-nowrap ' + (sg(b) < 0 ? 'text-rose-600' : 'text-emerald-600') + '">' + (sg(b) < 0 ? '− ' : '+ ') + M(Math.abs(sg(b))) + '</span>'
+      + '<button type="button" onclick="document.getElementById(\'cse-ecart\').remove();openBudgetEntryFromSearch(\'' + id + '\')" class="px-2 py-1 rounded-lg border border-slate-300 hover:bg-slate-50" title="Ouvrir / modifier"><i class="fa-solid fa-pen"></i></button>'
+      + '<button type="button" onclick="cseEcartSuppr(\'' + id + '\')" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50" title="Supprimer (Corbeille)"><i class="fa-solid fa-trash"></i></button></div>';
+  }
+  window.cseEcartSuppr = async function (id) {
+    var b = (db.budgetEntries || []).find(function (x) { return String(x.id) === String(id); }); if (!b) return;
+    await deleteBudgetEntry(b.id);
+    setTimeout(function () { if (document.getElementById('ec-res')) cseEcartCalc(); }, 300);
+  };
+  window.cseEcartCalc = function () {
+    var env = document.getElementById('ec-env').value, acc = document.getElementById('ec-acc').value, D = document.getElementById('ec-date').value;
+    var raw = String(document.getElementById('ec-sol').value || '').replace(/\s|€/g, '').replace(',', '.'), sol = parseFloat(raw), box = document.getElementById('ec-res');
+    if (!D || isNaN(sol)) { box.innerHTML = '<p class="text-rose-600 text-xs">Indiquez la date et le solde du relevé.</p>'; return; }
+    var all = lignes(env, acc), jusq = all.filter(function (b) { return iso(b.date) <= D; }), apres = all.filter(function (b) { return iso(b.date) > D; });
+    var app = jusq.reduce(function (t, b) { return t + sg(b); }, 0), diff = Math.round((app - sol) * 100) / 100, totAll = all.reduce(function (t, b) { return t + sg(b); }, 0);
+    var OK = (document.getElementById('ec-ok') || {}).value || '';
+    var banque = all.filter(estBanque).sort(function (a, b) { return iso(a.date).localeCompare(iso(b.date)); }), d0 = banque.length ? iso(banque[0].date) : null;
+    var h = '<div class="rounded-xl border ' + (Math.abs(diff) < 0.01 ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50') + ' p-3 space-y-1">'
+      + '<div>Au <b>' + E(fd(D)) + '</b> : relevé <b>' + M(sol) + '</b> · appli <b>' + M(app) + '</b></div>'
+      + (Math.abs(diff) < 0.01 ? '<div class="font-bold text-emerald-700">✔ Les deux soldes sont identiques.</div>' : '<div class="font-bold text-amber-800">Écart : ' + M(Math.abs(diff)) + ' — ' + (diff < 0 ? 'il manque ' + M(-diff) + ' dans l\'appli (une dépense en trop ou une recette absente)' : 'l\'appli compte ' + M(diff) + ' de trop (une recette en trop ou une dépense absente)') + '.</div>')
+      + (apres.length ? '<div class="text-xs text-slate-600">ℹ️ Le solde de la carte « Solde actuel » (' + M(totAll) + ') compte aussi ' + pluralFr(apres.length, 'opération') + ' après le ' + E(fd(D)) + ' (' + M(totAll - app) + ') : pour comparer avec la feuille, c\'est bien le solde au ' + E(fd(D)) + ' qu\'il faut regarder.</div>' : '')
+      + '</div>';
+    if (Math.abs(diff) >= 0.01) {
+      // 1. Lignes de l'appli sans ligne du relevé (après le 1er relevé importé)
+      var hors = jusq.filter(function (b) { return !estBanque(b) && !b.transfer && (!d0 || iso(b.date) >= d0) && (!OK || iso(b.date) > OK); }).map(function (b) { b.__s = sg(b); return b; })
+        .sort(function (a, b) { return iso(b.date).localeCompare(iso(a.date)); });
+      var dbl = function (b) { return banque.find(function (L) { return !L.recon && reconSameAmount(L.amount, b.amount) && L.type === b.type && reconDays(L.date, b.date) <= 20; }); };
+      // 2. Lignes du relevé importées deux fois
+      var vus = {}, doublons = [];
+      banque.forEach(function (L) { if (iso(L.date) > D || (OK && iso(L.date) <= OK)) return; var k = iso(L.date) + '|' + c2(sg(L)) + '|' + reconAlnum(L.label).slice(0, 40); if (vus[k]) doublons.push(L); else vus[k] = 1; });
+      var cand = hors.concat(doublons.map(function (b) { b.__s = sg(b); return b; }));
+      var C = combis(cand, c2(diff), 6);
+      if (C.length) h += '<div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3"><div class="font-bold text-indigo-800 mb-1">🎯 Ces lignes font exactement ' + M(Math.abs(diff)) + ' :</div>'
+        + C.map(function (g, i) { return '<div class="bg-white rounded-lg border border-indigo-100 mt-2 overflow-hidden"><div class="px-3 py-1.5 text-[11px] font-bold text-indigo-700">Piste ' + (i + 1) + '</div>' + g.map(function (b) { return ligneHtml(b); }).join('') + '</div>'; }).join('')
+        + '<p class="text-[11px] text-indigo-700 mt-2">Vérifiez sur le relevé : si ces opérations n\'y sont pas (ou y sont déjà sous un autre nom), supprimez-les ou rapprochez-les.</p></div>';
+      else h += '<div class="rounded-xl border border-slate-200 p-3 text-xs text-slate-600">Aucune combinaison de 1 à 3 lignes ne fait exactement l\'écart : il y a sans doute plusieurs causes. Regardez les listes ci-dessous.</div>';
+      if (doublons.length) h += '<div class="rounded-xl border border-rose-200 overflow-hidden"><div class="px-3 py-2 bg-rose-50 font-bold text-rose-800">Lignes du relevé importées deux fois (' + doublons.length + ')</div>' + doublons.map(function (b) { return ligneHtml(b); }).join('') + '</div>';
+      if (hors.length) h += '<div class="rounded-xl border border-amber-200 overflow-hidden"><div class="px-3 py-2 bg-amber-50 font-bold text-amber-800">Lignes saisies dans l\'appli sans ligne du relevé (' + hors.length + ' · ' + M(hors.reduce(function (t, b) { return t + b.__s; }, 0)) + ')</div>'
+        + '<p class="px-3 py-1.5 text-[11px] text-slate-600">Quand les relevés sont importés, chaque mouvement de la banque a déjà sa ligne : une ligne saisie en plus (aide versée, remboursement, dépôt…) fait souvent doublon. « Doublon probable » = une ligne du relevé non rapprochée a le même montant.</p>'
+        + hors.slice(0, 80).map(function (b) { var L = dbl(b); return ligneHtml(b, L ? ' <span onclick="event.stopPropagation();document.getElementById(\'cse-ecart\').remove();reconGoLine(\'' + String(L.id).replace(/'/g, '') + '\')" class="ml-1 cursor-pointer inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200" title="Ouvrir le rapprochement">doublon probable → rapprocher</span>' : ''); }).join('') + '</div>';
+      // 3. Solde de départ
+      if (OK) { var aOk = all.filter(function (b) { return iso(b.date) <= OK; }).reduce(function (t, b) { return t + sg(b); }, 0);
+        h += '<div class="rounded-xl border border-slate-200 p-3 text-xs text-slate-600">Au <b>' + E(fd(OK)) + '</b>, l\'appli a <b>' + M(aOk) + '</b>. Si ce n\'est pas le solde de votre feuille à cette date, une opération plus ancienne a été modifiée depuis.</div>'; }
+      if (d0) { var avant = all.filter(function (b) { return iso(b.date) < d0; }).reduce(function (t, b) { return t + sg(b); }, 0);
+        h += '<div class="rounded-xl border border-slate-200 p-3 text-xs text-slate-600"><b>Solde de départ :</b> la veille du premier relevé importé (' + E(fd(d0)) + '), l\'appli a <b>' + M(avant) + '</b>. Comparez avec l\'« ancien solde » écrit en haut de ce premier relevé : s\'il est différent, il manque le report à nouveau (ou une ligne ancienne est fausse).</div>'; }
+      else h += '<div class="rounded-xl border border-slate-200 p-3 text-xs text-slate-600">Aucun relevé importé sur ce compte : l\'appli ne compte que les lignes saisies à la main. Importez les relevés (PDF) pour comparer ligne à ligne.</div>';
+    }
+    box.innerHTML = h;
+  };
+  function bouton() {
+    var g = document.getElementById('account-balances-grid'); if (!g || document.getElementById('ec-btn')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ec-btn'; b.className = 'px-3 py-2 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 font-bold rounded-xl text-xs';
+    b.innerHTML = '<i class="fa-solid fa-magnifying-glass-dollar mr-1"></i>Le solde ne correspond pas au relevé ? Trouver l\'écart'; b.onclick = function () { cseEcartOuvrir(); };
+    g.parentNode.insertBefore(b, g.nextSibling);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouton); else bouton();
 })();
 </script>
 </body>
