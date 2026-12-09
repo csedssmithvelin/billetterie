@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"S89S97G8A0e6dKxMEk2zPQ==","iv":"zzkRjhgUaH2Z3m5Z","rev":"boot","lastModified":"2026-12-09T13:49:47.512Z","by":"Michaël GROSJEAN","data":"jEFTL3Pwr0uDqBr3PjXope6MRPMdQbC2w4aQdDGin/L+Hrq5vX3X37qxzNnS7/rfwyYQyPcz1FYFp/QaW+QbAQ=="},"at":"2026-12-09T13:49:47.554Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"9mpDAu0xja6umM10USgXpQ==","iv":"mbTR3ekebEX1tdJZ","rev":"boot","lastModified":"2026-12-09T14:12:16.127Z","by":"Michaël GROSJEAN","data":"OwnjezSgrzDTstF1i+jEX8W0w7EBWCyZoJOzbVJEnRGNAY2bHYTYZRPHlfWXBs+IJ7Taj8KBcO6wrILuMHpMwQ=="},"at":"2026-12-09T14:12:16.163Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.37";
+        const APP_VERSION = "V.11.14.38";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -16832,7 +16832,8 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                         // Catégorisation automatique simple : si le libellé contient déjà le nom d'une
                         // catégorie existante, on l'utilise ; sinon catégorie "Banque" par défaut.
                         let category = 'Banque';
-                        const foundCat = (db.budgetCategories || []).slice().filter(c => budgetCatVisibleFor(c, envelope)).sort((a, b) => b.length - a.length)
+                        const regCat = typeof cseCatRegle === 'function' ? cseCatRegle(label, envelope, type) : null;   // V.11.14.38 : règles « Toujours pour les prochains relevés »
+                        const foundCat = regCat ? regCat : (db.budgetCategories || []).slice().filter(c => budgetCatVisibleFor(c, envelope)).sort((a, b) => b.length - a.length)
                             .find(c => label.toLowerCase().includes((budgetCatIsSub(c) ? budgetCatChild(c) : c).toLowerCase()));
                         if (foundCat) category = foundCat;
                         else if (!db.budgetCategories.includes('Banque')) db.budgetCategories.push('Banque');
@@ -21786,6 +21787,12 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.38", date: "2026-12-09", items: [
+                "🏷️ Lignes budgétaires : cliquez sur la catégorie pour la changer, avec une recherche (tapez « noel », « ancv »… et la bonne catégorie apparaît ; flèches + Entrée au clavier). La même recherche est au-dessus de chaque liste de catégories des formulaires.",
+                "✅ Case « Vérifiée » sur chaque ligne et bouton « À vérifier seulement » : on ne repasse jamais sur une ligne déjà vérifiée. Les lignes rapprochées et les virements internes sont vérifiées d'office.",
+                "☑️ Cocher plusieurs lignes → « Changer la catégorie » ou « Marquer vérifiées » en une fois.",
+                "🪄 Après un changement : « N autres lignes ressemblent : les changer aussi ? », « Toujours pour les prochains relevés » (règle appliquée aux imports), et « Annuler ». Bouton « Règles » pour les revoir ou les supprimer."
+            ] },
             { v: "V.11.14.37", date: "2026-12-09", items: [
                 "📈 Prévision du budget : elle ne se base plus sur l'année d'avant quand celle-ci n'est pas gérée dans l'appli ou trop peu remplie (2025 : quelques lignes en fin d'année faisaient prévoir 1 459 984 €). Elle suit alors le rythme de l'année en cours, avec un garde-fou contre les prévisions absurdes. La courbe et les comparaisons « par rapport à 2025 » ne s'affichent plus avant la première année gérée."
             ] },
@@ -52580,6 +52587,213 @@ var qrcode = function() {
     root.appendChild(div);
   }
   var tries = 0; (function wrap() { if (typeof window.ycRender !== 'function') { if (tries++ < 50) setTimeout(wrap, 200); return; } if (window.ycRender.__sum) return; var o = window.ycRender; window.ycRender = function () { var r = o.apply(this, arguments); try { carte(); } catch (e) { console.warn('SumUp clôture', e); } return r; }; window.ycRender.__sum = true; })();
+})();
+</script>
+<script id="categories-11438">
+/* V.11.14.38 : catégories du budget — recherche rapide, changement en un clic, « Vérifiée », plusieurs lignes, lignes semblables + règles pour les prochains relevés. */
+(function () {
+  function E(s) { return uiEsc(s); }
+  function N(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function cfg() { db.config = db.config || {}; return db.config; }
+  function entry(id) { return (db.budgetEntries || []).find(function (b) { return String(b.id) === String(id); }); }
+  function who() { try { return getCurrentUserName() || ''; } catch (e) { return ''; } }
+  function nice(c) { return String(c || '').split(BUDGET_CAT_SEP).join(' › '); }
+  // ---------- Liste des catégories ----------
+  function cats(env) {
+    var out = [];
+    getBudgetCategoryTree().forEach(function (node) {
+      var own = node.children.length === 0 || (db.budgetCategories || []).indexOf(node.name) >= 0;
+      if (own && budgetCatVisibleFor(node.name, env)) out.push(node.name);
+      node.children.forEach(function (ch) { if (budgetCatVisibleFor(ch, env)) out.push(ch); });
+    });
+    return out;
+  }
+  function recents() { var r = cfg().catRecents; return Array.isArray(r) ? r : []; }
+  function noteRecent(c) { var r = recents().filter(function (x) { return x !== c; }); r.unshift(c); cfg().catRecents = r.slice(0, 6); }
+  // ---------- Fenêtre de recherche ----------
+  var PK = null;
+  function closePicker() { if (PK) { PK.el.remove(); document.removeEventListener('mousedown', PK.out, true); PK = null; } }
+  window.cseCatPicker = function (anchor, env, current, onPick, q0) {
+    closePicker();
+    var all = cats(env); if (current && all.indexOf(current) < 0) all.push(current);
+    var el = document.createElement('div');
+    el.className = 'fixed z-[95] bg-white border border-indigo-200 rounded-xl shadow-2xl p-2 text-xs';
+    el.style.width = '340px';
+    el.innerHTML = '<input type="text" class="w-full p-2 mb-1 bg-white border border-slate-300 rounded-lg text-sm text-slate-800" placeholder="🔍 Tapez quelques lettres… (ex. noel, ancv, repas)" autocomplete="off"><div class="cse-catl max-h-72 overflow-y-auto"></div>';
+    document.body.appendChild(el);
+    var r = anchor.getBoundingClientRect(), top = r.bottom + 4, left = Math.min(r.left, window.innerWidth - 350);
+    if (top + 340 > window.innerHeight) top = Math.max(8, r.top - 344);
+    el.style.top = top + 'px'; el.style.left = Math.max(8, left) + 'px';
+    var inp = el.querySelector('input'), list = el.querySelector('.cse-catl'), sel = 0, shown = [];
+    function draw() {
+      var toks = N(inp.value).split(/\s+/).filter(Boolean);
+      var match = function (c) { var t = N(nice(c)); return toks.every(function (k) { return t.indexOf(k) >= 0; }); };
+      var rec = toks.length ? [] : recents().filter(function (c) { return all.indexOf(c) >= 0; });
+      var res = all.filter(match);
+      if (toks.length) res.sort(function (a, b) { var A = N(budgetCatChild(a)).indexOf(toks[0]) === 0 ? 0 : 1, B = N(budgetCatChild(b)).indexOf(toks[0]) === 0 ? 0 : 1; return A - B; });
+      shown = rec.concat(res.filter(function (c) { return rec.indexOf(c) < 0; }));
+      if (sel >= shown.length) sel = 0;
+      var h = '', i = 0;
+      var row = function (c) { var k = i++; var p = budgetCatIsSub(c) ? '<span class="text-slate-400">' + E(budgetCatParent(c)) + ' › </span>' : ''; return '<div data-i="' + k + '" class="px-2 py-1.5 rounded-lg cursor-pointer ' + (k === sel ? 'bg-indigo-50 text-indigo-800 font-bold' : 'hover:bg-slate-50 text-slate-700') + '">' + p + E(budgetCatIsSub(c) ? budgetCatChild(c) : c) + (c === current ? ' <i class="fa-solid fa-check text-emerald-600"></i>' : '') + '</div>'; };
+      if (rec.length) h += '<div class="px-2 pt-1 text-[10px] font-extrabold text-slate-400 uppercase">Récentes</div>' + rec.map(row).join('') + '<div class="px-2 pt-2 text-[10px] font-extrabold text-slate-400 uppercase">Toutes</div>';
+      h += shown.slice(rec.length).map(row).join('');
+      if (!shown.length) h += '<div class="px-2 py-3 text-slate-400 italic">Aucune catégorie ne contient « ' + E(inp.value) + ' ».</div>';
+      list.innerHTML = h;
+      var a = list.querySelector('[data-i="' + sel + '"]'); if (a && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' });
+    }
+    function pick(i) { var c = shown[i]; if (!c) return; closePicker(); noteRecent(c); onPick(c); }
+    inp.oninput = function () { sel = 0; draw(); };
+    inp.onkeydown = function (e) {
+      if (e.key === 'ArrowDown') { sel = Math.min(shown.length - 1, sel + 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter') { pick(sel); e.preventDefault(); }
+      else if (e.key === 'Escape') closePicker();
+    };
+    list.onmousedown = function (e) { var d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pick(Number(d.dataset.i)); } };
+    var out = function (e) { if (!el.contains(e.target) && e.target !== anchor) closePicker(); };
+    document.addEventListener('mousedown', out, true);
+    PK = { el: el, out: out };
+    if (q0) inp.value = q0;
+    draw(); setTimeout(function () { inp.focus(); }, 0);
+  };
+  // ---------- Recherche dans les formulaires : sur chaque liste de catégories du budget ----------
+  function enhanceSelects(root) {
+    (root || document).querySelectorAll('select').forEach(function (s) {
+      if (s.dataset.catq || s.id === 'budget-envelope-filter') return;
+      var isCat = s.id === 'budget-category' || Array.prototype.some.call(s.options, function (o) { return o.text.indexOf('↳') >= 0; });
+      if (!isCat) return;
+      s.dataset.catq = '1';
+      var q = document.createElement('input'); q.type = 'text'; q.className = 'cse-catq w-full mb-1 p-2 bg-white border border-indigo-200 rounded-lg text-xs text-slate-800'; q.placeholder = '🔍 Rechercher une catégorie (tapez quelques lettres)'; q.autocomplete = 'off';
+      s.parentNode.insertBefore(q, s);
+      var open = function () {
+        var envEl = document.getElementById('budget-envelope'), env = s.id === 'budget-category' && envEl ? envEl.value : '';
+        cseCatPicker(q, env, s.value, function (c) {
+          if (!Array.prototype.some.call(s.options, function (o) { return o.value === c; })) { var o = document.createElement('option'); o.value = c; o.textContent = nice(c); s.appendChild(o); }
+          s.value = c; q.value = ''; s.dispatchEvent(new Event('change', { bubbles: true }));
+        }, q.value);
+      };
+      q.addEventListener('focus', open); q.addEventListener('input', function () { if (!PK) open(); else { var i = PK.el.querySelector('input'); i.value = q.value; i.dispatchEvent(new Event('input')); } });
+    });
+  }
+  // ---------- Vérifiée ----------
+  function autoOk(b) { return !!(b.recon || b.transfer || /^banque › virement interne/i.test(nice(b.category))); }
+  function isOk(b) { return !!b.catOk || autoOk(b); }
+  window.cseCatOk = function (id) {
+    var b = entry(id); if (!b || autoOk(b)) return;
+    if (b.catOk) delete b.catOk; else b.catOk = { at: new Date().toISOString(), by: who() };
+    saveDB();
+  };
+  // ---------- Lignes semblables ----------
+  var FREQ = null;
+  function words(l) { return (typeof reconWords === 'function' ? reconWords(l) : N(l).toUpperCase().split(/[^A-Z0-9]+/).filter(function (w) { return w.length >= 3; })).filter(function (w) { return w.length >= 4 && !/^(FAVEUR|VOTRE|MADAME|MONSIEUR|MLLE|MME|EMIS|RECU)$/.test(w); }); }
+  function freq() { var F = {}, L = db.budgetEntries || []; L.forEach(function (b) { words(b.label).forEach(function (w) { F[w] = (F[w] || 0) + 1; }); }); F.__n = L.length || 1; return F; }
+  function distinct(b) { FREQ = FREQ || freq(); return words(b.label).filter(function (w) { return FREQ[w] >= 2 && FREQ[w] <= Math.max(3, FREQ.__n * 0.25); }); }
+  function semblables(b, newCat) {
+    var dw = distinct(b); if (!dw.length) return { mot: '', L: [] };
+    var best = null;
+    dw.forEach(function (w) {
+      var L = (db.budgetEntries || []).filter(function (x) { return x.id !== b.id && x.type === b.type && (x.envelope || 'ASC') === (b.envelope || 'ASC') && x.category !== newCat && !x.catOk && words(x.label).indexOf(w) >= 0; });
+      if (L.length && (!best || L.length > best.L.length)) best = { mot: w, L: L };
+    });
+    return best || { mot: dw[0], L: [] };
+  }
+  // ---------- Changer une catégorie ----------
+  var UNDO = null;
+  function setCat(list, c) {
+    var prev = list.map(function (b) { return [b, b.category, b.catOk]; });
+    list.forEach(function (b) { b.category = c; b.catOk = { at: new Date().toISOString(), by: who() }; });
+    return prev;
+  }
+  function toastBar(html) {
+    var t = document.getElementById('cse-cat-toast'); if (t) t.remove();
+    t = document.createElement('div'); t.id = 'cse-cat-toast'; t.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[96] bg-emerald-50 border border-emerald-300 rounded-2xl shadow-xl px-4 py-3 text-xs text-slate-800 flex flex-wrap items-center gap-2 max-w-[92vw]';
+    t.innerHTML = html + '<button type="button" onclick="this.parentNode.remove()" class="ml-1 w-7 h-7 rounded-lg hover:bg-emerald-100"><i class="fa-solid fa-xmark"></i></button>';
+    document.body.appendChild(t); clearTimeout(toastBar.t); toastBar.t = setTimeout(function () { if (t.parentNode) t.remove(); }, 20000);
+  }
+  var SIM = null;
+  window.cseCatChange = function (ids, c) {
+    var list = ids.map(entry).filter(Boolean); if (!list.length) return;
+    FREQ = null;
+    UNDO = setCat(list, c);
+    try { logAction('Modification', 'budget', 'Catégorie « ' + nice(c) + ' » : ' + list.length + ' ligne(s)'); } catch (e) { }
+    saveDB();
+    var h = '<b>✔ ' + (list.length > 1 ? list.length + ' lignes classées' : 'Catégorie changée') + ' : « ' + E(nice(c)) + ' ».</b>';
+    SIM = null;
+    if (list.length === 1) {
+      var s = semblables(list[0], c); SIM = { c: c, mot: s.mot, ids: s.L.map(function (x) { return x.id; }), env: list[0].envelope || 'ASC', type: list[0].type };
+      if (s.L.length) h += ' <span>' + s.L.length + ' autre' + (s.L.length > 1 ? 's' : '') + ' ligne' + (s.L.length > 1 ? 's' : '') + ' « … ' + E(s.mot) + ' … » ressemble' + (s.L.length > 1 ? 'nt' : '') + ' :</span><button type="button" onclick="cseCatSim()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Les changer aussi</button>';
+      if (s.mot) h += '<button type="button" onclick="cseCatRegleAdd()" class="px-2.5 py-1 rounded-lg border border-emerald-400 bg-white text-emerald-800 font-bold" title="Les prochains relevés importés avec « ' + E(s.mot) + ' » dans le libellé seront classés ici">Toujours pour les prochains relevés</button>';
+    }
+    h += '<button type="button" onclick="cseCatUndo()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold">Annuler</button>';
+    toastBar(h);
+  };
+  window.cseCatSim = function () { if (!SIM || !SIM.ids.length) return; var c = SIM.c, ids = SIM.ids, mot = SIM.mot; var env = SIM.env, type = SIM.type, prev = UNDO || []; window.cseCatChange(ids, c); UNDO = prev.concat(UNDO || []); SIM = { c: c, mot: mot, ids: [], env: env, type: type }; };
+  window.cseCatUndo = function () { if (!UNDO) return; UNDO.forEach(function (p) { p[0].category = p[1]; if (p[2]) p[0].catOk = p[2]; else delete p[0].catOk; }); UNDO = null; saveDB(); var t = document.getElementById('cse-cat-toast'); if (t) t.remove(); toast('Changement annulé.', 'info'); };
+  // ---------- Règles pour les prochains relevés ----------
+  function regles() { var r = cfg().catRegles; return Array.isArray(r) ? r : (cfg().catRegles = []); }
+  window.cseCatRegleAdd = function () {
+    if (!SIM || !SIM.mot) return;
+    var R = regles().filter(function (x) { return !(x.mot === SIM.mot && x.env === SIM.env && x.type === SIM.type); });
+    R.push({ mot: SIM.mot, env: SIM.env, type: SIM.type, cat: SIM.c, at: new Date().toISOString(), by: who() }); cfg().catRegles = R; saveDB();
+    toast('Règle enregistrée : libellé avec « ' + SIM.mot + ' » → ' + nice(SIM.c) + '. Les prochains relevés seront classés tout seuls (règles dans « Lignes budgétaires » › Règles).', 'success', { ms: 7000 });
+  };
+  window.cseCatRegle = function (label, env, type) {
+    var w = words(label), R = regles().filter(function (x) { return (!x.env || x.env === env) && (!x.type || x.type === type) && w.indexOf(x.mot) >= 0; });
+    return R.length ? R[R.length - 1].cat : null;
+  };
+  window.cseCatReglesVoir = async function () {
+    var R = regles();
+    if (!R.length) { uiAlert('Aucune règle pour l\'instant. Après un changement de catégorie, « Toujours pour les prochains relevés » en crée une.'); return; }
+    var html = '<div class="text-left text-xs space-y-1">' + R.map(function (x, i) { return '<label class="flex items-center gap-2 py-1 border-b border-slate-100"><input type="checkbox" data-r="' + i + '"> <span>Libellé avec <b>' + E(x.mot) + '</b> (' + E(x.env || 'tous') + ', ' + (x.type === 'income' ? 'recette' : 'dépense') + ') → <b>' + E(nice(x.cat)) + '</b></span></label>'; }).join('') + '<p class="text-slate-500 pt-1">Cochez les règles à supprimer.</p></div>';
+    if (!(await uiConfirm('', { title: 'Règles de classement des relevés', html: html, okLabel: 'Supprimer les règles cochées', cancelLabel: 'Fermer' }))) return;
+    var del = Array.prototype.map.call(document.querySelectorAll('[data-r]:checked'), function (c) { return Number(c.dataset.r); });
+    if (!del.length) return; cfg().catRegles = R.filter(function (x, i) { return del.indexOf(i) < 0; }); saveDB();
+  };
+  // ---------- Tableau ----------
+  var SEL = {}, ONLY = false;
+  try { ONLY = localStorage.getItem('cse_cat_only') === '1'; } catch (e) { }
+  function bar() {
+    var tb = document.getElementById('budget-entries-tbody'); if (!tb) return;
+    var wrap = tb.closest('.overflow-x-auto'); if (!wrap) return;
+    var b = document.getElementById('cse-cat-bar');
+    if (!b) { b = document.createElement('div'); b.id = 'cse-cat-bar'; b.className = 'flex flex-wrap items-center gap-2 px-4 py-2'; wrap.parentNode.insertBefore(b, wrap); }
+    var rows = Array.prototype.map.call(tb.querySelectorAll('tr[id^="budget-row-"]'), function (tr) { return entry(tr.id.slice(11)); }).filter(Boolean);
+    var aVoir = rows.filter(function (x) { return !isOk(x); }).length, nSel = Object.keys(SEL).filter(function (k) { return SEL[k]; }).length;
+    b.innerHTML = '<button type="button" onclick="cseCatOnly()" class="px-3 py-1.5 rounded-xl text-xs font-bold border ' + (ONLY ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50') + '"><i class="fa-solid fa-filter mr-1"></i>' + (ONLY ? 'À vérifier seulement (' + aVoir + ') — tout afficher' : 'À vérifier seulement (' + aVoir + ')') + '</button>'
+      + (nSel ? '<button type="button" id="cse-cat-bulk" onclick="cseCatBulk(this)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white"><i class="fa-solid fa-tags mr-1"></i>' + nSel + ' ligne' + (nSel > 1 ? 's' : '') + ' cochée' + (nSel > 1 ? 's' : '') + ' → Changer la catégorie</button><button type="button" onclick="cseCatBulkOk()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white"><i class="fa-solid fa-check mr-1"></i>Marquer vérifiées</button><button type="button" onclick="cseCatSelNone()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-600">Tout décocher</button>' : '<span class="text-[11px] text-slate-500">Cliquez sur une catégorie pour la changer · cochez des lignes pour les changer ensemble · ✓ = catégorie vérifiée</span>')
+      + '<button type="button" onclick="cseCatReglesVoir()" class="ml-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-600"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Règles (' + regles().length + ')</button>';
+  }
+  function decorate() {
+    var tb = document.getElementById('budget-entries-tbody'); if (!tb) return;
+    tb.querySelectorAll('tr[id^="budget-row-"]').forEach(function (tr) {
+      if (tr.dataset.cat11438) return; tr.dataset.cat11438 = '1';
+      var id = tr.id.slice(11), b = entry(id); if (!b) return;
+      var tds = tr.children; if (tds.length < 3) return;
+      var sid = JSON.stringify(String(b.id)).replace(/"/g, '&quot;');
+      tds[0].innerHTML = '<label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" class="cse-cat-sel w-4 h-4 accent-indigo-600" ' + (SEL[b.id] ? 'checked' : '') + ' onchange="cseCatSel(' + sid + ',this.checked)">' + tds[0].innerHTML + '</label>';
+      var ok = isOk(b), auto = autoOk(b);
+      tds[2].innerHTML = '<div class="flex items-center gap-1.5"><button type="button" onclick="cseCatOpen(this,' + sid + ')" title="Cliquer pour changer la catégorie" class="text-left px-2 py-0.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-800 text-slate-700 font-bold rounded text-[10px] border border-dashed border-slate-300 hover:border-indigo-400">' + E(nice(b.category) || '— Choisir —') + ' <i class="fa-solid fa-caret-down opacity-60"></i></button>'
+        + '<button type="button" ' + (auto ? 'disabled' : 'onclick="cseCatOk(' + sid + ')"') + ' title="' + (auto ? 'Vérifiée d\'office (ligne rapprochée ou virement interne)' : ok ? 'Catégorie vérifiée — cliquer pour retirer' : 'Cliquer quand la catégorie est bonne') + '" class="shrink-0 w-6 h-6 rounded-md border text-[11px] ' + (ok ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-slate-300 text-slate-300 hover:border-emerald-500 hover:text-emerald-600') + (auto ? ' opacity-60' : '') + '"><i class="fa-solid fa-check"></i></button></div>';
+      if (ONLY && ok) tr.classList.add('cse-cat-hide'); else tr.classList.remove('cse-cat-hide');
+    });
+    bar();
+  }
+  window.cseCatOpen = function (btn, id) { var b = entry(id); if (!b) return; cseCatPicker(btn, b.envelope || 'ASC', b.category, function (c) { if (c !== b.category) cseCatChange([b.id], c); else { b.catOk = { at: new Date().toISOString(), by: who() }; saveDB(); } }); };
+  window.cseCatSel = function (id, on) { SEL[id] = !!on; bar(); };
+  window.cseCatSelNone = function () { SEL = {}; document.querySelectorAll('.cse-cat-sel').forEach(function (c) { c.checked = false; }); bar(); };
+  function selIds() { return Object.keys(SEL).filter(function (k) { return SEL[k]; }).map(function (k) { var b = entry(k); return b && b.id; }).filter(function (x) { return x != null; }); }
+  window.cseCatBulk = function (btn) { var ids = selIds(); if (!ids.length) return; var env = (entry(ids[0]) || {}).envelope || ''; var same = ids.every(function (i) { return ((entry(i) || {}).envelope || '') === env; }); cseCatPicker(btn, same ? env : '', '', function (c) { cseCatChange(ids, c); SEL = {}; }); };
+  window.cseCatBulkOk = function () { var ids = selIds(); ids.forEach(function (i) { var b = entry(i); if (b) b.catOk = { at: new Date().toISOString(), by: who() }; }); SEL = {}; saveDB(); toast(ids.length + ' ligne(s) marquée(s) vérifiée(s).', 'success'); };
+  window.cseCatOnly = function () { ONLY = !ONLY; try { localStorage.setItem('cse_cat_only', ONLY ? '1' : '0'); } catch (e) { } document.querySelectorAll('#budget-entries-tbody tr[id^="budget-row-"]').forEach(function (tr) { var b = entry(tr.id.slice(11)); tr.classList.toggle('cse-cat-hide', ONLY && b && isOk(b)); }); bar(); };
+  var st = document.createElement('style'); st.textContent = '.cse-cat-hide{display:none!important}'; document.head.appendChild(st);
+  // ---------- Branchements ----------
+  function hook() {
+    var tb = document.getElementById('budget-entries-tbody');
+    if (tb && !tb.__cat) { tb.__cat = true; new MutationObserver(function () { decorate(); }).observe(tb, { childList: true }); decorate(); }
+    enhanceSelects(document);
+    new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.tagName === 'SELECT' || n.tagName === 'OPTION') enhanceSelects(n.closest('div') || document); else if (n.querySelector && n.querySelector('select')) enhanceSelects(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
 </script>
 </body>
