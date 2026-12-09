@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"9mpDAu0xja6umM10USgXpQ==","iv":"mbTR3ekebEX1tdJZ","rev":"boot","lastModified":"2026-12-09T14:12:16.127Z","by":"Michaël GROSJEAN","data":"OwnjezSgrzDTstF1i+jEX8W0w7EBWCyZoJOzbVJEnRGNAY2bHYTYZRPHlfWXBs+IJ7Taj8KBcO6wrILuMHpMwQ=="},"at":"2026-12-09T14:12:16.163Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"q1sI39wmZ8ImZA+ocaUP3w==","iv":"uZMj7ZFJgt/dr0lJ","rev":"boot","lastModified":"2026-12-09T15:27:58.517Z","by":"Michaël GROSJEAN","data":"Wn8jhZfpPHgNsrt7mtO8Vb9y4fg7ve5F0gdETX0UgEK+bPKBaUuQ9cCtEWzU+MRuDM7FrhwJb6Md1sqwS5nexQ=="},"at":"2026-12-09T15:27:58.562Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7004,7 +7004,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.38";
+        const APP_VERSION = "V.11.14.39";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21787,6 +21787,10 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: "V.11.14.39", date: "2026-12-09", items: [
+                "⚙️ Paramètres › Argent › « Catégories du budget » : case « Proposer les lignes semblables » (cochée par défaut) pour activer ou couper ce bandeau, et accès aux règles.",
+                "🏷️ Lignes semblables : « Voir et choisir les lignes » affiche le détail (date, libellé, catégorie actuelle, montant) avec une case par ligne ; seules les lignes cochées changent. Bouton « Ne plus me proposer » (réactivable dans « Règles »). Les mots trop courants (espèces, versement, dépôt, virement…) ne servent plus à trouver des ressemblances."
+            ] },
             { v: "V.11.14.38", date: "2026-12-09", items: [
                 "🏷️ Lignes budgétaires : cliquez sur la catégorie pour la changer, avec une recherche (tapez « noel », « ancv »… et la bonne catégorie apparaît ; flèches + Entrée au clavier). La même recherche est au-dessus de chaque liste de catégories des formulaires.",
                 "✅ Case « Vérifiée » sur chaque ligne et bouton « À vérifier seulement » : on ne repasse jamais sur une ligne déjà vérifiée. Les lignes rapprochées et les virements internes sont vérifiées d'office.",
@@ -52473,9 +52477,9 @@ var qrcode = function() {
   function dernierSolde(env, acc) { var S = db.bankStatementBalances || {}; return S[env + '|' + acc] || null; }
   window.cseEcartOuvrir = function (env, acc) {
     env = env || 'ASC'; acc = acc || 'courant';
-    var m = document.getElementById('cse-ecart'); if (!m) { m = document.createElement('div'); m.id = 'cse-ecart'; m.className = 'fixed inset-0 z-[90] bg-slate-900/50 flex items-start justify-center p-3 overflow-y-auto'; m.onclick = function (e) { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+    var m = document.getElementById('cse-ecart'); if (!m) { m = document.createElement('div'); m.id = 'cse-ecart'; m.className = 'fixed inset-0 flex items-start justify-center p-3 overflow-y-auto'; m.style.cssText = 'z-index:9990;background:rgba(15,23,42,.5)'; m.onclick = function (e) { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
     var s = dernierSolde(env, acc);
-    m.innerHTML = '<div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-6 p-5 space-y-3 text-sm">'
+    m.innerHTML = '<div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl mt-24 mb-6 p-5 space-y-3 text-sm">'
       + '<div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-800 text-base"><i class="fa-solid fa-magnifying-glass-dollar text-indigo-600 mr-1"></i> Trouver l\'écart avec le relevé</h3><button type="button" onclick="document.getElementById(\'cse-ecart\').remove()" class="w-8 h-8 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button></div>'
       + '<p class="text-xs text-slate-500">Recopiez le solde écrit sur votre relevé (ou votre feuille) à une date. L\'appli calcule son propre solde à la même date et cherche les lignes qui expliquent la différence.</p>'
       + '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">'
@@ -52618,7 +52622,7 @@ var qrcode = function() {
     var all = cats(env); if (current && all.indexOf(current) < 0) all.push(current);
     var el = document.createElement('div');
     el.className = 'fixed z-[95] bg-white border border-indigo-200 rounded-xl shadow-2xl p-2 text-xs';
-    el.style.width = '340px';
+    el.style.width = '340px'; el.style.zIndex = '9995';
     el.innerHTML = '<input type="text" class="w-full p-2 mb-1 bg-white border border-slate-300 rounded-lg text-sm text-slate-800" placeholder="🔍 Tapez quelques lettres… (ex. noel, ancv, repas)" autocomplete="off"><div class="cse-catl max-h-72 overflow-y-auto"></div>';
     document.body.appendChild(el);
     var r = anchor.getBoundingClientRect(), top = r.bottom + 4, left = Math.min(r.left, window.innerWidth - 350);
@@ -52685,7 +52689,7 @@ var qrcode = function() {
   };
   // ---------- Lignes semblables ----------
   var FREQ = null;
-  function words(l) { return (typeof reconWords === 'function' ? reconWords(l) : N(l).toUpperCase().split(/[^A-Z0-9]+/).filter(function (w) { return w.length >= 3; })).filter(function (w) { return w.length >= 4 && !/^(FAVEUR|VOTRE|MADAME|MONSIEUR|MLLE|MME|EMIS|RECU)$/.test(w); }); }
+  function words(l) { return (typeof reconWords === 'function' ? reconWords(l) : N(l).toUpperCase().split(/[^A-Z0-9]+/).filter(function (w) { return w.length >= 3; })).filter(function (w) { return w.length >= 4 && !/^(FAVEUR|VOTRE|MADAME|MONSIEUR|MLLE|MME|EMIS|RECU|ESPECES|ESPECE|VERSEMENT|VERST|DEPOT|CHEQUES|REMISES|PRELEV|PAIEMENTS|CARTES|FACTURES|INTERN|INTERNE|AVOIR|RETRAIT|DEBIT|CREDIT|COMPTE|COMPT|BANQUE|SOCIETE|SEPA|INSTANTANE|TRANSFERT)$/.test(w); }); }
   function freq() { var F = {}, L = db.budgetEntries || []; L.forEach(function (b) { words(b.label).forEach(function (w) { F[w] = (F[w] || 0) + 1; }); }); F.__n = L.length || 1; return F; }
   function distinct(b) { FREQ = FREQ || freq(); return words(b.label).filter(function (w) { return FREQ[w] >= 2 && FREQ[w] <= Math.max(3, FREQ.__n * 0.25); }); }
   function semblables(b, newCat) {
@@ -52708,7 +52712,7 @@ var qrcode = function() {
     var t = document.getElementById('cse-cat-toast'); if (t) t.remove();
     t = document.createElement('div'); t.id = 'cse-cat-toast'; t.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[96] bg-emerald-50 border border-emerald-300 rounded-2xl shadow-xl px-4 py-3 text-xs text-slate-800 flex flex-wrap items-center gap-2 max-w-[92vw]';
     t.innerHTML = html + '<button type="button" onclick="this.parentNode.remove()" class="ml-1 w-7 h-7 rounded-lg hover:bg-emerald-100"><i class="fa-solid fa-xmark"></i></button>';
-    document.body.appendChild(t); clearTimeout(toastBar.t); toastBar.t = setTimeout(function () { if (t.parentNode) t.remove(); }, 20000);
+    t.style.zIndex = '9980'; document.body.appendChild(t); clearTimeout(toastBar.t); toastBar.t = setTimeout(function () { if (t.parentNode) t.remove(); }, 20000);
   }
   var SIM = null;
   window.cseCatChange = function (ids, c) {
@@ -52719,15 +52723,49 @@ var qrcode = function() {
     saveDB();
     var h = '<b>✔ ' + (list.length > 1 ? list.length + ' lignes classées' : 'Catégorie changée') + ' : « ' + E(nice(c)) + ' ».</b>';
     SIM = null;
-    if (list.length === 1) {
+    if (list.length === 1 && !cfg().catSimOff) {
       var s = semblables(list[0], c); SIM = { c: c, mot: s.mot, ids: s.L.map(function (x) { return x.id; }), env: list[0].envelope || 'ASC', type: list[0].type };
-      if (s.L.length) h += ' <span>' + s.L.length + ' autre' + (s.L.length > 1 ? 's' : '') + ' ligne' + (s.L.length > 1 ? 's' : '') + ' « … ' + E(s.mot) + ' … » ressemble' + (s.L.length > 1 ? 'nt' : '') + ' :</span><button type="button" onclick="cseCatSim()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Les changer aussi</button>';
+      if (s.L.length) h += ' <span>' + s.L.length + ' autre' + (s.L.length > 1 ? 's' : '') + ' ligne' + (s.L.length > 1 ? 's' : '') + ' « … ' + E(s.mot) + ' … » ressemble' + (s.L.length > 1 ? 'nt' : '') + ' :</span><button type="button" onclick="cseCatSimVoir()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Voir et choisir les lignes</button>';
       if (s.mot) h += '<button type="button" onclick="cseCatRegleAdd()" class="px-2.5 py-1 rounded-lg border border-emerald-400 bg-white text-emerald-800 font-bold" title="Les prochains relevés importés avec « ' + E(s.mot) + ' » dans le libellé seront classés ici">Toujours pour les prochains relevés</button>';
     }
     h += '<button type="button" onclick="cseCatUndo()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold">Annuler</button>';
+    if (SIM && SIM.mot) h += '<button type="button" onclick="cseCatSimOff(true)" class="px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 underline" title="Ne plus chercher les lignes semblables après un changement (réactivable dans Paramètres › Argent)">Ne plus me proposer</button>';
     toastBar(h);
   };
   window.cseCatSim = function () { if (!SIM || !SIM.ids.length) return; var c = SIM.c, ids = SIM.ids, mot = SIM.mot; var env = SIM.env, type = SIM.type, prev = UNDO || []; window.cseCatChange(ids, c); UNDO = prev.concat(UNDO || []); SIM = { c: c, mot: mot, ids: [], env: env, type: type }; };
+  // V.11.14.39 : liste détaillée des lignes semblables, à cocher une par une
+  window.cseCatSimVoir = function () {
+    if (!SIM || !SIM.ids.length) return;
+    var t = document.getElementById('cse-cat-toast'); if (t) t.remove();
+    var m = document.getElementById('cse-cat-sim'); if (m) m.remove();
+    m = document.createElement('div'); m.id = 'cse-cat-sim'; m.className = 'fixed inset-0 flex items-start justify-center p-3 overflow-y-auto'; m.style.cssText = 'z-index:9990;background:rgba(15,23,42,.5)';
+    var L = SIM.ids.map(entry).filter(Boolean);
+    m.innerHTML = '<div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl mt-24 mb-6 p-5 space-y-3 text-sm">'
+      + '<div class="flex items-start justify-between gap-2"><div><h3 class="font-bold text-slate-800 text-base">Lignes qui ressemblent (« … ' + E(SIM.mot) + ' … »)</h3><p class="text-xs text-slate-500">Cochez seulement celles à classer en <b>' + E(nice(SIM.c)) + '</b>. Les autres ne changent pas.</p></div><button type="button" onclick="document.getElementById(\'cse-cat-sim\').remove()" class="w-8 h-8 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button></div>'
+      + '<div class="flex gap-2 text-xs"><button type="button" onclick="document.querySelectorAll(\'.cse-sim-c\').forEach(function(c){c.checked=true})" class="px-2 py-1 rounded-lg border border-slate-300">Tout cocher</button><button type="button" onclick="document.querySelectorAll(\'.cse-sim-c\').forEach(function(c){c.checked=false})" class="px-2 py-1 rounded-lg border border-slate-300">Tout décocher</button></div>'
+      + '<div class="border border-slate-200 rounded-xl max-h-[55vh] overflow-y-auto">' + L.map(function (b) { return '<label class="flex items-center gap-3 px-3 py-2 border-t border-slate-100 first:border-t-0 text-xs cursor-pointer hover:bg-slate-50"><input type="checkbox" class="cse-sim-c w-4 h-4 accent-emerald-600" value="' + E(String(b.id)) + '"><span class="w-20 shrink-0 text-slate-500">' + E(formatDateDisplay(b.date)) + '</span><span class="flex-1 min-w-0"><span class="block font-semibold text-slate-800 truncate" title="' + E(b.label) + '">' + E(b.label) + '</span><span class="text-[10px] text-slate-500">actuellement : ' + E(nice(b.category) || '—') + '</span></span><span class="font-bold whitespace-nowrap ' + (b.type === 'income' ? 'text-emerald-600' : 'text-rose-600') + '">' + (b.type === 'income' ? '+ ' : '− ') + E(formatEuro(b.amount)) + '</span></label>'; }).join('') + '</div>'
+      + '<div class="flex flex-wrap gap-2 justify-end"><button type="button" onclick="cseCatSimOff(true);document.getElementById(\'cse-cat-sim\').remove()" class="mr-auto px-3 py-2 text-xs text-slate-500 underline">Ne plus me proposer</button><button type="button" onclick="document.getElementById(\'cse-cat-sim\').remove()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-xs">Fermer</button><button type="button" onclick="cseCatSimOk()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">Changer les lignes cochées</button></div></div>';
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    document.body.appendChild(m);
+  };
+  window.cseCatSimOk = function () {
+    var ids = Array.prototype.map.call(document.querySelectorAll('.cse-sim-c:checked'), function (c) { var b = entry(c.value); return b && b.id; }).filter(function (x) { return x != null; });
+    var m = document.getElementById('cse-cat-sim'); if (m) m.remove();
+    if (!ids.length) return;
+    var c = SIM.c, mot = SIM.mot, env = SIM.env, type = SIM.type, prev = UNDO || [];
+    window.cseCatChange(ids, c); UNDO = prev.concat(UNDO || []); SIM = { c: c, mot: mot, ids: [], env: env, type: type };
+  };
+  // V.11.14.39 : réglage dans Paramètres (Argent)
+  function carteReglage() {
+    var tab = document.getElementById('tab-settings'); if (!tab || !tab.querySelector('[data-sg]')) return;
+    var c = document.getElementById('cat-sim-card');
+    if (!c) { c = document.createElement('div'); c.id = 'cat-sim-card'; c.className = 'bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2 max-w-5xl'; c.dataset.sg = 'argent'; tab.appendChild(c); }
+    c.innerHTML = '<h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-tags text-indigo-600"></i> Catégories du budget</h3>'
+      + '<label class="flex items-start gap-3 text-sm cursor-pointer"><input type="checkbox" id="cat-sim-on" class="mt-1 w-4 h-4 accent-indigo-600" ' + (cfg().catSimOff ? '' : 'checked') + ' onchange="cseCatSimOff(!this.checked)"><span><b>Proposer les lignes semblables</b> après un changement de catégorie<br><span class="text-xs text-slate-500">Un bandeau propose de classer aussi les lignes qui se ressemblent (vous choisissez lesquelles). Décochez pour ne plus le voir.</span></span></label>'
+      + '<div class="text-xs text-slate-500">Règles de classement des relevés : ' + regles().length + ' <button type="button" onclick="cseCatReglesVoir()" class="ml-1 px-2 py-1 rounded-lg border border-slate-300 text-slate-700 font-bold">Voir / supprimer</button></div>';
+  }
+  (function wrapST() { var f = window.switchTab; if (typeof f !== 'function') { setTimeout(wrapST, 300); return; } if (f.__catSim) return; var g = function (t) { var r = f.apply(this, arguments); if (t === 'settings') setTimeout(carteReglage, 50); return r; }; g.__catSim = true; window.switchTab = g; })();
+  window.cseCatSimOff = function (off) { cfg().catSimOff = !!off; saveDB(); try { carteReglage(); } catch (e) { } var t = document.getElementById('cse-cat-toast'); if (t) t.remove(); toast(off ? 'Les lignes semblables ne seront plus proposées (réactivable dans Paramètres › Argent › Catégories du budget).' : 'Les lignes semblables seront de nouveau proposées.', 'info', { ms: 5000 }); };
   window.cseCatUndo = function () { if (!UNDO) return; UNDO.forEach(function (p) { p[0].category = p[1]; if (p[2]) p[0].catOk = p[2]; else delete p[0].catOk; }); UNDO = null; saveDB(); var t = document.getElementById('cse-cat-toast'); if (t) t.remove(); toast('Changement annulé.', 'info'); };
   // ---------- Règles pour les prochains relevés ----------
   function regles() { var r = cfg().catRegles; return Array.isArray(r) ? r : (cfg().catRegles = []); }
