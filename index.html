@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"C087r9Bp4tWqhhr84ljhVA==","iv":"aZE7lMM/b39DFDUx","rev":"boot","lastModified":"2026-12-09T15:35:09.606Z","by":"Michaël GROSJEAN","data":"I7caVlZ2JAPZySR2sXsoZbUKPLfXBMUHg+7DaOXyboZrvnGA0JW9NFFeAPgfSWC/Vw5zIXx0dDUdJweBnMW5XA=="},"at":"2026-12-09T15:35:09.642Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"yGht6W3tfrBCUcr2H0TenQ==","iv":"vDwrJyjLZIgsWEK8","rev":"boot","lastModified":"2026-12-10T14:48:49.402Z","by":"Michaël GROSJEAN","data":"e7/sg+eNZmDFBZZtN4M3naJOSKTFk2X2oaQGwIoB92/SjvSPvVplmE6PFZ1uCJ52RK8FP8cHtorxH/etL1BoWw=="},"at":"2026-12-10T14:48:49.493Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -1800,6 +1800,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                             <button type="button" onclick="gcalExportIcs()" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-xl text-xs transition flex items-center gap-2" title="Exporter vers Google Agenda, Outlook ou Apple Calendrier"><i class="fa-solid fa-file-export"></i> <span class="hidden sm:inline">Exporter .ics</span></button>
                             <button type="button" onclick="icsSubscribeOpen()" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-2" title="S'abonner à l'agenda du CSE depuis Google Agenda ou Outlook"><i class="fa-solid fa-rss"></i> <span class="hidden sm:inline">Abonnement</span></button>
                             <button type="button" onclick="ppOpen()" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-2"><i class="fa-solid fa-user-clock"></i> <span class="hidden sm:inline">Permanences</span></button>
+                            <button type="button" onclick="cseCalSocOuvrir()" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-2" title="Modifier le calendrier social affiché dans l'espace des salariés"><i class="fa-solid fa-calendar-check"></i> <span class="hidden sm:inline">Calendrier social</span></button>
                             <button id="gcal-add-btn" onclick="gcalOpenForm()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-700 text-white font-bold rounded-xl text-xs transition shadow flex items-center gap-1.5">
                                 <i class="fa-solid fa-plus"></i> Ajouter un événement
                             </button>
@@ -7004,7 +7005,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.40";
+        const APP_VERSION = "V.11.14.41";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21787,6 +21788,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.41', date: '2026-12-10', items: ['Calendrier social : chaque date se modifie, s\'ajoute ou se supprime ligne par ligne (mois ou date précise, titre, détail), rangé par mois. Bouton « Calendrier social » dans l\'onglet Calendrier.', 'Espace salarié : « Signaler un problème » et « Mon CSE en chiffres » retirés (coupés une fois ; réactivables dans Paramètres).'] },
             { v: "V.11.14.40", date: "2026-12-09", items: [
                 "📊 Espace « Mon CSE en chiffres » : le budget des activités sociales est détaillé par catégorie et sous-catégorie (à déplier), avec une courbe mois par mois. À partir de 2027, l'année d'avant reste visible : comparaison « à la même date » (écart en € et en %) et l'année d'avant complète. Réglages : sous-catégories oui/non, aides sociales en un seul total (coché par défaut)."
             ] },
@@ -49965,6 +49967,47 @@ var qrcode = function() {
   var CAL0 = [['janvier', 'Commande des chèques vacances', 'Dans votre espace, onglet Chèques vacances.'], ['janvier', 'Nouveaux montants (SMIC, plafonds…)', 'Voir « Ce qui change ».'], ['février', 'Entretiens annuels', 'Préparez vos questions : formation, évolution, horaires.'], ['mars', 'Négociation annuelle sur les salaires (NAO)', 'Le CSE vous tient informés.'], ['avril', 'Déclaration de revenus', 'En ligne sur impots.gouv.fr, d\'avril à juin.'], ['mai', 'Congés d\'été : posez vos dates', 'Période légale du congé principal : 1er mai – 31 octobre.'], ['juin', 'Prime de partage de la valeur, intéressement', 'Si un accord le prévoit.'], ['septembre', 'Rentrée : aides du CSE', 'Voir « Événements » dans votre espace.'], ['novembre', 'Colis et arbre de Noël du CSE', ''], ['décembre', 'Bilan annuel du CSE', 'Ce que le CSE a fait pour vous dans l\'année.']];
   var CHG0 = [['SMIC : +1,6 % au 1er décembre 2026', 'Environ 1 502 € net par mois pour un temps plein. À vérifier : le CSE met à jour au 1er janvier.', 'https://code.travail.gouv.fr/actualite/smic-une-augmentation-au-1er-decembre-2026-quelles-consequences-sur-les-salaires'], ['Retraite : réforme de 2023 suspendue', 'L\'âge de départ et le nombre de trimestres sont figés pour certaines générations. Vérifiez votre situation sur info-retraite.fr.', 'https://www.info-retraite.fr/'], ['Nouveaux montants au 1er janvier', 'Plafond de la Sécurité sociale, titres-restaurant, barèmes : le CSE complète cette page en janvier.', 'https://www.service-public.gouv.fr/particuliers/actualites']];
   function calSoc() { var V = v7(); return V.calSoc || CAL0.map(function (x) { return { d: x[0], t: x[1], txt: x[2] }; }); }
+  // V.11.14.41 : calendrier social modifiable ligne par ligne (mois ou date précise, titre, détail)
+  var CALM = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function calMois(x) { var m = /^\d{4}-(\d{2})/.exec(x.d || ''); if (m) return Number(m[1]) - 1; var i = CALM.indexOf(String(x.d || '').toLowerCase().trim()); return i < 0 ? 12 : i; }
+  function calTri(L) { return L.map(function (x, i) { return [x, i]; }).sort(function (a, b) { var d = calMois(a[0]) - calMois(b[0]); if (d) return d; var da = /^\d{4}-/.test(a[0].d || '') ? a[0].d : '', db2 = /^\d{4}-/.test(b[0].d || '') ? b[0].d : ''; return da && db2 ? da.localeCompare(db2) : a[1] - b[1]; }).map(function (p) { return p[0]; }); }
+  function calEditeur() {
+    var L = calSoc(), IN = 'px-2 py-1.5 border border-slate-300 rounded-lg text-sm bg-white';
+    var lignesH = L.map(function (x, i) {
+      var precise = /^\d{4}-\d{2}-\d{2}$/.test(x.d || ''), m = calMois(x);
+      var sel = '<select class="' + IN + '" style="min-width:128px" onchange="cseCalSoc(\'quand\',' + i + ',this.value)">' + CALM.map(function (n, k) { return '<option value="' + n + '"' + (!precise && m === k ? ' selected' : '') + '>' + n.charAt(0).toUpperCase() + n.slice(1) + '</option>'; }).join('') + '<option value="*"' + (!precise && m === 12 ? ' selected' : '') + '>Dans l\'année</option><option value="date"' + (precise ? ' selected' : '') + '>📅 Date précise…</option></select>';
+      return '<div class="cal-ed-l flex flex-wrap items-center gap-2 py-2 border-t border-slate-100" data-i="' + i + '">' + sel
+        + (precise ? '<input type="date" class="' + IN + '" value="' + E(x.d) + '" onchange="cseCalSoc(\'date\',' + i + ',this.value)">' : '')
+        + '<input class="' + IN + ' flex-1" style="min-width:180px" value="' + E(x.t || '') + '" placeholder="Titre (ex. : Élections du CSE)" onchange="cseCalSoc(\'t\',' + i + ',this.value)">'
+        + '<input class="' + IN + ' flex-1" style="min-width:180px" value="' + E(x.txt || '') + '" placeholder="Détail (facultatif)" onchange="cseCalSoc(\'txt\',' + i + ',this.value)">'
+        + '<button type="button" class="px-2 py-1.5 text-rose-600 hover:bg-rose-50 rounded-lg text-sm" title="Supprimer cette date" onclick="cseCalSoc(\'sup\',' + i + ')"><i class="fa-solid fa-trash"></i></button></div>';
+    }).join('');
+    return '<p class="text-xs text-slate-600">Ce que les salariés voient dans leur espace, page « Calendrier social ». Changez le mois, le titre ou le détail directement : c\'est enregistré tout de suite. Les dates sont rangées par mois.</p>'
+      + '<div id="cal-ed">' + (lignesH || '<p class="text-sm text-slate-500 py-2">Aucune date. La page n\'apparaît pas dans l\'espace.</p>') + '</div>'
+      + '<div class="flex flex-wrap gap-2 pt-2"><button type="button" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg" onclick="cseCalSoc(\'ajout\')"><i class="fa-solid fa-plus"></i> Ajouter une date</button>'
+      + '<button type="button" class="' + 'px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-lg' + '" onclick="cseCalSoc(\'defaut\')">Remettre la liste proposée</button>'
+      + (L.length ? '<button type="button" class="px-3 py-2 bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 font-semibold text-xs rounded-lg" onclick="cseCalSoc(\'vider\')">Tout effacer</button>' : '') + '</div>'
+      + '<p class="text-[11px] text-slate-500">Idées : élections du CSE, NAO, versement de l\'intéressement, inventaire, fermeture d\'été…</p>';
+  }
+  window.cseCalSoc = async function (op, i, v) {
+    var V = v7(), L = calSoc().map(function (x) { return { d: x.d || '', t: x.t || '', txt: x.txt || '' }; }), x = L[i];
+    if (op === 'ajout') { var m = CALM[new Date().getMonth()]; L.push({ d: m, t: '', txt: '' }); V.calSoc = L; V.calNouv = L.length - 1; }
+    else if (op === 'defaut') { if (!(await uiConfirm('Remettre la liste proposée ? Vos dates actuelles seront remplacées.'))) return; V.calSoc = null; }
+    else if (op === 'vider') { if (!(await uiConfirm('Effacer toutes les dates du calendrier social ? La page disparaîtra de l\'espace.'))) return; V.calSoc = []; }
+    else if (!x) return;
+    else if (op === 'sup') { if (x.t && !(await uiConfirm('Supprimer « ' + x.t + ' » ?'))) return; L.splice(i, 1); V.calSoc = L; }
+    else if (op === 'quand') { if (v === 'date') { var y = new Date().getFullYear(), k = calMois(x); if (k > 11) k = new Date().getMonth(); x.d = y + '-' + String(k + 1).padStart(2, '0') + '-01'; } else x.d = v === '*' ? '' : v; V.calSoc = L; }
+    else if (op === 'date') { if (/^\d{4}-\d{2}-\d{2}$/.test(v)) x.d = v; V.calSoc = L; }
+    else if (op === 't' || op === 'txt') { x[op] = String(v || '').trim().slice(0, 140); V.calSoc = L; }
+    if (V.calSoc) {
+      var garde = V.calSoc.filter(function (y, k) { return y.t || k === V.calNouv || (op === 'ajout' && k === V.calSoc.length - 1); });
+      V.calSoc = op === 'ajout' ? garde : calTri(garde);
+      if (op !== 'ajout') delete V.calNouv;
+    }
+    save(); V7.open = 'cal'; v7Re();
+    if (op === 'ajout') setTimeout(function () { var z = document.querySelectorAll('#cal-ed .cal-ed-l'); z = z[z.length - 1]; if (z) { z.scrollIntoView({ block: 'center' }); var t = z.querySelectorAll('input')[0]; if (t) t.focus(); } }, 60);
+  };
+  window.cseCalSocOuvrir = function () { try { switchTab('settings'); settingsShowGroup('espace'); } catch (e) { } V7.open = 'cal'; v7Re(); setTimeout(function () { var c = document.getElementById('cal-ed') || $('v117-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300); };
   function lignes(txt, n) { return String(txt || '').split('\n').map(function (l) { return l.split('|').map(function (x) { return x.trim(); }); }).filter(function (p) { return p[0]; }).slice(0, n || 60); }
   function versLignes(L, ks) { return (L || []).map(function (x) { return ks.map(function (k) { return x[k] || ''; }).join(' | ').replace(/( \| )+$/, ''); }).join('\n'); }
   // ---------- Ce que l'espace reçoit (branché en dernier : après les blocs qui remplissent P.infos) ----------
@@ -49975,7 +50018,7 @@ var qrcode = function() {
       I.liens = { cc: V.liens.cc && V.liens.cc.url ? V.liens.cc : null, accords: (V.liens.accords || []).filter(function (a) { return a.url; }), inspection: V.liens.inspection || {} };
       I.zone = V.zone || '';
       I.change = V.change.on && (V.change.items || []).length ? { on: true, titre: V.change.titre || 'Ce qui change', maj: V.change.maj || '', items: V.change.items } : null;
-      I.calSoc = calSoc();
+      I.calSoc = calSoc().filter(function (x) { return x.t; });
       var lim = addD(today(), -400);
       P.album = (db.outings || []).filter(function (o) { return (o.album || []).length && String(isoDe(o.date) || '') >= lim; }).sort(function (a, b) { return String(isoDe(b.date)).localeCompare(String(isoDe(a.date))); }).slice(0, 24).map(function (o) { return { id: o.id, titre: o.name || o.title || 'Sortie', date: isoDe(o.date), photos: o.album.map(function (p) { return { id: p.id }; }) }; });
       P.paOn = !!V.paOn;
@@ -50049,7 +50092,7 @@ var qrcode = function() {
           + '<div class="flex flex-wrap gap-2 items-center"><button type="button" class="' + BTN + '" onclick="cseV7(\'chg-brouillon\')"><i class="fa-solid fa-wand-magic-sparkles"></i> Mettre le brouillon proposé</button><span class="text-[11px] text-amber-700">Vérifiez les chiffres sur les sources avant de publier, surtout au 1er janvier.</span></div>' + v9Html();
       })
       + sec('cal', '📆 Calendrier social', calSoc().length + ' date(s)', function () {
-        return '<label class="text-xs text-slate-600 block">Une date par ligne : « mois ou date (AAAA-MM-JJ) | titre | détail »<textarea class="' + TA + '" rows="8" onchange="cseV7(\'cal\',this.value)">' + E(versLignes(calSoc(), ['d', 't', 'txt'])) + '</textarea></label><button type="button" class="' + BTN + '" onclick="cseV7(\'cal-defaut\')">Remettre la liste proposée</button><p class="text-[11px] text-slate-500">Ajoutez vos dates : élections du CSE, NAO, versement de l\'intéressement, inventaire…</p>';
+        return calEditeur();
       })
       + sec('ph', '📸 Photos des sorties', (db.outings || []).filter(function (x) { return (x.album || []).length; }).length + ' album(s)', function () {
         var L = (db.outings || []).filter(function (x) { var d = String(isoDe(x.date) || ''); return d && d <= addD(today(), 1) && d >= addD(today(), -400); }).sort(function (a, b) { return String(isoDe(b.date)).localeCompare(String(isoDe(a.date))); }).slice(0, 15);
@@ -52861,6 +52904,23 @@ var qrcode = function() {
     new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.tagName === 'SELECT' || n.tagName === 'OPTION') enhanceSelects(n.closest('div') || document); else if (n.querySelector && n.querySelector('select')) enhanceSelects(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+</script>
+<script id="espace-11441">
+// V.11.14.41 : à la demande du CSE (10/12/2026), on coupe une fois « Signaler un problème » et « Mon CSE en chiffres » dans l'espace.
+(function () {
+  var n = 0;
+  function go() {
+    try {
+      if (typeof db === 'undefined' || !db || !db.config) { if (++n < 60) setTimeout(go, 1000); return; }
+      var c = db.config; if (c.espaceRetire11441) return;
+      c.espaceRetire11441 = new Date().toISOString();
+      if (db.infos && typeof db.infos === 'object') db.infos.signalOn = false;
+      if (c.v117 && c.v117.chiffres) c.v117.chiffres.on = false;
+      if (typeof saveDB === 'function') saveDB();
+    } catch (e) { console.warn('[11441]', e); }
+  }
+  setTimeout(go, 2500);
 })();
 </script>
 </body>
