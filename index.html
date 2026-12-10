@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"yGht6W3tfrBCUcr2H0TenQ==","iv":"vDwrJyjLZIgsWEK8","rev":"boot","lastModified":"2026-12-10T14:48:49.402Z","by":"Michaël GROSJEAN","data":"e7/sg+eNZmDFBZZtN4M3naJOSKTFk2X2oaQGwIoB92/SjvSPvVplmE6PFZ1uCJ52RK8FP8cHtorxH/etL1BoWw=="},"at":"2026-12-10T14:48:49.493Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"frlNFxLyDE4O7ZvZLv6IMg==","iv":"HG8KhIyoD6msfpYR","rev":"boot","lastModified":"2026-12-10T19:51:20.443Z","by":"Michaël GROSJEAN","data":"ROfzJS2QrcPdsZIY2thh7wdafEHRyXVmFMQ1V5Bd96iV48H1l6uVQFna/W3P5gVjhlNGBMjjKuN6yaSIojmtqQ=="},"at":"2026-12-10T19:51:20.478Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7005,7 +7005,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.41";
+        const APP_VERSION = "V.11.14.42";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21788,6 +21788,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.42', date: '2026-12-10', items: ['Prêts de matériel et paiements en espèces : retour à la signature sur papier. Bouton « Imprimer les 2 bons » (exemplaire du salarié + exemplaire du CSE), puis « Valider » : la copie PDF est rangée sur le Drive et envoyée par e-mail au salarié. Réglage dans « Paiements en espèces » (décocher pour revenir à la signature sur l\'écran).'] },
             { v: 'V.11.14.41', date: '2026-12-10', items: ['Calendrier social : chaque date se modifie, s\'ajoute ou se supprime ligne par ligne (mois ou date précise, titre, détail), rangé par mois. Bouton « Calendrier social » dans l\'onglet Calendrier.', 'Espace salarié : « Signaler un problème » et « Mon CSE en chiffres » retirés (coupés une fois ; réactivables dans Paramètres).'] },
             { v: "V.11.14.40", date: "2026-12-09", items: [
                 "📊 Espace « Mon CSE en chiffres » : le budget des activités sociales est détaillé par catégorie et sous-catégorie (à déplier), avec une courbe mois par mois. À partir de 2027, l'année d'avant reste visible : comparaison « à la même date » (écart en € et en %) et l'année d'avant complète. Réglages : sous-catégories oui/non, aides sociales en un seul total (coché par défaut)."
@@ -46198,10 +46199,14 @@ var qrcode = function() {
       + '<table style="width:100%;border-collapse:collapse;font-size:12px">' + (x.lignes || []).map(function (l) { return '<tr><td style="border:1px solid #cbd5e1;padding:6px 8px">' + E(l[0]) + '</td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;white-space:nowrap">' + E(l[1]) + '</td></tr>'; }).join('')
       + (x.montant ? '<tr><td style="border:1px solid #cbd5e1;padding:6px 8px;font-weight:700">Total' + (x.mode ? ' (' + E(x.mode) + ')' : '') + '</td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;font-weight:700">' + eur(x.montant) + '</td></tr>' : '') + '</table>'
       + '<p style="font-size:12.5px;margin:16px 0">' + E(x.texte) + '</p>'
-      + '<div style="display:flex;justify-content:flex-end"><div style="width:300px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#475569">Signature du salarié</div>'
+      + (!sig ? '<p style="font-size:11.5px;margin:0 0 8px">Fait à ______________________, le ' + fd(x.date) + ', en deux exemplaires.</p><div style="display:flex;gap:12px">'
+        + '<div style="flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;height:120px"><div style="font-size:11px;color:#475569">Signature du salarié<br><i>précédée de « lu et approuvé »</i></div><div style="font-size:12px;font-weight:700;margin-top:2px">' + E(nom(e)) + '</div></div>'
+        + '<div style="flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;height:120px"><div style="font-size:11px;color:#475569">Pour le CSE<br><i>nom et signature</i></div></div></div>'
+        + '<p style="font-size:10px;color:#64748b;margin-top:22px;border-top:1px solid #e2e8f0;padding-top:6px">Document établi par le logiciel du CSE, signé sur papier en deux exemplaires (un remis au salarié, un conservé par le CSE). Copie rangée dans le Drive du CSE (CSE - Documents).</p></div>'
+      : '<div style="display:flex;justify-content:flex-end"><div style="width:300px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#475569">Signature du salarié</div>'
       + '<img src="' + sig + '" style="max-width:280px;max-height:110px;display:block;margin:4px 0">'
       + '<div style="font-size:10.5px;color:#475569">Signé le ' + E(new Date(quand).toLocaleDateString('fr-FR')) + ' à ' + E(new Date(quand).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' ' + E(ou) + '</div></div></div>'
-      + '<p style="font-size:10px;color:#64748b;margin-top:22px;border-top:1px solid #e2e8f0;padding-top:6px">Document établi par le logiciel du CSE et signé électroniquement au doigt. Rangé dans le Drive du CSE (CSE - Documents).</p></div>';
+      + '<p style="font-size:10px;color:#64748b;margin-top:22px;border-top:1px solid #e2e8f0;padding-top:6px">Document établi par le logiciel du CSE et signé électroniquement au doigt. Rangé dans le Drive du CSE (CSE - Documents).</p></div>');
   }
   var H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', h2pP = null;
   function loadH2P() {
@@ -46217,9 +46222,9 @@ var qrcode = function() {
   }
   // Fabrique le PDF signé, le range sur le Drive (et en envoie une copie au salarié si voulu)
   async function classerSigne(x, sig, quand, ou, copie) {
-    var html = docHtml(x, sig, quand, ou), y = String(x.date || today()).slice(0, 4), e = emp(x.empId), payload = { fichier: KIND[x.kind][0] + ' signé - ' + nom(e) + ' - ' + fd(x.date).replace(/\//g, '-') + ' - SG-' + x.id, chemin: [y, KIND[x.kind][1], KIND[x.kind][2]], drive: true, mail: false };
+    var html = docHtml(x, sig, quand, ou), y = String(x.date || today()).slice(0, 4), e = emp(x.empId), payload = { fichier: KIND[x.kind][0] + (sig ? ' signé - ' : ' (papier) - ') + nom(e) + ' - ' + fd(x.date).replace(/\//g, '-') + ' - SG-' + x.id, chemin: [y, KIND[x.kind][1], KIND[x.kind][2]], drive: true, mail: false };
     try { payload.pdf = await pdfDe(html); } catch (er) { console.warn('PDF par le script', er); payload.html = html; }
-    if (copie && e && e.email) { payload.mail = true; payload.to = e.email; payload.subject = KIND[x.kind][0] + ' signé'; payload.body = 'Bonjour ' + (e.firstname || '') + ',\n\nVous trouverez ci-joint votre document signé : ' + x.titre + '.\n\n' + (typeof mailClosing === 'function' ? mailClosing() : 'Cordialement,'); }
+    if (copie && e && e.email) { payload.mail = true; payload.to = e.email; payload.subject = KIND[x.kind][0] + (sig ? ' signé' : ''); payload.body = 'Bonjour ' + (e.firstname || '') + ',\n\nVous trouverez ci-joint ' + (sig ? 'votre document signé : ' : 'la copie de votre document (vous avez signé l\'exemplaire papier, le CSE garde le sien) : ') + x.titre + '.\n\n' + (typeof mailClosing === 'function' ? mailClosing() : 'Cordialement,'); }
     var j = await cseScriptPost('document', payload);
     x.statut = 'signe'; x.signeLe = quand; x.ou = ou; x.url = j.url || ''; x.copie = payload.mail ? e.email : '';
     db.docLog = Array.isArray(db.docLog) ? db.docLog : [];
@@ -46567,6 +46572,20 @@ var qrcode = function() {
   function boxOpen(h) { var m = modal(); $('v94-sig-box').innerHTML = h; m.classList.remove('hidden'); }
   function head(t, s) { return '<div class="flex items-start justify-between gap-2"><div><h3 class="font-extrabold text-slate-800 text-base">' + t + '</h3>' + (s ? '<p class="text-xs text-slate-500">' + s + '</p>' : '') + '</div><button type="button" class="text-slate-400 hover:text-slate-700 text-xl" onclick="cseSigFermer()" aria-label="Fermer">×</button></div>'; }
   var PADH = '<canvas id="v94-pad" style="width:100%;aspect-ratio:5/2;border:2px dashed #94a3b8;border-radius:12px;background:#fff;touch-action:none"></canvas><div><button type="button" class="' + BTN + '" onclick="cseSigEffacer()">Effacer</button></div>';
+  // V.11.14.42 : prêts et espèces signés sur PAPIER (2 exemplaires imprimés : salarié + CSE), puis PDF rangé sur le Drive et envoyé par e-mail
+  function papier() { return cfg().sigPapier !== false; }
+  window.cseSigPapier = papier;
+  function exBande(h, lbl) { return String(h).replace(/^(<div[^>]*>)/, '$1<div style="text-align:center;font-weight:800;font-size:12px;letter-spacing:.12em;border:2px solid #1e3a8a;color:#1e3a8a;border-radius:6px;padding:4px;margin-bottom:14px">' + lbl + '</div>'); }
+  function imprimer2(html) {
+    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+    var d = f.contentDocument; d.open();
+    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bons à signer</title><style>@page{size:A4;margin:10mm}body{margin:0}.ex{page-break-after:always;break-after:page}.ex:last-child{page-break-after:auto;break-after:auto}.ex>div{margin:0 auto}</style></head><body>'
+      + '<div class="ex">' + exBande(html, 'EXEMPLAIRE DU SALARIÉ') + '</div><div class="ex">' + exBande(html, 'EXEMPLAIRE DU CSE') + '</div></body></html>');
+    d.close();
+    setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { say('Impression impossible : ' + e.message, 'error'); } setTimeout(function () { f.remove(); }, 60000); }, 500);
+  }
+  window.cseImprimer2 = imprimer2;
+  var PAPH = function (quoi, fn) { return '<div class="border border-indigo-200 bg-indigo-50 rounded-xl p-3 space-y-2"><p class="text-xs font-bold text-indigo-900">✍️ Signature sur papier</p><p class="text-[11px] text-indigo-900">1. Imprimez les 2 ' + quoi + ' (un pour le salarié, un pour le CSE). 2. Faites-les signer. 3. Donnez son exemplaire au salarié, gardez l\'autre. 4. Validez : le PDF est rangé sur le Drive et envoyé par e-mail.</p><button type="button" class="' + BTN + '" onclick="' + fn + '"><i class="fa-solid fa-print"></i> Imprimer les 2 ' + quoi + '</button></div>'; };
   function itemsTxt(l) { return (l.items || []).map(function (i) { return (i.qty || 1) + ' × ' + (i.equipmentName || 'Matériel'); }).join(', '); }
 
   // --- Sortie du matériel ---
@@ -46585,26 +46604,35 @@ var qrcode = function() {
         + '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-[11px] text-slate-600">Banque<input id="v94-c-banque" class="' + INP + '"></label><label class="text-[11px] text-slate-600">N° du chèque<input id="v94-c-num" class="' + INP + '"></label><label class="text-[11px] text-slate-600">Titulaire<input id="v94-c-tit" class="' + INP + '" value="' + E(nom(e)) + '"></label></div>'
         + '<p class="text-[11px] text-amber-800">Rendu au retour du matériel. En cas de retard de plus de ' + R.jours + ' jours sans motif, le CSE envoie une mise en demeure puis peut encaisser le chèque ' + R.delai + ' jours après.</p></div>')
       + (deja ? '<p class="text-xs text-emerald-700">✔ Fiche de prêt déjà signée le ' + E(new Date(deja.signeLe).toLocaleDateString('fr-FR')) + '.</p>'
-        : '<p class="text-xs font-bold text-slate-700">Le salarié signe la fiche de prêt (obligatoire) :</p>' + PADH
+        : (papier() ? PAPH('bons de prêt', 'cseImprimerPret(\'' + E(l.id) + '\')') : '<p class="text-xs font-bold text-slate-700">Le salarié signe la fiche de prêt (obligatoire) :</p>' + PADH)
         + (e && e.email ? '<label class="flex items-center gap-1.5 text-xs text-slate-700"><input type="checkbox" id="v94-copie" checked> Copie par e-mail à ' + E(e.email) + '</label>' : ''))
       + '<div class="flex flex-wrap gap-2"><button type="button" id="v94-sig-ok" class="' + BTNP + '" onclick="cseCautionSortieOk(\'' + E(l.id) + '\',' + (deja ? 1 : 0) + ')"><i class="fa-solid fa-check"></i> Valider la sortie</button></div><p id="v94-sig-msg" class="text-xs"></p>');
-    if (!deja) padInit();
+    if (!deja && !papier()) padInit();
   };
+  function cautionSaisie(l, e) { var R = ccfg(); return estElu(e) ? { exempt: true } : { montant: R.montant, banque: (($('v94-c-banque') || {}).value || '').trim(), numero: (($('v94-c-num') || {}).value || '').trim(), titulaire: (($('v94-c-tit') || {}).value || '').trim(), recuLe: today(), statut: 'detenu', par: qui() }; }
+  window.cseImprimerPret = function (id) {
+    var l = loanOf(id), e = l && emp(l.employeeId); if (!l) return; var old = l.caution;
+    l.caution = cautionSaisie(l, e); var x; try { x = sujet('pret', l.id); } finally { l.caution = old; }
+    if (!x) return; x.id = 'P' + String(l.id).slice(-8); imprimer2(docHtml(x, null)); L_IMP[id] = 1;
+  };
+  var L_IMP = {};
   window.cseCautionSortieOk = async function (id, deja) {
     var l = loanOf(id), e = l && emp(l.employeeId); if (!l) return; var R = ccfg(), elu = estElu(e);
     var c = elu ? { exempt: true } : { montant: R.montant, banque: ($('v94-c-banque').value || '').trim(), numero: ($('v94-c-num').value || '').trim(), titulaire: ($('v94-c-tit').value || '').trim(), recuLe: today(), statut: 'detenu', par: qui() };
     if (!elu && !c.numero) return msg('Notez le numéro du chèque de caution.', 'text-rose-700');
     var sig = null;
-    if (!deja) { if (PAD.vide) return msg('La signature du salarié est obligatoire.', 'text-rose-700'); sig = recadre($('v94-pad')); if (!sig) return msg('Signature vide : recommencez.', 'text-rose-700'); }
+    var pap = !deja && papier();
+    if (pap && !L_IMP[id] && !(await uiConfirm('Les 2 bons de prêt n\'ont pas été imprimés depuis cette fenêtre. Ils sont bien signés tous les deux ?'))) return;
+    if (!deja && !pap) { if (PAD.vide) return msg('La signature du salarié est obligatoire.', 'text-rose-700'); sig = recadre($('v94-pad')); if (!sig) return msg('Signature vide : recommencez.', 'text-rose-700'); }
     var b = $('v94-sig-ok'); if (b) b.disabled = true;
     l.caution = c; o1.call(window, l.id);
     try { logAction('Modification', 'loan', 'Prêt ' + nom(e) + ' : ' + (elu ? 'sortie (élu, sans caution)' : 'chèque de caution reçu (' + chqTxt(c) + ')')); } catch (er) { }
     save();
-    if (sig) {
+    if (sig || pap) {
       if (!scriptOk()) { msg('Sortie enregistrée. Le script Google n\'est pas relié : la fiche signée n\'a pas pu être rangée.', 'text-amber-700'); return; }
       msg('Sortie enregistrée. Fabrication de la fiche signée…');
-      var x = Object.assign({ id: uid().slice(-9), demandeLe: new Date().toISOString() }, sujet('pret', l.id)); SG().push(x);
-      try { await classerSigne(x, sig, new Date().toISOString(), 'sur l\'appareil du CSE', !!($('v94-copie') && $('v94-copie').checked)); msg('✔ Sortie enregistrée, fiche de prêt signée et rangée sur le Drive.', 'text-emerald-700'); setTimeout(cseSigFermer, 1200); }
+      var x = Object.assign({ id: uid().slice(-9), demandeLe: new Date().toISOString() }, sujet('pret', l.id)); if (pap) x.papier = true; SG().push(x);
+      try { await classerSigne(x, sig, new Date().toISOString(), pap ? 'sur papier' : 'sur l\'appareil du CSE', !!($('v94-copie') && $('v94-copie').checked)); msg('✔ Sortie enregistrée, fiche de prêt signée et rangée sur le Drive.', 'text-emerald-700'); setTimeout(cseSigFermer, 1200); }
       catch (er) { x.statut = 'attente'; save(); msg('Sortie enregistrée, mais la fiche signée n\'a pas pu être rangée : ' + er.message, 'text-rose-700'); }
     } else { msg('✔ Sortie enregistrée.', 'text-emerald-700'); setTimeout(cseSigFermer, 900); }
     rerender(); try { renderLoansTrackingTable(); } catch (er) { }
@@ -46624,28 +46652,37 @@ var qrcode = function() {
         + '<label class="flex items-center gap-2 text-xs"><input type="radio" name="v94-c-fin" value="rendu" checked> Rendu au salarié en main propre</label>'
         + '<label class="flex items-center gap-2 text-xs"><input type="radio" name="v94-c-fin" value="detruit"> Détruit à la demande du salarié</label></div>'
         : c.statut === 'encaisse' ? '<p class="text-xs text-rose-700">La caution a été encaissée le ' + fd(c.encaisseLe) + '.</p>' : '')
-      + '<p class="text-xs font-bold text-slate-700">Le salarié signe la restitution :</p>' + PADH
+      + (papier() ? PAPH('bons de restitution', 'cseImprimerRetour(\'' + E(l.id) + '\')') : '<p class="text-xs font-bold text-slate-700">Le salarié signe la restitution :</p>' + PADH)
       + (e && e.email ? '<label class="flex items-center gap-1.5 text-xs text-slate-700"><input type="checkbox" id="v94-copie" checked> Copie par e-mail à ' + E(e.email) + '</label>' : '')
       + '<div class="flex flex-wrap gap-2"><button type="button" id="v94-sig-ok" class="' + BTNP + '" onclick="cseCautionRetourOk(\'' + E(l.id) + '\')"><i class="fa-solid fa-check"></i> Valider le retour</button></div><p id="v94-sig-msg" class="text-xs"></p>');
-    padInit();
+    if (!papier()) padInit();
+  };
+  function retourX(l, c, fin) {
+    var e = emp(l.employeeId);
+    return { id: uid().slice(-9), kind: 'retour', refId: l.id, empId: l.employeeId, titre: 'Restitution du matériel prêté du ' + fd(l.startDate) + ' au ' + fd(l.endDate), date: today(), montant: 0, demandeLe: new Date().toISOString(),
+      lignes: (l.items || []).map(function (i) { return [(i.qty || 1) + ' × ' + (i.equipmentName || 'Matériel'), 'rendu le ' + fd(today())]; }),
+      texte: 'Je soussigné(e) ' + nom(e) + ' rends au CSE le matériel ci-dessus.' + (fin === 'rendu' ? ' Le chèque de caution (' + chqTxt(c) + ') m\'a été rendu en main propre.' : fin === 'detruit' ? ' Le chèque de caution (' + chqTxt(c) + ') a été détruit à ma demande.' : '') };
+  }
+  window.cseImprimerRetour = function (id) {
+    var l = loanOf(id); if (!l) return; var c = l.caution || {}, fin = c.statut === 'detenu' ? ((document.querySelector('input[name="v94-c-fin"]:checked') || {}).value || '') : '';
+    var x = retourX(l, c, fin); x.id = 'R' + String(l.id).slice(-8); imprimer2(docHtml(x, null)); L_IMP['r' + id] = 1;
   };
   window.cseCautionRetourOk = async function (id) {
     var l = loanOf(id), e = l && emp(l.employeeId); if (!l) return; var c = l.caution || {};
-    if (PAD.vide) return msg('La signature du salarié est obligatoire.', 'text-rose-700');
-    var sig = recadre($('v94-pad')); if (!sig) return msg('Signature vide : recommencez.', 'text-rose-700');
+    var pap = papier(), sig = null;
+    if (pap && !L_IMP['r' + id] && !(await uiConfirm('Les 2 bons de restitution n\'ont pas été imprimés depuis cette fenêtre. Ils sont bien signés tous les deux ?'))) return;
+    if (!pap) { if (PAD.vide) return msg('La signature du salarié est obligatoire.', 'text-rose-700'); sig = recadre($('v94-pad')); if (!sig) return msg('Signature vide : recommencez.', 'text-rose-700'); }
     var fin = (document.querySelector('input[name="v94-c-fin"]:checked') || {}).value || '';
     var b = $('v94-sig-ok'); if (b) b.disabled = true;
     o2.call(window, l.id);
     if (c.statut === 'detenu') { c.statut = fin === 'detruit' ? 'detruit' : 'rendu'; c.renduLe = today(); c.renduPar = qui(); l.caution = c; }
     try { logAction('Modification', 'loan', 'Prêt ' + nom(e) + ' : matériel rendu' + (fin ? ', chèque de caution ' + (fin === 'detruit' ? 'détruit à sa demande' : 'rendu en main propre') : '')); } catch (er) { }
     save();
-    var x = { id: uid().slice(-9), kind: 'retour', refId: l.id, empId: l.employeeId, titre: 'Restitution du matériel prêté du ' + fd(l.startDate) + ' au ' + fd(l.endDate), date: today(), montant: 0, demandeLe: new Date().toISOString(),
-      lignes: (l.items || []).map(function (i) { return [(i.qty || 1) + ' × ' + (i.equipmentName || 'Matériel'), 'rendu le ' + fd(today())]; }),
-      texte: 'Je soussigné(e) ' + nom(e) + ' rends au CSE le matériel ci-dessus.' + (fin === 'rendu' ? ' Le chèque de caution (' + chqTxt(c) + ') m\'a été rendu en main propre.' : fin === 'detruit' ? ' Le chèque de caution (' + chqTxt(c) + ') a été détruit à ma demande.' : '') };
+    var x = retourX(l, c, fin); if (pap) x.papier = true;
     SG().push(x);
     if (!scriptOk()) { msg('Retour enregistré. Le script Google n\'est pas relié : le bon signé n\'a pas pu être rangé.', 'text-amber-700'); return; }
     msg('Retour enregistré. Fabrication du bon de restitution signé…');
-    try { await classerSigne(x, sig, new Date().toISOString(), 'sur l\'appareil du CSE', !!($('v94-copie') && $('v94-copie').checked)); msg('✔ Retour enregistré, bon de restitution signé et rangé sur le Drive.', 'text-emerald-700'); setTimeout(cseSigFermer, 1200); }
+    try { await classerSigne(x, sig, new Date().toISOString(), pap ? 'sur papier' : 'sur l\'appareil du CSE', !!($('v94-copie') && $('v94-copie').checked)); msg('✔ Retour enregistré, bon de restitution signé et rangé sur le Drive.', 'text-emerald-700'); setTimeout(cseSigFermer, 1200); }
     catch (er) { x.statut = 'attente'; save(); msg('Retour enregistré, mais le bon signé n\'a pas pu être rangé : ' + er.message, 'text-rose-700'); }
     rerender(); try { renderLoansTrackingTable(); } catch (er) { }
   };
@@ -47128,21 +47165,27 @@ var qrcode = function() {
     CASH.cur = key; CASH.msg = '';
     var m = modal(), b = $('v94-sig-box'), L = elusL().filter(function (u) { return String(u.id) !== String(x.empId); });
     var defElu = me && String(me.id) !== String(x.empId) ? me.id : (tresorierId() && tresorierId() !== String(x.empId) ? tresorierId() : (L[0] && L[0].id));
-    var tel = Object.keys(TEL()).map(function (k) { return TEL()[k]; }).filter(function (t) { return t.type === 'cash' && t.key === key && t.statut === 'attente'; })[0];
+    var tel = Object.keys(TEL()).map(function (k) { return TEL()[k]; }).filter(function (t) { return t.type === 'cash' && t.key === key && t.statut === 'attente'; })[0], pap = papier();
     b.innerHTML = '<div><h3 class="font-extrabold text-slate-800 text-base">💶 Reçu de paiement en espèces à signer</h3><p class="text-xs text-slate-500">' + E(nom(e)) + ' · ' + E(x.titre) + '</p></div>'
       + '<div class="border border-slate-200 rounded-xl p-3 text-xs space-y-1 bg-slate-50">' + x.lignes.map(function (l) { return '<div class="flex justify-between gap-2"><span>' + E(l[0]) + '</span><b>' + E(l[1]) + '</b></div>'; }).join('') + '<div class="flex justify-between gap-2 border-t border-slate-200 pt-1 text-sm"><span>Payé en espèces le ' + fd(x.date) + '</span><b>' + eur(x.montant) + '</b></div></div>'
-      + '<p class="text-xs font-bold text-slate-700">1. ' + E(nom(e)) + ' signe : « J\'ai remis cette somme en espèces au CSE »</p>'
+      + (pap ? '<p class="text-xs font-bold text-slate-700">L\'élu qui reçoit l\'argent :</p><select id="v94-cs-elu" class="' + INP + '">' + L.map(function (u) { return '<option value="' + E(u.id) + '"' + (String(u.id) === String(defElu) ? ' selected' : '') + '>' + E(nom(u)) + '</option>'; }).join('') + '</select>' + PAPH('reçus', 'cseCashImprimer()')
+      : '<p class="text-xs font-bold text-slate-700">1. ' + E(nom(e)) + ' signe : « J\'ai remis cette somme en espèces au CSE »</p>'
       + '<canvas id="v94-cs-pad-s" style="width:100%;aspect-ratio:35/12;border:2px dashed #94a3b8;border-radius:12px;background:#fff;touch-action:none"></canvas><button type="button" class="' + BTN + '" onclick="cseCashEffacer(\'s\')">Effacer</button>'
       + '<p class="text-xs font-bold text-slate-700">2. L\'élu qui reçoit l\'argent signe : « J\'ai reçu cette somme »</p>'
       + '<select id="v94-cs-elu" class="' + INP + '">' + L.map(function (u) { return '<option value="' + E(u.id) + '"' + (String(u.id) === String(defElu) ? ' selected' : '') + '>' + E(nom(u)) + '</option>'; }).join('') + '</select>'
-      + '<canvas id="v94-cs-pad-c" style="width:100%;aspect-ratio:35/12;border:2px dashed #94a3b8;border-radius:12px;background:#fff;touch-action:none"></canvas><button type="button" class="' + BTN + '" onclick="cseCashEffacer(\'c\')">Effacer</button>'
+      + '<canvas id="v94-cs-pad-c" style="width:100%;aspect-ratio:35/12;border:2px dashed #94a3b8;border-radius:12px;background:#fff;touch-action:none"></canvas><button type="button" class="' + BTN + '" onclick="cseCashEffacer(\'c\')">Effacer</button>')
       + (e && e.email ? '<p class="text-[11px] text-slate-500">Le reçu signé partira par e-mail à ' + E(e.email) + ', sera rangé sur le Drive et dans « Mes documents » de son espace.</p>' : '<p class="text-[11px] text-amber-700">Pas d\'e-mail dans sa fiche : le reçu sera rangé sur le Drive et dans « Mes documents » de son espace.</p>')
       + (tel && tel.device !== appareil() ? '<p class="text-[11px] text-indigo-700">📲 Demandé depuis un autre poste (' + E(tel.user) + ').</p>' : '')
-      + '<div id="v94-cs-act" class="flex flex-wrap gap-2"><button type="button" class="' + BTNP + '" id="v94-cs-ok" onclick="cseCashValider()"><i class="fa-solid fa-check"></i> Valider les deux signatures</button>'
-      + (!tel || tel.device === appareil() ? '<button type="button" class="' + BTN + '" onclick="cseCashTel()"><i class="fa-solid fa-mobile-screen"></i> Signer sur mon téléphone</button>' : '') + '<button type="button" class="' + BTN + '" onclick="cseCashTard()"><i class="fa-regular fa-clock"></i> Signer plus tard</button></div>'
+      + '<div id="v94-cs-act" class="flex flex-wrap gap-2"><button type="button" class="' + BTNP + '" id="v94-cs-ok" onclick="cseCashValider()"><i class="fa-solid fa-check"></i> ' + (pap ? 'Les 2 reçus sont signés : valider' : 'Valider les deux signatures') + '</button>'
+      + (!pap && (!tel || tel.device === appareil()) ? '<button type="button" class="' + BTN + '" onclick="cseCashTel()"><i class="fa-solid fa-mobile-screen"></i> Signer sur mon téléphone</button>' : '') + '<button type="button" class="' + BTN + '" onclick="cseCashTard()"><i class="fa-regular fa-clock"></i> Signer plus tard</button></div>'
       + '<p id="v94-cs-msg" class="text-xs"></p><p class="text-[11px] text-slate-400">Signature obligatoire pour tout paiement en espèces (depuis le ' + fd(cashDebut()) + '). « Signer plus tard » : le reçu reste dans la liste à signer.</p>';
-    m.classList.remove('hidden'); pad('v94-cs-pad-s'); pad('v94-cs-pad-c');
+    m.classList.remove('hidden'); if (!pap) { pad('v94-cs-pad-s'); pad('v94-cs-pad-c'); }
   }
+  window.cseCashImprimer = function () {
+    var key = CASH.cur, x = opDe(key); if (!x) return; var e = emp(x.empId), elu = emp(($('v94-cs-elu') || {}).value), c = CSG()[key] || {};
+    if (!elu) return csMsg('Choisissez l\'élu qui reçoit l\'argent.', 'text-rose-700');
+    var X = Object.assign({ id: c.id || (c.id = uid().slice(-9)) }, x); imprimer2(cashHtml(X, e, null, null, elu, new Date().toISOString(), '')); CASH.imp = key;
+  };
   // Signer plus tard : la fenêtre se ferme, le reçu reste « à signer » (liste dans Paramètres), sans se rouvrir tout seul sur cet appareil
   window.cseCashTard = function () {
     var key = CASH.cur; if (!key) return; CASH.tard[key] = 1;
@@ -47156,7 +47199,7 @@ var qrcode = function() {
   (function () { var f0 = window.cseSigFermer; window.cseSigFermer = function (force) { if (CASH.cur && force !== true) { csMsg('La signature des deux personnes est obligatoire pour un paiement en espèces.', 'text-rose-700'); return; } return f0.apply(this, arguments); }; })();
   function cashHtml(x, e, sigS, sigC, elu, quand, ou) {
     var c = cfg(), logo = c.logoDataUrl && /^data:image\//.test(c.logoDataUrl) ? c.logoDataUrl : '';
-    var box = function (lib, n, s) { return '<div style="flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#475569">' + lib + '</div><div style="font-size:12px;font-weight:700">' + E(n) + '</div><img src="' + s + '" style="max-width:280px;max-height:100px;display:block;margin:4px 0"></div>'; };
+    var box = function (lib, n, s) { return '<div style="flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px' + (s ? '' : ';height:120px;box-sizing:border-box') + '"><div style="font-size:11px;color:#475569">' + lib + '</div><div style="font-size:12px;font-weight:700">' + E(n) + '</div>' + (s ? '<img src="' + s + '" style="max-width:280px;max-height:100px;display:block;margin:4px 0">' : '') + '</div>'; };
     return '<div style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;padding:28px 34px;width:700px;box-sizing:border-box;background:#fff">'
       + '<div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #1e3a8a;padding-bottom:10px">' + (logo ? '<img src="' + logo + '" style="height:56px">' : '') + '<div><div style="font-weight:800;font-size:16px">' + E(c.cseName || 'CSE') + '</div></div>'
       + '<div style="margin-left:auto;text-align:right"><div style="font-weight:800;font-size:15px;color:#1e3a8a">Reçu de paiement en espèces</div><div style="font-size:11px;color:#475569">N° ESP-' + E(String(x.id)) + '</div></div></div>'
@@ -47166,8 +47209,9 @@ var qrcode = function() {
       + '<tr><td style="border:1px solid #cbd5e1;padding:6px 8px;font-weight:700">Total réglé en espèces</td><td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;font-weight:700">' + eur(x.montant) + '</td></tr></table>'
       + '<p style="font-size:12.5px;margin:16px 0">' + E(nom(e)) + ' a remis la somme de <b>' + eur(x.montant) + '</b> en espèces au CSE, reçue par ' + E(nom(elu)) + '.</p>'
       + '<div style="display:flex;gap:12px">' + box('Le salarié (a remis la somme)', nom(e), sigS) + box('Pour le CSE (a reçu la somme)', nom(elu), sigC) + '</div>'
-      + '<p style="font-size:10.5px;color:#475569;margin-top:6px">Signé le ' + E(new Date(quand).toLocaleDateString('fr-FR')) + ' à ' + E(new Date(quand).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' ' + E(ou) + '</p>'
-      + '<p style="font-size:10px;color:#64748b;margin-top:18px;border-top:1px solid #e2e8f0;padding-top:6px">Document établi par le logiciel du CSE et signé électroniquement au doigt. Rangé dans le Drive du CSE (CSE - Documents).</p></div>';
+      + (sigS ? '<p style="font-size:10.5px;color:#475569;margin-top:6px">Signé le ' + E(new Date(quand).toLocaleDateString('fr-FR')) + ' à ' + E(new Date(quand).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + ' ' + E(ou) + '</p>'
+      + '<p style="font-size:10px;color:#64748b;margin-top:18px;border-top:1px solid #e2e8f0;padding-top:6px">Document établi par le logiciel du CSE et signé électroniquement au doigt. Rangé dans le Drive du CSE (CSE - Documents).</p></div>'
+      : '<p style="font-size:10.5px;color:#475569;margin-top:6px">Fait le ' + fd(x.date) + ', en deux exemplaires.</p><p style="font-size:10px;color:#64748b;margin-top:18px;border-top:1px solid #e2e8f0;padding-top:6px">Document établi par le logiciel du CSE, signé sur papier en deux exemplaires (un remis au salarié, un conservé par le CSE). Copie rangée dans le Drive du CSE (CSE - Documents).</p></div>');
   }
   var RANGE = {};
   async function cashRanger(key) {
@@ -47175,13 +47219,13 @@ var qrcode = function() {
     try { return await cashRanger0(key); } finally { delete RANGE[key]; }
   }
   async function cashRanger0(key) {
-    var c = CSG()[key], x = opDe(key), e = x && emp(x.empId), elu = c && emp(c.eluId); if (!c || !x || !e || !c.sigS || !c.sigC) return false;
+    var c = CSG()[key], x = opDe(key), e = x && emp(x.empId), elu = c && emp(c.eluId); if (!c || !x || !e || (!c.papier && (!c.sigS || !c.sigC))) return false;
     if (!scriptOk()) return false;
     var X = Object.assign({ id: c.id || (c.id = uid().slice(-9)) }, x), y = String(x.date || today()).slice(0, 4);
-    var payload = { fichier: 'Reçu espèces signé - ' + nom(e) + ' - ' + fd(x.date).replace(/\//g, '-') + ' - ' + String(eur(x.montant)).replace(/[^\d,]/g, '') + ' euros - ESP-' + X.id, chemin: [y, KIND.especes[1], KIND.especes[2]], drive: true, mail: false };
+    var payload = { fichier: 'Reçu espèces ' + (c.papier ? '(papier)' : 'signé') + ' - ' + nom(e) + ' - ' + fd(x.date).replace(/\//g, '-') + ' - ' + String(eur(x.montant)).replace(/[^\d,]/g, '') + ' euros - ESP-' + X.id, chemin: [y, KIND.especes[1], KIND.especes[2]], drive: true, mail: false };
     var html = cashHtml(X, e, c.sigS, c.sigC, elu, c.signeLe, c.ou || '');
     try { payload.pdf = await pdfDe(html); } catch (er) { payload.html = html; }
-    if (e.email) { payload.mail = true; payload.to = e.email; payload.subject = 'Votre reçu de paiement en espèces (' + eur(x.montant) + ')'; payload.body = 'Bonjour ' + (e.firstname || '') + ',\n\nVous trouverez ci-joint votre reçu signé pour le paiement en espèces de ' + eur(x.montant) + ' (' + x.titre + ') du ' + fd(x.date) + '.\nIl est aussi disponible dans « Mes documents » de votre espace CSE.\n\n' + (typeof mailClosing === 'function' ? mailClosing() : 'Cordialement,'); }
+    if (e.email) { payload.mail = true; payload.to = e.email; payload.subject = 'Votre reçu de paiement en espèces (' + eur(x.montant) + ')'; payload.body = 'Bonjour ' + (e.firstname || '') + ',\n\nVous trouverez ci-joint ' + (c.papier ? 'la copie de votre reçu (vous avez signé l\'exemplaire papier, le CSE garde le sien)' : 'votre reçu signé') + ' pour le paiement en espèces de ' + eur(x.montant) + ' (' + x.titre + ') du ' + fd(x.date) + '.\nIl est aussi disponible dans « Mes documents » de votre espace CSE.\n\n' + (typeof mailClosing === 'function' ? mailClosing() : 'Cordialement,'); }
     var j = await cseScriptPost('document', payload);
     c.url = j.url || ''; c.copie = payload.mail ? e.email : ''; c.statut = 'signe'; c.rangeLe = new Date().toISOString(); delete c.sigS; delete c.sigC;
     SG().push({ id: X.id, kind: 'especes', refId: key, empId: x.empId, titre: x.titre + ' · ' + eur(x.montant), date: x.date, montant: x.montant, statut: 'signe', signeLe: c.signeLe, ou: c.ou, url: c.url, copie: c.copie });
@@ -47193,6 +47237,18 @@ var qrcode = function() {
   window.cseCashValider = async function () {
     var key = CASH.cur, c = CSG()[key] || (CSG()[key] = { statut: 'attente' }), x = opDe(key); if (!x) return;
     var ps = $('v94-cs-pad-s'), pc = $('v94-cs-pad-c'), elu = emp(($('v94-cs-elu') || {}).value);
+    if (papier()) {
+      if (!elu) return csMsg('Choisissez l\'élu qui reçoit l\'argent.', 'text-rose-700');
+      if (String(elu.id) === String(x.empId)) return csMsg('Le salarié et l\'élu qui reçoit l\'argent doivent être deux personnes différentes.', 'text-rose-700');
+      if (CASH.imp !== key && !(await uiConfirm('Les 2 reçus n\'ont pas été imprimés depuis cette fenêtre. Ils sont bien signés tous les deux ?'))) return;
+      var bp = $('v94-cs-ok'); if (bp) bp.disabled = true;
+      c.papier = true; c.eluId = elu.id; c.signeLe = new Date().toISOString(); c.ou = 'sur papier'; c.statut = 'a-ranger'; c.par = moi(); c.dev = appareil();
+      save(); csMsg('Fabrication du PDF, envoi et rangement sur le Drive…');
+      var okp = false; try { okp = await cashRanger(key); } catch (er) { csMsg('Enregistré. Envoi impossible pour l\'instant (' + er.message + ') : il sera refait tout seul.', 'text-amber-700'); }
+      try { cseEspacePublish && cseEspacePublish(true); } catch (er) { }
+      say(okp ? '💶 Reçu espèces (signé sur papier) : copie envoyée' + (CSG()[key].copie ? ' à ' + CSG()[key].copie : '') + ' et rangée sur le Drive.' : '💶 Reçu espèces enregistré. Le PDF sera envoyé et rangé dès que le script Google répondra.', okp ? 'success' : 'warning');
+      CASH.cur = null; CASH.imp = null; window.cseSigFermer(true); rerender(); setTimeout(cashSuivant, 800); return;
+    }
     if (!ps || DV.pads[ps.id].vide) return csMsg('Le salarié doit d\'abord signer (cadre 1).', 'text-rose-700');
     if (!elu) return csMsg('Choisissez l\'élu qui reçoit l\'argent.', 'text-rose-700');
     if (!pc || DV.pads[pc.id].vide) return csMsg('L\'élu doit signer (cadre 2).', 'text-rose-700');
@@ -47293,13 +47349,14 @@ var qrcode = function() {
     } catch (e) { console.warn('[tel]', e); }
   }
   setInterval(telTick, 2000);
-  window.cseCashSet = function (k, v) { var c = cfg(); if (k === 'on') c.cashSigOn = !!v; save(); cashCard(); };
+  window.cseCashSet = function (k, v) { var c = cfg(); if (k === 'on') c.cashSigOn = !!v; if (k === 'papier') c.sigPapier = !!v; save(); cashCard(); };
   function cashCard() {
     var c = card('v94-cash-card', 'etab', function () { return $('v94-dv-card') || $('v94-rel-card'); }); if (!c) return;
     var on = cashOn(), L = Object.keys(CSG()).map(function (k) { return Object.assign({ key: k }, CSG()[k]); }), sg = L.filter(function (x) { return x.statut === 'signe'; }), att = L.filter(function (x) { return /^(attente|telephone|a-ranger)$/.test(x.statut) && (x.statut === 'a-ranger' || cashAConcerne(x.key)); });
     var h = '<h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-money-bill-wave text-emerald-600"></i> Paiements en espèces : reçu signé par les deux</h3>'
       + '<p class="text-xs text-slate-500">Depuis le ' + fd(cashDebut()) + ' (les paiements plus anciens ne sont jamais demandés). À chaque règlement en espèces (billets, sortie, chèques vacances, versement), l\'appli ouvre le reçu : le salarié signe (« j\'ai remis la somme »), puis l\'élu qui reçoit l\'argent (« j\'ai reçu la somme »). Obligatoire : on peut seulement choisir « Signer plus tard », le reçu reste alors ci-dessous à signer. Le PDF part par e-mail au salarié, est rangé sur le Drive (1 - Paiements et caisse › Reçus espèces signés) et dans « Mes documents » de son espace. Bouton « Signer sur mon téléphone » : le reçu s\'ouvre sur votre téléphone (appli ouverte avec le même compte).</p>'
       + '<label class="flex items-center gap-2 text-sm font-bold ' + (on ? 'text-emerald-700' : 'text-slate-700') + '"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="cseCashSet(\'on\',this.checked)"> Reçu espèces signé ' + (on ? 'obligatoire' : 'désactivé') + '</label>'
+      + '<label class="flex items-start gap-2 text-sm font-bold text-indigo-800"><input type="checkbox" class="mt-1"' + (papier() ? ' checked' : '') + ' onchange="cseCashSet(\'papier\',this.checked)"> <span>Signature sur papier (espèces et prêts de matériel)<span class="block text-[11px] font-normal text-slate-500">Coché : on imprime 2 exemplaires (salarié + CSE) à signer à la main, puis la copie est rangée sur le Drive et envoyée par e-mail. Décoché : signature au doigt sur l\'écran.</span></span></label>'
       + '<p class="text-xs text-slate-700"><b>' + sg.length + '</b> reçu(s) espèces signé(s)' + (att.length ? ' · <b class="text-amber-700">' + att.length + '</b> en attente' : '') + '</p>'
       + (att.length ? '<div class="space-y-1">' + att.slice(0, 6).map(function (x) { var o = opDe(x.key); return '<div class="flex flex-wrap items-center gap-2 text-xs"><span class="flex-1">' + E(nom(emp(x.empId))) + ' · ' + E(o ? o.titre : x.key) + ' · <b>' + eur(x.montant) + '</b> · ' + (x.statut === 'a-ranger' ? 'signé, PDF à ranger' : x.statut === 'telephone' ? 'sur le téléphone' : 'à signer') + '</span>' + (x.statut !== 'a-ranger' ? '<button type="button" class="' + BTN + '" style="padding:3px 9px" onclick="cseCashOuvrir(\'' + E(x.key) + '\')">✍️ Signer</button>' : '') + '</div>'; }).join('') + '</div>' : '');
     if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; }
