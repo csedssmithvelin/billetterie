@@ -7005,7 +7005,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.42";
+        const APP_VERSION = "V.11.14.44";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21788,6 +21788,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+            { v: 'V.11.14.44', date: '2026-12-13', items: ['Chèques vacances : rappel 3 jours avant chaque échéance (notification, et e-mail si les rappels par e-mail sont activés), « pour information », avec la façon de payer selon le moyen choisi.', 'Demandes de l\'espace : le salarié peut demander à changer le moyen de paiement d\'une échéance (ou de toutes) ; bouton « Appliquer » qui modifie le dossier et le prévient.', 'Espace 11.14.34 : dans « À régler », l\'action qui va avec le moyen choisi (payer par carte, RIB, local, boîte aux lettres) ; pour les chèques, le nombre de chèques à faire et leurs montants ; « J\'ai fait le virement » prévient le CSE.'] },
+            { v: 'V.11.14.43', date: '2026-12-13', items: ['Chèques vacances : l\'e-mail « inscription enregistrée » explique comment payer selon le moyen choisi (espèces : au local pendant la permanence ; carte : en ligne à chaque échéance ; chèque : boîte aux lettres ou local ; virement : RIB). Espace 11.14.33 : mêmes consignes dans le formulaire d\'inscription, après l\'envoi, et un bouton par échéance (payer par carte / virement) dans « Mes chèques vacances ».'] },
             { v: 'V.11.14.42', date: '2026-12-10', items: ['Prêts de matériel et paiements en espèces : retour à la signature sur papier. Bouton « Imprimer les 2 bons » (exemplaire du salarié + exemplaire du CSE), puis « Valider » : la copie PDF est rangée sur le Drive et envoyée par e-mail au salarié. Réglage dans « Paiements en espèces » (décocher pour revenir à la signature sur l\'écran).'] },
             { v: 'V.11.14.41', date: '2026-12-10', items: ['Calendrier social : chaque date se modifie, s\'ajoute ou se supprime ligne par ligne (mois ou date précise, titre, détail), rangé par mois. Bouton « Calendrier social » dans l\'onglet Calendrier.', 'Espace salarié : « Signaler un problème » et « Mon CSE en chiffres » retirés (coupés une fois ; réactivables dans Paramètres).'] },
             { v: "V.11.14.40", date: "2026-12-09", items: [
@@ -43956,6 +43958,7 @@ var qrcode = function() {
     if (d.type === 'materiel') return '<button type="button" class="' + V59_BTN + '" onclick="cseDemOpen(\'' + d.id + '\')"><i class="fa-solid fa-up-right-from-square"></i> Créer le prêt (prérempli)</button>';
     if (d.type === 'cv') return '<button type="button" class="' + V59_BTN + '" onclick="cseDemOpen(\'' + d.id + '\')"><i class="fa-solid fa-up-right-from-square"></i> Créer le dossier (prérempli)</button>';
     if (d.type === 'billets' || d.type === 'paiement') return '<button type="button" class="' + V59_BTN + '" onclick="cseServir(' + JSON.stringify(String(d.empId)).replace(/"/g, '&quot;') + ')"><i class="fa-solid fa-bolt"></i> Ouvrir en mode permanence</button>';
+    if (d.type === 'message' && x.cvMode) return '<button type="button" class="' + V59_BTNP + '" onclick="cseCvModeOk(\'' + d.id + '\')"><i class="fa-solid fa-arrows-rotate"></i> Appliquer : ' + E(x.cvMode.tout ? 'toutes les échéances restantes' : 'échéance du ' + fd(x.cvMode.date)) + ' → ' + E(x.cvMode.nouveau) + '</button><span class="text-slate-500">puis le salarié est prévenu</span>';
     if (d.type === 'fiche') return '<span class="text-slate-600"><i class="fa-solid fa-lock mr-1"></i>La fiche ne change <b>que si vous cliquez sur « Accepter »</b>. « Refuser » ne modifie rien.</span>';
     return '';
   }
@@ -43976,6 +43979,28 @@ var qrcode = function() {
     }).join('') : '<p class="text-slate-500 italic">' + (FILTER ? 'Aucune demande en attente.' : 'Aucune demande ces 45 derniers jours.') + '</p>';
   }
   function dem(id) { return DEM.filter(function (d) { return d.id === id; })[0]; }
+  // V.11.14.44 : le salarié demande à changer le moyen de paiement de ses échéances de chèques vacances
+  window.cseCvModeOk = async function (id) {
+    var d = dem(id), x = d && (d.data || {}).cvMode; if (!x) return; var e = empById(d.empId); if (!e) { say('Salarié introuvable dans l\'appli.', 'error'); return; }
+    var isoD = function (v) { try { return typeof ccIso === 'function' ? ccIso(v) : String(v || '').slice(0, 10); } catch (er) { return String(v || '').slice(0, 10); } };
+    var n = 0, L = [];
+    (db.chequesVacances || []).forEach(function (c) {
+      if (String(c.employeeId) !== String(e.id) || String(cvDossierYear(c) + 1) !== String(x.annee)) return;
+      (c.installments || []).forEach(function (i) {
+        var st = i.status || (i.paid ? 'paye' : 'attente'); if (st === 'paye' || st === 'recu') return;
+        if (!x.tout && !(isoD(i.dueDate) === String(x.date) && Math.abs((Number(i.amount) || 0) - (Number(x.montant) || 0)) < 0.01)) return;
+        L.push([c, i]);
+      });
+    });
+    if (!L.length) { say('Aucune échéance à modifier trouvée (déjà réglée ou modifiée ?). Ouvrez le dossier de chèques vacances pour la changer à la main.', 'warning'); return; }
+    if (!(await uiConfirm('Passer ' + L.length + ' échéance(s) de ' + empName(e) + ' en « ' + x.nouveau + ' » ?\n\n' + L.map(function (p) { return '- ' + fd(isoD(p[1].dueDate)) + ' : ' + eur(p[1].amount || 0) + ' (' + (p[1].method || '?') + ' → ' + x.nouveau + ')'; }).join('\n')))) return;
+    L.forEach(function (p) { p[1].method = x.nouveau; n++; });
+    try { logAction('Modification', 'cv', 'Chèques vacances ' + x.annee + ' de ' + empName(e) + ' : ' + n + ' échéance(s) passée(s) en ' + x.nouveau + ' (demande de l\'espace)'); } catch (er) { }
+    await saveDB();
+    var inp = document.getElementById('v70r-' + id); if (inp && !inp.value.trim()) inp.value = 'C\'est fait : ' + (n > 1 ? 'vos ' + n + ' échéances sont' : 'votre échéance est') + ' maintenant à régler par ' + String(x.nouveau).toLowerCase() + '.';
+    await cseDemDecide(id, 'acceptée');
+    try { renderCVTable(); } catch (er) { }
+  };
   window.cseDemMail = function (id) { var d = dem(id), e = d && empById(d.empId); if (!e || !e.email) return; cseMailOpen('mailto:' + e.email + '?subject=' + encodeURIComponent('Votre demande au CSE') + '&body=' + encodeURIComponent('Bonjour ' + (e.firstname || '') + ',\n\nÀ propos de votre demande « ' + d.resume + ' » :\n\n')); };
   window.cseDemOpen = async function (id) {
     var d = dem(id), e = d && empById(d.empId), x = (d && d.data) || {};
@@ -47871,10 +47896,22 @@ var qrcode = function() {
       var chq = ins.some(function (i) { return /ch[eè]que/i.test(i.method || ''); });
       return { subject: 'Chèques vacances ' + an + ' : votre inscription est enregistrée', body: bj + 'Votre inscription aux chèques vacances ' + an + ' est bien enregistrée par le CSE.\n\n- Montant des chèques vacances : ' + eur(tv) + '\n- Participation du CSE : ' + eur(cs) + '\n- Votre part : ' + eur(tv - cs)
         + (ins.length ? '\n\nVos échéances :\n' + ins.map(function (i, k) { return '- ' + (k + 1) + ' : ' + eur(i.amount || 0) + (i.method ? ' par ' + String(i.method).toLowerCase() : '') + (i.dueDate ? ', le ' + fd(i.dueDate) : '') + (i.chequeNum ? ' (chèque n° ' + i.chequeNum + ')' : ''); }).join('\n') : '')
-        + (chq ? '\n\nPour les chèques : vous recevrez un message quand le CSE les aura reçus, puis un autre avec la date à laquelle chacun sera encaissé.' : '') + fin }; }
+        + (chq ? '\n\nPour les chèques : vous recevrez un message quand le CSE les aura reçus, puis un autre avec la date à laquelle chacun sera encaissé.' : '') + cvConsMail(ins, an, e) + fin }; }
     if (x.type === 'remise') { var Lr = x.lignes || [], n1 = Lr.length === 1;
       return { subject: (n1 ? 'Votre chèque' : 'Vos chèques') + ' au CSE : encaissement à partir du ' + fd(x.date), body: bj + 'Le CSE dépose à la banque le ' + fd(x.date) + (n1 ? ' votre chèque :' : ' vos chèques :') + '\n' + Lr.map(function (l) { return '- ' + l.t + ' : ' + eur(l.m); }).join('\n') + (n1 ? '' : '\n\nTotal : ' + eur(x.montant || 0)) + '\n\n' + (n1 ? 'Il sera encaissé' : 'Ils seront encaissés') + ' à partir de cette date : pensez à avoir la somme sur votre compte.' + (x.cvIds || []).map(cvResteTxt).join('') + fin }; }
     return { subject: 'CSE', body: bj };
+  }
+  // V.11.14.43 : ce que le salarié doit faire selon le moyen de paiement de ses échéances (espèces, carte, chèque, virement)
+  function cvConsMail(ins, an, e) {
+    var c = cfg(), K = {}; (ins || []).forEach(function (i) { var m = String(i.method || '').toLowerCase(); if (/esp/.test(m)) K.esp = 1; else if (/carte|cb/.test(m)) K.cb = 1; else if (/ch[eè]que/.test(m)) K.chq = 1; else if (/virement/.test(m)) K.vir = 1; });
+    if (!Object.keys(K).length) return '';
+    var perm = String(c.espacePermanence == null ? 'Le vendredi de 11h à 13h30' : c.espacePermanence || '').trim(), permT = perm ? perm.charAt(0).toLowerCase() + perm.slice(1) : '', r = c.rib || {}, L = [];
+    var lien = ((c.payLinks || []).filter(function (l) { return /^https:\/\//.test(l.url || '') && /ch[eè]ques? vacances/i.test(l.label || ''); })[0] || (c.payLinks || []).filter(function (l) { return /^https:\/\//.test(l.url || ''); })[0] || {}).url || '';
+    if (K.esp) L.push('- Espèces : venez régler au local du CSE pendant la permanence' + (permT ? ' (' + permT + ')' : '') + '.');
+    if (K.cb) L.push('- Carte bancaire : payez en ligne à chaque échéance' + (lien ? ' sur ' + lien : '') + ', ou depuis « À régler » dans votre espace CSE (un bouton par paiement).');
+    if (K.chq) L.push('- Chèque : à l\'ordre de ' + (r.titulaire || 'CSE') + ', à déposer dans la boîte aux lettres du CSE ou au local' + (permT ? ' (permanence : ' + permT + ')' : '') + '.');
+    if (K.vir) L.push('- Virement : ' + (r.iban ? 'IBAN ' + r.iban + (r.bic ? ', BIC ' + r.bic : '') + (r.titulaire ? ', bénéficiaire ' + r.titulaire : '') + ', libellé « ' + ((e && (e.lastname || '')) ? String(e.lastname).toUpperCase() + ' - ' : '') + 'Chèques vacances ' + an + ' »' : 'le RIB du CSE est dans votre espace CSE (À régler › Par virement)') + '.');
+    return '\n\nComment payer :\n' + L.join('\n');
   }
   // V.10.5.4 : textes des e-mails modifiables, type par type ({prenom}, {montant}…)
   var AM_TPL = [['vente', '🎟️ Vente de billets'], ['inscription', '🎭 Inscription à une sortie'], ['colis', '🎁 Colis récupéré'], ['pret', '⛺ Matériel prêté'], ['retour', '⛺ Matériel rendu'], ['paiement', '💶 Paiement reçu (CB, espèces, chèque…)'], ['paiement-virement', '🏦 Virement reçu'], ['paiement-cv', '🏖️ Chèques vacances : versement reçu'], ['prest-enreg', '🤝 Prestation : demande reçue'], ['prest-valid', '🤝 Prestation : demande acceptée'], ['prest-paye', '🤝 Prestation : versée ou remise'], ['prest-refus', '🤝 Prestation : demande refusée'], ['remise', '🏦 Chèques déposés en banque'], ['cv', '🏖️ Chèques vacances : inscription enregistrée'], ['cv-cheque', '🏖️ Chèques vacances : chèque reçu (pas encore encaissé)']];
@@ -52978,6 +53015,49 @@ var qrcode = function() {
     } catch (e) { console.warn('[11441]', e); }
   }
   setTimeout(go, 2500);
+})();
+</script>
+<script id="cv-rappel-11444">
+// V.11.14.44 : 3 jours avant chaque échéance de chèques vacances, rappel « pour information » (notification + e-mail si les rappels par e-mail sont activés), avec la façon de payer
+(function () {
+  function addD(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+  function auj() { var x = new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+  function isoD(v) { try { return typeof ccIso === 'function' ? ccIso(v) : String(v || '').slice(0, 10); } catch (e) { return String(v || '').slice(0, 10); } }
+  function eu(n) { try { return eur(n); } catch (e) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; } }
+  function fdd(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function consigne(mode, c, e, an, mt) {
+    var m = String(mode || '').toLowerCase(), perm = String(c.espacePermanence == null ? 'Le vendredi de 11h à 13h30' : c.espacePermanence || '').trim(), pt = perm ? perm.charAt(0).toLowerCase() + perm.slice(1) : '', r = c.rib || {};
+    var lien = ((c.payLinks || []).filter(function (l) { return /^https:\/\//.test(l.url || '') && /ch[eè]ques? vacances/i.test(l.label || ''); })[0] || (c.payLinks || []).filter(function (l) { return /^https:\/\//.test(l.url || ''); })[0] || {}).url || '';
+    if (/esp/.test(m)) return { court: 'À régler au local du CSE' + (pt ? ' (' + pt + ')' : '') + '.', long: 'Vous pouvez régler en espèces au local du CSE pendant la permanence' + (pt ? ' (' + pt + ')' : '') + '.' };
+    if (/carte|cb/.test(m)) return { court: 'Payez en ligne depuis « À régler » de votre espace.', long: 'Vous pouvez payer en ligne par carte' + (lien ? ' : ' + lien : '') + ', ou depuis « À régler » dans votre espace CSE.' };
+    if (/ch[eè]que/.test(m)) return { court: 'Chèque à déposer dans la boîte aux lettres ou au local du CSE.', long: 'Si le CSE n\'a pas encore votre chèque : à l\'ordre de ' + (r.titulaire || 'CSE') + ', à déposer dans la boîte aux lettres du CSE ou au local' + (pt ? ' (permanence : ' + pt + ')' : '') + '.' };
+    if (/virement/.test(m)) return { court: 'Par virement : RIB du CSE dans « À régler » de votre espace.', long: r.iban ? 'Par virement : IBAN ' + r.iban + (r.bic ? ', BIC ' + r.bic : '') + (r.titulaire ? ', bénéficiaire ' + r.titulaire : '') + ', libellé « ' + String(e.lastname || '').toUpperCase() + ' - Chèques vacances ' + an + ' ».' : 'Par virement : le RIB du CSE est dans « À régler » de votre espace.' };
+    return { court: '', long: '' };
+  }
+  var prev = window.cseRappelsExtra;
+  window.cseRappelsExtra = function (out, PU) {
+    if (prev) { try { out = prev(out, PU) || out; } catch (er) { } }
+    try {
+      var c = (db && db.config) || {}; if (c.rappelCvJ3 === false) return out;
+      out = (out || []).filter(function (x) { return String(x.id || '').indexOf('cv3:') !== 0; });
+      var t0 = auj(), hz = addD(t0, 10), sig = (typeof mailClosing === 'function' ? mailClosing() : 'Cordialement,\nLe CSE');
+      (db.chequesVacances || []).forEach(function (cv) {
+        var e = (db.employees || []).filter(function (x) { return String(x.id) === String(cv.employeeId); })[0]; if (!e || e.active === false || !(e.email || (PU && e.espaceToken))) return;
+        var an = ''; try { an = String(cvDossierYear(cv) + 1); } catch (er) { }
+        (cv.installments || []).forEach(function (i, k) {
+          var st = i.status || (i.paid ? 'paye' : 'attente'); if (st === 'paye' || st === 'recu' || !(Number(i.amount) > 0)) return;
+          if (/ch[eè]que/i.test(i.method || '') && i.receivedDate) return;
+          var due = isoD(i.dueDate); if (!due) return; var on = addD(due, -3); if (on < t0 || on > hz) return;
+          var co = consigne(i.method, c, e, an, i.amount);
+          out.push({ id: 'cvj3:' + cv.id + ':' + k + ':' + due, on: on, h: 9, t: e.espaceToken, to: e.email || '', who: (e.firstname || '') + ' ' + (e.lastname || ''), what: '🏖️ Chèques vacances J-3',
+            pt: '🏖️ Chèques vacances : échéance le ' + fdd(due), px: eu(i.amount) + (i.method ? ' par ' + String(i.method).toLowerCase() : '') + '. ' + co.court,
+            subject: 'Chèques vacances ' + an + ' : prochaine échéance le ' + fdd(due),
+            body: 'Bonjour ' + (e.firstname || '') + ',\n\nPour information, votre prochaine échéance de chèques vacances ' + an + ' est prévue le ' + fdd(due) + ' : ' + eu(i.amount) + (i.method ? ' par ' + String(i.method).toLowerCase() : '') + '.\n\n' + co.long + '\n\nVous retrouvez tout dans votre espace CSE, rubrique Chèques vacances.\n\n' + sig });
+        });
+      });
+    } catch (er) { console.warn('[cv J-3]', er); }
+    return out;
+  };
 })();
 </script>
 </body>
