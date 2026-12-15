@@ -948,7 +948,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function v116Envoi(d) {
     var to = (d.envoye || []).filter(Boolean), h = '';
     if (to.length) { var le = d.envoyeLe ? new Date(d.envoyeLe) : null; h += '<div class="mute" style="font-size:12.5px">✉️ Envoyée' + (le && !isNaN(le) ? ' le ' + le.toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + ' à ' + E(to.join(', ')) + (d.cc ? ' · copie : ' + E(d.cc) : '') + '</div>'; }
-    if (/^https:\/\/(drive|docs)\.google\.com\//.test(d.pdfUrl || '')) h += '<div style="margin-top:4px"><a class="btn s" target="_blank" rel="noopener" href="' + E(d.pdfUrl) + '">📄 Voir la feuille</a></div>';
+    var lk = /^https:\/\/(drive|docs)\.google\.com\//.test(d.pdfUrl || '') ? '<a class="btn s" target="_blank" rel="noopener" href="' + E(d.pdfUrl) + '">📄 Voir la feuille</a>' : '';
+    var own = d.sheetId && ((D.deleg || {}).liste || []).some(function (g) { return g.id === d.sheetId && g.statut !== 'annulée'; });
+    var ac = own ? '<button class="btn s" onclick="cseDgRemplacer(\'' + E(d.sheetId) + '\')">🔁 Annuler et remplacer</button><button class="btn s" onclick="cseDgAnnulerMoi(\'' + E(d.sheetId) + '\')">🚫 Annuler</button>' : '';
+    if (lk || ac) h += '<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">' + lk + ac + '</div>';
     return h;
   }
   // V.11.5.1 : délégations déjà posées pour les mois suivants (comptées sur leur propre mois)
@@ -1508,7 +1511,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function dgListe() {
     var G = D.deleg || {}, F = (D.fiche.deleg || {}).entries || [], vus = {}, out = [], PL = {};
     (G.liste || []).forEach(function (d) { PL[d.id] = d; });
-    F.forEach(function (x) { if (x.sheetId) { vus[x.sheetId] = 1; var g = PL[x.sheetId]; if (g && (g.pdfUrl || (g.envoye || []).length)) x = Object.assign({}, x, { pdfUrl: g.pdfUrl || '', envoye: g.envoye || [], cc: g.cc || '', envoyeLe: g.at }); } out.push(x); });
+    F.forEach(function (x) { if (x.sheetId && PL[x.sheetId] && PL[x.sheetId].statut === 'annulée') { vus[x.sheetId] = 1; return; } if (x.sheetId) { vus[x.sheetId] = 1; var g = PL[x.sheetId]; if (g && (g.pdfUrl || (g.envoye || []).length)) x = Object.assign({}, x, { pdfUrl: g.pdfUrl || '', envoye: g.envoye || [], cc: g.cc || '', envoyeLe: g.at }); } out.push(x); });
     (G.liste || []).forEach(function (d) { if (vus[d.id] || d.statut === 'annulée') return; out.push({ id: d.id, sheetId: d.id, du: d.du, au: d.au, de: d.de, a: d.a, plages: d.plages, equipe: d.equipe || '', absence: d.absence || 0, absDe: d.absDe || '', absA: d.absA || '', heures: d.heures, motif: d.motif, type: d.par === 'ancienne' ? 'ancienne' : 'feuille', vu: d.vu ? String(d.vu.at).slice(0, 10) : '', at: d.at, pdfUrl: d.pdfUrl || '', envoye: d.envoye || [], cc: d.cc || '', envoyeLe: d.at }); });
     return out;
   }
@@ -1575,6 +1578,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var cc = [p.mail, p.resp2].filter(Boolean);
     $('dg-resume').innerHTML = dest.length ? '📧 Sera envoyé depuis la boîte du CSE à : <b>' + E(dest.join(', ')) + '</b>' + (cc.length ? ', en copie : ' + E(cc.join(', ')) : '') + '. La feuille PDF est aussi rangée dans votre dossier sur le Drive du CSE.' : '⚠️ Indiquez d\'abord l\'e-mail des RH et de votre responsable dans « Mes réglages » ci-dessous.';
   };
+  // 11.14.35 : annuler sa feuille (les heures reviennent, PDF « ANNULÉE », RH prévenus) ou l'annuler et la remplacer
+  var DGR = null;
+  function dgInfo(m) { sheet(head('Heures de délégation') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
+  function dgFeuille(id) { return ((D.deleg || {}).liste || []).filter(function (g) { return g.id === id; })[0]; }
+  window.cseDgAnnulerMoi = async function (id) {
+    var g = dgFeuille(id); if (!g) return;
+    var m = prompt('Annuler la feuille du ' + fd(g.du) + ' (' + hFr(g.heures) + ') ?\n\nLes heures reviennent à votre compteur, la feuille du Drive est marquée « ANNULÉE »' + ((g.envoye || []).length ? ' et les RH et votre responsable reçoivent un e-mail d\'annulation' : '') + '.\n\nMotif (facultatif), puis OK :', '');
+    if (m == null) return;
+    try {
+      var r = DEMO ? { ok: true, deleg: Object.assign({}, g, { statut: 'annulée', annuleLe: new Date().toISOString() }) } : await api('POST', { action: 'deleg-annule-moi', id: id, motif: String(m || '').trim() });
+      Object.assign(g, r.deleg || { statut: 'annulée' }); if (DGR && DGR.id === id) DGR = null; render();
+      dgInfo(r.avert ? '⚠️ ' + r.avert : (DEMO ? '(Exemple) ' : '') + '✔ Feuille annulée. Les heures sont revenues à votre compteur' + (r.mail ? ', les RH et votre responsable sont prévenus' : '') + '.');
+    } catch (e) { dgInfo(/inconnue/i.test(e.message) ? 'Le CSE doit d\'abord installer la mise à jour du script Google (v104).' : e.message); }
+  };
+  window.cseDgRemplacer = function (id) {
+    if (!id) { DGR = null; render(); return; }
+    var g = dgFeuille(id); if (!g) return; DGR = { id: id, du: g.du, heures: g.heures };
+    if (TAB !== 'deleg') cseGo('deleg'); else render();
+    setTimeout(function () {
+      var sv = function (i, v) { var el = $(i); if (el && v != null) el.value = v; };
+      var PL = g.plages && g.plages.length ? g.plages : [{ de: g.de, a: g.a }];
+      sv('dg-du', g.du); sv('dg-au', g.au && g.au !== g.du ? g.au : ''); sv('dg-de', PL[0].de || ''); sv('dg-a', PL[0].a || ''); sv('dg-motif', g.motif || ''); sv('dg-eq', g.equipe || '');
+      if (PL[1] && $('dg-pl2')) { $('dg-pl2').style.display = ''; sv('dg-de2', PL[1].de); sv('dg-a2', PL[1].a); }
+      if (PL[2] && $('dg-pl3')) { $('dg-pl3').style.display = ''; sv('dg-de3', PL[2].de); sv('dg-a3', PL[2].a); }
+      if (g.absence > 0 && $('dg-abs-on')) { $('dg-abs-on').checked = true; sv('dg-abs-de', g.absDe); sv('dg-abs-a', g.absA); try { cseDgAbs(); } catch (e) { } sv('dg-abs-h', hFr(g.absence).replace(/\s*h\s*/, ':').replace(/:$/, ':00')); }
+      try { cseDgCalc(true); } catch (e) { }
+      var z = $('dg-du'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+  };
+  function dgRempBan() { return DGR ? '<div class="msg info" style="margin:0 0 10px;border-left:4px solid var(--brand)">🔁 <b>Annule et remplace</b> la feuille du ' + fd(DGR.du) + ' (' + hFr(DGR.heures) + '). Corrigez ci-dessous puis « Signer et envoyer » : l\'ancienne sera marquée « ANNULÉE » et la nouvelle dira qu\'elle la remplace. <button class="btn s" onclick="cseDgRemplacer()">Abandonner</button></div>' : ''; }
   window.cseDgPoser = async function (mode) {
     var G = D.deleg || {}, p = G.profil || {}, sans = mode === 'sans';
     var PL = dgPlagesForm(); var x = { du: $('dg-du').value, au: $('dg-au').value || $('dg-du').value, de: PL.length ? PL[0].de : '', a: PL.length ? PL[PL.length - 1].a : '', heures: Math.round(dgParseH($('dg-h').value) * 10000) / 10000, motif: $('dg-motif').value.trim() };
@@ -1592,15 +1625,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!sans && !p.sig) return say('dg-msg', 'Ajoutez d\'abord votre signature dans « Mes réglages » ci-dessous.', 'bad');
     if (!sans && !p.rh && !p.resp) return say('dg-msg', 'Indiquez d\'abord l\'e-mail des RH et de votre responsable dans « Mes réglages ».', 'bad');
     if (sans) x.sansEnvoi = true;
+    if (DGR) { if (sans) return say('dg-msg', 'Pour remplacer une feuille, utilisez « Signer et envoyer ».', 'bad'); x.remplace = DGR.id; }
     // 11.10.3 : même feuille déjà dans la liste → on demande avant de la renvoyer
     var pareil = function (y) { return y && y.statut !== 'annulée' && y.du === x.du && (y.au || y.du) === x.au && y.de === x.de && y.a === x.a && Number(y.heures) === x.heures; };
-    if (dgListe().some(pareil) && !confirm('Une feuille identique (même date, même horaire, mêmes heures) est déjà dans votre liste.\n\n' + (sans ? 'L\'ajouter quand même ?' : 'La renvoyer quand même aux RH et au responsable ?'))) return;
+    if (!DGR && dgListe().some(pareil) && !confirm('Une feuille identique (même date, même horaire, mêmes heures) est déjà dans votre liste.\n\n' + (sans ? 'L\'ajouter quand même ?' : 'La renvoyer quand même aux RH et au responsable ?'))) return;
     var b = $(sans ? 'dg-old' : 'dg-go'); b.disabled = true; say('dg-msg', sans ? 'Enregistrement…' : 'Envoi de la feuille…', 'info');
     try {
       var r = await api('POST', { action: 'deleg', data: x });
       if (r.deja) { if (!(G.liste || []).some(function (y) { return r.deleg && y.id === r.deleg.id; })) G.liste = [r.deleg].concat(G.liste || []); render(); return say('dg-msg', '✔ Cette feuille avait déjà été envoyée, elle n\'est pas renvoyée une 2e fois.', 'ok'); }
       if (r.avert) { G.liste = [r.deleg].concat(G.liste || []); render(); return say('dg-msg', '⚠️ ' + r.avert, 'bad'); }
       G.liste = [r.deleg || Object.assign({ id: 'n' + Date.now(), at: new Date().toISOString(), le: today(), statut: sans ? 'enregistrée' : 'envoyée', par: sans ? 'ancienne' : 'espace', envoye: [p.rh, p.rh2, p.resp].filter(Boolean) }, x)].concat(G.liste || []);
+      if (DGR) { var vg = dgFeuille(DGR.id); if (vg) { vg.statut = 'annulée'; vg.remplaceePar = { id: (r.deleg || {}).id || '', le: today() }; } DGR = null; }
       render(); say('dg-msg', (DEMO ? '(Exemple) ' : '') + (sans ? '✔ Ajoutée à votre compteur. Aucune feuille n\'est envoyée.' : '✔ Feuille signée et envoyée à ' + [p.rh, p.rh2, p.resp].filter(Boolean).join(', ') + '. Vous la recevez en copie.'), 'ok');
     } catch (e) {
       // 11.10.3 : la réponse a pu se perdre alors que la feuille est partie : on relit la liste avant d'afficher une erreur
@@ -1722,7 +1757,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<div id="dg-abs" style="display:none"><div class="grid2"><div><label>Absence autorisée : de</label><input type="time" id="dg-abs-de" onchange="cseDgAbs()"></div><div><label>à</label><input type="time" id="dg-abs-a" onchange="cseDgAbs()"></div></div><p style="margin:2px 0 8px"><button class="btn s" type="button" onclick="cseDgAbsSeule()">Seulement une absence autorisée (0 h de délégation)</button></p><label>Heures d\'absence autorisée (ex. 2:00)</label><input id="dg-abs-h" placeholder="h:mm" oninput="this.dataset.edit=1"><p class="mute" style="margin:4px 0 8px">Ces heures ne sont pas déduites de votre crédit de délégation. Si vous ne posez que de l\'absence autorisée, mettez 0 au total des heures de délégation.</p></div>'
       + '<div class="grid2"><div><label>Total des heures de délégation (ex. 8:15)</label><input id="dg-h" placeholder="h:mm" oninput="this.dataset.edit=1"></div><div><label>Motif (facultatif)</label><input id="dg-motif" maxlength="200" placeholder="Réunion CSE, CSSCT…"></div></div>'
       + '<div class="msg info" id="dg-resume" style="margin:10px 0"></div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="dg-go" onclick="cseDgPoser()">✍️ Signer et envoyer</button><button class="btn" id="dg-old" onclick="cseDgPoser(\'sans\')">➕ Déjà prise : ajouter sans feuille</button></div><p class="mute" style="margin-top:6px">« Déjà prise » : pour ajouter à votre compteur une délégation de ce mois (ou d\'avant) dont la feuille est déjà faite. Rien n\'est envoyé.</p><div id="dg-msg"></div></div>';
+      + dgRempBan() + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="dg-go" onclick="cseDgPoser()">✍️ Signer et envoyer' + (DGR ? ' (annule et remplace)' : '') + '</button><button class="btn" id="dg-old" onclick="cseDgPoser(\'sans\')">➕ Déjà prise : ajouter sans feuille</button></div><p class="mute" style="margin-top:6px">« Déjà prise » : pour ajouter à votre compteur une délégation de ce mois (ou d\'avant) dont la feuille est déjà faite. Rien n\'est envoyé.</p><div id="dg-msg"></div></div>';
     var L = dgListe().sort(function (a, b) { return String(b.du).localeCompare(String(a.du)); });
     var TG = { feuille: ['info', 'Feuille envoyée'], ancienne: ['', 'Déjà prise'], saisie: ['', 'Saisie par le CSE'], recu: ['ok', 'Heures reçues'], cede: ['warn', 'Heures cédées'] };
     h += '<div class="card"><h2>📋 Mes délégations depuis le 1er juillet</h2>' + v116Dossier() + (L.length ? L.map(function (d) {
@@ -3412,7 +3447,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.34', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.35', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
