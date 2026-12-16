@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"RTou31Wf3SyNrvjRxg5DdA==","iv":"Oj44WDimCKfYKs64","rev":"boot","lastModified":"2026-12-15T18:54:40.548Z","by":"Michaël GROSJEAN","data":"6Saqu9uIQZKNTi5cW3pv5pOZKvX6NNY+DYjiCIoNe5pBMjDXjWFj3Cc0D6Acb4Jz9s9bBCnHbQLwx/I+VLjI0w=="},"at":"2026-12-15T18:54:40.601Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"aB86sUIoxBd3lcIV043i1g==","iv":"0OLSxCqrbLg2ARFy","rev":"boot","lastModified":"2026-12-16T18:24:41.567Z","by":"Michaël GROSJEAN","data":"Az2QAwO2Q6a9oDNhLYyWrkxhNZMM7r01V0yS7B9JBe/iEnghJTvqlpoPf4bRxeO0C/pHJoETVdF6aO1mohLO1Q=="},"at":"2026-12-16T18:24:41.611Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7005,7 +7005,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.45";
+        const APP_VERSION = "V.11.14.46";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21788,6 +21788,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.46", date: "2026-12-16", items: ["Délégation : une feuille ne peut être annulée ou remplacée que si sa date est aujourd'hui ou à venir (jour inclus). Date passée : boutons remplacés par « 🔒 date passée ». Script v105 contrôle aussi."] },
             { v: 'V.11.14.45', date: '2026-12-15', items: ['Heures de délégation (appli et espace des élus) : « Annuler » une feuille envoyée (les heures reviennent au compteur, le PDF du Drive porte « FEUILLE ANNULÉE », les RH et le responsable reçoivent un e-mail d\'annulation) ou « Annuler et remplacer » (formulaire prérempli ; la nouvelle feuille porte « annule et remplace la feuille du … », l\'ancienne « annulée et remplacée par … »). Nécessite le script Google v104.'] },
             { v: 'V.11.14.44', date: '2026-12-13', items: ['Chèques vacances : rappel 3 jours avant chaque échéance (notification, et e-mail si les rappels par e-mail sont activés), « pour information », avec la façon de payer selon le moyen choisi.', 'Demandes de l\'espace : le salarié peut demander à changer le moyen de paiement d\'une échéance (ou de toutes) ; bouton « Appliquer » qui modifie le dossier et le prévient.', 'Espace 11.14.34 : dans « À régler », l\'action qui va avec le moyen choisi (payer par carte, RIB, local, boîte aux lettres) ; pour les chèques, le nombre de chèques à faire et leurs montants ; « J\'ai fait le virement » prévient le CSE.'] },
             { v: 'V.11.14.43', date: '2026-12-13', items: ['Chèques vacances : l\'e-mail « inscription enregistrée » explique comment payer selon le moyen choisi (espèces : au local pendant la permanence ; carte : en ligne à chaque échéance ; chèque : boîte aux lettres ou local ; virement : RIB). Espace 11.14.33 : mêmes consignes dans le formulaire d\'inscription, après l\'envoi, et un bouton par échéance (payer par carte / virement) dans « Mes chèques vacances ».'] },
@@ -45104,7 +45105,7 @@ var qrcode = function() {
         return '<tr class="border-t border-slate-100' + (me && x.eluId === me.id ? ' bg-indigo-50/40' : '') + '"><td class="p-2">' + fd(x.date) + (x.au && x.au !== x.date ? ' → ' + fd(x.au) : '') + '</td><td class="p-2">' + E(nmE(x.eluId)) + (x.type === 'transfer' ? ' → ' + E(nmE(x.toId)) : '') + '</td><td class="p-2">' + (x.equipe ? '<span class="text-slate-500">' + E(dgEqTxt(x.equipe, x.date)) + '</span><br>' : '') + (!(x.hours > 0) && x.absence > 0 ? '' : x.plages && x.plages.length ? x.plages.map(function (p) { return E(p.de) + ' – ' + E(p.a); }).join('<br>') : x.de ? E(x.de) + ' – ' + E(x.a) : '') + '</td>'
           + '<td class="p-2">' + E(x.type === 'transfer' ? 'Cession d\'heures' : (x.motif || '')) + (x.note ? ' · ' + E(x.note) : '') + '</td>'
           + '<td class="p-2"><span class="px-2 py-0.5 rounded-full ' + sr[1] + '">' + sr[0] + '</span>' + (x.vu ? ' <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">vue le ' + fd(x.vu) + '</span>' : '') + (can && x.pdfUrl ? ' <a class="text-indigo-700 underline" target="_blank" rel="noopener" href="' + E(x.pdfUrl) + '">PDF</a>' : '') + '</td>'
-          + '<td class="p-2 text-right font-semibold">' + hh(x.hours) + (x.absence > 0 ? '<div class="text-[11px] font-normal text-amber-700" title="Non déduite du crédit">+ ' + hh(x.absence) + ' abs. autorisée' + (x.absDe ? ' (' + E(x.absDe) + '–' + E(x.absA) + ')' : '') + '</div>' : '') + '</td><td class="p-2 text-right whitespace-nowrap">' + (can && x.sheetId ? '<button type="button" onclick="cseDgRemplacer(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-indigo-700 mr-2" title="Annuler et remplacer (nouvelle feuille corrigée)"><i class="fa-solid fa-arrows-rotate"></i></button><button type="button" onclick="cseDgAnnuler(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-rose-600" title="Annuler la feuille (les heures reviennent au compteur)"><i class="fa-solid fa-ban"></i></button>' : can ? '<button type="button" onclick="dgDelete(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-rose-600" aria-label="Supprimer" title="Supprimer"><i class="fa-solid fa-trash-can"></i></button>' : '') + '</td></tr>';
+          + '<td class="p-2 text-right font-semibold">' + hh(x.hours) + (x.absence > 0 ? '<div class="text-[11px] font-normal text-amber-700" title="Non déduite du crédit">+ ' + hh(x.absence) + ' abs. autorisée' + (x.absDe ? ' (' + E(x.absDe) + '–' + E(x.absA) + ')' : '') + '</div>' : '') + '</td><td class="p-2 text-right whitespace-nowrap">' + (can && x.sheetId && !cseDgPasse(x.date) ? '<button type="button" onclick="cseDgRemplacer(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-indigo-700 mr-2" title="Annuler et remplacer (nouvelle feuille corrigée)"><i class="fa-solid fa-arrows-rotate"></i></button><button type="button" onclick="cseDgAnnuler(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-rose-600" title="Annuler la feuille (les heures reviennent au compteur)"><i class="fa-solid fa-ban"></i></button>' : can && x.sheetId ? '<span class="text-[11px] text-slate-400" title="Date passée : on ne peut plus annuler ni remplacer cette feuille">🔒 date passée</span>' : can ? '<button type="button" onclick="dgDelete(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-rose-600" aria-label="Supprimer" title="Supprimer"><i class="fa-solid fa-trash-can"></i></button>' : '') + '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="p-2 text-slate-500">Aucune saisie ce mois-ci.</td></tr>') + '</tbody></table></div></div>';
     var absOn = document.getElementById('dg2-abs-on') && document.getElementById('dg2-abs-on').checked; var keep = {}; ['dg2-abs-de', 'dg2-abs-a', 'dg2-abs-h', 'dg2-eq', 'dg2-du', 'dg2-au', 'dg2-de', 'dg2-a', 'dg2-h', 'dg2-motif', 'dg2-note'].forEach(function (i) { var el = document.getElementById(i); if (el) keep[i] = el.value; });
     var edH = document.getElementById('dg2-h') && document.getElementById('dg2-h').dataset.edit;
@@ -45184,10 +45185,13 @@ var qrcode = function() {
     if (x.sheetId) { try { await cseEspacePost('deleg-annule', { id: x.sheetId }); } catch (er) { say(er.message, 'error'); return; } }
     D.entries = D.entries.filter(function (y) { return y.id !== id; }); try { saveDB(); } catch (er) { } dgRender(); try { cseEspacePublish(true); } catch (er) { }
   };
+  // V.11.14.46 (règle CSE) : annuler / remplacer seulement si la date de délégation est aujourd'hui ou à venir (date de Paris)
+  window.cseDgPasse = function (iso) { if (!iso) return false; var auj = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); return String(iso).slice(0, 10) < auj; };
   // V.11.14.45 : annuler une feuille envoyée (les heures reviennent, le PDF porte « ANNULÉE », les RH sont prévenus) ou l'annuler et la remplacer
   window.cseDgAnnuler = async function (id) {
     var D = dgD(), x = D.entries.filter(function (y) { return y.id === id; })[0]; if (!x || !x.sheetId) return;
     if (!dgPeut(x.eluId)) { say('Vous ne pouvez annuler que vos propres feuilles.', 'warning'); return; }
+    if (cseDgPasse(x.date)) { say('La délégation du ' + fd(x.date) + ' est passée : on ne peut plus annuler ni remplacer cette feuille (seulement à partir du jour même).', 'warning'); return; }
     var motif = await uiPrompt('Annuler la feuille du ' + fd(x.date) + ' (' + hh(x.hours) + ') ?\n\nLes heures reviennent au compteur, le PDF sur le Drive est marqué « FEUILLE ANNULÉE » et les RH et le responsable reçoivent un e-mail d\'annulation.\n\nMotif (facultatif) :', '', { okLabel: 'Annuler la feuille' });
     if (motif == null) return;
     try { var j = await cseEspacePost('deleg-annule', { id: x.sheetId, motif: String(motif || '').trim() }); if (j && j.avert) say(j.avert, 'warning'); else say('✔ Feuille annulée' + (j && j.mail ? ' : les RH et le responsable sont prévenus.' : '.') + ' Les heures sont revenues au compteur.', 'success'); }
@@ -45199,6 +45203,7 @@ var qrcode = function() {
     if (!id) { DG.remplace = null; dgRender(); return; }
     var D = dgD(), x = D.entries.filter(function (y) { return y.id === id; })[0]; if (!x || !x.sheetId) return;
     if (!dgPeut(x.eluId)) { say('Vous ne pouvez remplacer que vos propres feuilles.', 'warning'); return; }
+    if (cseDgPasse(x.date)) { say('La délégation du ' + fd(x.date) + ' est passée : on ne peut plus annuler ni remplacer cette feuille (seulement à partir du jour même).', 'warning'); return; }
     DG.remplace = { entryId: x.id, sheetId: x.sheetId, eluId: x.eluId, du: x.date, heures: x.hours }; DG.sel = x.eluId; dgRender();
     var sv = function (i, v) { var el = document.getElementById(i); if (el && v != null) el.value = v; };
     sv('dg2-du', x.date); sv('dg2-au', x.au && x.au !== x.date ? x.au : ''); sv('dg2-de', (x.plages && x.plages[0] || {}).de || x.de || ''); sv('dg2-a', (x.plages && x.plages[x.plages.length - 1] || {}).a || x.a || ''); sv('dg2-motif', x.motif || ''); sv('dg2-eq', x.equipe || '');
@@ -47690,7 +47695,7 @@ var qrcode = function() {
   // 15) V.9.9 : MESSAGERIE SALARIÉ ↔ CSE, E-MAILS AUTOMATIQUES AU SALARIÉ, SERVICES EN LIGNE (santé),
   //     ALERTES URSSAF / BUDGET PAR ACTIVITÉ, RAPPEL DÉLÉGATION DU 15
   // =====================================================================
-  var SCRIPT_ATTENDU = 104;
+  var SCRIPT_ATTENDU = 105;
   function pushPret() { return !!(cfg().pushCfg && cfg().pushVapid); }
   function empTok(t) { return (db.employees || []).filter(function (e) { return e.espaceToken && e.espaceToken === t; })[0] || null; }
   function hrel(iso) { if (!iso) return ''; var d = new Date(iso), m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 && d.getDate() === new Date().getDate() ? 'à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
