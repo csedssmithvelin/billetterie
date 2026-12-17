@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"aB86sUIoxBd3lcIV043i1g==","iv":"0OLSxCqrbLg2ARFy","rev":"boot","lastModified":"2026-12-16T18:24:41.567Z","by":"Michaël GROSJEAN","data":"Az2QAwO2Q6a9oDNhLYyWrkxhNZMM7r01V0yS7B9JBe/iEnghJTvqlpoPf4bRxeO0C/pHJoETVdF6aO1mohLO1Q=="},"at":"2026-12-16T18:24:41.611Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"tyV02Hxmh+SzJCULhXKgXA==","iv":"evSl3vrnLUm1y1B/","rev":"boot","lastModified":"2026-12-17T14:55:24.029Z","by":"Michaël GROSJEAN","data":"z4jcQTvYi/2rKBRuWsxGxjkJ6/TfZBjXi3Iz3xzu7VDsZuGN8rRCeSlku05yzZXZvJZDe3LDE9CnAfDbDfupkA=="},"at":"2026-12-17T14:55:24.066Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -4892,6 +4892,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Bénéficiaire</label>
                         <select id="soc-req-beneficiary" onchange="socRecalc('beneficiary')" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm"></select>
+                        <div id="soc-req-multi" class="hidden mt-2 rounded-xl border border-pink-200 bg-pink-50/60 p-2 space-y-1"></div>
                     </div>
                 </div>
                 <div id="soc-req-benefit-info" class="hidden text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-0.5"></div>
@@ -7005,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.46";
+        const APP_VERSION = "V.11.14.47";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21788,6 +21789,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.47", date: "2026-12-17", items: ["Œuvres sociales : « 👧👦 Plusieurs enfants… » dans Bénéficiaire → cocher 2 ou 3 enfants, une demande est créée par enfant (montants par enfant, contrôles âge / maximum par enfant, budget sur le total)."] },
   { v: "V.11.14.46", date: "2026-12-16", items: ["Délégation : une feuille ne peut être annulée ou remplacée que si sa date est aujourd'hui ou à venir (jour inclus). Date passée : boutons remplacés par « 🔒 date passée ». Script v105 contrôle aussi."] },
             { v: 'V.11.14.45', date: '2026-12-15', items: ['Heures de délégation (appli et espace des élus) : « Annuler » une feuille envoyée (les heures reviennent au compteur, le PDF du Drive porte « FEUILLE ANNULÉE », les RH et le responsable reçoivent un e-mail d\'annulation) ou « Annuler et remplacer » (formulaire prérempli ; la nouvelle feuille porte « annule et remplace la feuille du … », l\'ancienne « annulée et remplacée par … »). Nécessite le script Google v104.'] },
             { v: 'V.11.14.44', date: '2026-12-13', items: ['Chèques vacances : rappel 3 jours avant chaque échéance (notification, et e-mail si les rappels par e-mail sont activés), « pour information », avec la façon de payer selon le moyen choisi.', 'Demandes de l\'espace : le salarié peut demander à changer le moyen de paiement d\'une échéance (ou de toutes) ; bouton « Appliquer » qui modifie le dossier et le prévient.', 'Espace 11.14.34 : dans « À régler », l\'action qui va avec le moyen choisi (payer par carte, RIB, local, boîte aux lettres) ; pour les chèques, le nombre de chèques à faire et leurs montants ; « J\'ai fait le virement » prévient le CSE.'] },
@@ -24171,6 +24173,20 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             }
             return out;
         }
+        // Contrôles pour chaque enfant coché (texte préfixé du prénom quand il ne concerne que lui) + budget sur le total
+        function socMultiChecks(f, stage) {
+            if (!f.multi) return socChecks(Object.assign({ stage }, f));
+            const vu = new Set(), out = [], n = f.multi.length, b = f.benefit;
+            f.multi.forEach((nm, i) => {
+                socChecks(Object.assign({ stage }, f, { beneficiary: nm })).forEach(c => {
+                    if (/budget de la prestation/.test(c.text)) return;
+                    const t = c.text.indexOf(nm) >= 0 || /bénéficiaire/.test(c.text) ? (c.text.indexOf(nm) >= 0 ? c.text : nm + ' : ' + c.text) : c.text;
+                    if (!vu.has(t)) { vu.add(t); out.push({ level: c.level, text: t }); }
+                });
+            });
+            if (b.budget > 0) { const st = socStats(b, f.reqId), tt = (f.cse || 0) * n; if (st.engaged.amount + tt > b.budget + 0.004) out.push({ level: 'warn', text: `Le budget de la prestation serait dépassé : il reste ${formatEuro(Math.max(0, b.budget - st.engaged.amount))} pour ${formatEuro(tt)} demandés (${n} enfants).` }); }
+            return out;
+        }
         function socChecksHtml(list) {
             if (!list.length) return '<div class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"><i class="fa-solid fa-circle-check mr-1"></i>Aucune alerte : la demande respecte les conditions.</div>';
             return list.map(c => c.level === 'block'
@@ -24513,7 +24529,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             const benefit = socById('soc-req-benefit').value ? socBenefit(socById('soc-req-benefit').value) : null;
             const cost = socRound2(socNum(socById('soc-req-cost').value));
             const cse = socRound2(socNum(socById('soc-req-cse').value));
-            return { emp, benefit, beneficiary: socById('soc-req-beneficiary').value, dateISO: ccIso(socById('soc-req-date').value), cost, cse,
+            const bv = socById('soc-req-beneficiary').value, multi = bv === '__multi' ? socMultiChoisis() : null;
+            return { emp, benefit, beneficiary: multi ? (multi.length === 1 ? multi[0] : '') : bv, multi: multi && multi.length > 1 ? multi : null, multiVide: !!multi && !multi.length, dateISO: ccIso(socById('soc-req-date').value), cost, cse,
                 proofReceived: socById('soc-req-proof').checked, proofDate: ccIso(socById('soc-req-proofdate').value), proofNote: socById('soc-req-proofnote').value.trim(),
                 reqId: socById('soc-req-id').value };
         }
@@ -24525,14 +24542,32 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             const isChildOnly = b && b.audience === 'children';
             let html = isChildOnly ? '<option value="">— Choisir l\'enfant —</option>' : '<option value="">Le salarié lui-même</option>';
             html += kids.map(c => { const a = socAge(c.birthdate, dateISO); return `<option value="${socEsc(c.name)}">${socEsc(c.name)}${a !== null ? ` (${a} an${a > 1 ? 's' : ''})` : ''}</option>`; }).join('');
+            const nouvelle = !socReq(socById('soc-req-id').value);
+            if (nouvelle && kids.length >= 2) html += '<option value="__multi">👧👦 Plusieurs enfants…</option>';
             sel.innerHTML = html;
             sel.value = [...sel.options].some(o => o.value === prev) ? prev : '';
+            socMultiRender(emp, dateISO);
+        }
+        // V.11.14.47 : une demande pour 2 ou 3 enfants → on coche les enfants, une demande est créée par enfant
+        // (montants saisis = par enfant ; âge, plafond, nombre max par enfant vérifiés pour chacun).
+        function socMultiChoisis() { return [...document.querySelectorAll('#soc-req-multi input[data-enf]:checked')].map(i => i.getAttribute('data-enf')); }
+        function socMultiRender(emp, dateISO) {
+            const box = socById('soc-req-multi'), on = socById('soc-req-beneficiary').value === '__multi';
+            if (!on) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const deja = new Set(socMultiChoisis()), vide = !box.querySelector('input[data-enf]');
+            const kids = emp ? (emp.children || []) : [];
+            box.innerHTML = '<div class="text-[11px] font-bold text-pink-800">Cochez les enfants concernés :</div>' + kids.map(c => {
+                const a = socAge(c.birthdate, dateISO), ck = vide || deja.has(c.name);
+                return `<label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" data-enf="${socEsc(c.name)}" ${ck ? 'checked' : ''} onchange="socRecalc('multi')" class="w-4 h-4 rounded border-slate-300 text-pink-600"> ${socEsc(c.name)}${a !== null ? ` <span class="text-[11px] text-slate-500">(${a} an${a > 1 ? 's' : ''})</span>` : ''}</label>`;
+            }).join('') + '<div id="soc-req-multi-tot" class="text-[11px] text-pink-900 pt-1 border-t border-pink-200"></div>';
+            box.classList.remove('hidden');
         }
         function socRecalc(src) {
             if (src === 'cse') socCseTouched = true;
             const f0 = socReadForm();
             if (src === 'emp' || src === 'benefit') socFillBeneficiary(f0.emp, f0.benefit);
             if (src === 'date') socFillBeneficiary(f0.emp, f0.benefit);
+            if (src === 'beneficiary') socMultiRender(f0.emp, ccIso(socById('soc-req-date').value) || todayLocalISO());
             if (src === 'benefit' && f0.benefit) { socById('soc-req-proof-label').textContent = f0.benefit.proofRequired ? `(obligatoire${f0.benefit.proofLabel ? ' : ' + f0.benefit.proofLabel : ''})` : '(non obligatoire)'; }
             if (src === 'benefit' && !f0.benefit) socById('soc-req-proof-label').textContent = '';
             const f = socReadForm();
@@ -24550,7 +24585,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 info.innerHTML = lines.join('');
                 info.classList.toggle('hidden', !lines.length);
             } else info.classList.add('hidden');
-            socById('soc-req-checks').innerHTML = f2.emp && f2.benefit ? socChecksHtml(socChecks(Object.assign({ stage: 'form' }, f2))) : '';
+            const tot = socById('soc-req-multi-tot');
+            if (tot) tot.innerHTML = f2.multi ? `Les montants saisis sont <b>par enfant</b> : ${f2.multi.length} enfants × ${formatEuro(f2.cse)} = <b>${formatEuro(socRound2(f2.cse * f2.multi.length))}</b> du CSE. Une demande sera créée pour chaque enfant.` : f2.multiVide ? 'Cochez au moins un enfant.' : 'Cochez au moins 2 enfants (sinon choisissez l\'enfant dans la liste).';
+            socById('soc-req-checks').innerHTML = f2.emp && f2.benefit ? socChecksHtml(socMultiChecks(f2, 'form')) : '';
         }
         function socResetCse() { socCseTouched = false; socRecalc('cost'); }
         function socOnProofChange() {
@@ -24611,7 +24648,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             if (!f.emp) { alert('Choisissez un salarié dans la liste proposée.'); return; }
             if (!f.benefit) { alert('Choisissez une prestation.'); return; }
             if (!f.dateISO) { alert('Indiquez la date de la demande.'); return; }
-            if (f.benefit.audience === 'children' && !f.beneficiary) { alert("Cette prestation est destinée aux enfants : choisissez l'enfant bénéficiaire."); return; }
+            if (f.multiVide) { alert('Cochez les enfants concernés par la demande.'); return; }
+            if (f.benefit.audience === 'children' && !f.beneficiary && !f.multi) { alert("Cette prestation est destinée aux enfants : choisissez l'enfant bénéficiaire."); return; }
+            if (f.multi && !socReq(f.reqId)) { socSaveMulti(f); return; }
             const existing = f.reqId ? socReq(f.reqId) : null;
             if (existing && existing.status !== 'attente') { alert("Cette demande n'est plus modifiable."); return; }
             if (!db.socialRequests) db.socialRequests = [];
@@ -24627,6 +24666,23 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             attachRelinkEmployee('socialRequest', data.id, data.employeeId);
             socById('modal-soc-request').classList.add('hidden');
             saveDB();
+        }
+        function socSaveMulti(f) {
+            if (!db.socialRequests) db.socialRequests = [];
+            const groupe = generateUniqueId(), refs = [], com = socById('soc-req-comment').value.trim();
+            f.multi.forEach((nm, i) => {
+                const id = i === 0 ? (f.reqId || generateUniqueId()) : generateUniqueId(), ref = socNextRef(f.dateISO);
+                const data = { id, ref, date: f.dateISO, benefitId: f.benefit.id, employeeId: f.emp.id, beneficiary: nm, cost: f.cost, cseAmount: f.cse, employeeAmount: socEmployeeShare(f.benefit, f.cost, f.cse),
+                    proofReceived: f.proofReceived, proofDate: f.proofReceived ? (f.proofDate || todayLocalISO()) : '', proofNote: f.proofReceived ? f.proofNote : '',
+                    comment: [com, i > 0 && refs[0] ? `Demande groupée (${f.multi.length} enfants) : documents joints à la demande ${refs[0]}` : (f.multi.length > 1 ? `Demande groupée (${f.multi.length} enfants : ${f.multi.join(', ')})` : '')].filter(Boolean).join(' · '),
+                    status: 'attente', groupe };
+                db.socialRequests.push(data); refs.push(ref);
+                logAction('Création', 'socialRequest', `${ref} — ${empFullName(f.emp)} — ${f.benefit.name} pour ${nm} (${formatEuro(f.cse)})`);
+                if (i === 0) attachRelinkEmployee('socialRequest', id, f.emp.id);
+            });
+            socById('modal-soc-request').classList.add('hidden');
+            saveDB();
+            try { toast(`✔ ${f.multi.length} demandes créées (une par enfant) : ${refs.join(', ')}.`, 'success'); } catch (e) { alert(`${f.multi.length} demandes créées : ${refs.join(', ')}.`); }
         }
         async function socDeleteRequest(id) {
             const r = socReq(id);
