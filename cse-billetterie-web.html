@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.48";
+        const APP_VERSION = "V.11.14.51";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21789,6 +21789,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.51", date: "2026-12-18", items: ["Courrier reçu : pour chaque papier, choix « Pour le compte du CSE » ou « Pour un salarié » (salarié proposé, modifiable). Proposé : salarié pour une aide, CSE pour une facture, un devis, un relevé. Compte du CSE au choix (ASC, Fonctionnement…), repris dans la facture et pour relier la ligne de banque."] },
+  { v: "V.11.14.50", date: "2026-12-18", items: ["Courrier reçu : une facture, un devis, un relevé ou des billets ne sont plus rattachés à un salarié (ni au nom de l'utilisateur ou d'un élu, contact du CSE). « Papiers déjà classés » : corriger le salarié ou le nom (le fichier est renommé sur le Drive). Bouton 📬 toujours disponible en bas à gauche. Script v107."] },
+  { v: "V.11.14.49", date: "2026-12-18", items: ["Courrier reçu : une facture peut être « Déjà payée » → rangée sur le Drive seulement (aucune dépense créée), puis reliée toute seule à la ligne de banque de même montant à l'import du relevé."] },
   { v: "V.11.14.48", date: "2026-12-17", items: ["Courrier reçu par mail : à l'ouverture, les nouveaux e-mails du CSE avec une pièce jointe sont lus ; pour chaque papier l'appli dit ce que c'est (facture, devis, demande d'aide, relevé…), où elle le range sur le Drive, et prépare la facture ou la demande. Il suffit de valider ou de changer l'endroit. Script Google v106."] },
   { v: "V.11.14.47", date: "2026-12-17", items: ["Œuvres sociales : « 👧👦 Plusieurs enfants… » dans Bénéficiaire → cocher 2 ou 3 enfants, une demande est créée par enfant (montants par enfant, contrôles âge / maximum par enfant, budget sur le total)."] },
   { v: "V.11.14.46", date: "2026-12-16", items: ["Délégation : une feuille ne peut être annulée ou remplacée que si sa date est aujourd'hui ou à venir (jour inclus). Date passée : boutons remplacés par « 🔒 date passée ». Script v105 contrôle aussi."] },
@@ -47752,7 +47755,7 @@ var qrcode = function() {
   // 15) V.9.9 : MESSAGERIE SALARIÉ ↔ CSE, E-MAILS AUTOMATIQUES AU SALARIÉ, SERVICES EN LIGNE (santé),
   //     ALERTES URSSAF / BUDGET PAR ACTIVITÉ, RAPPEL DÉLÉGATION DU 15
   // =====================================================================
-  var SCRIPT_ATTENDU = 106;
+  var SCRIPT_ATTENDU = 107;
   function pushPret() { return !!(cfg().pushCfg && cfg().pushVapid); }
   function empTok(t) { return (db.employees || []).filter(function (e) { return e.espaceToken && e.espaceToken === t; })[0] || null; }
   function hrel(iso) { if (!iso) return ''; var d = new Date(iso), m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 && d.getDate() === new Date().getDate() ? 'à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
@@ -53168,7 +53171,7 @@ var qrcode = function() {
   function nomEmp(e) { return (String(e.lastname || '').toUpperCase() + ' ' + (e.firstname || '')).trim(); }
 
   var CAT = {
-    facture: { l: '🧾 Facture à payer', ch: function (Y) { return [Y, '7 - Factures et devis', 'Factures']; }, suite: 'Préparer la facture' },
+    facture: { l: '🧾 Facture', ch: function (Y) { return [Y, '7 - Factures et devis', 'Factures']; }, suite: 'Préparer la facture' },
     aide: { l: '🤝 Demande d\'aide d\'un salarié (œuvres sociales)', ch: function (Y, p) { return [Y, 'Œuvres sociales', p.ben ? p.ben.name : 'À traiter']; }, suite: 'Préparer la demande' },
     devis: { l: '📝 Devis', ch: function (Y) { return [Y, '7 - Factures et devis', 'Devis']; } },
     banque: { l: '🏦 Relevé de banque', ch: function (Y) { return [Y, '6 - Bilans et budget', 'Relevés de banque']; } },
@@ -53194,6 +53197,10 @@ var qrcode = function() {
     var sup = (db.suppliers || []).filter(function (s) { var m = String(s.email || s.mail || '').toLowerCase(); return m && (m === msg.deMail || (!gen && dom && m.split('@')[1] === dom)); })[0]
       || (db.suppliers || []).filter(function (s) { return s.name && N(s.name).length >= 4 && t.indexOf(N(s.name)) >= 0; })[0] || null;
     var ben = (db.socialBenefits || []).filter(function (b) { return b.active !== false && b.name && N(b.name).split(' ').filter(function (w) { return w.length >= 5; }).some(function (w) { return t.indexOf(w) >= 0; }); })[0] || null;
+    var moi = (function () { try { var u = (typeof getCurrentUserName === 'function' && getCurrentUserName()) || ''; return N(u); } catch (e) { return ''; } })();
+    var cseMail = N((db.config && (db.config.cseEmail || db.config.email || db.config.mailCse)) || '');
+    function estCse(e) { if (!e) return false; var nm = N(nomEmp(e)), nm2 = N((e.firstname || '') + ' ' + (e.lastname || '')); if (moi && (moi === nm || moi === nm2)) return true; if (cseMail && N(e.email) === cseMail) return true; try { var u = ((db.rbac && db.rbac.users) || []).filter(function (x) { return String(x.employeeId) === String(e.id); })[0]; if (u && ['admin', 'tresorier', 'secretaire', 'elu', 'permanence'].indexOf(u.role) >= 0) return true; if ((((db.delegation || {}).elus) || []).some(function (x) { return String(x.empId) === String(e.id); })) return true; } catch (er) { } return !!(e.membreCse || e.elu || e.isElu); }
+    var empParMail = !!emp && N(emp.email) === N(msg.deMail);
     var cat, pq = [];
     if (/\bdevis\b|offre de prix|proposition (commerciale|tarifaire)/.test(nm) || (/\bdevis\b/.test(t) && !/\bfacture\b/.test(nm))) { cat = 'devis'; pq.push('le mot « devis »'); }
     else if (emp && !sup && (K_AIDE.test(t) || ben)) { cat = 'aide'; pq.push('envoyé par ' + nomEmp(emp) + ' (salarié)' + (ben ? ', prestation « ' + ben.name + ' »' : '')); }
@@ -53203,12 +53210,22 @@ var qrcode = function() {
     else if (/billet|e-ticket|reservation|spectacle|parc |entree/.test(t)) { cat = 'sortie'; pq.push('billets / réservation'); }
     else if (emp) { cat = 'salarie'; pq.push('envoyé par ' + nomEmp(emp)); }
     else { cat = 'autre'; pq.push('rien de reconnu'); }
+    // un papier du CSE (facture, devis, relevé, billets…) ne concerne pas un salarié ; le nom d'un élu ou de l'utilisateur sur une facture = contact du CSE
+
     var mt = montant(t), num = numero(raw), dt = dateDoc(raw) || String(msg.date).slice(0, 10);
+    if (!emp && cat === 'salarie') cat = 'autre';
+    // V.11.14.51 (règle CSE) : on choisit « pour un salarié » ou « compte du CSE » ; proposé : salarié pour une aide / un papier de salarié, CSE sinon
     var p = { cat: cat, emp: emp, sup: sup, ben: ben, montant: mt, num: num, date: dt, pourquoi: pq.join(', ') };
+    // V.11.14.49 : facture déjà payée (prélèvement, carte, acquittée…) → rangée seulement, reliée à la ligne de banque en fin de mois
+    p.pour = emp && (cat === 'aide' || cat === 'salarie') ? 'emp' : 'cse'; p.env = compteDe(t);
+    p.paye = /acquitt|deja (paye|regle)|\bpayee\b|\breglee\b|paiement (recu|effectue|accepte)|preleve|prelevement|par carte bancaire|solde a payer ?:? ?0,00|reste a payer ?:? ?0,00/.test(t);
     var qui = cat === 'facture' || cat === 'devis' ? (sup ? sup.name : msg.de) : emp ? nomEmp(emp) : msg.de;
-    p.nom = [dt, { facture: 'Facture', devis: 'Devis', aide: 'Justificatif', banque: 'Relevé', sortie: 'Sortie', salarie: 'Document', autre: 'Courrier' }[cat], qui, emp && qui !== nomEmp(emp) ? nomEmp(emp) : '', num].filter(Boolean).join(' - ');
+    p.nom = [dt, { facture: 'Facture', devis: 'Devis', aide: 'Justificatif', banque: 'Relevé', sortie: 'Sortie', salarie: 'Document', autre: 'Courrier' }[cat], qui, num].filter(Boolean).join(' - ');
     return p;
   }
+  // comptes du CSE = enveloppes du budget (ASC, Fonctionnement, Pêche…), lues dans le formulaire facture
+  function comptes() { var el = $('inv-env'), L = el ? [].map.call(el.options, function (o) { return [o.value, o.textContent.trim()]; }) : []; return L.length ? L : [['ASC', 'ASC'], ['FCT', 'Fonctionnement (FCT)']]; }
+  function compteDe(t) { var L = comptes(); if (/\bpeche\b|halieut|appat|carpe/.test(t) && L.some(function (x) { return x[0] === 'PECHE'; })) return 'PECHE'; if (/fonctionnement|expert.?compta|formation des elus|frais de (fonctionnement|deplacement)|fournitures de bureau|logiciel|abonnement internet|telephon/.test(t) && L.some(function (x) { return x[0] === 'FCT'; })) return 'FCT'; return L[0][0]; }
   function prop(msg, pj) { var k = msg.id + ':' + pj.i; if (!CO.prop[k]) CO.prop[k] = analyse(msg, pj); return CO.prop[k]; }
   function chemin(p, cat) { var Y = String(p.date || new Date().toISOString()).slice(0, 4); return CAT[cat || p.cat].ch(Y, p).map(function (x) { return String(x).replace(/\s*[\/›]\s*/g, ' - '); }); }
 
@@ -53232,21 +53249,24 @@ var qrcode = function() {
     try {
       var j = await cseScriptPost('courrier-liste', { depuis: '2026-12-18' }), ign = cfgC().courrierFait || {};
       CO.liste = (j.liste || []).filter(function (m) { return !ign[m.id]; }); CO.at = Date.now(); pill();
-      if ($('cou-modal') && !$('cou-modal').classList.contains('hidden')) rendre();
+      if (ouvert()) rendre();
     } catch (e) { if (/inconnue/i.test(e.message || '')) CO.off = 'Installez le script Google v106 pour lire le courrier reçu.'; console.warn('[courrier]', e); }
     finally { CO.busy = false; }
   }
+  function ouvert() { var m = $('cou-modal'); return !!m && m.style.display !== 'none'; }
   function nb() { return (CO.liste || []).reduce(function (s, m) { return s + m.pj.length; }, 0); }
   function pill() {
     var b = $('cou-pill'), n = nb();
-    if (!n || CO.cache) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('button'); b.id = 'cou-pill'; b.type = 'button'; b.onclick = function () { cseCourrierOuvrir(); }; b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:70;background:#1e3a8a;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25)'; document.body.appendChild(b); }
+    if (!ok()) { if (b) b.remove(); return; }
+    if (!n || CO.cache) { if (!b) { b = document.createElement('button'); b.id = 'cou-pill'; b.type = 'button'; b.onclick = function () { cseCourrierOuvrir(); }; document.body.appendChild(b); } b.title = 'Courrier reçu par mail'; b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:70;background:#fff;border:1px solid #cbd5e1;border-radius:999px;width:40px;height:40px;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.12);opacity:.85'; b.textContent = '📬'; return; }
+    if (!b) { b = document.createElement('button'); b.id = 'cou-pill'; b.type = 'button'; b.onclick = function () { cseCourrierOuvrir(); }; document.body.appendChild(b); }
+    b.title = ''; b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:70;background:#1e3a8a;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25)';
     b.textContent = '📬 ' + n + ' papier' + (n > 1 ? 's' : '') + ' reçu' + (n > 1 ? 's' : '') + ' par mail à classer';
   }
   function modal() {
     var m = $('cou-modal'); if (m) return m;
-    m = document.createElement('div'); m.id = 'cou-modal'; m.className = 'hidden'; m.style.cssText = 'position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto';
-    m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:760px;width:100%;padding:20px" class="space-y-3"><div class="flex items-center gap-2"><h3 class="font-extrabold text-slate-800 text-base flex-1">📬 Courrier reçu par mail</h3><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" onclick="cseCourrierActu()">↻ Actualiser</button><button type="button" class="text-slate-400 text-xl px-2" onclick="cseCourrierFermer()">✕</button></div><p class="text-xs text-slate-500">Pour chaque papier, l\'appli dit ce que c\'est et où elle le range. Vérifiez puis <b>✔ Valider</b> ; changez le type ou le dossier si ce n\'est pas le bon endroit. L\'e-mail reçoit le libellé « CSE classé » dans Gmail.</p><div id="cou-corps" class="space-y-3"></div></div>';
+    m = document.createElement('div'); m.id = 'cou-modal'; m.style.cssText = 'position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto';
+    m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:760px;width:100%;padding:20px" class="space-y-3"><div class="flex items-center gap-2"><h3 class="font-extrabold text-slate-800 text-base flex-1">📬 Courrier reçu par mail</h3><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" title="Les papiers classés puis supprimés du Drive reviennent dans la liste" onclick="cseCourrierReprendre()">↺ Reprendre les papiers supprimés</button><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" onclick="cseCourrierActu()">↻ Actualiser</button><button type="button" class="text-slate-400 text-xl px-2" onclick="cseCourrierFermer()">✕</button></div><p class="text-xs text-slate-500">Pour chaque papier, l\'appli dit ce que c\'est et où elle le range. Vérifiez puis <b>✔ Valider</b> ; changez le type ou le dossier si ce n\'est pas le bon endroit. L\'e-mail reçoit le libellé « CSE classé » dans Gmail.</p><div id="cou-corps" class="space-y-3"></div></div>';
     m.addEventListener('click', function (e) { if (e.target === m) cseCourrierFermer(); });
     document.body.appendChild(m); return m;
   }
@@ -53260,27 +53280,76 @@ var qrcode = function() {
         return '<div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5 space-y-1.5" id="cou-' + E(k.replace(/[^a-zA-Z0-9]/g, '_')) + '"><div class="text-xs">📎 <b>' + E(pj.nom) + '</b> <span class="text-slate-400">(' + Math.round(pj.taille / 1024) + ' Ko)</span>' + (lu ? '' : ' <span class="text-slate-400">· lecture…</span>') + '</div>'
           + '<div class="text-sm">C\'est : <select class="p-1 border rounded-lg text-sm" onchange="cseCourrierCat(\'' + E(msg.id) + '\',' + pj.i + ',this.value)">' + opts + '</select> <span class="text-[11px] text-slate-400">(' + E(p.pourquoi) + ')</span></div>'
           + (info ? '<div class="text-xs text-slate-600">' + info + '</div>' : '')
-          + '<div class="text-xs">Salarié concerné : <input data-emp="' + E(k) + '" list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:50%" placeholder="aucun (tapez un nom si besoin)" value="' + E(p.emp ? nomEmp(p.emp) : '') + '"> <span class="text-[11px] text-slate-400">' + (p.emp ? '→ aussi noté dans sa fiche' : '') + '</span></div>'
+          + (p.cat === 'facture' ? '<div class="text-xs flex flex-wrap gap-3"><label class="cursor-pointer"><input type="radio" name="cou-paye-' + E(k) + '" ' + (p.paye ? 'checked' : '') + ' onchange="cseCourrierPaye(\'' + E(msg.id) + '\',' + pj.i + ',1)"> ✅ <b>Déjà payée</b> : ranger seulement (la dépense viendra avec le relevé de fin de mois)</label><label class="cursor-pointer"><input type="radio" name="cou-paye-' + E(k) + '" ' + (p.paye ? '' : 'checked') + ' onchange="cseCourrierPaye(\'' + E(msg.id) + '\',' + pj.i + ',0)"> 💳 <b>À payer</b> : préparer la facture</label></div>' : '')
+          + '<div class="text-xs flex flex-wrap items-center gap-3">Pour : <label class="cursor-pointer"><input type="radio" name="cou-pour-' + E(k) + '" ' + (p.pour === 'cse' ? 'checked' : '') + ' onchange="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'cse\')"> 🏢 <b>le compte du CSE</b> :</label> <select data-env="' + E(k) + '" class="p-1 border rounded-lg text-xs" style="' + (p.pour === 'emp' ? 'opacity:.45' : '') + '" onfocus="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'cse\',2)" onchange="cseCourrierEnv(\'' + E(msg.id) + '\',' + pj.i + ',this.value)">' + comptes().map(function (x) { return '<option value="' + E(x[0]) + '"' + (x[0] === p.env ? ' selected' : '') + '>' + E(x[1]) + '</option>'; }).join('') + '</select><label class="cursor-pointer"><input type="radio" name="cou-pour-' + E(k) + '" ' + (p.pour === 'emp' ? 'checked' : '') + ' onchange="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'emp\')"> 👤 <b>un salarié</b> :</label> <input data-emp="' + E(k) + '" list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:200px' + (p.pour === 'cse' ? ';opacity:.45' : '') + '" placeholder="tapez le nom" onfocus="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'emp\',1)" value="' + E(p.emp ? nomEmp(p.emp) : '') + '">' + (p.pour === 'emp' ? ' <span class="text-[11px] text-slate-400">→ son nom est ajouté au fichier et le papier noté dans sa fiche</span>' : '') + '</div>'
           + '<div class="text-xs">Rangé dans le Drive : <b>CSE - Documents › </b><input data-ch="' + E(k) + '" class="p-1 border rounded-lg text-xs" style="width:62%" value="' + E(chemin(p).join(' › ')) + '"></div>'
           + '<div class="text-xs">Nom du fichier : <input data-nom="' + E(k) + '" class="p-1 border rounded-lg text-xs" style="width:62%" value="' + E(p.nom) + '"></div>'
-          + '<div class="flex flex-wrap gap-2 pt-1"><button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#047857" onclick="cseCourrierValider(\'' + E(msg.id) + '\',' + pj.i + ')">✔ Valider' + (CAT[p.cat].suite ? ' et ' + CAT[p.cat].suite.toLowerCase() : '') + '</button><button type="button" class="px-3 py-1.5 rounded-lg text-xs border" onclick="cseCourrierIgnorer(\'' + E(msg.id) + '\')">Pas à classer</button></div></div>';
+          + '<div class="flex flex-wrap gap-2 pt-1"><button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#047857" onclick="cseCourrierValider(\'' + E(msg.id) + '\',' + pj.i + ')">✔ Valider' + (CAT[p.cat].suite && !(p.cat === 'facture' && p.paye) ? ' et ' + CAT[p.cat].suite.toLowerCase() : '') + '</button><button type="button" class="px-3 py-1.5 rounded-lg text-xs border" onclick="cseCourrierIgnorer(\'' + E(msg.id) + '\')">Pas à classer</button></div></div>';
       }).join('') + '</div>';
   }
+  function fidDe(x) { return x.fid || ((/\/d\/([\w-]{20,})/.exec(x.url || '') || [])[1]) || ''; }
+  function classes() { var lim = new Date(Date.now() - 60 * 864e5).toISOString(); return (db.docLog || []).filter(function (x) { return x.doc === 'courrier' && x.at >= lim; }).slice(-30).reverse(); }
+  function deja() {
+    var L = classes(); if (!L.length) return '';
+    return '<details class="rounded-xl border border-slate-200 p-3"' + (CO.ouvreDeja ? ' open' : '') + '><summary class="text-sm font-bold text-slate-700 cursor-pointer">🗂️ Papiers déjà classés (' + L.length + ') : corriger le salarié ou le nom</summary><div class="space-y-2 mt-2">' + L.map(function (x) {
+      var e = x.emp != null ? (db.employees || []).filter(function (y) { return String(y.id) === String(x.emp); })[0] : null;
+      return '<div class="rounded-lg bg-slate-50 border p-2 space-y-1" data-dj="' + E(x.id) + '"><div class="text-xs"><b>' + E(x.fichier) + '</b> <span class="text-slate-400">· ' + E(x.dossier || '') + '</span>' + (/^https:\/\/(drive|docs)\.google\.com\//.test(x.url || '') ? ' · <a class="underline" target="_blank" rel="noopener" href="' + E(x.url) + '">voir</a>' : '') + '</div>'
+        + '<div class="text-xs flex flex-wrap items-center gap-2">Salarié : <input data-dj-emp list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:200px" placeholder="aucun (papier du CSE)" value="' + E(e ? nomEmp(e) : '') + '"> Nom : <input data-dj-nom class="p-1 border rounded-lg text-xs" style="width:280px" value="' + E(x.fichier) + '">'
+        + '<button type="button" class="px-2 py-1 rounded-lg text-xs font-bold text-white" style="background:#047857" onclick="cseCourrierCorriger(\'' + E(x.id) + '\')">Enregistrer</button></div></div>';
+    }).join('') + '</div></details>';
+  }
+  window.cseCourrierReprendre = async function () {
+    var j; try { j = await cseScriptPost('courrier-reprendre', {}); } catch (e) { T(/inconnue/i.test(e.message) ? 'Installez le script Google v107.' : e.message, 'error'); return; }
+    var c = cfgC(), R = j.repris || [], M = j.morts || [];
+    R.forEach(function (id) { if (c.courrierFait) delete c.courrierFait[id]; });
+    if (M.length) {
+      db.docLog = (db.docLog || []).filter(function (x) { return !(x.doc === 'courrier' && M.indexOf(x.url) >= 0); });
+      db.attachments = (db.attachments || []).filter(function (a) { return !(a.url && M.indexOf(a.url) >= 0 && (a.entityType === 'employee' || a.uploadedBy === 'courrier reçu')); });
+      if (Array.isArray(c.courrierAttente)) c.courrierAttente = c.courrierAttente.filter(function (f) { return M.indexOf(f.url) < 0; });
+    }
+    try { saveDB(); } catch (e) { }
+    T(R.length ? '↺ ' + R.length + ' mail' + (R.length > 1 ? 's' : '') + ' de nouveau à classer.' : 'Aucun papier supprimé du Drive à reprendre.', R.length ? 'success' : 'info');
+    CO.liste = null; rendre(); await charger(true); rendre(); toutLire();
+  };
+  window.cseCourrierCorriger = async function (did) {
+    var x = (db.docLog || []).filter(function (y) { return String(y.id) === String(did); })[0], box = document.querySelector('[data-dj="' + did + '"]'); if (!x || !box) return;
+    var eV = N(box.querySelector('[data-dj-emp]').value.trim()), ne = eV ? (db.employees || []).filter(function (y) { return N(nomEmp(y)) === eV; })[0] : null;
+    if (eV && !ne) { T('Salarié introuvable : choisissez un nom dans la liste.', 'warning'); return; }
+    var old = x.emp != null ? (db.employees || []).filter(function (y) { return String(y.id) === String(x.emp); })[0] : null;
+    var nom = box.querySelector('[data-dj-nom]').value.trim() || x.fichier;
+    if (old && (!ne || ne.id !== old.id) && nom === x.fichier) nom = nom.replace(new RegExp('\\s*-\\s*' + nomEmp(old).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), '');
+    if (ne && N(nom).indexOf(N(ne.lastname || '')) < 0) nom += ' - ' + nomEmp(ne);
+    if (nom !== x.fichier) {
+      var fid = fidDe(x); if (!fid) { T('Fichier Drive introuvable : renommez-le dans le Drive.', 'warning'); return; }
+      try { var j = await cseScriptPost('courrier-renommer', { fid: fid, nom: nom }); nom = j.nom ? String(j.nom).replace(/\.[a-z0-9]{2,5}$/i, '') : nom; }
+      catch (e) { T(/inconnue/i.test(e.message) ? 'Installez le script Google v107 pour renommer le fichier.' : 'Pas renommé : ' + e.message, 'error'); return; }
+    }
+    (db.attachments || []).forEach(function (a) { if (a.url && a.url === x.url) a.fileName = nom; });
+    if (!ne || !old || ne.id !== old.id) {
+      db.attachments = (db.attachments || []).filter(function (a) { return !(a.entityType === 'employee' && a.url && a.url === x.url); });
+      (db.attachments || []).forEach(function (a) { if (a.url === x.url && a.entityType === 'socialRequest' && !ne) a.employeeId = a.employeeId; });
+      if (ne && x.url) lien('employee', ne.id, ne.id, { url: x.url, id: fidDe(x) }, nom);
+    }
+    x.titre = String(x.titre || '').replace(x.fichier, nom); x.fichier = nom; x.emp = ne ? ne.id : null;
+    try { logAction('Modification', 'courrier', 'Papier classé corrigé : ' + nom + (ne ? ' (salarié ' + nomEmp(ne) + ')' : ' (papier du CSE, sans salarié)')); } catch (e) { }
+    try { saveDB(); } catch (e) { } try { attachRenderAll(); } catch (e) { }
+    CO.ouvreDeja = true; rendre(); T('✔ Corrigé' + (ne ? '' : ' : plus rattaché à un salarié') + '.', 'success');
+  };
   function rendre() {
     var c = $('cou-corps'); if (!c) return;
     if (CO.off) { c.innerHTML = '<p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">' + E(CO.off) + '</p>'; return; }
     if (!CO.liste) { c.innerHTML = '<p class="text-sm text-slate-500">Lecture de la boîte du CSE…</p>'; return; }
     var dl = '<datalist id="cou-emps">' + (db.employees || []).filter(function (e) { return e.active !== false; }).map(function (e) { return '<option value="' + E(nomEmp(e)) + '"></option>'; }).join('') + '</datalist>';
-    c.innerHTML = dl + (CO.liste.length ? CO.liste.map(carte).join('') : '<p class="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">✔ Rien à classer : aucun nouvel e-mail avec une pièce jointe (mails reçus depuis le 18/12/2026, lus ou non).</p>');
+    c.innerHTML = dl + deja() + (CO.liste.length ? CO.liste.map(carte).join('') : '<p class="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">✔ Rien à classer : aucun nouvel e-mail avec une pièce jointe (mails reçus depuis le 18/12/2026, lus ou non).</p>');
   }
   async function toutLire() {
     for (var a = 0; a < (CO.liste || []).length; a++) for (var b = 0; b < CO.liste[a].pj.length; b++) {
       var m = CO.liste[a], pj = m.pj[b], k = m.id + ':' + pj.i; if (CO.txt[k] != null || !/pdf/i.test(pj.type)) continue;
-      await lirePdf(m, pj); if ($('cou-modal') && !$('cou-modal').classList.contains('hidden')) rendre();
+      await lirePdf(m, pj); if (ouvert()) rendre();
     }
   }
-  window.cseCourrierOuvrir = async function () { CO.cache = false; modal().classList.remove('hidden'); rendre(); if (!CO.liste) await charger(true); rendre(); toutLire(); };
-  window.cseCourrierFermer = function () { var m = $('cou-modal'); if (m) m.classList.add('hidden'); CO.cache = true; pill(); };
+  window.cseCourrierOuvrir = async function () { CO.cache = false; modal().style.display = 'flex'; rendre(); if (!CO.liste) await charger(true); rendre(); toutLire(); };
+  window.cseCourrierFermer = function () { var m = $('cou-modal'); if (m) m.style.display = 'none'; CO.cache = true; pill(); };
   window.cseCourrierActu = async function () { CO.liste = null; rendre(); await charger(true); rendre(); toutLire(); };
   function trouve(id) { return (CO.liste || []).filter(function (m) { return m.id === id; })[0]; }
   window.cseCourrierCat = function (id, i, cat) {
@@ -53295,6 +53364,14 @@ var qrcode = function() {
     return false;
   }
   function memo(id) { var c = cfgC(); c.courrierFait = c.courrierFait || {}; c.courrierFait[id] = new Date().toISOString().slice(0, 10); var lim = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10); Object.keys(c.courrierFait).forEach(function (k) { if (c.courrierFait[k] < lim) delete c.courrierFait[k]; }); try { saveDB(); } catch (e) { } }
+  window.cseCourrierPour = function (id, i, v, focus) {
+    var m = trouve(id), pj = m && m.pj.filter(function (x) { return x.i === i; })[0]; if (!pj) return; var p = prop(m, pj); if (p.pour === v) return;
+    var k = id + ':' + i, inp = document.querySelector('[data-emp="' + k + '"]'); if (inp) { var eV = N(inp.value.trim()); p.emp = eV ? ((db.employees || []).filter(function (e) { return N(nomEmp(e)) === eV; })[0] || p.emp) : p.emp; }
+    var se = document.querySelector('[data-env="' + k + '"]'); if (se) p.env = se.value;
+    p.pour = v; rendre(); if (focus) { var n = document.querySelector(focus === 2 ? '[data-env="' + k + '"]' : '[data-emp="' + k + '"]'); if (n) n.focus(); }
+  };
+  window.cseCourrierEnv = function (id, i, v) { var m = trouve(id), pj = m && m.pj.filter(function (x) { return x.i === i; })[0]; if (pj) prop(m, pj).env = v; };
+  window.cseCourrierPaye = function (id, i, v) { var m = trouve(id), pj = m && m.pj.filter(function (x) { return x.i === i; })[0]; if (!pj) return; prop(m, pj).paye = !!v; rendre(); };
   window.cseCourrierDoublon = async function (id, i) {
     var m = trouve(id); if (!m) return; var dernier = m.pj.length === 1;
     if (dernier) { try { await cseScriptPost('courrier-classer', { id: id, fini: true }); } catch (e) { T(e.message, 'error'); return; } memo(id); }
@@ -53309,7 +53386,8 @@ var qrcode = function() {
     var k = id + ':' + i, p = prop(m, pj), chIn = document.querySelector('[data-ch="' + k + '"]'), nIn = document.querySelector('[data-nom="' + k + '"]');
     var ch = String(chIn ? chIn.value : chemin(p).join(' › ')).split(/\s*›\s*|\s*\/\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
     var eIn = document.querySelector('[data-emp="' + k + '"]'), eV = N(eIn ? eIn.value.trim() : '');
-    p.emp = eV ? ((db.employees || []).filter(function (e) { return N(nomEmp(e)) === eV; })[0] || p.emp) : null;
+    p.emp = p.pour === 'cse' ? null : eV ? ((db.employees || []).filter(function (e) { return N(nomEmp(e)) === eV; })[0] || p.emp) : null;
+    if (p.pour === 'emp' && !p.emp) { T('Choisissez le salarié dans la liste, ou cochez « le compte du CSE ».', 'warning'); return; }
     var nom = (nIn && nIn.value.trim()) || p.nom, dernier = m.pj.length === 1;
     if (p.emp && N(nom).indexOf(N(p.emp.lastname || '')) < 0) nom += ' - ' + nomEmp(p.emp);
     var box = $('cou-' + k.replace(/[^a-zA-Z0-9]/g, '_')); if (box) box.style.opacity = .5;
@@ -53318,14 +53396,15 @@ var qrcode = function() {
     if (j.doublon) { retirer(id, i); rendre(); pill(); T('Déjà rangé sur le Drive (« ' + (j.nom || '') + ' ») : pas rangé une 2e fois.', 'warning'); return; }
     // le même papier dans un autre mail de la liste devient un doublon
     (CO.liste || []).forEach(function (x) { x.pj.forEach(function (y) { if (y.h && y.h === pj.h && !(x.id === id && y.i === i)) y.deja = { nom: nom, chemin: ch.join(' › '), url: j.url }; }); });
-    db.docLog = Array.isArray(db.docLog) ? db.docLog : []; db.docLog.push({ id: generateUniqueId(), at: new Date().toISOString(), doc: 'courrier', titre: CAT[p.cat].l.replace(/^\S+\s/, '') + ' : ' + nom, fichier: nom, emp: p.emp ? p.emp.id : null, url: j.url || '', dossier: ch.join(' › ') });
+    db.docLog = Array.isArray(db.docLog) ? db.docLog : []; db.docLog.push({ id: generateUniqueId(), at: new Date().toISOString(), doc: 'courrier', titre: CAT[p.cat].l.replace(/^\S+\s/, '') + ' : ' + nom, fichier: nom, emp: p.emp ? p.emp.id : null, env: p.pour === 'cse' ? p.env : '', url: j.url || '', fid: j.id || '', mid: id, dossier: ch.join(' › ') });
     try { logAction('Ajout', 'courrier', 'Courrier reçu classé : ' + nom + ' → ' + ch.join(' › ')); } catch (e) { }
     try { saveDB(); } catch (e) { }
     retirer(id, i); rendre(); pill();
     T('✔ Rangé dans CSE - Documents › ' + ch.join(' › '), 'success');
     if (p.emp && j.url && p.cat !== 'aide') lien('employee', p.emp.id, p.emp.id, j, nom);
     if (p.emp) { try { saveDB(); } catch (e) { } }
-    if (p.cat === 'facture') preparerFacture(p, j, nom, m);
+    if (p.cat === 'facture' && p.paye) { attente(p, j, nom, m); T('✔ Facture rangée. Elle sera reliée à la ligne de banque quand vous importerez le relevé (aucune dépense créée).', 'success'); }
+    else if (p.cat === 'facture') preparerFacture(p, j, nom, m);
     if (p.cat === 'aide') preparerAide(p, j, nom);
   };
   function lien(type, eid, empId, j, nom) {
@@ -53336,6 +53415,7 @@ var qrcode = function() {
     if (typeof supOpenInvoice !== 'function') return; cseCourrierFermer();
     supOpenInvoice(null, p.sup ? p.sup.id : undefined);
     var sv = function (i, v) { var el = $(i); if (el && v) el.value = v; };
+    if (p.pour === 'cse' && p.env && $('inv-env')) { $('inv-env').value = p.env; try { supEnvChanged('inv'); } catch (e) { } }
     sv('inv-number', p.num); sv('inv-date', p.date); sv('inv-amount', p.montant); sv('inv-label', m.sujet);
     if (j.url) lien('supplierInvoice', $('inv-id').value, null, j, nom);
     try { supInvRecalc('number'); } catch (e) { }
@@ -53351,6 +53431,33 @@ var qrcode = function() {
     try { socRecalc('cost'); } catch (e) { }
     T('Demande préparée' + (p.emp ? '' : ' : choisissez le salarié') + (p.ben ? '' : ', choisissez la prestation') + ', vérifiez puis enregistrez.', 'info');
   }
+  // ---------- factures déjà payées : en attente de la ligne de banque ----------
+  function attente(p, j, nom, m) {
+    var c = cfgC(); c.courrierAttente = Array.isArray(c.courrierAttente) ? c.courrierAttente : [];
+    c.courrierAttente.push({ id: generateUniqueId(), date: p.date, montant: p.montant || 0, fournisseur: p.sup ? p.sup.name : (m && m.de) || '', supId: p.sup ? p.sup.id : null, nom: nom, url: j.url || '', num: p.num || '', env: p.pour === 'cse' ? p.env : '', le: new Date().toISOString().slice(0, 10) });
+    try { saveDB(); } catch (e) { } relier();
+  }
+  function jours(a, b) { return (new Date(b) - new Date(a)) / 864e5; }
+  // relie chaque facture en attente à LA ligne de banque de même montant (dépense, entre 5 jours avant et 60 jours après la date de la facture)
+  function relier() {
+    var c = cfgC(), L = c.courrierAttente; if (!Array.isArray(L) || !L.length || !Array.isArray(db.budgetEntries)) return 0;
+    var n = 0, pris = {};
+    (db.attachments || []).forEach(function (a) { if (a.entityType === 'budgetEntry' && a.courrier) pris[a.entityId] = 1; });
+    L.forEach(function (f) {
+      if (f.ligne || !(f.montant > 0)) return;
+      var C = db.budgetEntries.filter(function (b) { var d = String(b.date || '').slice(0, 10), dj = jours(f.date, d); return b.fromBank && b.type === 'expense' && Math.abs(Math.abs(Number(b.amount) || 0) - f.montant) < 0.005 && dj >= -5 && dj <= 60 && !pris[b.id] && (!f.env || !b.envelope || b.envelope === f.env); });
+      if (C.length > 1 && f.fournisseur) { var w = N(f.fournisseur).split(' ').filter(function (x) { return x.length >= 4; }); var C2 = C.filter(function (b) { return w.some(function (x) { return N(b.label).indexOf(x) >= 0; }); }); if (C2.length === 1) C = C2; }
+      if (C.length !== 1) return;
+      var b = C[0]; pris[b.id] = 1; f.ligne = b.id; f.relieLe = new Date().toISOString().slice(0, 10); n++;
+      db.attachments = db.attachments || []; db.attachments.push({ id: generateUniqueId(), entityType: 'budgetEntry', entityId: String(b.id), employeeId: null, category: 'facture', fileName: f.nom, url: f.url, size: 0, uploadedAt: new Date().toISOString(), uploadedBy: 'courrier reçu', courrier: f.id });
+      try { logAction('Modification', 'courrier', 'Facture « ' + f.nom + ' » reliée à la ligne de banque du ' + String(b.date).slice(0, 10) + ' (' + eur(f.montant) + ')'); } catch (e) { }
+    });
+    var lim = new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10); c.courrierAttente = L.filter(function (f) { return !f.ligne || (f.relieLe || '') >= lim; });
+    if (n) { try { saveDB(); } catch (e) { } try { attachRenderAll(); } catch (e) { } T('📎 ' + n + ' facture' + (n > 1 ? 's' : '') + ' reçue' + (n > 1 ? 's' : '') + ' par mail reliée' + (n > 1 ? 's' : '') + ' à la ligne de banque.', 'success'); }
+    return n;
+  }
+  window.cseCourrierRelier = relier;
+  if (typeof window.renderBudgetTab === 'function') { var rb0 = window.renderBudgetTab; window.renderBudgetTab = function () { var r = rb0.apply(this, arguments); try { setTimeout(relier, 400); } catch (e) { } return r; }; }
   window.cseCourrier = CO;
   // à l'ouverture de l'appli, puis toutes les 30 minutes
   setTimeout(function () { charger(); }, 9000);
