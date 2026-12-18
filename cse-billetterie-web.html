@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.54";
+        const APP_VERSION = "V.11.14.55";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21792,6 +21792,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.55", date: "2026-12-18", items: ["Sorties : quand des places se libèrent ou que vous en ajoutez, l'appli propose de prévenir les salariés par notification ; un clic sur la notification ouvre les Sorties de l'espace (les billets ouvrent Billets)."] },
   { v: "V.11.14.54", date: "2026-12-18", items: ["Bandeau rouge d'erreur : son ⚠ n'ouvre plus « Point à vérifier » ; « Détails » donne la version et l'endroit exact de l'erreur. Une image ou un fichier qui ne charge pas ne déclenche plus le bandeau."] },
   { v: "V.11.14.53", date: "2026-12-18", items: ["Clôture d'exercice : le détail de chaque salarié (billets achetés, chèques vacances, part offerte) est gardé pour son espace, qui montre toujours les 3 dernières années."] },
   { v: "V.11.14.52", date: "2026-12-18", items: ["Courrier reçu › Papiers déjà classés : même choix « Pour : compte du CSE (ASC, Fonctionnement…) / un salarié » ; en passant au compte du CSE, le nom du salarié est retiré du fichier sur le Drive et de sa fiche."] },
@@ -44694,9 +44695,9 @@ var qrcode = function() {
 
   // ---------- Notifications sur le téléphone (Firebase) ----------
   function pushOn() { var c = cfg(); return !!(c.pushCfg && c.pushCfg.apiKey && c.pushVapid); }
-  async function pushSend(cibles, titre, texte) {
+  async function pushSend(cibles, titre, texte, lien) {
     if (!pushOn()) return;
-    try { var j = await cseEspacePost('push', { cibles: cibles, titre: titre, texte: texte || '' }); say('📲 Notification envoyée sur ' + (j.envoyes || 0) + ' téléphone(s).', 'success'); }
+    try { var j = await cseEspacePost('push', { cibles: cibles, titre: titre, texte: texte || '', lien: lien || '' }); say('📲 Notification envoyée sur ' + (j.envoyes || 0) + ' téléphone(s).', 'success'); }
     catch (e) { say('Notification non envoyée : ' + (/inconnue/i.test(e.message) ? 'le script Google n\'a pas la mise à jour V.8.7.' : e.message), 'warning'); }
   }
   window.cseCommPushOn = pushOn; window.cseCommPushSend = pushSend;
@@ -44853,7 +44854,7 @@ var qrcode = function() {
     asking = true;
     try {
       if (await uiConfirm('Nouveaux billets : ' + noms.join(', ') + '.\n\nPrévenir les salariés par une notification sur leur téléphone ?', { okLabel: 'Prévenir' }))
-        cseCommPushSend('tous', '🎟️ Nouveaux billets au CSE', noms.slice(0, 4).join(', ') + (noms.length > 4 ? '…' : '') + ' : à prendre à la permanence ou à réserver depuis votre espace.');
+        cseCommPushSend('tous', '🎟️ Nouveaux billets au CSE', noms.slice(0, 4).join(', ') + (noms.length > 4 ? '…' : '') + ' : à prendre à la permanence ou à réserver depuis votre espace.', (function () { try { return cseEspacePageUrl() + '#go=billets'; } catch (e) { return ''; } })());
     } finally { asking = false; }
   }
 
@@ -45732,6 +45733,7 @@ var qrcode = function() {
 
   // ---------- 5) Nouveautés pour les salariés : nouvelle sortie, nouveau colis ----------
   var askN = false;
+  function lienS() { try { return cseEspacePageUrl() + '#go=sorties'; } catch (e) { return ''; } }
   function d10(x) { return String(x || '').slice(0, 10); }
   function sortiesNow() {
     var T = today();
@@ -45744,8 +45746,16 @@ var qrcode = function() {
     var suivre = function (cle, cur) { var vu = c[cle]; if (!Array.isArray(vu)) { c[cle] = cur; ch = true; return []; } var n = cur.filter(function (id) { return vu.indexOf(id) < 0; }); if (n.length) { c[cle] = vu.concat(n).slice(-300); ch = true; } return n; };
     var nS = c.pushSorties === false ? [] : suivre('pushSortiesVu', sortiesNow());
     var nC = c.pushColis === false ? [] : suivre('pushColisVu', colisNow());
+    // V.11.14.55 : places qui se libèrent ou places ajoutées sur une sortie déjà publiée
+    var nP = [];
+    if (c.pushSorties !== false) {
+      var curP = {}; sortiesNow().forEach(function (id) { var o = (db.outings || []).filter(function (x) { return String(x.id) === id; })[0]; if (o && o.capacity > 0) { try { curP[id] = Math.max(0, outingPlacesFree(o)); } catch (e) { } } });
+      var vuP = c.pushPlacesVu;
+      if (vuP && typeof vuP === 'object') Object.keys(curP).forEach(function (id) { if (id in vuP && nS.indexOf(id) < 0 && curP[id] > (Number(vuP[id]) || 0)) nP.push({ id: id, n: curP[id] }); });
+      if (JSON.stringify(vuP || null) !== JSON.stringify(curP)) { c.pushPlacesVu = curP; ch = true; }
+    }
     if (ch) { try { saveDB(); } catch (e) { } }
-    if (!nS.length && !nC.length) return;
+    if (!nS.length && !nC.length && !nP.length) return;
     askN = true;
     try {
       if (nS.length) {
@@ -45753,7 +45763,15 @@ var qrcode = function() {
         var txt = L.slice(0, 3).map(function (o) { return o.name + ' le ' + fd(d10(o.date)); }).join(', ') + (L.length > 3 ? '…' : '');
         if (L.length && await uiConfirm('Nouvelle sortie : ' + L.map(function (o) { return o.name; }).join(', ') + '.\n\nPrévenir les salariés par une notification sur leur téléphone ?', { okLabel: 'Prévenir' })) {
           try { cseEspacePublish(true); } catch (e) { }
-          await cseCommPushSend('tous', '🎉 Nouvelle sortie du CSE', txt + ' : inscription depuis votre espace.');
+          await cseCommPushSend('tous', '🎉 Nouvelle sortie du CSE', txt + ' : inscription depuis votre espace.', lienS());
+        }
+      }
+      if (nP.length) {
+        var LP = nP.map(function (x) { var o = (db.outings || []).filter(function (y) { return String(y.id) === x.id; })[0]; return o ? { o: o, n: x.n } : null; }).filter(Boolean);
+        var tP = LP.slice(0, 3).map(function (x) { return x.o.name + ' le ' + fd(d10(x.o.date)) + ' : ' + x.n + ' place' + (x.n > 1 ? 's' : '') + ' disponible' + (x.n > 1 ? 's' : ''); }).join(' · ');
+        if (LP.length && await uiConfirm('Des places sont disponibles :\n' + LP.map(function (x) { return '• ' + x.o.name + ' : ' + x.n + ' place(s)'; }).join('\n') + '\n\nPrévenir les salariés par une notification sur leur téléphone ?', { okLabel: 'Prévenir' })) {
+          try { cseEspacePublish(true); } catch (e) { }
+          await cseCommPushSend('tous', '🎟️ Places disponibles', tP + '. Inscription depuis votre espace.', lienS());
         }
       }
       for (var i = 0; i < nC.length; i++) {
