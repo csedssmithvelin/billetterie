@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.53";
+        const APP_VERSION = "V.11.14.54";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21792,6 +21792,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.54", date: "2026-12-18", items: ["Bandeau rouge d'erreur : son ⚠ n'ouvre plus « Point à vérifier » ; « Détails » donne la version et l'endroit exact de l'erreur. Une image ou un fichier qui ne charge pas ne déclenche plus le bandeau."] },
   { v: "V.11.14.53", date: "2026-12-18", items: ["Clôture d'exercice : le détail de chaque salarié (billets achetés, chèques vacances, part offerte) est gardé pour son espace, qui montre toujours les 3 dernières années."] },
   { v: "V.11.14.52", date: "2026-12-18", items: ["Courrier reçu › Papiers déjà classés : même choix « Pour : compte du CSE (ASC, Fonctionnement…) / un salarié » ; en passant au compte du CSE, le nom du salarié est retiré du fichier sur le Drive et de sa fiche."] },
   { v: "V.11.14.51", date: "2026-12-18", items: ["Courrier reçu : pour chaque papier, choix « Pour le compte du CSE » ou « Pour un salarié » (salarié proposé, modifiable). Proposé : salarié pour une aide, CSE pour une facture, un devis, un relevé. Compte du CSE au choix (ASC, Fonctionnement…), repris dans la facture et pour relier la ligne de banque."] },
@@ -38835,8 +38836,11 @@ function permxNext() { PERMX.done = null; try { permClearEmployee(); } catch (e)
     // V.11.10.21 : bouton « Détails » pour voir (et copier) l'erreur exacte
     try{var dt=document.createElement('button');dt.textContent='Détails';dt.style.cssText='background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:3px 10px';dt.onclick=function(){var t=errs.slice(-5).join('\n');try{navigator.clipboard.writeText(t).catch(function(){});}catch(e){}alert('Erreur (copiée, vous pouvez la coller au support) :\n\n'+t);};b.appendChild(dt);}catch(e){}
   }
-  window.addEventListener('error',function(e){onErr((e.message||'erreur')+' ('+(e.lineno||'?')+')');});
-  window.addEventListener('unhandledrejection',function(e){onErr('promesse rejetée : '+((e.reason&&e.reason.message)||e.reason));});
+  // V.11.14.54 : version + endroit exact de l'erreur (pour la retrouver)
+  function pile(x){try{return x&&x.stack?' | '+String(x.stack).split('\n').slice(0,3).join(' / ').slice(0,300):'';}catch(e){return '';}}
+  function ver(){try{return APP_VERSION+' ';}catch(e){return '';}}
+  window.addEventListener('error',function(e){if(!e.message&&e.target&&e.target!==window)return;onErr(ver()+(e.message||'erreur')+' (ligne '+(e.lineno||'?')+':'+(e.colno||'?')+')'+pile(e.error));});
+  window.addEventListener('unhandledrejection',function(e){onErr(ver()+'promesse rejetée : '+((e.reason&&e.reason.message)||e.reason)+pile(e.reason));});
   window.v440ErrorLog=function(){return errs.slice();};
   try{
     if('BroadcastChannel' in window){
@@ -52481,7 +52485,7 @@ var qrcode = function() {
     return t || (tx.length > 600 ? tx.slice(0, 600) + '…' : tx);
   }
   document.addEventListener('click', function (e) {
-    var el = e.target; if (!el || !el.closest || el.closest('#cse-alerte')) return;
+    var el = e.target; if (!el || !el.closest || el.closest('#cse-alerte, #v440-err, [id^="v440"], #cou-modal')) return;
     var ic = el.closest('i.fa-circle-exclamation, i.fa-triangle-exclamation, i.fa-exclamation-triangle, [data-alerte]');
     if (!ic) { var b = el.closest('b, span, strong, p, div, li'); if (b && /^\s*⚠/.test(b.textContent || '') && (b.textContent || '').length < 700) ic = b; }
     if (!ic) return;
