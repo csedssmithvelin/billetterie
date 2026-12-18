@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"eKGnzcFkVEinGRJ4pr9DVw==","iv":"KlPxfO/K+1XZHf0i","rev":"boot","lastModified":"2026-12-18T12:27:26.042Z","by":"Michaël GROSJEAN","data":"yUWoD9Weo0Cdzp9MBy6xqSQhyC1X/d1n6R5Xg3gaWnrVjoAGSuJ7RPhbRvfDzTHBPCFlcI5LbYAGBqedwjtGiQ=="},"at":"2026-12-18T12:27:26.075Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"W0H65lEw7wa2eHEHM8q3ig==","iv":"roAyMN0V/K0jbvoQ","rev":"boot","lastModified":"2026-12-18T14:21:17.551Z","by":"Michaël GROSJEAN","data":"ILGmU9eR0pA98hSbZLU2YdfwFZ5rPTbIJflQa/HccsfXkW+bp2H5rLLse/HCOdNafBoSzmuLVVPTxZmLy8Bn/w=="},"at":"2026-12-18T14:21:17.600Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.55";
+        const APP_VERSION = "V.11.14.57";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -18595,6 +18595,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     parts.unshift(outing.espaceHidden
                         ? `<button type="button" onclick="cseSortieVisible(${JSON.stringify(outing.id)}, true)" class="px-2 py-0.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold" title="Les salariés ne la voient pas encore. Cliquez pour l'ouvrir dans leur espace.">🙈 Brouillon : pas visible dans l'espace · Ouvrir aux salariés</button>`
                         : `<button type="button" onclick="cseSortieVisible(${JSON.stringify(outing.id)}, false)" class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold" title="Cliquez pour la cacher de l'espace des salariés">👁️ Visible dans l'espace</button>`);
+                    if (!outing.espaceHidden) parts.splice(1, 0, `<button type="button" onclick="cseSortiePrevenir(${JSON.stringify(outing.id)})" class="px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-300 text-indigo-800 font-bold" title="Envoyer une notification aux salariés pour cette sortie">📲 Prévenir les salariés</button>`);
                     detailsLine.innerHTML = parts.join(' &nbsp;•&nbsp; ');
                 } else {
                     detailsLine.innerHTML = '';
@@ -21792,6 +21793,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.57", date: "2026-12-18", items: ["Notifications : si rien n'arrive, l'appli dit pourquoi (aucun téléphone inscrit avec ce lien, ou erreur exacte de Google). Script v108."] },
+  { v: "V.11.14.56", date: "2026-12-18", items: ["Sorties : bouton « 📲 Prévenir les salariés » sur chaque sortie visible ; il dit aussi pourquoi une sortie n'apparaît pas dans l'espace (cachée, date limite passée…)."] },
   { v: "V.11.14.55", date: "2026-12-18", items: ["Sorties : quand des places se libèrent ou que vous en ajoutez, l'appli propose de prévenir les salariés par notification ; un clic sur la notification ouvre les Sorties de l'espace (les billets ouvrent Billets)."] },
   { v: "V.11.14.54", date: "2026-12-18", items: ["Bandeau rouge d'erreur : son ⚠ n'ouvre plus « Point à vérifier » ; « Détails » donne la version et l'endroit exact de l'erreur. Une image ou un fichier qui ne charge pas ne déclenche plus le bandeau."] },
   { v: "V.11.14.53", date: "2026-12-18", items: ["Clôture d'exercice : le détail de chaque salarié (billets achetés, chèques vacances, part offerte) est gardé pour son espace, qui montre toujours les 3 dernières années."] },
@@ -44697,7 +44700,12 @@ var qrcode = function() {
   function pushOn() { var c = cfg(); return !!(c.pushCfg && c.pushCfg.apiKey && c.pushVapid); }
   async function pushSend(cibles, titre, texte, lien) {
     if (!pushOn()) return;
-    try { var j = await cseEspacePost('push', { cibles: cibles, titre: titre, texte: texte || '', lien: lien || '' }); say('📲 Notification envoyée sur ' + (j.envoyes || 0) + ' téléphone(s).', 'success'); }
+    try {
+      var j = await cseEspacePost('push', { cibles: cibles, titre: titre, texte: texte || '', lien: lien || '' });
+      if (j.envoyes > 0) say('📲 Notification envoyée sur ' + j.envoyes + ' téléphone(s).', 'success');
+      else if (!(j.telephones > 0) && !(j.abonnes > 0)) { var un = Array.isArray(cibles) && cibles.length === 1; uiAlert && typeof uiAlert === 'function' ? uiAlert('Aucun téléphone inscrit' + (un ? ' pour cette personne' : '') + '.\n\n' + (un ? 'Le téléphone doit ouvrir SON propre lien Mon CSE (celui de sa fiche) puis Réglages › Notifications › Activer. Si le lien a été renvoyé ou changé depuis, il faut réactiver les notifications avec le nouveau lien.' : 'Aucun salarié n\'a encore activé les notifications dans son espace.')) : say('Aucun téléphone inscrit : activez les notifications dans l\'espace, avec le bon lien.', 'warning'); }
+      else { var er = (j.erreurs || []).join('\n'); say('⚠️ ' + (j.telephones || j.abonnes) + ' téléphone(s) inscrit(s), mais Google n\'a rien distribué.' + (er ? ' Erreur : ' + er.slice(0, 220) : ' (installez le script v108 pour voir l\'erreur exacte)'), 'error'); try { console.warn('[push]', j); } catch (e) { } }
+    }
     catch (e) { say('Notification non envoyée : ' + (/inconnue/i.test(e.message) ? 'le script Google n\'a pas la mise à jour V.8.7.' : e.message), 'warning'); }
   }
   window.cseCommPushOn = pushOn; window.cseCommPushSend = pushSend;
@@ -47789,7 +47797,7 @@ var qrcode = function() {
   // 15) V.9.9 : MESSAGERIE SALARIÉ ↔ CSE, E-MAILS AUTOMATIQUES AU SALARIÉ, SERVICES EN LIGNE (santé),
   //     ALERTES URSSAF / BUDGET PAR ACTIVITÉ, RAPPEL DÉLÉGATION DU 15
   // =====================================================================
-  var SCRIPT_ATTENDU = 107;
+  var SCRIPT_ATTENDU = 108;
   function pushPret() { return !!(cfg().pushCfg && cfg().pushVapid); }
   function empTok(t) { return (db.employees || []).filter(function (e) { return e.espaceToken && e.espaceToken === t; })[0] || null; }
   function hrel(iso) { if (!iso) return ''; var d = new Date(iso), m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 && d.getDate() === new Date().getDate() ? 'à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
@@ -53528,6 +53536,32 @@ var qrcode = function() {
     });
     // au-delà de 3 ans, l'espace ne les montre plus : on ne les garde pas
     var lim = String(new Date().getFullYear() - 3); Object.keys(db.espaceArchive).forEach(function (y) { if (y < lim) delete db.espaceArchive[y]; });
+  };
+})();
+</script>
+<script id="sortie-prevenir-11456">
+// V.11.14.56 : bouton « 📲 Prévenir les salariés » sur une sortie (notification tout de suite, sans attendre la détection automatique)
+(function () {
+  function d10(x) { return String(x || '').slice(0, 10); }
+  function fd(x) { try { return formatDateDisplay(x); } catch (e) { return x; } }
+  window.cseSortiePrevenir = async function (id) {
+    var o = (db.outings || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (!o) return;
+    var T = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }), pb = [];
+    if (o.espaceHidden) pb.push('elle est cachée de l\'espace (bouton jaune « Pas visible »)');
+    if (o.archived) pb.push('elle est archivée');
+    if (o.status === 'annulee') pb.push('elle est annulée');
+    if (d10(o.date) && d10(o.date) < T) pb.push('sa date est passée');
+    if (o.registrationDeadline && d10(o.registrationDeadline) < T) pb.push('la date limite d\'inscription (' + fd(d10(o.registrationDeadline)) + ') est passée : changez-la dans la sortie');
+    if (pb.length) { alert('Les salariés ne voient pas cette sortie dans leur espace, car ' + pb.join(' et ') + '.\n\nCorrigez cela d\'abord, puis cliquez de nouveau sur « Prévenir les salariés ».'); return; }
+    if (!(window.cseCommPushOn && cseCommPushOn())) { alert('Les notifications ne sont pas réglées (Paramètres › Communication › Notifications).'); return; }
+    var libre = o.capacity ? Math.max(0, outingPlacesFree(o)) : null;
+    var txt = o.name + ' le ' + fd(d10(o.date)) + (libre != null ? ' : ' + (libre ? libre + ' place' + (libre > 1 ? 's' : '') + ' disponible' + (libre > 1 ? 's' : '') : 'complet, inscription sur liste d\'attente') : '') + '. Inscription depuis votre espace.';
+    if (!(await uiConfirm('Envoyer cette notification à tous les salariés ?\n\n« ' + (libre ? '🎟️ Places disponibles' : '🎉 Sortie du CSE') + ' »\n' + txt, { okLabel: 'Envoyer' }))) return;
+    try { cseEspacePublish(true); } catch (e) { }
+    await new Promise(function (r) { setTimeout(r, 2500); });
+    var lien = ''; try { lien = cseEspacePageUrl() + '#go=sorties'; } catch (e) { }
+    await cseCommPushSend('tous', libre ? '🎟️ Places disponibles' : '🎉 Sortie du CSE', txt, lien);
+    try { db.config.pushPlacesVu = db.config.pushPlacesVu || {}; if (libre != null) db.config.pushPlacesVu[String(o.id)] = libre; saveDB(); } catch (e) { }
   };
 })();
 </script>
