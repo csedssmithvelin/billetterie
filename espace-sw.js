@@ -1,15 +1,18 @@
 // Espace salarié du CSE : copie hors ligne de la page + notifications sur le téléphone (Firebase).
 // 11.4 : ouverture immédiate avec la copie gardée, mise à jour vérifiée en arrière-plan.
 // La configuration Firebase (publique) arrive dans l'adresse de ce fichier (?cfg=…), donnée par la page.
-const CACHE = 'cse-espace-v2';
-try {
-  const cfg = JSON.parse(new URL(self.location.href).searchParams.get('cfg') || 'null');
-  if (cfg && cfg.apiKey && cfg.messagingSenderId) {
-    importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-    firebase.initializeApp(cfg);
-    firebase.messaging();
-  }
-} catch (e) { }
+const CACHE = 'cse-espace-v3';
+// 11.14.37 : les notifications sont affichées par CE fichier (événement « push »), même quand l'espace est fermé.
+// (Avant, c'était la bibliothèque Firebase chargée ici depuis Internet : si elle ne se chargeait pas, rien ne s'affichait.)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { notification: { body: e.data.text() } }; } catch (y) { } }
+  const n = d.notification || (d.data && d.data.notification) || {}, data = d.data || {};
+  const lien = (d.fcmOptions && d.fcmOptions.link) || (d.webpush && d.webpush.fcm_options && d.webpush.fcm_options.link) || n.click_action || data.url || data.lien || 'espace-salarie.html';
+  const titre = n.title || data.titre || data.title || 'CSE';
+  const opts = { body: n.body || data.texte || data.body || '', icon: n.icon || 'icon-192.png', badge: 'icon-192.png', tag: n.tag || ('cse-' + Date.now()), renotify: true, data: { url: lien } };
+  e.waitUntil(self.registration.showNotification(titre, opts));
+});
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['espace-salarie.html', 'espace-manifest.webmanifest', 'icon-192.png', 'icon-espace-192.png'])).catch(() => {}));

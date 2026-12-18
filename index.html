@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"W0H65lEw7wa2eHEHM8q3ig==","iv":"roAyMN0V/K0jbvoQ","rev":"boot","lastModified":"2026-12-18T14:21:17.551Z","by":"Michaël GROSJEAN","data":"ILGmU9eR0pA98hSbZLU2YdfwFZ5rPTbIJflQa/HccsfXkW+bp2H5rLLse/HCOdNafBoSzmuLVVPTxZmLy8Bn/w=="},"at":"2026-12-18T14:21:17.600Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"JXw9fgUEl8yHgAH1GZ4l0w==","iv":"TXH5Kgok3mESGmPJ","rev":"boot","lastModified":"2026-12-18T14:30:10.031Z","by":"Michaël GROSJEAN","data":"0BflfyO2OSg0/VBoz6OK9X5tQpdfwHj6ULmjfGpptdCZkH4+X5DEdHsjNV2xeqAEK6ehEx4EwGbk9dpW1O1UUg=="},"at":"2026-12-18T14:30:10.072Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.57";
+        const APP_VERSION = "V.11.14.59";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21793,6 +21793,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.59", date: "2026-12-18", items: ["Espace salarié 11.14.37 : les notifications s'affichent aussi quand l'espace est fermé sur le téléphone (affichées directement par espace-sw.js, sans dépendre du chargement de Firebase)."] },
+  { v: "V.11.14.58", date: "2026-12-18", items: ["Notification test : affiche toujours une fenêtre avec le résultat (envoyée, aucun téléphone inscrit, script pas à jour, erreur Google)."] },
   { v: "V.11.14.57", date: "2026-12-18", items: ["Notifications : si rien n'arrive, l'appli dit pourquoi (aucun téléphone inscrit avec ce lien, ou erreur exacte de Google). Script v108."] },
   { v: "V.11.14.56", date: "2026-12-18", items: ["Sorties : bouton « 📲 Prévenir les salariés » sur chaque sortie visible ; il dit aussi pourquoi une sortie n'apparaît pas dans l'espace (cachée, date limite passée…)."] },
   { v: "V.11.14.55", date: "2026-12-18", items: ["Sorties : quand des places se libèrent ou que vous en ajoutez, l'appli propose de prévenir les salariés par notification ; un clic sur la notification ouvre les Sorties de l'espace (les billets ouvrent Billets)."] },
@@ -44760,10 +44762,22 @@ var qrcode = function() {
     await save(); say(pushOn() ? '✔ Notifications réglées. Les salariés voient le bouton « Activer les notifications ».' : 'Enregistré.', 'success'); rPush();
   };
   window.cseCommPushOpt = async function (k, v) { cfg()[k] = !!v; if (k === 'pushBillets' && v) delete cfg().pushBilletsVu; try { await saveDB(); } catch (e) { } say('Enregistré.', 'success'); };
+  // V.11.14.58 : le test affiche TOUJOURS un résultat dans une fenêtre (jamais silencieux)
   window.cseCommPushTest = async function () {
+    var dire = function (m) { try { return uiAlert(m); } catch (er) { alert(m); } };
     var e = typeof getCurrentUserEmployee === 'function' ? getCurrentUserEmployee() : null;
-    if (!e || !e.espaceToken) { say('Choisissez d\'abord votre nom dans l\'appli et ouvrez votre propre espace salarié (bouton « Mon espace ») pour y activer les notifications.', 'warning'); return; }
-    await pushSend([e.espaceToken], '🔔 Test du CSE', 'Les notifications fonctionnent !');
+    if (!e) { dire('Test impossible : l\'appli ne sait pas qui vous êtes.\n\nChoisissez votre nom (en haut, « Qui êtes-vous ? »), puis recommencez.'); return; }
+    if (!e.espaceToken) { dire('Test impossible : votre fiche (' + nm(e) + ') n\'a pas encore de lien Mon CSE.\n\nOuvrez votre fiche › « Mon espace » pour le créer, ouvrez ce lien sur votre téléphone et activez les notifications.'); return; }
+    if (!pushOn()) { dire('Les notifications ne sont pas réglées dans l\'appli (clé Web Push manquante).'); return; }
+    say('Envoi du test en cours…', 'info');
+    var j;
+    try { j = await Promise.race([cseEspacePost('push', { cibles: [e.espaceToken], titre: '🔔 Test du CSE', texte: 'Les notifications fonctionnent !', lien: '' }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('pas de réponse du script Google après 30 secondes')); }, 30000); })]); }
+    catch (er) { dire('❌ Le test n\'est pas parti.\n\nErreur : ' + er.message + (/inconnue/i.test(er.message) ? '\n\n→ Le script Google n\'est pas à jour.' : '')); return; }
+    var ver = ''; try { ver = 'App ' + APP_VERSION + ' · script ' + (j.version || '?'); } catch (er) { }
+    if (j.envoyes > 0) { dire('✅ Notification envoyée à ' + j.envoyes + ' téléphone(s) inscrit(s) au nom de ' + nm(e) + '.\n\nSi elle n\'apparaît pas sur le téléphone : Paramètres du téléphone › Applications › Chrome (ou Mon CSE) › Notifications → Autoriser, et vérifiez le mode « Ne pas déranger ».'); return; }
+    if (j.telephones === undefined) { dire('Résultat : 0 téléphone atteint.\n\nLe script Google est encore une ancienne version : installez le script v108 (Déployer › Gérer les déploiements › Nouvelle version), puis recommencez pour avoir le détail.'); return; }
+    if (!(j.telephones > 0)) { dire('❌ Aucun téléphone n\'est inscrit avec le lien de ' + nm(e) + '.\n\nSur votre téléphone :\n1. ouvrez VOTRE lien Mon CSE (celui de votre fiche, bouton « Mon espace » dans l\'appli) ;\n2. Réglages › Notifications : « Couper » puis « Activer » ;\n3. répondez « Autoriser ».\nPuis refaites le test.'); return; }
+    dire('⚠️ ' + j.telephones + ' téléphone(s) inscrit(s), mais Google a refusé l\'envoi.\n\nErreur : ' + ((j.erreurs || []).join('\n') || 'inconnue') + '\n\nEnvoyez-moi ce message.');
   };
 
   // ---------- Bouton d'accès ----------
