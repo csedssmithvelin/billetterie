@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"6o7W3fKgM027S1HmxUkcow==","iv":"wTo9r+eiBKLmtkH9","rev":"boot","lastModified":"2026-12-18T11:08:55.739Z","by":"Michaël GROSJEAN","data":"Bl2Oz+usaCw8MEMEuXskWMcs1yZIwPox6vvWcJL6hfJ7xaKpQk+psi0yJTWEKUY3/IDy3XGtZ08cfFAoDNBQ4Q=="},"at":"2026-12-18T11:08:55.829Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"PtctDwTAB5EffLcwvqJqYA==","iv":"P0IxG/48qDeORIjq","rev":"boot","lastModified":"2026-12-18T11:31:44.008Z","by":"Michaël GROSJEAN","data":"RP7WFkuEVLllzszjBHNFrAvOlEuTBLKCIgsWIIuhVoOzCMXQjK+BHN7hIGhQ+sMrt5/JXDl+GAs9H+EZ+48Log=="},"at":"2026-12-18T11:31:44.060Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.51";
+        const APP_VERSION = "V.11.14.52";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21789,6 +21789,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.52", date: "2026-12-18", items: ["Courrier reçu › Papiers déjà classés : même choix « Pour : compte du CSE (ASC, Fonctionnement…) / un salarié » ; en passant au compte du CSE, le nom du salarié est retiré du fichier sur le Drive et de sa fiche."] },
   { v: "V.11.14.51", date: "2026-12-18", items: ["Courrier reçu : pour chaque papier, choix « Pour le compte du CSE » ou « Pour un salarié » (salarié proposé, modifiable). Proposé : salarié pour une aide, CSE pour une facture, un devis, un relevé. Compte du CSE au choix (ASC, Fonctionnement…), repris dans la facture et pour relier la ligne de banque."] },
   { v: "V.11.14.50", date: "2026-12-18", items: ["Courrier reçu : une facture, un devis, un relevé ou des billets ne sont plus rattachés à un salarié (ni au nom de l'utilisateur ou d'un élu, contact du CSE). « Papiers déjà classés » : corriger le salarié ou le nom (le fichier est renommé sur le Drive). Bouton 📬 toujours disponible en bas à gauche. Script v107."] },
   { v: "V.11.14.49", date: "2026-12-18", items: ["Courrier reçu : une facture peut être « Déjà payée » → rangée sur le Drive seulement (aucune dépense créée), puis reliée toute seule à la ligne de banque de même montant à l'import du relevé."] },
@@ -53291,10 +53292,10 @@ var qrcode = function() {
   function classes() { var lim = new Date(Date.now() - 60 * 864e5).toISOString(); return (db.docLog || []).filter(function (x) { return x.doc === 'courrier' && x.at >= lim; }).slice(-30).reverse(); }
   function deja() {
     var L = classes(); if (!L.length) return '';
-    return '<details class="rounded-xl border border-slate-200 p-3"' + (CO.ouvreDeja ? ' open' : '') + '><summary class="text-sm font-bold text-slate-700 cursor-pointer">🗂️ Papiers déjà classés (' + L.length + ') : corriger le salarié ou le nom</summary><div class="space-y-2 mt-2">' + L.map(function (x) {
+    return '<details class="rounded-xl border border-slate-200 p-3"' + (CO.ouvreDeja ? ' open' : '') + '><summary class="text-sm font-bold text-slate-700 cursor-pointer">🗂️ Papiers déjà classés (' + L.length + ') : changer « Pour » (compte du CSE ou salarié) ou le nom</summary><div class="space-y-2 mt-2">' + L.map(function (x) {
       var e = x.emp != null ? (db.employees || []).filter(function (y) { return String(y.id) === String(x.emp); })[0] : null;
       return '<div class="rounded-lg bg-slate-50 border p-2 space-y-1" data-dj="' + E(x.id) + '"><div class="text-xs"><b>' + E(x.fichier) + '</b> <span class="text-slate-400">· ' + E(x.dossier || '') + '</span>' + (/^https:\/\/(drive|docs)\.google\.com\//.test(x.url || '') ? ' · <a class="underline" target="_blank" rel="noopener" href="' + E(x.url) + '">voir</a>' : '') + '</div>'
-        + '<div class="text-xs flex flex-wrap items-center gap-2">Salarié : <input data-dj-emp list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:200px" placeholder="aucun (papier du CSE)" value="' + E(e ? nomEmp(e) : '') + '"> Nom : <input data-dj-nom class="p-1 border rounded-lg text-xs" style="width:280px" value="' + E(x.fichier) + '">'
+        + '<div class="text-xs flex flex-wrap items-center gap-2">Pour : <label class="cursor-pointer"><input type="radio" name="dj-pour-' + E(x.id) + '" value="cse" ' + (e ? '' : 'checked') + '> 🏢 <b>le compte du CSE</b> :</label> <select data-dj-env class="p-1 border rounded-lg text-xs" onfocus="this.closest(\'[data-dj]\').querySelector(\'input[value=cse]\').checked=true">' + comptes().map(function (o) { return '<option value="' + E(o[0]) + '"' + (o[0] === (x.env || compteDe(N(x.fichier))) ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select> <label class="cursor-pointer"><input type="radio" name="dj-pour-' + E(x.id) + '" value="emp" ' + (e ? 'checked' : '') + '> 👤 <b>un salarié</b> :</label> <input data-dj-emp list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:180px" placeholder="tapez le nom" onfocus="this.closest(\'[data-dj]\').querySelector(\'input[value=emp]\').checked=true" value="' + E(e ? nomEmp(e) : '') + '"></div><div class="text-xs flex flex-wrap items-center gap-2">Nom : <input data-dj-nom class="p-1 border rounded-lg text-xs" style="width:280px" value="' + E(x.fichier) + '">'
         + '<button type="button" class="px-2 py-1 rounded-lg text-xs font-bold text-white" style="background:#047857" onclick="cseCourrierCorriger(\'' + E(x.id) + '\')">Enregistrer</button></div></div>';
     }).join('') + '</div></details>';
   }
@@ -53313,12 +53314,14 @@ var qrcode = function() {
   };
   window.cseCourrierCorriger = async function (did) {
     var x = (db.docLog || []).filter(function (y) { return String(y.id) === String(did); })[0], box = document.querySelector('[data-dj="' + did + '"]'); if (!x || !box) return;
-    var eV = N(box.querySelector('[data-dj-emp]').value.trim()), ne = eV ? (db.employees || []).filter(function (y) { return N(nomEmp(y)) === eV; })[0] : null;
-    if (eV && !ne) { T('Salarié introuvable : choisissez un nom dans la liste.', 'warning'); return; }
+    var pourCse = !!box.querySelector('input[value=cse]:checked'), env = box.querySelector('[data-dj-env]').value;
+    var eV = pourCse ? '' : N(box.querySelector('[data-dj-emp]').value.trim()), ne = eV ? (db.employees || []).filter(function (y) { return N(nomEmp(y)) === eV; })[0] : null;
+    if (!pourCse && !ne) { T('Choisissez le salarié dans la liste, ou cochez « le compte du CSE ».', 'warning'); return; }
     var old = x.emp != null ? (db.employees || []).filter(function (y) { return String(y.id) === String(x.emp); })[0] : null;
     var nom = box.querySelector('[data-dj-nom]').value.trim() || x.fichier;
-    if (old && (!ne || ne.id !== old.id) && nom === x.fichier) nom = nom.replace(new RegExp('\\s*-\\s*' + nomEmp(old).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), '');
+    if (old && (!ne || ne.id !== old.id) && nom === x.fichier) { var on = nomEmp(old), ix = nom.toLowerCase().lastIndexOf(on.toLowerCase()); if (ix >= 0) nom = (nom.slice(0, ix).replace(/\s*-\s*$/, '') + nom.slice(ix + on.length)).trim(); }
     if (ne && N(nom).indexOf(N(ne.lastname || '')) < 0) nom += ' - ' + nomEmp(ne);
+    nom = nom.replace(/\.(pdf|jpe?g|png)(?=\s|$)/gi, '').replace(/\s+/g, ' ').trim();
     if (nom !== x.fichier) {
       var fid = fidDe(x); if (!fid) { T('Fichier Drive introuvable : renommez-le dans le Drive.', 'warning'); return; }
       try { var j = await cseScriptPost('courrier-renommer', { fid: fid, nom: nom }); nom = j.nom ? String(j.nom).replace(/\.[a-z0-9]{2,5}$/i, '') : nom; }
@@ -53330,8 +53333,9 @@ var qrcode = function() {
       (db.attachments || []).forEach(function (a) { if (a.url === x.url && a.entityType === 'socialRequest' && !ne) a.employeeId = a.employeeId; });
       if (ne && x.url) lien('employee', ne.id, ne.id, { url: x.url, id: fidDe(x) }, nom);
     }
-    x.titre = String(x.titre || '').replace(x.fichier, nom); x.fichier = nom; x.emp = ne ? ne.id : null;
-    try { logAction('Modification', 'courrier', 'Papier classé corrigé : ' + nom + (ne ? ' (salarié ' + nomEmp(ne) + ')' : ' (papier du CSE, sans salarié)')); } catch (e) { }
+    x.titre = String(x.titre || '').replace(x.fichier, nom); x.fichier = nom; x.emp = ne ? ne.id : null; x.env = pourCse ? env : '';
+    var cA = cfgC(); (cA.courrierAttente || []).forEach(function (f) { if (f.url === x.url) { f.env = x.env; f.nom = nom; } });
+    try { logAction('Modification', 'courrier', 'Papier classé corrigé : ' + nom + (ne ? ' (salarié ' + nomEmp(ne) + ')' : ' (compte du CSE : ' + env + ')')); } catch (e) { }
     try { saveDB(); } catch (e) { } try { attachRenderAll(); } catch (e) { }
     CO.ouvreDeja = true; rendre(); T('✔ Corrigé' + (ne ? '' : ' : plus rattaché à un salarié') + '.', 'success');
   };
