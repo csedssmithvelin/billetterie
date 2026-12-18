@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.52";
+        const APP_VERSION = "V.11.14.53";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21318,6 +21318,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             //    consultables année par année directement dans leurs onglets (et nécessaires pour les factures, à des fins comptables).
             // Les paiements SumUp reliés à des ventes / chèques vacances gardent le libellé de l'opération.
             try { sumupSnapshotLinks(); } catch (e) { console.error(e); }
+            // V.11.14.53 : le détail de chaque salarié (billets achetés, chèques vacances, part offerte) est gardé en léger
+            // pour que son espace montre encore ses années précédentes (3 ans) après la clôture.
+            try { if (typeof window.cseEspaceArchiver === 'function') window.cseEspaceArchiver(SP.sales, SP.cvs); } catch (e) { console.error('[archive espace]', e); }
             const sortir = (arr, L) => { const k = new Set(L); return (arr || []).filter(x => !k.has(x)); };
             db.sales = sortir(db.sales, SP.sales);
             db.cashMovements = sortir(db.cashMovements, SP.moves);
@@ -21789,6 +21792,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.53", date: "2026-12-18", items: ["Clôture d'exercice : le détail de chaque salarié (billets achetés, chèques vacances, part offerte) est gardé pour son espace, qui montre toujours les 3 dernières années."] },
   { v: "V.11.14.52", date: "2026-12-18", items: ["Courrier reçu › Papiers déjà classés : même choix « Pour : compte du CSE (ASC, Fonctionnement…) / un salarié » ; en passant au compte du CSE, le nom du salarié est retiré du fichier sur le Drive et de sa fiche."] },
   { v: "V.11.14.51", date: "2026-12-18", items: ["Courrier reçu : pour chaque papier, choix « Pour le compte du CSE » ou « Pour un salarié » (salarié proposé, modifiable). Proposé : salarié pour une aide, CSE pour une facture, un devis, un relevé. Compte du CSE au choix (ASC, Fonctionnement…), repris dans la facture et pour relier la ligne de banque."] },
   { v: "V.11.14.50", date: "2026-12-18", items: ["Courrier reçu : une facture, un devis, un relevé ou des billets ne sont plus rattachés à un salarié (ni au nom de l'utilisateur ou d'un élu, contact du CSE). « Papiers déjà classés » : corriger le salarié ou le nom (le fichier est renommé sur le Drive). Bouton 📬 toujours disponible en bas à gauche. Script v107."] },
@@ -43837,6 +43841,13 @@ var qrcode = function() {
         livraison: c.homeDelivery ? (c.homeSentDate ? 'Envoyés à domicile le ' + fd(c.homeSentDate) : 'Envoi à domicile prévu') : '' });
       if (c.cseAmount > 0) f.offert.push({ date: (ech[0] && ech[0].date) || an + '-01-01', label: 'Chèques vacances (part du CSE)', montant: c.cseAmount, type: 'Chèques vacances' });
     });
+    // V.11.14.53 : années clôturées (archive légère faite à la clôture)
+    Object.keys(db.espaceArchive || {}).forEach(function (y) {
+      var r = db.espaceArchive[y] && db.espaceArchive[y][id]; if (!r) return;
+      (r.achats || []).forEach(function (x) { if (String(x.date).slice(0, 4) >= lim) f.achats.push(Object.assign({ archive: y }, x)); });
+      (r.offert || []).forEach(function (x) { if (String(x.date).slice(0, 4) >= lim) f.offert.push(Object.assign({ archive: y }, x)); });
+      (r.cv || []).forEach(function (x) { if (String(x.annee) >= lim) f.cv.push(Object.assign({ archive: y }, x)); });
+    });
     (typeof regsActive === 'function' ? regsActive() : db.registrations || []).forEach(function (r) {
       if (r.employeeId !== id) return; var o = (db.outings || []).filter(function (x) { return x.id === r.outingId; })[0]; if (!o) return;
       var d = iso(o.date); if (!d || d.slice(0, 4) < lim) return;
@@ -53466,6 +53477,36 @@ var qrcode = function() {
   // à l'ouverture de l'appli, puis toutes les 30 minutes
   setTimeout(function () { charger(); }, 9000);
   setInterval(function () { if (!document.hidden) charger(); }, 5 * 60000);
+})();
+</script>
+<script id="archive-espace-11453">
+// V.11.14.53 : à la clôture d'exercice, ce que chaque salarié a utilisé (billets, chèques vacances, part offerte par le CSE)
+// est gardé en léger dans db.espaceArchive[année][salarié] : son espace continue de l'afficher (3 dernières années).
+(function () {
+  function iso(d) { try { var s = String(d || ''); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10); var x = new Date(d); return isNaN(x) ? '' : x.toISOString().slice(0, 10); } catch (e) { return ''; } }
+  function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+  function e2(n) { try { return formatEuro(n); } catch (e) { return r2(n) + ' €'; } }
+  window.cseEspaceArchiver = function (sales, cvs) {
+    db.espaceArchive = db.espaceArchive || {};
+    var slot = function (y, id) { y = String(y); db.espaceArchive[y] = db.espaceArchive[y] || {}; return db.espaceArchive[y][id] = db.espaceArchive[y][id] || { achats: [], offert: [], cv: [] }; };
+    (sales || []).forEach(function (s) {
+      if (s.employeeId == null) return; var d = iso(s.date); if (!d) return; var A = slot(d.slice(0, 4), s.employeeId);
+      if (A.achats.some(function (x) { return x.ref === s.id; })) return;
+      var desc = (s.items || []).map(function (i) { return (i.qty || 0) + ' x ' + (i.ticketTitle || 'Billet'); }).join(', ');
+      A.achats.push({ ref: s.id, date: d, desc: desc || 'Achat', total: r2(s.totalPaid), regle: s.paymentMethod !== SALE_UNPAID, mode: s.paymentMethod === SALE_UNPAID ? '' : (s.paymentMethod || '') });
+      try { var sub = tkSaleSubsidy(s); if (sub && sub.sub > 0.004) A.offert.push({ ref: s.id, date: d, label: 'Billets : ' + desc, montant: r2(sub.sub), type: 'Billetterie' }); } catch (er) { }
+    });
+    (cvs || []).forEach(function (c) {
+      if (c.employeeId == null) return; var an = String(cvDossierYear(c) + 1), A = slot(cvDossierYear(c), c.employeeId);
+      if (A.cv.some(function (x) { return x.ref === c.id; })) return;
+      var fm = c.formats || {}, fmt = [fm.paper ? 'Papier ' + e2(fm.paper) : '', fm.connect ? 'Connect ' + e2(fm.connect) : '', fm.swile ? 'Swile ' + e2(fm.swile) : ''].filter(Boolean).join(' · ');
+      var ech = (c.installments || []).map(function (i) { var st = i.status || (i.paid ? 'paye' : 'attente'), dd = iso(i.dueDate); return { date: st === 'paye' && i.paidDate ? iso(i.paidDate) || dd : dd, montant: Number(i.amount) || 0, mode: i.method || '', statut: st === 'paye' ? 'payé' : st === 'recu' ? 'reçu' : 'à venir' }; });
+      A.cv.push({ ref: c.id, annee: an, total: c.totalValue || 0, cse: c.cseAmount || 0, salarie: r2((c.totalValue || 0) - (c.cseAmount || 0)), formats: fmt, echeances: ech, livraison: c.homeDelivery ? (c.homeSentDate ? 'Envoyés à domicile' : 'Envoi à domicile prévu') : '' });
+      if (c.cseAmount > 0) A.offert.push({ ref: c.id, date: (ech[0] && ech[0].date) || an + '-01-01', label: 'Chèques vacances (part du CSE)', montant: c.cseAmount, type: 'Chèques vacances' });
+    });
+    // au-delà de 3 ans, l'espace ne les montre plus : on ne les garde pas
+    var lim = String(new Date().getFullYear() - 3); Object.keys(db.espaceArchive).forEach(function (y) { if (y < lim) delete db.espaceArchive[y]; });
+  };
 })();
 </script>
 </body>
