@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"/YWQVE0hkibQ7YwVosJyHg==","iv":"cDwVngy0zTJjaK1+","rev":"boot","lastModified":"2026-12-21T09:39:37.724Z","by":"Michaël GROSJEAN","data":"psPEUHliI7sxpxySSV9EFJvzb+tAX9ZZ02+rTOnD4ubrU8zXvWyuEy/BGHLY3rZlJY4GS+2D0lrh5S0M1tOfXw=="},"at":"2026-12-21T09:39:37.758Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"QtTjIFlY0GYoI/fbvZH2kg==","iv":"JMPy9rDhqKyNiI+Z","rev":"boot","lastModified":"2026-12-21T12:40:01.484Z","by":"Michaël GROSJEAN","data":"lLBbrShZofOuDDV23EEJxmogNTLb8oiPO+Iel+aSgWnX9cy5Cuxpq+SU8VgNxk1j21Nmt1LaavKNXKkocgoNIw=="},"at":"2026-12-21T12:40:01.532Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.60";
+        const APP_VERSION = "V.11.14.61";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21794,6 +21794,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.61", date: "2026-12-21", items: ["Sorties : carte ou bonus offert par personne (ex. carte EMOTIONS 30 € par adulte dès 17 ans, 15 € par enfant de 4 à 16 ans) et bouton « Excel complet » : Résumé (participants, choix du dimanche, hôtels, participations, encaissé, reste, total des cartes, résultat avec le prix du séjour à saisir), Familles et Personnes avec totaux."] },
   { v: "V.11.14.60", date: "2026-12-21", items: ["Sorties : questions posées à l'inscription (ex. choix du dimanche Europa-Park ou Rulantica pour chaque personne, souhait d'hôtel), tarif adulte selon l'âge atteint dans l'année (année de naissance des enfants), maximum de personnes par inscription, nombre maximum d'inscriptions (familles), paiement obligatoire à l'inscription. Récapitulatif des choix et liste CSV des participants. Bouton « Préremplir : Week-end Europa-Park & Rulantica » (la sortie reste cachée dans l'espace). Espace salarié 11.14.38."] },
   { v: "V.11.14.59", date: "2026-12-18", items: ["Espace salarié 11.14.37 : les notifications s'affichent aussi quand l'espace est fermé sur le téléphone (affichées directement par espace-sw.js, sans dépendre du chargement de Firebase)."] },
   { v: "V.11.14.58", date: "2026-12-18", items: ["Notification test : affiche toujours une fenêtre avec le résultat (envoyée, aucun téléphone inscrit, script pas à jour, erreur Google)."] },
@@ -53586,6 +53587,8 @@ var qrcode = function() {
 })();
 </script>
 <script id="sortie-choix-11460">
+/* V.11.14.61 : carte offerte par personne (o.carte = { nom, adulte, enfant, ageMin }, ex. carte EMOTIONS 30 € dès 17 ans, 15 € de 4 à 16 ans)
+   + export Excel complet de la sortie (Résumé avec totaux et résultat, Familles, Personnes). */
 /* V.11.14.60 — Sorties : questions posées à l'inscription (ex. choix du dimanche Europa-Park / Rulantica, souhait d'hôtel),
    tarif adulte selon l'âge atteint dans l'année de la sortie, nombre maximum de personnes par inscription,
    nombre maximum d'inscriptions (familles), paiement obligatoire à l'inscription.
@@ -53602,7 +53605,7 @@ var qrcode = function() {
   function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function qs(o) { return (o && Array.isArray(o.choix) ? o.choix : []).filter(function (q) { return q && q.t && (q.o || []).length; }); }
   function regsOf(o) { return (db.registrations || []).filter(function (r) { return r.outingId === o.id && !r.cancelled; }); }
-  function hasOpts(o) { return !!(o && (qs(o).length || o.ageAdulte || o.maxPers || o.maxInscr || o.payOblig)); }
+  function hasOpts(o) { return !!(o && (qs(o).length || o.ageAdulte || o.maxPers || o.maxInscr || o.payOblig || o.carte)); }
   window.cseSortieOpts = hasOpts;
 
   // ---------- Tarif adulte selon l'âge (année civile) ----------
@@ -53637,6 +53640,9 @@ var qrcode = function() {
       + '<div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Inscriptions max (familles)</label><input type="number" min="0" step="1" id="oc-maxf" placeholder="—" class="' + cls() + '"></div>'
       + '</div>'
       + '<p class="text-[10px] text-slate-500">Âge atteint dans l\'année de la sortie (année civile) : avec 17, un enfant né en 2010 paie le tarif adulte en 2027. L\'année de naissance des enfants est demandée à l\'inscription. « Personnes max » compte le salarié et ses invités (ex. 4 par chambre). Vide = pas de limite.</p>'
+      + '<div class="p-2.5 rounded-xl border border-sky-200 bg-sky-50 space-y-1.5"><label class="block text-[11px] font-bold text-sky-900">🎁 Carte ou bonus offert par personne <span class="font-normal">(facultatif : compté dans l\'export Excel)</span></label>'
+      + '<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px"><input type="text" id="oc-carte-nom" placeholder="Nom (ex : Carte EMOTIONS)" class="' + cls() + '"><input type="number" min="0" step="0.01" id="oc-carte-ad" placeholder="Adulte €" title="Montant par adulte" class="' + cls() + '"><input type="number" min="0" step="0.01" id="oc-carte-enf" placeholder="Enfant €" title="Montant par enfant" class="' + cls() + '"><input type="number" min="0" step="1" id="oc-carte-min" placeholder="Enfant dès (âge)" title="Âge minimum de l\'enfant pour avoir la carte" class="' + cls() + '"></div>'
+      + '<p class="text-[10px] text-sky-800">Adulte = salarié, adultes, et enfants qui ont l\'âge adulte ci-dessus. Enfant = de « dès (âge) » jusqu\'à l\'âge adulte moins 1. Plus jeune : rien.</p></div>'
       + '<label class="flex items-start gap-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-900 cursor-pointer"><input type="checkbox" id="oc-payob" class="mt-0.5"> <span><b>💳 Paiement obligatoire à l\'inscription</b><br><span class="text-rose-700">Affiché aux salariés : sans règlement, la réservation n\'est pas valide. Les inscriptions non réglées sont signalées dans la liste.</span></span></label>'
       + '</div>';
   }
@@ -53675,6 +53681,7 @@ var qrcode = function() {
     $('oc-maxp').value = o && o.maxPers ? o.maxPers : '';
     $('oc-maxf').value = o && o.maxInscr ? o.maxInscr : '';
     $('oc-payob').checked = !!(o && o.payOblig);
+    var ca = (o && o.carte) || {}; $('oc-carte-nom').value = ca.nom || ''; $('oc-carte-ad').value = ca.adulte != null ? ca.adulte : ''; $('oc-carte-enf').value = ca.enfant != null ? ca.enfant : ''; $('oc-carte-min').value = ca.ageMin != null ? ca.ageMin : '';
     var mb = $('oc-modele'); if (mb) mb.style.display = (o || europaExiste()) ? 'none' : '';
   }
   var oOM = window.openOutingModal;
@@ -53683,7 +53690,8 @@ var qrcode = function() {
     var n = function (id) { var v = parseInt(($(id) || {}).value, 10); return v > 0 ? v : null; };
     return {
       choix: OCQ.map(function (q) { return { id: q.id || newId(), t: String(q.t || '').trim(), o: (q.o || []).filter(Boolean), p: !!q.p, r: !!q.r }; }).filter(function (q) { return q.t && q.o.length; }),
-      ageAdulte: n('oc-age'), maxPers: n('oc-maxp'), maxInscr: n('oc-maxf'), payOblig: !!($('oc-payob') || {}).checked
+      ageAdulte: n('oc-age'), maxPers: n('oc-maxp'), maxInscr: n('oc-maxf'), payOblig: !!($('oc-payob') || {}).checked,
+      carte: (function () { var nm = String(($('oc-carte-nom') || {}).value || '').trim(), f = function (id) { var v = parseFloat(String(($(id) || {}).value || '').replace(',', '.')); return v >= 0 ? v : null; }; var ad = f('oc-carte-ad'), en = f('oc-carte-enf'); if (!nm && ad == null && en == null) return null; return { nom: nm || 'Carte offerte', adulte: ad || 0, enfant: en || 0, ageMin: f('oc-carte-min') || 0 }; })()
     };
   }
   var oSF = window.saveOutingForm;
@@ -53694,7 +53702,7 @@ var qrcode = function() {
     try {
       var o = id0 ? outing(id0) : ((db.outings || []).length > n0 ? db.outings[db.outings.length - 1] : null);
       if (o && x) {
-        ['choix', 'ageAdulte', 'maxPers', 'maxInscr', 'payOblig'].forEach(function (k) { var v = x[k]; if (v == null || v === false || (Array.isArray(v) && !v.length)) delete o[k]; else o[k] = v; });
+        ['choix', 'ageAdulte', 'maxPers', 'maxInscr', 'payOblig', 'carte'].forEach(function (k) { var v = x[k]; if (v == null || v === false || (Array.isArray(v) && !v.length)) delete o[k]; else o[k] = v; });
         saveDB();
       }
     } catch (er) { console.warn('[sortie-choix]', er); }
@@ -53723,6 +53731,7 @@ var qrcode = function() {
     ];
     drawQ();
     set('oc-age', 17); set('oc-maxp', 4); set('oc-maxf', 50);
+    set('oc-carte-nom', 'Carte EMOTIONS'); set('oc-carte-ad', 30); set('oc-carte-enf', 15); set('oc-carte-min', 4);
     var pb = $('oc-payob'); if (pb) pb.checked = true;
     var mb = $('oc-modele'); if (mb) mb.style.display = 'none';
     try { showToast ? showToast('Sortie préremplie : vérifiez puis cliquez sur Enregistrer (elle reste cachée dans l\'espace).', 'info') : 0; } catch (e) { }
@@ -53844,7 +53853,8 @@ var qrcode = function() {
     if (o.maxPers) { var trop = R.filter(function (r) { return 1 + (r.guests || []).length > o.maxPers; }).length; if (trop) parts.push('<span class="text-amber-700">⚠️ ' + trop + ' inscription(s) à plus de ' + o.maxPers + ' personnes</span>'); }
     if (o.payOblig) { var np = R.filter(function (r) { return !r.paid; }).length; if (np) parts.push('<span class="text-rose-700 font-semibold">💳 ' + np + ' inscription(s) non réglée(s) : réservation pas encore valide</span>'); }
     return '<div class="flex flex-wrap items-center justify-between gap-2"><div class="space-y-0.5">' + parts.map(function (p) { return '<div>' + p + '</div>'; }).join('') + '</div>'
-      + '<button type="button" onclick="cseChoixExport(' + JSON.stringify(o.id) + ')" class="px-3 py-1.5 bg-white border border-violet-300 text-violet-800 rounded-lg text-xs font-bold"><i class="fa-solid fa-file-csv mr-1"></i>Liste des participants et choix</button></div>';
+      + '<div class="flex flex-wrap gap-2"><button type="button" onclick="cseSortieExcel(' + JSON.stringify(o.id) + ')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-file-excel mr-1"></i>Excel complet (totaux' + (o.carte ? ', ' + E(o.carte.nom) : '') + ')</button>'
+      + '<button type="button" onclick="cseChoixExport(' + JSON.stringify(o.id) + ')" class="px-3 py-1.5 bg-white border border-violet-300 text-violet-800 rounded-lg text-xs font-bold"><i class="fa-solid fa-file-csv mr-1"></i>Liste CSV</button></div></div>';
   }
   window.cseChoixExport = function (id) {
     var o = outing(id); if (!o) return;
@@ -53871,6 +53881,108 @@ var qrcode = function() {
       if (box) { if (o && hasOpts(o)) { box.innerHTML = recapHtml(o); box.classList.remove('hidden'); } else { box.innerHTML = ''; box.classList.add('hidden'); } }
     } catch (e) { console.warn('[sortie-choix]', e); }
     return r;
+  };
+
+  // ---------- V.11.14.61 : export Excel complet ----------
+  function catPers(o, p) {   // p : { sal, g }
+    var an = annee(o), ageAd = Number(o.ageAdulte) || 0, c = o.carte || null, y = p.g && p.g.isChild ? anNaiss(p.g.naiss) : 0, age = y ? an - y : null;
+    var k;
+    if (!p.g || !p.g.isChild) k = 'A';
+    else if (age == null) k = '?';
+    else if (ageAd && age >= ageAd) k = 'A';
+    else if (c && c.ageMin && age < c.ageMin) k = 'P';
+    else k = 'E';
+    var lib = { A: 'Adulte', E: 'Enfant' + (c && c.ageMin ? ' ' + c.ageMin + (ageAd ? ' à ' + (ageAd - 1) : '') + ' ans' : ''), P: 'Enfant de moins de ' + (c ? c.ageMin : '') + ' ans', '?': 'Enfant (année de naissance ?)' }[k];
+    var carte = !c ? 0 : k === 'A' ? (Number(c.adulte) || 0) : k === 'E' ? (Number(c.enfant) || 0) : 0;
+    return { k: k, lib: lib, y: y || '', age: age == null ? (k === 'A' && !(p.g && p.g.isChild) ? '' : '') : age, carte: carte };
+  }
+  function paidOf(r, due) { if (r.paid) return due; try { if (r.installPlan && r.installPlan.length && typeof planPaidSum === 'function') return Number(planPaidSum(r)) || 0; } catch (e) { } return 0; }
+  window.cseSortieExcel = async function (id) {
+    var o = outing(id); if (!o) return;
+    try { await window.cseLib('xlsx'); } catch (e) { alert("L'outil Excel n'a pas pu se charger (lib-xlsx.js). Réessayez dans quelques secondes."); return; }
+    var X = window.XLSX, Q = qs(o), QP = Q.filter(function (q) { return q.p; }), QI = Q.filter(function (q) { return !q.p; }), d = getOutingDefaultPrices(o.id), c = o.carte || null, an = annee(o);
+    var R = regsOf(o).map(function (r) { var emp = (db.employees || []).filter(function (e) { return e.id === r.employeeId; })[0]; return { r: r, en: emp ? (emp.lastname || '').toUpperCase() + ' ' + (emp.firstname || '') : '?' }; }).sort(function (a, b) { return a.en.localeCompare(b.en); });
+    var EUR = '#,##0.00 "€"';
+    function cell(v, z) { var t = typeof v === 'number' ? 'n' : 's'; var x = { t: t, v: v == null ? '' : v }; if (z) x.z = z; return x; }
+    function fcell(f, v, z) { var x = { t: 'n', f: f, v: v || 0 }; if (z) x.z = z; return x; }
+    function col(n) { var s = ''; n++; while (n) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+    // --- Personnes ---
+    var hP = ['Famille (salarié)', 'Personne', 'Type', 'Né(e) en', 'Âge en ' + an, 'Catégorie', 'Tarif (€)'].concat(QP.map(function (q) { return q.t; }), QI.map(function (q) { return q.t; }), c ? [c.nom + ' (€)'] : [], ['Inscription réglée', 'À vérifier']);
+    var P = [hP.map(function (h) { return cell(h); })], pers = [];
+    R.forEach(function (x) {
+      var r = x.r, list = [{ sal: 1, n: x.en, t: 'Salarié', price: typeof r.employeePrice === 'number' ? r.employeePrice : d.employee, ch: r.choixSal || {} }].concat((r.guests || []).map(function (g) { return { g: g, n: g.name, t: regGuestKind(g), price: typeof g.price === 'number' ? g.price : regGuestPrice(g, d), ch: g.choix || {} }; }));
+      list.forEach(function (p) {
+        var k = catPers(o, p), ver = [];
+        if (k.k === '?') ver.push('année de naissance manquante');
+        QP.forEach(function (q) { if (q.r !== false && !p.ch[q.id]) ver.push(q.t + ' manquant'); });
+        var row = [cell(x.en), cell(p.n), cell(p.t), cell(k.y === '' ? '' : Number(k.y)), cell(k.age === '' || k.age == null ? '' : Number(k.age)), cell(k.lib), cell(Number(p.price) || 0, EUR)]
+          .concat(QP.map(function (q) { return cell(p.ch[q.id] || ''); }), QI.map(function (q) { return cell((r.choix || {})[q.id] || ''); }), c ? [cell(k.carte, EUR)] : [], [cell(r.paid ? 'oui' : 'non'), cell(ver.join(', '))]);
+        P.push(row); pers.push({ k: k, p: p, r: r });
+      });
+    });
+    var nP = P.length, iTar = 6, iCarte = c ? 7 + QP.length + QI.length : -1;
+    var totP = [cell('TOTAL'), cell(pers.length + ' personnes'), cell(''), cell(''), cell(''), cell('')];
+    totP.push(fcell('SUM(' + col(iTar) + '2:' + col(iTar) + nP + ')', pers.reduce(function (a, z) { return a + (Number(z.p.price) || 0); }, 0), EUR));
+    for (var i = 7; i < hP.length; i++) totP.push(i === iCarte ? fcell('SUM(' + col(i) + '2:' + col(i) + nP + ')', pers.reduce(function (a, z) { return a + z.k.carte; }, 0), EUR) : cell(''));
+    P.push([]); P.push(totP);
+    // --- Familles ---
+    var optsP = []; QP.forEach(function (q) { q.o.forEach(function (v) { optsP.push({ q: q, v: v }); }); });
+    var hF = ['Salarié', 'Personnes', 'Adultes', 'Enfants'].concat(c ? [] : [], ['Total dû (€)', 'Déjà réglé (€)', 'Reste à régler (€)', 'Moyen de paiement'], QI.map(function (q) { return q.t; }), optsP.map(function (z) { return z.v + ' (' + z.q.t.toLowerCase() + ')'; }), c ? [c.nom + ' (€)'] : [], ['Remarque']);
+    var F = [hF.map(function (h) { return cell(h); })], sums = { pers: 0, ad: 0, enf: 0, du: 0, regle: 0 };
+    R.forEach(function (x) {
+      var r = x.r, mine = pers.filter(function (z) { return z.r === r; }), ad = mine.filter(function (z) { return z.k.k === 'A'; }).length;
+      var du = computeRegistrationAmount(o.id, r.guests || [], r.employeePrice), pd = paidOf(r, du);
+      sums.pers += mine.length; sums.ad += ad; sums.enf += mine.length - ad; sums.du += du; sums.regle += pd;
+      var rn = F.length + 1;
+      F.push([cell(x.en), cell(mine.length), cell(ad), cell(mine.length - ad), cell(du, EUR), cell(pd, EUR), fcell('E' + rn + '-F' + rn, du - pd, EUR), cell(r.paymentMethod || '')]
+        .concat(QI.map(function (q) { return cell((r.choix || {})[q.id] || ''); }), optsP.map(function (z) { return cell(mine.filter(function (m) { return m.p.ch[z.q.id] === z.v; }).length); }), c ? [cell(mine.reduce(function (a, m) { return a + m.k.carte; }, 0), EUR)] : [], [cell(r.note || '')]));
+    });
+    var nF = F.length, totF = [cell('TOTAL (' + R.length + ' familles)')];
+    for (var j = 1; j < hF.length; j++) {
+      var h = hF[j], isEur = /€/.test(h), sumable = j <= 6 || (j >= 8 + QI.length && h !== 'Remarque');
+      var sv = 0; for (var rr = 1; rr < nF; rr++) { var cc = F[rr][j]; sv += cc && typeof cc.v === 'number' ? cc.v : 0; }
+      totF.push(sumable && nF > 1 ? fcell('SUM(' + col(j) + '2:' + col(j) + nF + ')', Math.round(sv * 100) / 100, isEur ? EUR : null) : cell(''));
+    }
+    F.push([]); F.push(totF);
+    // --- Résumé ---
+    var S = [], cnt = function (f) { return pers.filter(f).length; };
+    var row = function (a, b, z) { S.push([cell(a), b == null ? cell('') : (typeof b === 'object' ? b : cell(b, z))]); return S.length; };
+    row('Sortie', o.name || ''); row('Date', o.date ? formatDateDisplay(o.date) : ''); row('Lieu', o.location || ''); row('Fichier fait le', formatDateDisplay(todayLocalISO ? todayLocalISO() : new Date().toISOString().slice(0, 10)));
+    S.push([]);
+    row('PARTICIPANTS'); row('Inscriptions (familles)', R.length + (o.maxInscr ? ' sur ' + o.maxInscr : ''));
+    row('Personnes', pers.length);
+    row('Adultes' + (o.ageAdulte ? ' (dès ' + o.ageAdulte + ' ans)' : ''), cnt(function (z) { return z.k.k === 'A'; }));
+    row(c ? 'Enfants de ' + (c.ageMin || 0) + (o.ageAdulte ? ' à ' + (o.ageAdulte - 1) : '') + ' ans' : 'Enfants', cnt(function (z) { return z.k.k === 'E'; }));
+    if (c && c.ageMin) row('Enfants de moins de ' + c.ageMin + ' ans', cnt(function (z) { return z.k.k === 'P'; }));
+    var inc = cnt(function (z) { return z.k.k === '?'; }); if (inc) row('⚠️ Enfants sans année de naissance (à compléter)', inc);
+    QP.forEach(function (q) { S.push([]); row(q.t.toUpperCase() + ' (personnes)'); q.o.forEach(function (v) { row(v, cnt(function (z) { return z.p.ch[q.id] === v; })); }); var nv = cnt(function (z) { return !z.p.ch[q.id]; }); if (nv) row('Non renseigné', nv); });
+    QI.forEach(function (q) { S.push([]); row(q.t.toUpperCase() + ' (familles)'); q.o.forEach(function (v) { row(v, R.filter(function (x) { return (x.r.choix || {})[q.id] === v; }).length); }); var nv = R.filter(function (x) { return !(x.r.choix || {})[q.id]; }).length; if (nv) row('Non renseigné', nv); });
+    S.push([]); row('ARGENT');
+    var rA = row('Total des participations dues (A)', fcell("SUM(Familles!E2:E" + nF + ")", sums.du, EUR));
+    row('Déjà encaissé', fcell("SUM(Familles!F2:F" + nF + ")", sums.regle, EUR));
+    row('Reste à encaisser', fcell("SUM(Familles!G2:G" + nF + ")", sums.du - sums.regle, EUR));
+    var rB = null;
+    if (c) {
+      var nA = cnt(function (z) { return z.k.k === 'A'; }), nE = cnt(function (z) { return z.k.k === 'E'; });
+      S.push([]); row(c.nom.toUpperCase());
+      var r1 = row(c.nom + ' adultes : ' + nA + ' × ' + c.adulte + ' €', fcell(nA + '*' + (Number(c.adulte) || 0), nA * (Number(c.adulte) || 0), EUR));
+      var r2 = row(c.nom + ' enfants : ' + nE + ' × ' + c.enfant + ' €', fcell(nE + '*' + (Number(c.enfant) || 0), nE * (Number(c.enfant) || 0), EUR));
+      rB = row('Total ' + c.nom + ' (B)', fcell('B' + r1 + '+B' + r2, nA * (Number(c.adulte) || 0) + nE * (Number(c.enfant) || 0), EUR));
+    }
+    S.push([]); row('RÉSULTAT');
+    var vB = rB ? S[rB - 1][1].v : 0, vT = vB, vR = vT - sums.du;
+    var rC = row('Prix du séjour payé par le CSE (C) : à saisir', cell(0, EUR));
+    var rT = row('Coût total pour le CSE (C' + (rB ? ' + B' : '') + ')', fcell('B' + rC + (rB ? '+B' + rB : ''), vT, EUR));
+    row('Payé par les salariés (A)', fcell('B' + rA, sums.du, EUR));
+    row('Reste à la charge du CSE (C' + (rB ? ' + B' : '') + ' − A)', fcell('B' + rT + '-B' + rA, vR, EUR));
+    row('Part du CSE par personne', fcell('IF(' + pers.length + '>0,(B' + rT + '-B' + rA + ')/' + pers.length + ',0)', pers.length ? Math.round(vR / pers.length * 100) / 100 : 0, EUR));
+    var wb = X.utils.book_new();
+    [['Résumé', S, [52, 18]], ['Familles', F, null], ['Personnes', P, null]].forEach(function (t) {
+      var ws = X.utils.aoa_to_sheet(t[1]);
+      ws['!cols'] = t[2] ? t[2].map(function (w) { return { wch: w }; }) : t[1][0].map(function (h, i) { return { wch: Math.max(10, Math.min(40, String(h.v || '').length + 2)) }; });
+      X.utils.book_append_sheet(wb, ws, t[0]);
+    });
+    X.writeFile(wb, 'Sortie_' + norm(o.name).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' + (o.date || '') + '.xlsx');
   };
 
   // ---------- Espace salarié : ce qui est publié pour la sortie ----------
