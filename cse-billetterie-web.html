@@ -3496,6 +3496,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             </div>
 
             <div id="tab-documents" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><h3 class="font-bold text-slate-800 text-base">📝 Devis</h3><p class="text-xs text-slate-500">Tous les devis reçus et rangés (agences, fournisseurs), avec recherche.</p></div><button type="button" onclick="cseDevisOuvrir()" class="px-4 py-2 rounded-xl text-sm font-bold text-white" style="background:#7c3aed">Voir les devis <span id="devis-nb"></span></button></div>
                 <!-- CLASSEUR AUTOMATIQUE -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -7006,7 +7007,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.65";
+        const APP_VERSION = "V.11.14.70";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21798,6 +21799,11 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.70", date: "2026-12-21", items: ["Coût des grosses sorties : suppléments selon la chambre (une inscription = une chambre) : par adulte selon 1, 2, 3 ou 4 adultes, par hôtel ; par enfant selon le nombre d'enfants et d'adultes ; réduction par personne selon un choix (Rulantica −11 €). Bouton « Charger les tarifs du devis Voyages Marcot » pour remplir tout d'un coup. Plus de 4 personnes : signalé « à voir »."] },
+  { v: "V.11.14.69", date: "2026-12-21", items: ["Courrier reçu par mail : un devis peut être « 📁 juste rangé » (ni compte du CSE ni salarié), proposé par défaut pour les devis ; aussi dans « Papiers déjà classés ». Nouvelle section « 📝 Devis » (Documents et bouton dans le courrier) : tous les devis rangés, déjà classés compris, avec recherche."] },
+  { v: "V.11.14.68", date: "2026-12-21", items: ["Sorties : choix « Sortie simple » (karting, patinoire… : seulement l'essentiel) ou « Grosse sortie » (questions, hôtel, chambres, cartes, coût du devis, paiement en plusieurs fois). Les réglages d'une grosse sortie passée en simple sont gardés de côté et reviennent si on repasse en grosse sortie."] },
+  { v: "V.11.14.67", date: "2026-12-21", items: ["Grosses sorties : « Ce que la sortie coûte au CSE » (prix de l'agence par adulte, enfant, plus jeune, selon l'hôtel choisi, ajustement). La page de la sortie affiche le coût agence, ce que paient les salariés (encaissé, reste) et la part du CSE ; l'Excel reprend ce coût. Jamais montré dans l'espace des salariés."] },
+  { v: "V.11.14.66", date: "2026-12-21", items: ["Sorties : case « Autoriser le paiement en plusieurs fois » (versements maximum, date du dernier versement). Dans l'espace, le salarié choisit le nombre de versements et le moyen ; l'inscription acceptée reprend l'échéancier (payer en plusieurs fois). Espace 11.14.41."] },
   { v: "V.11.14.65", date: "2026-12-21", items: ["Sorties : lien de paiement par carte propre à une sortie (ex. SumUp Europa-Park), utilisé dans l'espace salarié (boutons « Payer par carte ») et ajouté aux e-mails qui parlent de la sortie ; le lien général reste pour le reste. Une demande en liste d'attente ne propose plus de payer avant l'accord du CSE. Espace 11.14.40."] },
   { v: "V.11.14.64", date: "2026-12-21", items: ["Sorties : une demande de plus de personnes que la chambre (ex. 4) n'est plus bloquée dans l'espace ; elle est mise en liste d'attente avec son heure de réservation, et le salarié est prévenu que le CSE le contacte (2e chambre ?). Liste d'attente : heure de réception, familles inscrites sur 50 ; l'heure de réservation est gardée quand on inscrit depuis la liste d'attente. Espace 11.14.39."] },
   { v: "V.11.14.63", date: "2026-12-21", items: ["Sorties à places limitées : chaque inscription garde l'heure de réception de la demande, n° d'arrivée dans la liste (tri « Ordre d'arrivée »), bouton « Accepter dans l'ordre d'arrivée » dans les demandes (complet → liste d'attente dans le même ordre), alerte si on accepte une demande alors que des plus anciennes attendent."] },
@@ -44171,6 +44177,7 @@ var qrcode = function() {
       regGuestsTemp = (x.invites || []).map(function (g) { var prev = reg && (reg.guests || []).filter(function (z) { return z.name === g.name; })[0]; var z = { name: g.name, isChild: !!g.isChild, fam: !!g.fam, price: prev && typeof prev.price === 'number' && !!prev.fam === !!g.fam && !!prev.isChild === !!g.isChild && (prev.naiss || '') === (g.naiss || '') ? prev.price : regGuestPrice(g, p) }; if (g.choix) z.choix = Object.assign({}, g.choix); if (g.naiss) z.naiss = g.naiss; return z; });
       try { if (typeof cseRcSet === 'function' && (x.choix || x.choixSal)) cseRcSet(x.choix, x.choixSal); } catch (er) { }
       renderGuestRows();
+      try { var plan2 = !reg && typeof cseEchPlan === 'function' ? cseEchPlan(x.echeances, computeRegistrationAmount(o.id, regGuestsTemp, p.employee)) : null; if (plan2) { regSplitLoad({ installPlan: plan2 }); regSplitApplyVisibility(); regSplitRender(); } } catch (er) { console.warn('[plusieurs fois]', er); }
       var n = document.getElementById('reg-note'); if (n && x.note && n.value.indexOf(x.note) < 0) n.value = (n.value ? n.value + ' · ' : '') + x.note;
       say('Formulaire prérempli : vérifiez, enregistrez, puis revenez « Accepter » la demande.', 'info'); return;
     }
@@ -44246,6 +44253,7 @@ var qrcode = function() {
       else {
         reg = { id: Date.now(), outingId: o.id, employeeId: e.id, employeePrice: p.employee, guests: guests, paymentMethod: '', paid: false, paidDate: '', dueDate: '', note: 'Demande depuis son espace' + (x.note ? ' : ' + x.note : ''), recuLe: d.at || '' };
         if (x.choix) reg.choix = Object.assign({}, x.choix); if (x.choixSal) reg.choixSal = Object.assign({}, x.choixSal);
+        try { var plan = typeof cseEchPlan === 'function' ? cseEchPlan(x.echeances, computeRegistrationAmount(o.id, guests, p.employee)) : null; if (plan) { reg.installPlan = plan; reg.paymentMethod = plan.map(function (q) { return q.method; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' + '); reg.dueDate = plan[0].due; } } catch (er) { }   // V.11.14.66 : paiement en plusieurs fois choisi dans l'espace
         if (computeRegistrationAmount(o.id, guests, p.employee) === 0) { reg.paymentMethod = 'Gratuit'; reg.paid = true; reg.paidDate = fr; reg.settledDate = today2; }
         db.registrations.push(reg);
         if ((o.waitlist || []).length) o.waitlist = o.waitlist.filter(function (w) { return w.employeeId !== e.id; });
@@ -53347,7 +53355,7 @@ var qrcode = function() {
     // V.11.14.51 (règle CSE) : on choisit « pour un salarié » ou « compte du CSE » ; proposé : salarié pour une aide / un papier de salarié, CSE sinon
     var p = { cat: cat, emp: emp, sup: sup, ben: ben, montant: mt, num: num, date: dt, pourquoi: pq.join(', ') };
     // V.11.14.49 : facture déjà payée (prélèvement, carte, acquittée…) → rangée seulement, reliée à la ligne de banque en fin de mois
-    p.pour = emp && (cat === 'aide' || cat === 'salarie') ? 'emp' : 'cse'; p.env = compteDe(t);
+    p.pour = emp && (cat === 'aide' || cat === 'salarie') ? 'emp' : cat === 'devis' ? 'rien' : 'cse'; p.env = compteDe(t);
     p.paye = /acquitt|deja (paye|regle)|\bpayee\b|\breglee\b|paiement (recu|effectue|accepte)|preleve|prelevement|par carte bancaire|solde a payer ?:? ?0,00|reste a payer ?:? ?0,00/.test(t);
     var qui = cat === 'facture' || cat === 'devis' ? (sup ? sup.name : msg.de) : emp ? nomEmp(emp) : msg.de;
     p.nom = [dt, { facture: 'Facture', devis: 'Devis', aide: 'Justificatif', banque: 'Relevé', sortie: 'Sortie', salarie: 'Document', autre: 'Courrier' }[cat], qui, num].filter(Boolean).join(' - ');
@@ -53396,7 +53404,7 @@ var qrcode = function() {
   function modal() {
     var m = $('cou-modal'); if (m) return m;
     m = document.createElement('div'); m.id = 'cou-modal'; m.style.cssText = 'position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto';
-    m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:760px;width:100%;padding:20px" class="space-y-3"><div class="flex items-center gap-2"><h3 class="font-extrabold text-slate-800 text-base flex-1">📬 Courrier reçu par mail</h3><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" title="Les papiers classés puis supprimés du Drive reviennent dans la liste" onclick="cseCourrierReprendre()">↺ Reprendre les papiers supprimés</button><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" onclick="cseCourrierActu()">↻ Actualiser</button><button type="button" class="text-slate-400 text-xl px-2" onclick="cseCourrierFermer()">✕</button></div><p class="text-xs text-slate-500">Pour chaque papier, l\'appli dit ce que c\'est et où elle le range. Vérifiez puis <b>✔ Valider</b> ; changez le type ou le dossier si ce n\'est pas le bon endroit. L\'e-mail reçoit le libellé « CSE classé » dans Gmail.</p><div id="cou-corps" class="space-y-3"></div></div>';
+    m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:760px;width:100%;padding:20px" class="space-y-3"><div class="flex items-center gap-2"><h3 class="font-extrabold text-slate-800 text-base flex-1">📬 Courrier reçu par mail</h3><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" title="Les papiers classés puis supprimés du Drive reviennent dans la liste" onclick="cseCourrierReprendre()">↺ Reprendre les papiers supprimés</button><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" onclick="cseDevisOuvrir()">📝 Devis</button><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" onclick="cseCourrierActu()">↻ Actualiser</button><button type="button" class="text-slate-400 text-xl px-2" onclick="cseCourrierFermer()">✕</button></div><p class="text-xs text-slate-500">Pour chaque papier, l\'appli dit ce que c\'est et où elle le range. Vérifiez puis <b>✔ Valider</b> ; changez le type ou le dossier si ce n\'est pas le bon endroit. L\'e-mail reçoit le libellé « CSE classé » dans Gmail.</p><div id="cou-corps" class="space-y-3"></div></div>';
     m.addEventListener('click', function (e) { if (e.target === m) cseCourrierFermer(); });
     document.body.appendChild(m); return m;
   }
@@ -53411,7 +53419,7 @@ var qrcode = function() {
           + '<div class="text-sm">C\'est : <select class="p-1 border rounded-lg text-sm" onchange="cseCourrierCat(\'' + E(msg.id) + '\',' + pj.i + ',this.value)">' + opts + '</select> <span class="text-[11px] text-slate-400">(' + E(p.pourquoi) + ')</span></div>'
           + (info ? '<div class="text-xs text-slate-600">' + info + '</div>' : '')
           + (p.cat === 'facture' ? '<div class="text-xs flex flex-wrap gap-3"><label class="cursor-pointer"><input type="radio" name="cou-paye-' + E(k) + '" ' + (p.paye ? 'checked' : '') + ' onchange="cseCourrierPaye(\'' + E(msg.id) + '\',' + pj.i + ',1)"> ✅ <b>Déjà payée</b> : ranger seulement (la dépense viendra avec le relevé de fin de mois)</label><label class="cursor-pointer"><input type="radio" name="cou-paye-' + E(k) + '" ' + (p.paye ? '' : 'checked') + ' onchange="cseCourrierPaye(\'' + E(msg.id) + '\',' + pj.i + ',0)"> 💳 <b>À payer</b> : préparer la facture</label></div>' : '')
-          + '<div class="text-xs flex flex-wrap items-center gap-3">Pour : <label class="cursor-pointer"><input type="radio" name="cou-pour-' + E(k) + '" ' + (p.pour === 'cse' ? 'checked' : '') + ' onchange="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'cse\')"> 🏢 <b>le compte du CSE</b> :</label> <select data-env="' + E(k) + '" class="p-1 border rounded-lg text-xs" style="' + (p.pour === 'emp' ? 'opacity:.45' : '') + '" onfocus="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'cse\',2)" onchange="cseCourrierEnv(\'' + E(msg.id) + '\',' + pj.i + ',this.value)">' + comptes().map(function (x) { return '<option value="' + E(x[0]) + '"' + (x[0] === p.env ? ' selected' : '') + '>' + E(x[1]) + '</option>'; }).join('') + '</select><label class="cursor-pointer"><input type="radio" name="cou-pour-' + E(k) + '" ' + (p.pour === 'emp' ? 'checked' : '') + ' onchange="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'emp\')"> 👤 <b>un salarié</b> :</label> <input data-emp="' + E(k) + '" list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:200px' + (p.pour === 'cse' ? ';opacity:.45' : '') + '" placeholder="tapez le nom" onfocus="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'emp\',1)" value="' + E(p.emp ? nomEmp(p.emp) : '') + '">' + (p.pour === 'emp' ? ' <span class="text-[11px] text-slate-400">→ son nom est ajouté au fichier et le papier noté dans sa fiche</span>' : '') + '</div>'
+          + '<div class="text-xs flex flex-wrap items-center gap-3">Pour : <label class="cursor-pointer"><input type="radio" name="cou-pour-' + E(k) + '" ' + (p.pour === 'rien' ? 'checked' : '') + ' onchange="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'rien\')"> 📁 <b>juste le ranger</b>' + (p.cat === 'devis' ? ' (devis)' : '') + '</label><label class="cursor-pointer"><input type="radio" name="cou-pour-' + E(k) + '" ' + (p.pour === 'cse' ? 'checked' : '') + ' onchange="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'cse\')"> 🏢 <b>le compte du CSE</b> :</label> <select data-env="' + E(k) + '" class="p-1 border rounded-lg text-xs" style="' + (p.pour !== 'cse' ? 'opacity:.45' : '') + '" onfocus="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'cse\',2)" onchange="cseCourrierEnv(\'' + E(msg.id) + '\',' + pj.i + ',this.value)">' + comptes().map(function (x) { return '<option value="' + E(x[0]) + '"' + (x[0] === p.env ? ' selected' : '') + '>' + E(x[1]) + '</option>'; }).join('') + '</select><label class="cursor-pointer"><input type="radio" name="cou-pour-' + E(k) + '" ' + (p.pour === 'emp' ? 'checked' : '') + ' onchange="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'emp\')"> 👤 <b>un salarié</b> :</label> <input data-emp="' + E(k) + '" list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:200px' + (p.pour !== 'emp' ? ';opacity:.45' : '') + '" placeholder="tapez le nom" onfocus="cseCourrierPour(\'' + E(msg.id) + '\',' + pj.i + ',\'emp\',1)" value="' + E(p.emp ? nomEmp(p.emp) : '') + '">' + (p.pour === 'emp' ? ' <span class="text-[11px] text-slate-400">→ son nom est ajouté au fichier et le papier noté dans sa fiche</span>' : '') + '</div>'
           + '<div class="text-xs">Rangé dans le Drive : <b>CSE - Documents › </b><input data-ch="' + E(k) + '" class="p-1 border rounded-lg text-xs" style="width:62%" value="' + E(chemin(p).join(' › ')) + '"></div>'
           + '<div class="text-xs">Nom du fichier : <input data-nom="' + E(k) + '" class="p-1 border rounded-lg text-xs" style="width:62%" value="' + E(p.nom) + '"></div>'
           + '<div class="flex flex-wrap gap-2 pt-1"><button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#047857" onclick="cseCourrierValider(\'' + E(msg.id) + '\',' + pj.i + ')">✔ Valider' + (CAT[p.cat].suite && !(p.cat === 'facture' && p.paye) ? ' et ' + CAT[p.cat].suite.toLowerCase() : '') + '</button><button type="button" class="px-3 py-1.5 rounded-lg text-xs border" onclick="cseCourrierIgnorer(\'' + E(msg.id) + '\')">Pas à classer</button></div></div>';
@@ -53424,7 +53432,7 @@ var qrcode = function() {
     return '<details class="rounded-xl border border-slate-200 p-3"' + (CO.ouvreDeja ? ' open' : '') + '><summary class="text-sm font-bold text-slate-700 cursor-pointer">🗂️ Papiers déjà classés (' + L.length + ') : changer « Pour » (compte du CSE ou salarié) ou le nom</summary><div class="space-y-2 mt-2">' + L.map(function (x) {
       var e = x.emp != null ? (db.employees || []).filter(function (y) { return String(y.id) === String(x.emp); })[0] : null;
       return '<div class="rounded-lg bg-slate-50 border p-2 space-y-1" data-dj="' + E(x.id) + '"><div class="text-xs"><b>' + E(x.fichier) + '</b> <span class="text-slate-400">· ' + E(x.dossier || '') + '</span>' + (/^https:\/\/(drive|docs)\.google\.com\//.test(x.url || '') ? ' · <a class="underline" target="_blank" rel="noopener" href="' + E(x.url) + '">voir</a>' : '') + '</div>'
-        + '<div class="text-xs flex flex-wrap items-center gap-2">Pour : <label class="cursor-pointer"><input type="radio" name="dj-pour-' + E(x.id) + '" value="cse" ' + (e ? '' : 'checked') + '> 🏢 <b>le compte du CSE</b> :</label> <select data-dj-env class="p-1 border rounded-lg text-xs" onfocus="this.closest(\'[data-dj]\').querySelector(\'input[value=cse]\').checked=true">' + comptes().map(function (o) { return '<option value="' + E(o[0]) + '"' + (o[0] === (x.env || compteDe(N(x.fichier))) ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select> <label class="cursor-pointer"><input type="radio" name="dj-pour-' + E(x.id) + '" value="emp" ' + (e ? 'checked' : '') + '> 👤 <b>un salarié</b> :</label> <input data-dj-emp list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:180px" placeholder="tapez le nom" onfocus="this.closest(\'[data-dj]\').querySelector(\'input[value=emp]\').checked=true" value="' + E(e ? nomEmp(e) : '') + '"></div><div class="text-xs flex flex-wrap items-center gap-2">Nom : <input data-dj-nom class="p-1 border rounded-lg text-xs" style="width:280px" value="' + E(x.fichier) + '">'
+        + '<div class="text-xs flex flex-wrap items-center gap-2">Pour : <label class="cursor-pointer"><input type="radio" name="dj-pour-' + E(x.id) + '" value="rien" ' + (!e && !x.env ? 'checked' : '') + '> 📁 <b>juste rangé</b></label> <label class="cursor-pointer"><input type="radio" name="dj-pour-' + E(x.id) + '" value="cse" ' + (!e && x.env ? 'checked' : '') + '> 🏢 <b>le compte du CSE</b> :</label> <select data-dj-env class="p-1 border rounded-lg text-xs" onfocus="this.closest(\'[data-dj]\').querySelector(\'input[value=cse]\').checked=true">' + comptes().map(function (o) { return '<option value="' + E(o[0]) + '"' + (o[0] === (x.env || compteDe(N(x.fichier))) ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select> <label class="cursor-pointer"><input type="radio" name="dj-pour-' + E(x.id) + '" value="emp" ' + (e ? 'checked' : '') + '> 👤 <b>un salarié</b> :</label> <input data-dj-emp list="cou-emps" class="p-1 border rounded-lg text-xs" style="width:180px" placeholder="tapez le nom" onfocus="this.closest(\'[data-dj]\').querySelector(\'input[value=emp]\').checked=true" value="' + E(e ? nomEmp(e) : '') + '"></div><div class="text-xs flex flex-wrap items-center gap-2">Nom : <input data-dj-nom class="p-1 border rounded-lg text-xs" style="width:280px" value="' + E(x.fichier) + '">'
         + '<button type="button" class="px-2 py-1 rounded-lg text-xs font-bold text-white" style="background:#047857" onclick="cseCourrierCorriger(\'' + E(x.id) + '\')">Enregistrer</button></div></div>';
     }).join('') + '</div></details>';
   }
@@ -53443,7 +53451,7 @@ var qrcode = function() {
   };
   window.cseCourrierCorriger = async function (did) {
     var x = (db.docLog || []).filter(function (y) { return String(y.id) === String(did); })[0], box = document.querySelector('[data-dj="' + did + '"]'); if (!x || !box) return;
-    var pourCse = !!box.querySelector('input[value=cse]:checked'), env = box.querySelector('[data-dj-env]').value;
+    var rien = !!box.querySelector('input[value=rien]:checked'), pourCse = rien || !!box.querySelector('input[value=cse]:checked'), env = rien ? '' : box.querySelector('[data-dj-env]').value;
     var eV = pourCse ? '' : N(box.querySelector('[data-dj-emp]').value.trim()), ne = eV ? (db.employees || []).filter(function (y) { return N(nomEmp(y)) === eV; })[0] : null;
     if (!pourCse && !ne) { T('Choisissez le salarié dans la liste, ou cochez « le compte du CSE ».', 'warning'); return; }
     var old = x.emp != null ? (db.employees || []).filter(function (y) { return String(y.id) === String(x.emp); })[0] : null;
@@ -53464,7 +53472,7 @@ var qrcode = function() {
     }
     x.titre = String(x.titre || '').replace(x.fichier, nom); x.fichier = nom; x.emp = ne ? ne.id : null; x.env = pourCse ? env : '';
     var cA = cfgC(); (cA.courrierAttente || []).forEach(function (f) { if (f.url === x.url) { f.env = x.env; f.nom = nom; } });
-    try { logAction('Modification', 'courrier', 'Papier classé corrigé : ' + nom + (ne ? ' (salarié ' + nomEmp(ne) + ')' : ' (compte du CSE : ' + env + ')')); } catch (e) { }
+    try { logAction('Modification', 'courrier', 'Papier classé corrigé : ' + nom + (ne ? ' (salarié ' + nomEmp(ne) + ')' : rien ? ' (juste rangé)' : ' (compte du CSE : ' + env + ')')); } catch (e) { }
     try { saveDB(); } catch (e) { } try { attachRenderAll(); } catch (e) { }
     CO.ouvreDeja = true; rendre(); T('✔ Corrigé' + (ne ? '' : ' : plus rattaché à un salarié') + '.', 'success');
   };
@@ -53488,6 +53496,7 @@ var qrcode = function() {
   window.cseCourrierCat = function (id, i, cat) {
     var m = trouve(id), pj = m && m.pj.filter(function (x) { return x.i === i; })[0]; if (!pj) return; var p = prop(m, pj); p.cat = cat;
     p.nom = p.nom.replace(/ - (Facture|Devis|Justificatif|Relevé|Sortie|Document|Courrier) - /, ' - ' + { facture: 'Facture', devis: 'Devis', aide: 'Justificatif', banque: 'Relevé', sortie: 'Sortie', salarie: 'Document', autre: 'Courrier' }[cat] + ' - ');
+    if (cat === 'devis' && p.pour === 'cse') p.pour = 'rien'; else if (cat !== 'devis' && p.pour === 'rien') p.pour = 'cse';
     p.pourquoi = 'choisi par vous'; rendre();
   };
   function retirer(id, pi) {
@@ -53519,7 +53528,7 @@ var qrcode = function() {
     var k = id + ':' + i, p = prop(m, pj), chIn = document.querySelector('[data-ch="' + k + '"]'), nIn = document.querySelector('[data-nom="' + k + '"]');
     var ch = String(chIn ? chIn.value : chemin(p).join(' › ')).split(/\s*›\s*|\s*\/\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
     var eIn = document.querySelector('[data-emp="' + k + '"]'), eV = N(eIn ? eIn.value.trim() : '');
-    p.emp = p.pour === 'cse' ? null : eV ? ((db.employees || []).filter(function (e) { return N(nomEmp(e)) === eV; })[0] || p.emp) : null;
+    p.emp = p.pour !== 'emp' ? null : eV ? ((db.employees || []).filter(function (e) { return N(nomEmp(e)) === eV; })[0] || p.emp) : null;
     if (p.pour === 'emp' && !p.emp) { T('Choisissez le salarié dans la liste, ou cochez « le compte du CSE ».', 'warning'); return; }
     var nom = (nIn && nIn.value.trim()) || p.nom, dernier = m.pj.length === 1;
     if (p.emp && N(nom).indexOf(N(p.emp.lastname || '')) < 0) nom += ' - ' + nomEmp(p.emp);
@@ -53529,7 +53538,7 @@ var qrcode = function() {
     if (j.doublon) { retirer(id, i); rendre(); pill(); T('Déjà rangé sur le Drive (« ' + (j.nom || '') + ' ») : pas rangé une 2e fois.', 'warning'); return; }
     // le même papier dans un autre mail de la liste devient un doublon
     (CO.liste || []).forEach(function (x) { x.pj.forEach(function (y) { if (y.h && y.h === pj.h && !(x.id === id && y.i === i)) y.deja = { nom: nom, chemin: ch.join(' › '), url: j.url }; }); });
-    db.docLog = Array.isArray(db.docLog) ? db.docLog : []; db.docLog.push({ id: generateUniqueId(), at: new Date().toISOString(), doc: 'courrier', titre: CAT[p.cat].l.replace(/^\S+\s/, '') + ' : ' + nom, fichier: nom, emp: p.emp ? p.emp.id : null, env: p.pour === 'cse' ? p.env : '', url: j.url || '', fid: j.id || '', mid: id, dossier: ch.join(' › ') });
+    db.docLog = Array.isArray(db.docLog) ? db.docLog : []; db.docLog.push({ id: generateUniqueId(), at: new Date().toISOString(), doc: 'courrier', titre: CAT[p.cat].l.replace(/^\S+\s/, '') + ' : ' + nom, fichier: nom, cat: p.cat, emp: p.emp ? p.emp.id : null, env: p.pour === 'cse' ? p.env : '', url: j.url || '', fid: j.id || '', mid: id, dossier: ch.join(' › ') });
     try { logAction('Ajout', 'courrier', 'Courrier reçu classé : ' + nom + ' → ' + ch.join(' › ')); } catch (e) { }
     try { saveDB(); } catch (e) { }
     retirer(id, i); rendre(); pill();
@@ -53672,7 +53681,16 @@ var qrcode = function() {
   function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function qs(o) { return (o && Array.isArray(o.choix) ? o.choix : []).filter(function (q) { return q && q.t && (q.o || []).length; }); }
   function regsOf(o) { return (db.registrations || []).filter(function (r) { return r.outingId === o.id && !r.cancelled; }); }
-  function hasOpts(o) { return !!(o && (qs(o).length || o.ageAdulte || o.maxPers || o.maxInscr || o.payOblig || o.carte || o.payLink)); }
+  function hasOpts(o) { return !!(o && o.type !== 'simple' && (qs(o).length || o.ageAdulte || o.maxPers || o.maxInscr || o.payOblig || o.carte || o.payLink || o.plusFois || o.cout)); }
+  // V.11.14.66 : versements choisis par le salarié dans l'espace → échéancier de l'inscription (reg.installPlan)
+  window.cseEchPlan = function (ech, total) {
+    if (!Array.isArray(ech) || ech.length < 2) return null;
+    var M = function (m) { m = String(m || '').toLowerCase(); return /ch[eè]que/.test(m) ? 'Chèque' : /carte|cb/.test(m) ? 'Carte Bancaire' : /vir/.test(m) ? 'Virement' : /esp/.test(m) ? 'Espèces' : 'Carte Bancaire'; };
+    var L = ech.map(function (q) { return { due: /^\d{4}-\d{2}-\d{2}$/.test(q.date || '') ? q.date : todayLocalISO(), amount: Math.round((Number(q.montant) || 0) * 100) / 100, method: M(q.mode) }; });
+    var tC = Math.round((Number(total) || 0) * 100), sC = L.reduce(function (a, q) { return a + Math.round(q.amount * 100); }, 0);
+    if (tC > 0 && sC !== tC) L[L.length - 1].amount = Math.max(0, (Math.round(L[L.length - 1].amount * 100) + tC - sC) / 100);   // total recalculé par l'appli : on ajuste le dernier versement
+    return L;
+  };
   // V.11.14.65 : lien de paiement propre à une sortie (o.payLink), ajouté aux e-mails qui parlent de cette sortie
   var rWPL = window.remWithPayLinks;
   if (typeof rWPL === 'function' && !rWPL.__sc) {
@@ -53709,6 +53727,12 @@ var qrcode = function() {
   function boxHtml() {
     return '<div id="oc-box" class="border-t pt-3 space-y-2">'
       + '<button type="button" id="oc-modele" onclick="cseOcModele()" class="w-full text-left p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs text-amber-900 font-semibold">🎢 Préremplir : Week-end Europa-Park &amp; Rulantica (5-6 juin 2027)<span class="block font-normal text-amber-800">Tout est rempli d\'après l\'affiche, et la sortie reste cachée dans l\'espace des salariés. Vérifiez puis cliquez sur Enregistrer.</span></button>'
+      + '<div id="oc-type" class="p-2.5 rounded-xl border border-slate-300 bg-white space-y-1.5"><label class="block text-xs font-bold text-slate-700">Type de sortie</label>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      + '<label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 text-xs cursor-pointer"><input type="radio" name="oc-type" value="simple" onchange="cseOcType(\'simple\')" class="mt-0.5"> <span><b>🎳 Sortie simple</b><br><span class="text-slate-500">karting, patinoire, cinéma… : seulement l\'essentiel</span></span></label>'
+      + '<label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 text-xs cursor-pointer"><input type="radio" name="oc-type" value="grosse" onchange="cseOcType(\'grosse\')" class="mt-0.5"> <span><b>🎢 Grosse sortie</b><br><span class="text-slate-500">week-end, voyage : choix, hôtel, chambres, cartes, coût du devis, paiement en plusieurs fois</span></span></label>'
+      + '</div><p id="oc-type-info" class="text-[10px] text-slate-500" style="display:none">Les réglages de grosse sortie déjà saisis sont gardés de côté : ils reviennent si vous repassez en grosse sortie.</p></div>'
+      + '<div id="oc-adv" class="space-y-2">'
       + '<label class="block text-xs font-bold text-slate-700">Questions posées à l\'inscription <span class="font-normal text-slate-400">(facultatif : choix du dimanche, hôtel, menu…)</span></label>'
       + '<div id="oc-q" class="space-y-2"></div>'
       + '<button type="button" onclick="cseOcAjout()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-600 bg-white">+ Ajouter une question</button>'
@@ -53721,10 +53745,100 @@ var qrcode = function() {
       + '<div class="p-2.5 rounded-xl border border-sky-200 bg-sky-50 space-y-1.5"><label class="block text-[11px] font-bold text-sky-900">🎁 Carte ou bonus offert par personne <span class="font-normal">(facultatif : compté dans l\'export Excel)</span></label>'
       + '<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px"><input type="text" id="oc-carte-nom" placeholder="Nom (ex : Carte EMOTIONS)" class="' + cls() + '"><input type="number" min="0" step="0.01" id="oc-carte-ad" placeholder="Adulte €" title="Montant par adulte" class="' + cls() + '"><input type="number" min="0" step="0.01" id="oc-carte-enf" placeholder="Enfant €" title="Montant par enfant" class="' + cls() + '"><input type="number" min="0" step="1" id="oc-carte-min" placeholder="Enfant dès (âge)" title="Âge minimum de l\'enfant pour avoir la carte" class="' + cls() + '"></div>'
       + '<p class="text-[10px] text-sky-800">Adulte = salarié, adultes, et enfants qui ont l\'âge adulte ci-dessus. Enfant = de « dès (âge) » jusqu\'à l\'âge adulte moins 1. Plus jeune : rien.</p></div>'
+      + '<div id="oc-cout" class="p-2.5 rounded-xl border border-slate-300 bg-slate-50 space-y-1.5"></div>'
       + '<div><label class="block text-[11px] font-semibold text-slate-600 mb-1">💳 Lien de paiement par carte pour cette sortie <span class="font-normal text-slate-400">(facultatif : sinon le lien SumUp général)</span></label><input type="url" id="oc-paylink" placeholder="https://pay.sumup.com/…" class="' + cls() + '"></div>'
+      + '<div class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 space-y-1.5"><label class="flex items-start gap-2 text-xs text-emerald-900 cursor-pointer"><input type="checkbox" id="oc-pf" class="mt-0.5"> <span><b>🗓️ Autoriser le paiement en plusieurs fois</b><br><span class="text-emerald-800">Dans son espace, le salarié peut choisir de payer en plusieurs versements, un par mois. Le 1er versement est à payer à l\'inscription.</span></span></label>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="block text-[11px] font-semibold text-emerald-900 mb-1">Versements maximum</label><input type="number" min="2" max="12" step="1" id="oc-pf-max" placeholder="3" class="' + cls() + '"></div><div><label class="block text-[11px] font-semibold text-emerald-900 mb-1">Dernier versement au plus tard le</label><input type="date" id="oc-pf-fin" class="' + cls() + '"></div></div>'
+      + '<p class="text-[10px] text-emerald-800">Vide = 15 jours avant la sortie. S\'il n\'y a plus assez de mois avant cette date, l\'espace propose moins de versements.</p></div>'
       + '<label class="flex items-start gap-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-900 cursor-pointer"><input type="checkbox" id="oc-payob" class="mt-0.5"> <span><b>💳 Paiement obligatoire à l\'inscription</b><br><span class="text-rose-700">Affiché aux salariés : sans règlement, la réservation n\'est pas valide. Les inscriptions non réglées sont signalées dans la liste.</span></span></label>'
-      + '</div>';
+      + '</div></div>';
   }
+  var OC_AV = ['choix', 'ageAdulte', 'maxPers', 'maxInscr', 'payOblig', 'carte', 'payLink', 'plusFois', 'cout'];
+  function typeDe(o) { return !o ? 'simple' : (o.type === 'simple' || o.type === 'grosse') ? o.type : (hasOpts(o) ? 'grosse' : 'simple'); }
+  window.cseSortieType = typeDe;
+  window.cseOcType = function (t) {
+    t = t === 'grosse' ? 'grosse' : 'simple';
+    document.querySelectorAll('input[name="oc-type"]').forEach(function (r) { r.checked = r.value === t; var l = r.closest('label'); if (l) { l.style.borderColor = r.checked ? '#7c3aed' : ''; l.style.background = r.checked ? '#f5f3ff' : ''; } });
+    var a = $('oc-adv'); if (a) a.style.display = t === 'grosse' ? '' : 'none';
+    var inf = $('oc-type-info'); if (inf) inf.style.display = (t === 'simple' && editingOutingId && (outing(editingOutingId) || {}).avance) ? '' : 'none';
+  };
+  function ocTypeLu() { var r = document.querySelector('input[name="oc-type"]:checked'); return r ? r.value : 'simple'; }
+  // V.11.14.67 : coût réel pour le CSE (facture de l'agence), par personne — jamais publié dans l'espace
+  var OCC = null;
+  var SE = ['1-1', '1-2', '1-3', '2-1', '2-2', '3-1'];   // enfants-adultes dans la chambre
+  var DEVIS_EP = { ageAd: 12, ageEnf: 4, ad: 452, enf: 250, bebe: 0, supAd: [92, 0, -31, -43], supEnf: { '1-1': 13, '1-2': 0, '1-3': 14, '2-1': 5, '2-2': 7, '3-1': 8 }, ajust: 0,
+    hotels: { colosseo: { ad: 479, enf: 250, supAd: [122, 0, -40, -57] }, kr: { ad: 452, enf: 250, supAd: [92, 0, -31, -43] } }, rulantica: -11 };
+  window.cseOcDevisEuropa = function () {   // devis Voyages Marcot du 21/12/2026 (n° 50870 Krønasår, 50880 Colosseo), base 50 personnes
+    var c = JSON.parse(JSON.stringify(DEVIS_EP)), H = c.hotels, R = c.rulantica; delete c.hotels; delete c.rulantica;
+    var qh = OCQ.filter(function (q) { return !q.p && /h[oô]tel/i.test(q.t || '') && (q.o || []).length; })[0];
+    if (qh) { c.qid = qh.id; c.vals = {}; qh.o.forEach(function (v) { if (/colosseo/i.test(v)) c.vals[v] = H.colosseo; else if (/kr.?nas/i.test(v)) c.vals[v] = H.kr; }); }
+    var qd = OCQ.filter(function (q) { return q.p && (q.o || []).some(function (v) { return /rulantica/i.test(v); }); })[0];
+    if (qd) c.parChoix = { qid: qd.id, v: qd.o.filter(function (v) { return /rulantica/i.test(v); })[0], m: R };
+    OCC = c; drawCout();
+    try { showToast('Tarifs du devis chargés : vérifiez puis Enregistrer.', 'info'); } catch (e) { }
+  };
+  function n2(v) { var x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) ? x : null; }
+  function drawCout() {
+    var b = $('oc-cout'); if (!b) return; var c = OCC || {};
+    var qI = OCQ.filter(function (q) { return !q.p && String(q.t || '').trim() && (q.o || []).length; });
+    var qSel = qI.filter(function (q) { return q.id === c.qid; })[0];
+    var qP = OCQ.filter(function (q) { return q.p && String(q.t || '').trim() && (q.o || []).length; });
+    var supRow = function (id, arr, lab) { arr = arr || []; return '<div style="display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:4px;align-items:center"><span class="text-[10px] text-slate-600">' + E(lab) + '</span>' + [0, 1, 2, 3].map(function (i) { return '<input type="number" step="0.01" id="' + id + i + '" value="' + (arr[i] != null ? arr[i] : '') + '" placeholder="' + (i + 1) + ' ad." class="w-full p-1 border border-slate-300 rounded text-[11px]">'; }).join('') + '</div>'; };
+    var inp = function (id, v, ph, w) { return '<input type="number" step="0.01" id="' + id + '" value="' + (v == null ? '' : v) + '" placeholder="' + (ph || '') + '" class="' + cls() + '"' + (w ? ' style="max-width:' + w + 'px"' : '') + '>'; };
+    b.innerHTML = '<label class="block text-[11px] font-bold text-slate-800">💶 Coût pour le CSE (facture de l\'agence) <span class="font-normal text-slate-500">: visible seulement dans l\'appli, jamais dans l\'espace des salariés</span></label>'
+      + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><div><label class="block text-[10px] font-semibold text-slate-600">Adulte dès <input type="number" min="0" id="oc-c-agead" value="' + (c.ageAd != null ? c.ageAd : 12) + '" style="width:42px" class="p-0.5 border rounded text-[10px]"> ans (€)</label>' + inp('oc-c-ad', c.ad, 'ex : 452') + '</div>'
+      + '<div><label class="block text-[10px] font-semibold text-slate-600">Enfant dès <input type="number" min="0" id="oc-c-ageenf" value="' + (c.ageEnf != null ? c.ageEnf : 4) + '" style="width:42px" class="p-0.5 border rounded text-[10px]"> ans (€)</label>' + inp('oc-c-enf', c.enf, 'ex : 250') + '</div>'
+      + '<div><label class="block text-[10px] font-semibold text-slate-600">Plus jeune (€)</label>' + inp('oc-c-bebe', c.bebe, '0') + '</div></div>'
+      + (qI.length ? '<div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-700">Prix différent selon <select id="oc-c-qid" class="p-1 border rounded text-[11px]"><option value="">— non —</option>' + qI.map(function (q) { return '<option value="' + E(q.id) + '"' + (q.id === c.qid ? ' selected' : '') + '>' + E(q.t) + '</option>'; }).join('') + '</select></div>' : '')
+      + '<button type="button" onclick="cseOcDevisEuropa()" class="w-full text-left p-2 rounded-lg border border-amber-300 bg-amber-50 text-[11px] text-amber-900 font-semibold">📄 Charger les tarifs du devis Voyages Marcot (Europa-Park, base 50 personnes) <span class="font-normal">: prix par hôtel, suppléments selon la chambre, Rulantica −11 €</span></button>'
+      + supRow('oc-c-sa', c.supAd, 'Par adulte, selon le nombre d\'adultes dans la chambre (1, 2, 3, 4)')
+      + (qSel ? '<div class="space-y-1">' + qSel.o.map(function (v, i) { var z = (c.vals || {})[v] || {}; return '<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;align-items:center"><span class="text-[11px] text-slate-700">' + E(v) + '</span>' + inp('oc-c-v' + i + 'a', z.ad, 'adulte') + inp('oc-c-v' + i + 'e', z.enf, 'enfant') + '</div>' + supRow('oc-c-v' + i + 's', z.supAd, '↳ ' + v + ' : supplément par adulte (1, 2, 3, 4 adultes), vide = celui du haut'); }).join('') + '<p class="text-[10px] text-slate-500">Case vide = le prix du haut. Si l\'inscription n\'a pas encore de réponse, c\'est aussi le prix du haut.</p></div>' : '')
+      + '<div class="text-[11px] text-slate-700">Par enfant, selon la chambre (€) :</div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px">' + SE.map(function (k) { var a = k.split('-'); return '<label class="block text-[9px] text-slate-500 leading-tight">' + a[0] + ' enf. + ' + a[1] + ' ad.' + '<input type="number" step="0.01" id="oc-c-se' + k + '" value="' + ((c.supEnf || {})[k] != null ? c.supEnf[k] : '') + '" class="w-full p-1 border border-slate-300 rounded text-[11px]"></label>'; }).join('') + '</div>'
+      + (qP.length ? '<div class="flex flex-wrap items-center gap-1 text-[11px] text-slate-700">Par personne qui choisit <select id="oc-c-pq" class="p-1 border rounded text-[11px]"><option value="">— rien —</option>' + qP.map(function (q) { return q.o.map(function (v) { var k = q.id + '|' + v; return '<option value="' + E(k) + '"' + (c.parChoix && c.parChoix.qid + '|' + c.parChoix.v === k ? ' selected' : '') + '>' + E(q.t + ' : ' + v) + '</option>'; }).join(''); }).join('') + '</select> (dès ' + (c.ageEnf != null ? c.ageEnf : 4) + ' ans) ' + inp('oc-c-pm', c.parChoix ? c.parChoix.m : '', 'ex : −11', 90) + ' €</div>' : '')
+      + '<div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;align-items:center"><span class="text-[11px] text-slate-700">Ajustement sur le total (€, + ou −) : assurance, autre…</span>' + inp('oc-c-ajust', c.ajust, '0') + '</div>'
+      + '<p class="text-[10px] text-slate-500">Une inscription = une chambre. Au-delà de 4 personnes (2 chambres), pas de supplément calculé : « à vérifier ». Les moins de ' + (c.ageEnf != null ? c.ageEnf : 4) + ' ans ne comptent pas dans la chambre.</p>';
+    var qs2 = $('oc-c-qid'); if (qs2) qs2.onchange = function () { OCC = lireCout() || {}; OCC.qid = qs2.value; drawCout(); };
+  }
+  function lireCout() {
+    if (!$('oc-c-ad')) return OCC;
+    var c = { ageAd: n2(($('oc-c-agead') || {}).value), ageEnf: n2(($('oc-c-ageenf') || {}).value), ad: n2($('oc-c-ad').value), enf: n2($('oc-c-enf').value), bebe: n2($('oc-c-bebe').value), ajust: n2($('oc-c-ajust').value), qid: (($('oc-c-qid') || {}).value) || (OCC && OCC.qid) || '' };
+    var q = OCQ.filter(function (x) { return x.id === c.qid; })[0];
+    var sup = function (id) { var a = [0, 1, 2, 3].map(function (i) { return n2((($(id + i)) || {}).value); }); return a.some(function (x) { return x != null; }) ? a : null; };
+    if (q) { c.vals = {}; q.o.forEach(function (v, i) { var a = n2((($('oc-c-v' + i + 'a')) || {}).value), e = n2((($('oc-c-v' + i + 'e')) || {}).value), sa = sup('oc-c-v' + i + 's'); if (a != null || e != null || sa) c.vals[v] = { ad: a, enf: e, supAd: sa }; }); }
+    c.supAd = sup('oc-c-sa');
+    var se = {}; SE.forEach(function (k) { var v = n2((($('oc-c-se' + k)) || {}).value); if (v != null) se[k] = v; }); if (Object.keys(se).length) c.supEnf = se;
+    var pq = String((($('oc-c-pq')) || {}).value || ''), pm = n2((($('oc-c-pm')) || {}).value); if (pq && pm) { var ix = pq.indexOf('|'); c.parChoix = { qid: pq.slice(0, ix), v: pq.slice(ix + 1), m: pm }; }
+    if (c.ad == null && c.enf == null && c.bebe == null && !c.vals) return null;
+    if (c.ageAd == null) c.ageAd = 12; if (c.ageEnf == null) c.ageEnf = 4;
+    return c;
+  }
+  window.cseSortieCout = function (o) {   // { total, ad, enf, bebe, inc (âge inconnu), parReg: { regId: coût } }
+    var c = o && o.cout; if (!c) return null;
+    var an = annee(o), res = { total: 0, ad: 0, enf: 0, bebe: 0, inc: 0, parReg: {} };
+    regsOf(o).forEach(function (r) {
+      var v = c.qid ? ((r.choix || {})[c.qid] || '') : '', z = (c.vals || {})[v] || {};
+      var pa = z.ad != null ? z.ad : (c.ad || 0), pe = z.enf != null ? z.enf : (c.enf || 0), pb = c.bebe || 0, t = pa;   // le salarié
+      var nA = 1, nE = 0, pc = c.parChoix, ch = function (m) { return pc && (m || {})[pc.qid] === pc.v ? Number(pc.m) || 0 : 0; };
+      res.ad++; t += ch(r.choixSal);
+      (r.guests || []).forEach(function (g) {
+        if (!g.isChild) { t += pa + ch(g.choix); res.ad++; nA++; return; }
+        var y = anNaiss(g.naiss), age = y ? an - y : null;
+        if (age == null) { t += pe + ch(g.choix); res.enf++; res.inc++; nE++; }
+        else if (age >= (c.ageAd || 12)) { t += pa + ch(g.choix); res.ad++; nA++; }
+        else if (age >= (c.ageEnf || 0)) { t += pe + ch(g.choix); res.enf++; nE++; }
+        else { t += pb; res.bebe++; }
+      });
+      // suppléments / réductions selon la composition de la chambre (devis)
+      var sA = z.supAd || c.supAd, sE = c.supEnf || {};
+      if (sA || Object.keys(sE).length) {
+        if (nA + nE > 4) res.aVerif = (res.aVerif || 0) + 1;
+        else { t += nA * (Number((sA || [])[nA - 1]) || 0); if (nE) t += nE * (Number(sE[nE + '-' + nA]) || 0); }
+      }
+      res.parReg[r.id] = Math.round(t * 100) / 100; res.total += t;
+    });
+    res.total = Math.round((res.total + (Number(c.ajust) || 0)) * 100) / 100;
+    return res;
+  };
   function drawQ() {
     var b = $('oc-q'); if (!b) return;
     b.innerHTML = OCQ.length ? OCQ.map(function (q, i) {
@@ -53738,7 +53852,9 @@ var qrcode = function() {
       var i = Number(el.getAttribute('data-oq')), k = el.getAttribute('data-k');
       var f = function () { var q = OCQ[i]; if (!q) return; if (k === 't') q.t = el.value; else if (k === 'o') q.o = el.value.split(/\s*[\/;\n]\s*/).map(function (s) { return s.trim(); }).filter(Boolean); else q[k] = el.checked; };
       el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', f);
+      if (k === 'o' || k === 'p' || k === 't') el.addEventListener('change', function () { OCC = lireCout() || OCC; drawCout(); });
     });
+    OCC = lireCout() || OCC; drawCout();
   }
   function newId() { return 'q' + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
   window.cseOcAjout = function () { OCQ.push({ id: newId(), t: '', o: [], p: false, r: true }); drawQ(); };
@@ -53752,17 +53868,21 @@ var qrcode = function() {
     return true;
   }
   function europaExiste() { return (db.outings || []).some(function (o) { return /europa/i.test(o.name || '') && String(o.date || '').indexOf('2027') === 0; }); }
-  function remplir(o) {
+  function remplir(o0) {
     injectOutingBox();
+    var o = o0 && o0.avance ? Object.assign({}, o0, o0.avance) : o0;
     OCQ = qs(o).map(function (q) { return { id: q.id || newId(), t: q.t, o: (q.o || []).slice(), p: !!q.p, r: q.r !== false }; });
+    OCC = o && o.cout ? JSON.parse(JSON.stringify(o.cout)) : null; var cb0 = $('oc-cout'); if (cb0) cb0.innerHTML = '';
     drawQ();
     $('oc-age').value = o && o.ageAdulte ? o.ageAdulte : '';
     $('oc-maxp').value = o && o.maxPers ? o.maxPers : '';
     $('oc-maxf').value = o && o.maxInscr ? o.maxInscr : '';
     $('oc-payob').checked = !!(o && o.payOblig);
     $('oc-paylink').value = (o && o.payLink) || '';
+    var pf = (o && o.plusFois) || null; $('oc-pf').checked = !!pf; $('oc-pf-max').value = pf && pf.max ? pf.max : ''; $('oc-pf-fin').value = (pf && pf.fin) || '';
     var ca = (o && o.carte) || {}; $('oc-carte-nom').value = ca.nom || ''; $('oc-carte-ad').value = ca.adulte != null ? ca.adulte : ''; $('oc-carte-enf').value = ca.enfant != null ? ca.enfant : ''; $('oc-carte-min').value = ca.ageMin != null ? ca.ageMin : '';
     var mb = $('oc-modele'); if (mb) mb.style.display = (o || europaExiste()) ? 'none' : '';
+    window.cseOcType(typeDe(o0));
   }
   var oOM = window.openOutingModal;
   window.openOutingModal = function () { var r = oOM.apply(this, arguments); try { remplir(editingOutingId ? outing(editingOutingId) : null); } catch (e) { console.warn('[sortie-choix]', e); } return r; };
@@ -53771,6 +53891,8 @@ var qrcode = function() {
     return {
       choix: OCQ.map(function (q) { return { id: q.id || newId(), t: String(q.t || '').trim(), o: (q.o || []).filter(Boolean), p: !!q.p, r: !!q.r }; }).filter(function (q) { return q.t && q.o.length; }),
       ageAdulte: n('oc-age'), maxPers: n('oc-maxp'), maxInscr: n('oc-maxf'), payOblig: !!($('oc-payob') || {}).checked,
+      cout: lireCout(),
+      plusFois: (function () { if (!($('oc-pf') || {}).checked) return null; var m = parseInt(($('oc-pf-max') || {}).value, 10); return { max: m >= 2 ? Math.min(12, m) : 3, fin: String(($('oc-pf-fin') || {}).value || '') || '' }; })(),
       payLink: (function () { var u = String(($('oc-paylink') || {}).value || '').trim(); return /^https:\/\/\S+$/.test(u) ? u : null; })(),
       carte: (function () { var nm = String(($('oc-carte-nom') || {}).value || '').trim(), f = function (id) { var v = parseFloat(String(($(id) || {}).value || '').replace(',', '.')); return v >= 0 ? v : null; }; var ad = f('oc-carte-ad'), en = f('oc-carte-enf'); if (!nm && ad == null && en == null) return null; return { nom: nm || 'Carte offerte', adulte: ad || 0, enfant: en || 0, ageMin: f('oc-carte-min') || 0 }; })()
     };
@@ -53778,12 +53900,20 @@ var qrcode = function() {
   var oSF = window.saveOutingForm;
   window.saveOutingForm = function (e) {
     var id0 = editingOutingId, n0 = (db.outings || []).length, x = null;
-    try { if ($('oc-box')) x = lireOpts(); } catch (er) { console.warn('[sortie-choix]', er); }
+    try { if ($('oc-box')) { x = lireOpts(); x.type = ocTypeLu(); } } catch (er) { console.warn('[sortie-choix]', er); }
     var r = oSF.apply(this, arguments);
     try {
       var o = id0 ? outing(id0) : ((db.outings || []).length > n0 ? db.outings[db.outings.length - 1] : null);
       if (o && x) {
-        ['choix', 'ageAdulte', 'maxPers', 'maxInscr', 'payOblig', 'carte', 'payLink'].forEach(function (k) { var v = x[k]; if (v == null || v === false || (Array.isArray(v) && !v.length)) delete o[k]; else o[k] = v; });
+        var vide = function (v) { return v == null || v === false || (Array.isArray(v) && !v.length); };
+        if (x.type === 'simple') {   // sortie simple : réglages avancés mis de côté (o.avance), ignorés partout
+          var st = {}; OC_AV.forEach(function (k) { if (!vide(x[k])) st[k] = x[k]; delete o[k]; });
+          if (Object.keys(st).length) o.avance = st; else delete o.avance;
+          o.type = 'simple';
+        } else {
+          OC_AV.forEach(function (k) { var v = x[k]; if (vide(v)) delete o[k]; else o[k] = v; });
+          delete o.avance; o.type = 'grosse';
+        }
         saveDB();
       }
     } catch (er) { console.warn('[sortie-choix]', er); }
@@ -53800,12 +53930,13 @@ var qrcode = function() {
       + 'Samedi 5 juin : journée complète à Europa-Park + grand repas convivial ensemble le soir.\n'
       + 'Dimanche 6 juin : au choix, 2e journée à Europa-Park OU journée à Rulantica (univers aquatique).\n'
       + 'Hébergement en hôtel 4★ du resort : Colosseo (ambiance italienne) ou Krønasår (ambiance scandinave), sous réserve de disponibilité. Maximum 4 personnes par chambre. Navette gratuite.\n'
-      + 'Inclus : entrées parcs 2 jours, 1 nuit d\'hôtel, petit-déjeuner, repas du samedi soir, carte EMOTIONS offerte (30 € par adulte, 15 € par enfant de 4 à 11 ans).\n'
+      + 'Inclus : entrées parcs 2 jours, 1 nuit d\'hôtel, petit-déjeuner, repas du samedi soir, carte EMOTIONS offerte (30 € par adulte dès 17 ans, 15 € par enfant de 4 à 16 ans).\n'
       + 'Tarif adulte (dès 17 ans) : 90 €. Tarif enfant (0 à 16 ans, année civile) : 60 €.\n'
       + 'Places limitées : 50 familles maximum. Paiement obligatoire à l\'inscription (CB, chèque à l\'ordre du CSE, espèces ou virement) : sans règlement, la réservation n\'est pas valide.');
     set('outing-price-employee', 90); set('outing-price-adult-guest', 90); set('outing-price-child-fam', 60); set('outing-price-child', 60);
     var esp = $('outing-espace'); if (esp) esp.checked = false;
     var inv = $('outing-invites'); if (inv) { inv.checked = true; var z = $('outing-invites-prix'); if (z) z.classList.remove('hidden'); }
+    OCC = null;
     OCQ = [
       { id: newId(), t: 'Choix du dimanche', o: ['Europa-Park', 'Rulantica'], p: true, r: true },
       { id: newId() + 'h', t: 'Souhait d\'hôtel', o: ['Hôtel Colosseo', 'Hôtel Krønasår', 'Pas de préférence'], p: false, r: true }
@@ -53815,7 +53946,10 @@ var qrcode = function() {
     set('oc-carte-nom', 'Carte EMOTIONS'); set('oc-carte-ad', 30); set('oc-carte-enf', 15); set('oc-carte-min', 4);
     var pb = $('oc-payob'); if (pb) pb.checked = true;
     set('oc-paylink', 'https://pay.sumup.com/r/s/QBDS3MBT');
+    // Devis Voyages Marcot du 21/12/2026, base 50 personnes, chambre de 2 adultes (adulte = dès 12 ans pour l'agence)
+    window.cseOcDevisEuropa();
     var mb = $('oc-modele'); if (mb) mb.style.display = 'none';
+    window.cseOcType('grosse');
     try { showToast ? showToast('Sortie préremplie : vérifiez puis cliquez sur Enregistrer (elle reste cachée dans l\'espace).', 'info') : 0; } catch (e) { }
   };
 
@@ -53933,6 +54067,13 @@ var qrcode = function() {
       parts.push(E(q.t) + ' : ' + q.o.concat(Object.keys(cnt).filter(function (k) { return q.o.indexOf(k) < 0; })).map(function (v) { return E(v) + ' <b>' + (cnt[v] || 0) + '</b>'; }).join(' · ') + (vide ? ' · <span class="text-amber-700">non renseigné ' + vide + '</span>' : '') + (q.p ? ' <span class="text-slate-400">(personnes)</span>' : ' <span class="text-slate-400">(inscriptions)</span>'));
     });
     if (o.maxPers) { var trop = R.filter(function (r) { return 1 + (r.guests || []).length > o.maxPers; }).length; if (trop) parts.push('<span class="text-amber-700">⚠️ ' + trop + ' inscription(s) à plus de ' + o.maxPers + ' personnes</span>'); }
+    var CO = window.cseSortieCout(o);
+    if (CO) {
+      var du = 0, enc = 0; R.forEach(function (r) { var d0 = computeRegistrationAmount(o.id, r.guests || [], r.employeePrice); du += d0; enc += paidOf(r, d0); });
+      var pc = CO.total - du;
+      parts.push('<span class="font-semibold">💶 Coût agence : <b>' + formatEuro(CO.total) + '</b> · Payé par les salariés : <b>' + formatEuro(du) + '</b> (encaissé ' + formatEuro(enc) + ', reste ' + formatEuro(du - enc) + ') · <span class="text-rose-700">Part du CSE : <b>' + formatEuro(pc) + '</b></span>' + (CO.ad + CO.enf + CO.bebe ? ' · soit ' + formatEuro(pc / (CO.ad + CO.enf + CO.bebe)) + ' par personne' : '') + '</span>'
+        + (CO.inc ? ' <span class="text-amber-700">(⚠️ ' + CO.inc + ' enfant(s) sans année de naissance comptés au prix enfant)</span>' : '') + (o.cout.ajust ? ' <span class="text-slate-500">(ajustement ' + formatEuro(o.cout.ajust) + ' compris)</span>' : '') + (CO.aVerif ? ' <span class="text-amber-700">(⚠️ ' + CO.aVerif + ' famille(s) de plus de 4 : supplément de chambre à voir avec l\'agence)</span>' : ''));
+    }
     if (o.payOblig) { var np = R.filter(function (r) { return !r.paid; }).length; if (np) parts.push('<span class="text-rose-700 font-semibold">💳 ' + np + ' inscription(s) non réglée(s) : réservation pas encore valide</span>'); }
     return '<div class="flex flex-wrap items-center justify-between gap-2"><div class="space-y-0.5">' + parts.map(function (p) { return '<div>' + p + '</div>'; }).join('') + '</div>'
       + '<div class="flex flex-wrap gap-2"><button type="button" onclick="cseSortieExcel(' + JSON.stringify(o.id) + ')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-file-excel mr-1"></i>Excel complet (totaux' + (o.carte ? ', ' + E(o.carte.nom) : '') + ')</button>'
@@ -54052,8 +54193,10 @@ var qrcode = function() {
       rB = row('Total ' + c.nom + ' (B, pour information : déjà compris si le prix de l\'agence l\'inclut)', fcell('B' + r1 + '+B' + r2, nA * (Number(c.adulte) || 0) + nE * (Number(c.enfant) || 0), EUR));
     }
     S.push([]); row('RÉSULTAT');
-    var vT = 0, vR = vT - sums.du;
-    var rC = row('Prix total de la facture de l\'agence (C) : à saisir', cell(0, EUR));
+    var CO = o.cout ? window.cseSortieCout(o) : null;
+    var vT = CO ? Math.round(CO.total * 100) / 100 : 0, vR = vT - sums.du;
+    var rC = row(CO ? 'Prix total de la facture de l\'agence (C) : calculé avec les prix du devis (modifiable)' : 'Prix total de la facture de l\'agence (C) : à saisir', cell(vT, EUR));
+    if (CO) { row('  dont adultes / enfants / plus jeunes', CO.ad + ' / ' + CO.enf + ' / ' + CO.bebe); if (CO.inc) row('  ⚠️ âge inconnu (compté au prix enfant)', CO.inc); if (CO.aVerif) row('  ⚠️ familles de plus de 4 (supplément de chambre à voir)', CO.aVerif); }
     var rT = row('Coût total pour le CSE (C)', fcell('B' + rC, vT, EUR));
     row('Payé par les salariés (A)', fcell('B' + rA, sums.du, EUR));
     row('Reste à la charge du CSE (C − A)', fcell('B' + rT + '-B' + rA, vR, EUR));
@@ -54077,16 +54220,18 @@ var qrcode = function() {
     if (o.maxInscr) { x.famMax = Number(o.maxInscr); x.famRest = Math.max(0, x.famMax - regsOf(o).length); }
     if (o.payOblig) x.payOblig = true;
     if (o.payLink) x.payLink = o.payLink;
+    if (o.plusFois) { var fin = o.plusFois.fin; if (!fin && o.date) { var dd = new Date(o.date + 'T12:00:00'); dd.setDate(dd.getDate() - 15); fin = dd.toISOString().slice(0, 10); } x.plusFois = { max: o.plusFois.max || 3, fin: fin || '' }; }
     return x;
   };
   // Demande venue de l'espace : texte des choix (fenêtre « Demandes »).
   window.cseChoixDemTxt = function (x) {
-    var o = outing(x && x.outingId), Q = qs(o); if (!Q.length && !(x && (x.invites || []).some(function (g) { return g.naiss; }))) return '';
+    var o = outing(x && x.outingId), Q = qs(o); if (!Q.length && !(x && ((x.invites || []).some(function (g) { return g.naiss; }) || (x.echeances || []).length > 1))) return '';
     var t = Q.map(function (q) {
       if (!q.p) return E(q.t) + ' : <b>' + E((x.choix || {})[q.id] || '—') + '</b>';
       return E(q.t) + ' : le salarié <b>' + E((x.choixSal || {})[q.id] || '—') + '</b>' + (x.invites || []).map(function (g) { return ', ' + E(g.name) + ' <b>' + E((g.choix || {})[q.id] || '—') + '</b>'; }).join('');
     });
     (x.invites || []).forEach(function (g) { if (g.isChild && g.naiss) t.push(E(g.name) + ' né(e) en ' + anNaiss(g.naiss)); });
+    if (Array.isArray(x.echeances) && x.echeances.length > 1) t.push('<b>🗓️ En ' + x.echeances.length + ' fois</b> : ' + x.echeances.map(function (q) { return E(String(q.date || '').split('-').reverse().join('/')) + ' ' + E(String(q.montant).replace('.', ',')) + ' € (' + E(q.mode || '') + ')'; }).join(', '));
     return '<div class="text-xs text-violet-800 mt-1">🎢 ' + t.join(' · ') + '</div>';
   };
   // V.11.14.63 : ordre d'arrivée des inscriptions (heure de réception de la demande de l'espace, sinon heure de saisie dans l'appli)
@@ -54103,5 +54248,58 @@ var qrcode = function() {
   window.cseSortieFamPleine = function (o, reg) { return !!(o && o.maxInscr && !reg && regsOf(o).length >= o.maxInscr); };
 })();
 </script>
+<script id="devis-11468">
+/* V.11.14.69 : section « 📝 Devis » — tous les devis rangés depuis le courrier reçu (ou déjà classés avant),
+   avec recherche. Un devis peut être « juste rangé » (ni compte du CSE ni salarié). */
+(function () {
+  'use strict';
+  function E(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function N(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function estDevis(x) { return x && x.doc === 'courrier' && (x.cat === 'devis' || /^devis\b/i.test(String(x.titre || '')) || /›\s*devis\s*$/i.test(String(x.dossier || '')) || /\s-\sdevis\s-\s/i.test(String(x.fichier || ''))); }
+  function liste() { return (typeof db !== 'undefined' && db && Array.isArray(db.docLog) ? db.docLog : []).filter(estDevis).slice().sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }); }
+  window.cseDevisListe = liste;
+  function nb() { var el = document.getElementById('devis-nb'); if (el) { var n = liste().length; el.textContent = n ? '(' + n + ')' : ''; } }
+  var Q = '';
+  function pour(x) {
+    if (x.emp != null) { var e = (db.employees || []).filter(function (y) { return String(y.id) === String(x.emp); })[0]; return e ? '👤 ' + ((e.lastname || '') + ' ' + (e.firstname || '')).trim() : '👤 salarié'; }
+    return x.env ? '🏢 ' + x.env : '📁 juste rangé';
+  }
+  function rendre() {
+    var box = document.getElementById('devis-liste'); if (!box) return;
+    var L = liste(), q = N(Q).trim().split(/\s+/).filter(Boolean);
+    var F = L.filter(function (x) { var t = N([x.fichier, x.titre, x.dossier, pour(x)].join(' ')); return q.every(function (w) { return t.indexOf(w) >= 0; }); });
+    box.innerHTML = !L.length ? '<p class="text-sm text-slate-500 p-3">Aucun devis pour l\'instant. Dans 📬 Courrier reçu par mail, choisissez « C\'est : 📝 Devis » puis « 📁 juste le ranger » et ✔ Valider : il apparaît ici.</p>'
+      : !F.length ? '<p class="text-sm text-slate-500 p-3">Aucun devis ne correspond à « ' + E(Q) + ' ».</p>'
+      : F.map(function (x) {
+        var ok = /^https:\/\/(drive|docs)\.google\.com\//.test(x.url || '');
+        return '<div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 flex flex-wrap items-center gap-2"><div class="flex-1 min-w-[220px]"><div class="text-sm font-semibold text-slate-800">' + E(x.fichier || x.titre) + '</div>'
+          + '<div class="text-[11px] text-slate-500">Rangé le ' + E(String(x.at || '').slice(0, 10).split('-').reverse().join('/')) + (x.dossier ? ' · ' + E(x.dossier) : '') + ' · ' + E(pour(x)) + '</div></div>'
+          + (ok ? '<a class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#7c3aed" target="_blank" rel="noopener" href="' + E(x.url) + '">Ouvrir</a>' : '<span class="text-[11px] text-slate-400">lien Drive absent</span>') + '</div>';
+      }).join('');
+    var c = document.getElementById('devis-compte'); if (c) c.textContent = F.length + ' devis' + (F.length !== L.length ? ' sur ' + L.length : '');
+    nb();
+  }
+  window.cseDevisOuvrir = function () {
+    var m = document.getElementById('devis-modal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'devis-modal';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9600;display:none;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto';
+      m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:760px;width:100%;padding:20px" class="space-y-3"><div class="flex items-center gap-2"><h3 class="font-extrabold text-slate-800 text-base flex-1">📝 Devis</h3><span id="devis-compte" class="text-xs text-slate-500"></span><button type="button" class="text-slate-400 text-xl px-2" onclick="document.getElementById(\'devis-modal\').style.display=\'none\'">✕</button></div>'
+        + '<p class="text-xs text-slate-500">Les devis rangés depuis le courrier reçu par mail. Ils sont dans le Drive : CSE - Documents › année › 7 - Factures et devis › Devis.</p>'
+        + '<input id="devis-q" type="search" placeholder="Chercher : agence, n°, sortie, année…" class="w-full p-2 border border-slate-300 rounded-lg text-sm" oninput="cseDevisCherche(this.value)">'
+        + '<div id="devis-liste" class="space-y-2"></div></div>';
+      m.addEventListener('click', function (e) { if (e.target === m) m.style.display = 'none'; });
+      document.body.appendChild(m);
+    }
+    m.style.display = 'flex'; rendre();
+    var i = document.getElementById('devis-q'); if (i) { i.value = Q; setTimeout(function () { i.focus(); }, 50); }
+  };
+  window.cseDevisCherche = function (v) { Q = String(v || ''); rendre(); };
+  setTimeout(nb, 2500);
+  var oST = window.switchTab;
+  if (typeof oST === 'function' && !oST.__devis) { window.switchTab = function (t) { var r = oST.apply(this, arguments); if (t === 'documents') try { nb(); } catch (e) { } return r; }; window.switchTab.__devis = true; }
+})();
+</script>
+
 </body>
 </html>
