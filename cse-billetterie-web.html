@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.62";
+        const APP_VERSION = "V.11.14.64";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -19150,6 +19150,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 note: (document.getElementById('reg-note').value || '').trim()
             };
             try { if (typeof cseRcLire === 'function') Object.assign(regData, cseRcLire()); } catch (er) { console.warn('[sortie-choix]', er); }   // V.11.14.60 : réponses (dimanche, hôtel…)
+            try {   // V.11.14.64 : l'heure de réservation (ordre d'arrivée) est conservée, y compris depuis la liste d'attente
+                if (existingReg && existingReg.recuLe) regData.recuLe = existingReg.recuLe;
+                else if (!existingReg && regFromWaitlistId) { const wo = ((db.outings || []).find(o => o.id === currentOutingId) || {}).waitlist || []; const ww = wo.find(x => String(x.id) === String(regFromWaitlistId)); if (ww && (ww.recuLe || ww.addedAt)) regData.recuLe = ww.recuLe || ww.addedAt; }
+            } catch (er) { }
             // Conserve le suivi des relances / du règlement tardif lors d'une modification.
             if (existingReg) {
                 ['reminderCount', 'lastReminderDate', 'reminderLog', 'installPlan', 'transport', 'transportSeats'].forEach(k => { if (existingReg[k] !== undefined) regData[k] = existingReg[k]; });
@@ -19390,7 +19394,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
 
                 return `
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="p-4 text-slate-800">${empNameLink(emp)}<span class="block text-[10px] font-semibold text-rose-600 mt-0.5">Tarif salarié : ${formatEuro(employeePrice)}</span>${typeof cseChoixHtmlSal === 'function' ? cseChoixHtmlSal(reg) : ''}${reg.note ? `<span class="block text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 mt-1 max-w-xs whitespace-pre-line"><i class="fa-solid fa-circle-info mr-1 text-amber-500"></i>${psEsc(reg.note)}</span>` : ''}</td>
+                        <td class="p-4 text-slate-800">${empNameLink(emp)}<span class="block text-[10px] font-semibold text-rose-600 mt-0.5">Tarif salarié : ${formatEuro(employeePrice)}</span>${typeof cseRegArrHtml === 'function' ? cseRegArrHtml(reg) : ''}${typeof cseChoixHtmlSal === 'function' ? cseChoixHtmlSal(reg) : ''}${reg.note ? `<span class="block text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 mt-1 max-w-xs whitespace-pre-line"><i class="fa-solid fa-circle-info mr-1 text-amber-500"></i>${psEsc(reg.note)}</span>` : ''}</td>
                         <td class="p-4 text-xs max-w-md">${guestsHtml}</td>
                         <td class="p-4 text-center font-bold text-slate-700">${totalPeople}</td>
                         <td class="p-4 text-right font-bold text-slate-800">${formatEuro(amountDue)}</td>
@@ -21794,6 +21798,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.64", date: "2026-12-21", items: ["Sorties : une demande de plus de personnes que la chambre (ex. 4) n'est plus bloquée dans l'espace ; elle est mise en liste d'attente avec son heure de réservation, et le salarié est prévenu que le CSE le contacte (2e chambre ?). Liste d'attente : heure de réception, familles inscrites sur 50 ; l'heure de réservation est gardée quand on inscrit depuis la liste d'attente. Espace 11.14.39."] },
+  { v: "V.11.14.63", date: "2026-12-21", items: ["Sorties à places limitées : chaque inscription garde l'heure de réception de la demande, n° d'arrivée dans la liste (tri « Ordre d'arrivée »), bouton « Accepter dans l'ordre d'arrivée » dans les demandes (complet → liste d'attente dans le même ordre), alerte si on accepte une demande alors que des plus anciennes attendent."] },
   { v: "V.11.14.62", date: "2026-12-21", items: ["Excel de la sortie : la carte EMOTIONS n'est plus ajoutée au coût (elle est comprise dans le prix de l'agence) ; résultat = facture de l'agence (à saisir) − participations des salariés."] },
   { v: "V.11.14.61", date: "2026-12-21", items: ["Sorties : carte ou bonus offert par personne (ex. carte EMOTIONS 30 € par adulte dès 17 ans, 15 € par enfant de 4 à 16 ans) et bouton « Excel complet » : Résumé (participants, choix du dimanche, hôtels, participations, encaissé, reste, total des cartes, résultat avec le prix du séjour à saisir), Familles et Personnes avec totaux."] },
   { v: "V.11.14.60", date: "2026-12-21", items: ["Sorties : questions posées à l'inscription (ex. choix du dimanche Europa-Park ou Rulantica pour chaque personne, souhait d'hôtel), tarif adulte selon l'âge atteint dans l'année (année de naissance des enfants), maximum de personnes par inscription, nombre maximum d'inscriptions (familles), paiement obligatoire à l'inscription. Récapitulatif des choix et liste CSV des participants. Bouton « Préremplir : Week-end Europa-Park & Rulantica » (la sortie reste cachée dans l'espace). Espace salarié 11.14.38."] },
@@ -23055,6 +23061,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             const pl = document.getElementById('waitlist-places');
             pl.className = 'text-xs font-semibold ' + (free > 0 ? 'text-emerald-700' : 'text-slate-500');
             pl.innerText = free === Infinity ? 'Nombre de places illimité' : free > 0 ? `${pluralFr(free, 'place')} libre(s) : vous pouvez inscrire` : 'Complet';
+            if (o.maxInscr) { const nf = (db.registrations || []).filter(r => r.outingId === o.id && !r.cancelled).length, lf = o.maxInscr - nf; pl.className = 'text-xs font-semibold ' + (lf > 0 ? 'text-emerald-700' : 'text-slate-500'); pl.innerText = `${nf} famille(s) inscrite(s) sur ${o.maxInscr}` + (lf > 0 ? ` : ${lf} place(s) libre(s), inscrivez dans l'ordre` : ' : complet') + (o.maxPers ? ` · chambre de ${o.maxPers} personnes maximum` : ''); }
             document.getElementById('waitlist-list').innerHTML = list.map((w, i) => {
                 const need = 1 + (w.guests || []).length;
                 const fits = free === Infinity || free >= need;
@@ -23062,7 +23069,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                     <span class="w-6 h-6 rounded-full bg-white border border-slate-300 text-xs font-bold text-slate-600 flex items-center justify-center shrink-0">${i + 1}</span>
                     <div class="flex-1 min-w-0">
                         <div class="text-sm font-semibold text-slate-800">${budgetCatEsc(waitlistName(w))}</div>
-                        <div class="text-[11px] text-slate-500">En attente depuis le ${formatDateDisplay(String(w.addedAt || '').slice(0, 10))} · ${pluralFr(need, 'place')}${w.note ? ' · ' + budgetCatEsc(w.note) : ''}</div>
+                        <div class="text-[11px] text-slate-500">${w.recuLe && typeof cseHeureFr === 'function' ? 'Demande reçue le <b>' + cseHeureFr(w.recuLe) + '</b>' : 'En attente depuis le ' + formatDateDisplay(String(w.addedAt || '').slice(0, 10))} · ${need} personne${need > 1 ? 's' : ''}${w.note ? ' · ' + budgetCatEsc(w.note) : ''}</div>
                     </div>
                     <button type="button" onclick="waitlistRegister('${budgetCatEsc(w.id)}')" class="px-2.5 py-1 ${fits ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-white border border-slate-300 text-slate-500'} font-bold rounded-lg text-[11px] whitespace-nowrap"><i class="fa-solid fa-user-plus"></i> Inscrire</button>
                     <button type="button" onclick="waitlistRemove('${budgetCatEsc(w.id)}')" title="Retirer de la liste d'attente" class="px-2 py-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button>
@@ -23083,7 +23090,8 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             regFromWaitlistId = w.id;
             selectRegEmployee(e.id, e.lastname, e.firstname);
             const def = getOutingDefaultPrices(o.id);
-            regGuestsTemp = (w.guests || []).map(g => ({ name: g.name, isChild: !!g.isChild, fam: !!g.fam, price: regGuestPrice(g, def) }));
+            regGuestsTemp = (w.guests || []).map(g => Object.assign({ name: g.name, isChild: !!g.isChild, fam: !!g.fam, price: regGuestPrice(g, def) }, g.choix ? { choix: Object.assign({}, g.choix) } : {}, g.naiss ? { naiss: g.naiss } : {}));
+            try { if (typeof cseRcSet === 'function') cseRcSet(w.choix, w.choixSal); } catch (er) { }
             if (w.note) document.getElementById('reg-note').value = w.note;
             renderGuestRows();
             updateRegAmountDisplay();
@@ -32309,7 +32317,7 @@ try {
     d.innerHTML='<span class="font-bold text-slate-500">Afficher</span>'
      +'<select id="ux-regf" class="py-1.5 px-2 bg-slate-50 border border-slate-300 rounded-xl"><option value="all">Toutes</option><option value="unpaid">Non payées</option><option value="paid">Payées</option><option value="cheque">Chèque reçu (à déposer)</option></select>'
      +'<span class="font-bold text-slate-500 ml-2">Trier par</span>'
-     +'<select id="ux-regs" class="py-1.5 px-2 bg-slate-50 border border-slate-300 rounded-xl"><option value="default">Ordre d\'inscription</option><option value="name">Nom (A→Z)</option><option value="amount">Montant (décroissant)</option><option value="unpaid">Non payées d\'abord</option></select>'
+     +'<select id="ux-regs" class="py-1.5 px-2 bg-slate-50 border border-slate-300 rounded-xl"><option value="default">Ordre d\'arrivée</option><option value="name">Nom (A→Z)</option><option value="amount">Montant (décroissant)</option><option value="unpaid">Non payées d\'abord</option></select>'
      +'<span id="ux-regc" class="text-slate-500"></span>';
     w.parentNode.insertBefore(d,w);
     d.querySelector('#ux-regf').onchange=function(){F=this.value;post();};
@@ -32320,7 +32328,7 @@ try {
     var rows=[].slice.call(tb.querySelectorAll(':scope>tr')).map(function(tr,i){return{tr:tr,r:regOf(tr),i:i};});
     if(!rows.length||rows.some(function(x){return !x.r;}))return;
     rows.forEach(function(x){var r=x.r,st=regChequeState(r),ok=F==='all'||(F==='paid'&&r.paid)||(F==='unpaid'&&!r.paid)||(F==='cheque'&&st==='recu');x.tr.style.display=ok?'':'none';});
-    var by={default:function(a,b){return a.i-b.i;},
+    var by={default:function(a,b){var k=window.cseRegArrKey;return (k?(k(a.r)-k(b.r)):0)||(a.i-b.i);},
       name:function(a,b){return a.tr.cells[0].textContent.trim().localeCompare(b.tr.cells[0].textContent.trim(),'fr');},
       amount:function(a,b){return amt(b.r)-amt(a.r);},
       unpaid:function(a,b){return ((a.r.paid?1:0)-(b.r.paid?1:0))||(a.i-b.i);}}[S];
@@ -44053,19 +44061,63 @@ var qrcode = function() {
   function renderDem() {
     var el = document.getElementById('v70-dem-list'); if (!el) return;
     var L = DEM.filter(function (d) { return !FILTER || d.statut === FILTER; }).slice().reverse();
-    el.innerHTML = L.length ? L.map(function (d) {
+    el.innerHTML = demOrdreBar() + (L.length ? L.map(function (d) {
       var t = TYPES[d.type] || ['fa-inbox', d.type], e = empById(d.empId), ok = done(d), wait = d.statut === 'en attente';
       return '<div class="rounded-xl border ' + (wait ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200') + ' p-3 space-y-2">'
         + '<div class="flex flex-wrap justify-between gap-2"><div class="font-bold text-slate-800"><i class="fa-solid ' + t[0] + ' text-indigo-600 mr-1"></i>' + E(t[1]) + ' · ' + E(e ? empName(e) : d.nom) + '</div><div class="text-slate-500">' + fd(String(d.at).slice(0, 10)) + ' ' + String(d.at).slice(11, 16) + ' · <b class="' + (wait ? 'text-amber-700' : d.statut === 'acceptée' ? 'text-emerald-700' : 'text-red-700') + '">' + E(d.statut) + '</b></div></div>'
-        + (/^(materiel|cv|sortie)/.test(d.type) ? '' : '<div class="text-slate-700">' + E(d.resume) + '</div>') + detail(d)
+        + (/^(materiel|cv|sortie)/.test(d.type) ? '' : '<div class="text-slate-700">' + E(d.resume) + '</div>') + detail(d) + demRang(d)
         + (ok ? '<div class="text-emerald-700 font-semibold">' + ok + '</div>' : (d.statut === 'acceptée' && /^(sortie|materiel)/.test(d.type) ? '<div class="flex flex-wrap items-center gap-2"><span class="text-amber-700 font-semibold"><i class="fa-solid fa-triangle-exclamation"></i> Acceptée mais pas encore enregistrée dans l\'appli.</span><button type="button" class="' + V59_BTNP + '" onclick="cseDemApply(\'' + d.id + '\')"><i class="fa-solid fa-check"></i> Enregistrer maintenant</button></div>' : ''))
         + (d.reponse ? '<div class="text-slate-600">Réponse : ' + E(d.reponse) + '</div>' : '')
         + (wait ? '<div class="flex flex-wrap gap-2 items-center">' + act(d) + (e && e.email ? '<button type="button" class="' + V59_BTN + '" onclick="cseDemMail(\'' + d.id + '\')"><i class="fa-solid fa-envelope"></i> Écrire</button>' : '') + '</div>'
           + '<div class="flex flex-wrap gap-2 items-center"><input id="v70r-' + d.id + '" class="flex-1 min-w-[180px] p-2 bg-white border rounded-lg text-xs" placeholder="Message au salarié (facultatif)"><label class="flex items-center gap-1"><input type="checkbox" id="v70p-' + d.id + '"' + (e && e.email ? ' checked' : ' disabled') + '> prévenir par e-mail</label>'
           + '<button type="button" class="' + V59_BTNP + '" onclick="cseDemDecide(\'' + d.id + '\',\'acceptée\')"><i class="fa-solid fa-check"></i> Accepter</button><button type="button" class="' + V59_BTN + '" onclick="cseDemDecide(\'' + d.id + '\',\'refusée\')"><i class="fa-solid fa-xmark"></i> Refuser</button></div>' : '')
         + '</div>';
-    }).join('') : '<p class="text-slate-500 italic">' + (FILTER ? 'Aucune demande en attente.' : 'Aucune demande ces 45 derniers jours.') + '</p>';
+    }).join('') : '<p class="text-slate-500 italic">' + (FILTER ? 'Aucune demande en attente.' : 'Aucune demande ces 45 derniers jours.') + '</p>');
   }
+  // V.11.14.63 : inscriptions aux sorties dans l'ordre d'arrivée (places limitées)
+  function demHeure(at) { var t = Date.parse(at); if (!t) return ''; var z = new Date(t), p = function (n) { return String(n).padStart(2, '0'); }; return p(z.getDate()) + '/' + p(z.getMonth() + 1) + '/' + z.getFullYear() + ' à ' + p(z.getHours()) + 'h' + p(z.getMinutes()); }
+  function waitMsg(d) {
+    var w = window.__v8Wait, h = demHeure(d && d.at);
+    if (window.__v8Motif === 'pers') return 'Votre demande est bien enregistrée' + (h ? ' (reçue le ' + h + ')' : '') + '. Vous êtes plus de ' + (window.__v8Max || 4) + ' personnes : une chambre accueille ' + (window.__v8Max || 4) + ' personnes maximum. Le CSE va vous contacter pour voir s\'il est possible d\'ajouter une chambre. Votre heure de réservation est conservée.';
+    return 'Sortie complète : vous êtes en liste d\'attente (position ' + w + ')' + (h ? ', demande reçue le ' + h : '') + '. Le CSE vous inscrira dès qu\'une place se libère, dans l\'ordre d\'arrivée.';
+  }
+  function demAvant(d) { var x = d.data || {}; return DEM.filter(function (z) { return z !== d && z.type === 'sortie' && z.statut === 'en attente' && (z.data || {}).outingId === x.outingId && String(z.at) < String(d.at); }); }
+  function demRang(d) {
+    if (d.type !== 'sortie') return '';
+    var av = d.statut === 'en attente' ? demAvant(d).length : 0;
+    return '<div class="text-xs text-slate-600">📥 Reçue le <b>' + E(demHeure(d.at)) + '</b>' + (av ? ' · <b class="text-amber-700">⚠️ ' + av + ' demande(s) pour cette sortie arrivée(s) avant attendent encore</b>' : '') + '</div>';
+  }
+  function demOrdreBar() {
+    var by = {}, ks = [];
+    DEM.forEach(function (d) { if (d.type === 'sortie' && d.statut === 'en attente') { var k = String((d.data || {}).outingId); if (!by[k]) { by[k] = []; ks.push(k); } by[k].push(d); } });
+    if (!ks.length) return '';
+    return '<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><div class="text-xs text-emerald-900"><b>📥 Inscriptions aux sorties en attente.</b> Acceptez-les dans l\'ordre où elles sont arrivées : quand la sortie est complète, les suivantes passent en liste d\'attente, dans le même ordre. Chaque salarié est prévenu par e-mail.</div><div class="flex flex-wrap gap-2">'
+      + ks.map(function (k) { var x = by[k][0].data || {}, o = (db.outings || []).filter(function (z) { return z.id === x.outingId; })[0]; return '<button type="button" class="' + V59_BTNP + '" onclick="cseDemOrdre(' + E(JSON.stringify(x.outingId)) + ')"><i class="fa-solid fa-list-ol"></i> Accepter dans l\'ordre d\'arrivée : ' + E(o ? o.name : x.sortie || 'sortie') + ' (' + by[k].length + ')</button>'; }).join('') + '</div></div>';
+  }
+  window.cseDemOrdre = async function (outingId) {
+    var L = DEM.filter(function (d) { return d.type === 'sortie' && d.statut === 'en attente' && (d.data || {}).outingId === outingId; }).sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+    if (!L.length) return;
+    var o = (db.outings || []).filter(function (z) { return z.id === outingId; })[0];
+    if (!(await uiConfirm('Accepter ' + L.length + ' demande(s) pour « ' + (o ? o.name : '') + ' » dans l\'ordre d\'arrivée ?\n\n' + L.map(function (d, i) { var e = empById(d.empId); return (i + 1) + '. ' + (e ? empName(e) : d.nom) + ' : reçue le ' + demHeure(d.at); }).join('\n') + '\n\nSi la sortie devient complète, les suivantes vont en liste d\'attente dans cet ordre. Chaque salarié est prévenu par e-mail.', { okLabel: 'Accepter dans cet ordre' }))) return;
+    var ok = 0, att = 0, err = [];
+    window.__demAuto = true;
+    try {
+      for (var i = 0; i < L.length; i++) {
+        var d = L[i], e = empById(d.empId);
+        try {
+          window.__v8Wait = 0;
+          if (!done(d) && !(await autoApply(d, false))) { err.push((e ? empName(e) : d.nom) + ' : pas enregistrée'); continue; }
+          var w = window.__v8Wait;
+          var msg = w ? waitMsg(d) : ''; window.__v8Wait = 0; window.__v8Motif = '';
+          await post('decision', { id: d.id, statut: 'acceptée', reponse: msg, prevenir: !!(e && e.email) });
+          d.statut = 'acceptée'; d.reponse = msg; if (w) att++; else ok++;
+        } catch (er) { err.push((e ? empName(e) : d.nom) + ' : ' + er.message); }
+      }
+    } finally { window.__demAuto = false; }
+    try { logAction('Modification', 'outing', (o ? o.name : 'Sortie') + ' : ' + ok + ' inscription(s) acceptée(s) dans l\'ordre d\'arrivée' + (att ? ', ' + att + ' en liste d\'attente' : '')); } catch (er) { }
+    say('✔ ' + ok + ' inscrit(s)' + (att ? ' · ' + att + ' en liste d\'attente' : '') + (err.length ? ' · ⚠️ ' + err.join(' ; ') : '') + '.', err.length ? 'warning' : 'success');
+    renderDem(); badge(); cseEspacePublish(true, true);
+  };
   function dem(id) { return DEM.filter(function (d) { return d.id === id; })[0]; }
   // V.11.14.44 : le salarié demande à changer le moyen de paiement de ses échéances de chèques vacances
   window.cseCvModeOk = async function (id) {
@@ -44164,11 +44216,23 @@ var qrcode = function() {
       var full = o.capacity && used + need > o.capacity ? '\n\n⚠️ Sortie complète : ' + used + ' / ' + o.capacity + ' places déjà prises, il en faut ' + need + '.' : '';
       if (!full && typeof cseSortieFamPleine === 'function' && cseSortieFamPleine(o, reg)) { full = '\n\n⚠️ Sortie complète : ' + o.maxInscr + ' inscriptions (familles) sur ' + o.maxInscr + '.'; used = o.maxInscr; }
       if (o.maxPers && need > o.maxPers) full += '\n\n⚠️ ' + need + ' personnes : maximum ' + o.maxPers + ' par inscription.';
+      window.__v8Wait = 0; window.__v8Motif = '';
+      if (o.maxPers && need > o.maxPers && !reg && d.type === 'sortie') {   // V.11.14.64 : chambre de N personnes dépassée → en attente, à voir avec le salarié (2e chambre ?)
+        if (!o.waitlist) o.waitlist = [];
+        if (!o.waitlist.some(function (w) { return w.employeeId === e.id; })) {
+          o.waitlist.push({ id: generateUniqueId(), employeeId: e.id, guests: guests.map(function (g) { var z = { name: g.name, isChild: g.isChild, fam: !!g.fam }; if (g.choix) z.choix = g.choix; if (g.naiss) z.naiss = g.naiss; return z; }), choix: x.choix || undefined, choixSal: x.choixSal || undefined, motif: 'pers', note: '🛏️ ' + need + ' personnes (plus de ' + o.maxPers + ' par chambre) : à voir avec le salarié (2e chambre ?)' + (x.note ? ' · ' + x.note : ''), addedAt: new Date().toISOString(), recuLe: d.at || '' });
+          o.waitlist.sort(function (a, b) { return String(a.recuLe || a.addedAt || '').localeCompare(String(b.recuLe || b.addedAt || '')); });
+        }
+        window.__v8Wait = o.waitlist.map(function (w) { return w.employeeId; }).indexOf(e.id) + 1; window.__v8Motif = 'pers'; window.__v8Max = o.maxPers;
+        try { logAction('Création', 'registration', who + ' - ' + o.name + ' : en attente, ' + need + ' personnes (plus de ' + o.maxPers + ' par chambre)'); } catch (er) { }
+        await saveDB(); say('🛏️ ' + who + ' : ' + need + ' personnes, plus de ' + o.maxPers + ' par chambre. Demande mise en attente avec son heure de réservation : voyez avec le salarié (2e chambre ?), puis inscrivez-le depuis la liste d\'attente.', 'warning'); return true;
+      }
       window.__v8Wait = 0;
       if (full && /complète/.test(full) && !reg && d.type === 'sortie') {
-        if (await uiConfirm('« ' + o.name + ' » est complète (' + used + ' / ' + (o.capacity || o.maxInscr) + (o.capacity ? ' places' : ' inscriptions') + ').\n\nMettre ' + who + ' en liste d\'attente (position ' + ((o.waitlist || []).length + 1) + ') ?\nL\'appli vous préviendra dès qu\'une place se libère.')) {
+        if (window.__demAuto || await uiConfirm('« ' + o.name + ' » est complète (' + used + ' / ' + (o.capacity || o.maxInscr) + (o.capacity ? ' places' : ' inscriptions') + ').\n\nMettre ' + who + ' en liste d\'attente (position ' + ((o.waitlist || []).length + 1) + ') ?\nL\'appli vous préviendra dès qu\'une place se libère.')) {
           if (!o.waitlist) o.waitlist = [];
-          if (!o.waitlist.some(function (w) { return w.employeeId === e.id; })) o.waitlist.push({ id: generateUniqueId(), employeeId: e.id, guests: guests.map(function (g) { return { name: g.name, isChild: g.isChild, fam: !!g.fam }; }), note: 'Demande depuis son espace' + (x.note ? ' : ' + x.note : ''), addedAt: new Date().toISOString() });
+          if (!o.waitlist.some(function (w) { return w.employeeId === e.id; })) { o.waitlist.push({ id: generateUniqueId(), employeeId: e.id, guests: guests.map(function (g) { var z = { name: g.name, isChild: g.isChild, fam: !!g.fam }; if (g.choix) z.choix = g.choix; if (g.naiss) z.naiss = g.naiss; return z; }), choix: x.choix || undefined, choixSal: x.choixSal || undefined, note: 'Demande depuis son espace' + (x.note ? ' : ' + x.note : ''), addedAt: new Date().toISOString(), recuLe: d.at || '' });
+            o.waitlist.sort(function (a, b) { return String(a.recuLe || a.addedAt || '').localeCompare(String(b.recuLe || b.addedAt || '')); }); }   // V.11.14.63 : liste d'attente dans l'ordre d'arrivée
           window.__v8Wait = o.waitlist.map(function (w) { return w.employeeId; }).indexOf(e.id) + 1;
           try { logAction('Création', 'registration', who + ' - ' + o.name + ' : liste d\'attente (demande en ligne)'); } catch (er) { }
           await saveDB(); say('⏳ ' + who + ' est en liste d\'attente pour « ' + o.name + ' » (position ' + window.__v8Wait + ').', 'success'); return true;
@@ -44179,7 +44243,7 @@ var qrcode = function() {
       if (ask && !(await uiConfirm((reg ? 'Accepter et modifier l\'inscription de ' : 'Accepter et inscrire ') + who + ' à « ' + o.name + ' » ?\n\n' + who + (guests.length ? ' + ' + guests.map(function (g) { return g.name + ' (' + regGuestKind(g).toLowerCase() + ')'; }).join(', ') : '') + full))) return false;
       if (reg) { reg.guests = guests; if (x.note) reg.note = (reg.note ? reg.note + ' · ' : '') + x.note; if (x.choix) reg.choix = Object.assign({}, x.choix); if (x.choixSal) reg.choixSal = Object.assign({}, x.choixSal); }
       else {
-        reg = { id: Date.now(), outingId: o.id, employeeId: e.id, employeePrice: p.employee, guests: guests, paymentMethod: '', paid: false, paidDate: '', dueDate: '', note: 'Demande depuis son espace' + (x.note ? ' : ' + x.note : '') };
+        reg = { id: Date.now(), outingId: o.id, employeeId: e.id, employeePrice: p.employee, guests: guests, paymentMethod: '', paid: false, paidDate: '', dueDate: '', note: 'Demande depuis son espace' + (x.note ? ' : ' + x.note : ''), recuLe: d.at || '' };
         if (x.choix) reg.choix = Object.assign({}, x.choix); if (x.choixSal) reg.choixSal = Object.assign({}, x.choixSal);
         if (computeRegistrationAmount(o.id, guests, p.employee) === 0) { reg.paymentMethod = 'Gratuit'; reg.paid = true; reg.paidDate = fr; reg.settledDate = today2; }
         db.registrations.push(reg);
@@ -44220,10 +44284,11 @@ var qrcode = function() {
       }
     }
     var msg = (document.getElementById('v70r-' + id) || {}).value || '', pv = !!(document.getElementById('v70p-' + id) || {}).checked;
+    if (statut === 'acceptée' && d.type === 'sortie' && demAvant(d).length) { var oo = (db.outings || []).filter(function (z) { return z.id === (d.data || {}).outingId; })[0]; if (oo && (oo.capacity || oo.maxInscr) && !(await uiConfirm('⚠️ ' + demAvant(d).length + ' demande(s) pour « ' + oo.name + ' » sont arrivées AVANT celle-ci et attendent encore.\n\nLes places étant limitées, utilisez plutôt « Accepter dans l\'ordre d\'arrivée ».\n\nAccepter quand même celle-ci maintenant ?'))) return; }
     if (statut === 'acceptée' && /^(sortie|materiel)/.test(d.type) && !done(d)) { if (!(await autoApply(d, true))) return; }
     if (statut === 'acceptée' && d.type === 'cv' && !done(d) && !(await uiConfirm('Le dossier de chèques vacances n\'est pas encore créé (il faut la part du CSE et les échéances).\n\nAccepter quand même et le créer ensuite avec « Créer le dossier (prérempli) » ?'))) return;
     try {
-      if (statut === 'acceptée' && window.__v8Wait && !msg.trim()) msg = 'Sortie complète : vous êtes en liste d\'attente (position ' + window.__v8Wait + '). Le CSE vous inscrira dès qu\'une place se libère.'; window.__v8Wait = 0;
+      if (statut === 'acceptée' && window.__v8Wait && !msg.trim()) msg = waitMsg(d); window.__v8Wait = 0; window.__v8Motif = '';
       var j = await post('decision', { id: id, statut: statut, reponse: msg.trim(), prevenir: pv });
       d.statut = statut; d.reponse = msg.trim();
       try { logAction('Modification', 'employee', 'Demande en ligne ' + statut + ' : ' + d.nom + ' — ' + d.resume + (typeof getCurrentUserName === 'function' && getCurrentUserName() ? ' (par ' + getCurrentUserName() + ')' : '')); } catch (er) { }
@@ -54006,6 +54071,17 @@ var qrcode = function() {
     });
     (x.invites || []).forEach(function (g) { if (g.isChild && g.naiss) t.push(E(g.name) + ' né(e) en ' + anNaiss(g.naiss)); });
     return '<div class="text-xs text-violet-800 mt-1">🎢 ' + t.join(' · ') + '</div>';
+  };
+  // V.11.14.63 : ordre d'arrivée des inscriptions (heure de réception de la demande de l'espace, sinon heure de saisie dans l'appli)
+  window.cseHeureFr = function (at) { var t = Date.parse(at || ''); if (!t) return ''; var z = new Date(t), p = function (n) { return String(n).padStart(2, '0'); }; return p(z.getDate()) + '/' + p(z.getMonth() + 1) + '/' + z.getFullYear() + ' à ' + p(z.getHours()) + 'h' + p(z.getMinutes()); };
+  window.cseRegArrKey = function (r) { var t = Date.parse((r && r.recuLe) || ''); if (t) return t; var n = Number(r && r.id); return n > 1e12 ? n : 9e15; };
+  window.cseRegArrHtml = function (reg) {
+    var o = outing(reg && reg.outingId); if (!o || !(o.capacity || o.maxInscr) || reg.cancelled) return '';
+    var L = regsOf(o).slice().sort(function (a, b) { return window.cseRegArrKey(a) - window.cseRegArrKey(b); }), n = L.indexOf(reg) + 1, k = window.cseRegArrKey(reg);
+    var z = k < 9e15 ? new Date(k) : null, p = function (v) { return String(v).padStart(2, '0'); };
+    var t = z ? p(z.getDate()) + '/' + p(z.getMonth() + 1) + ' ' + p(z.getHours()) + 'h' + p(z.getMinutes()) : '';
+    var hors = o.maxInscr && n > o.maxInscr;
+    return '<span class="block text-[10px] font-semibold ' + (hors ? 'text-rose-700' : 'text-slate-500') + ' mt-0.5">📥 n° ' + n + (t ? ' · ' + (reg.recuLe ? 'reçue le ' : 'saisie le ') + t : '') + (hors ? ' · ⚠️ au-delà des ' + o.maxInscr + ' places' : '') + '</span>';
   };
   window.cseSortieFamPleine = function (o, reg) { return !!(o && o.maxInscr && !reg && regsOf(o).length >= o.maxInscr); };
 })();

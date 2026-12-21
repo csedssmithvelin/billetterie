@@ -3462,7 +3462,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.38', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.39', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3552,6 +3552,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<p>Inscription au nom de <b>' + E(D.fiche.nom) + '</b>.</p><p class="mute" style="margin:0 0 6px">' + prixTxt(o) + '</p><label>' + (o.invites === false ? 'Vos enfants qui viennent avec vous' : 'Personnes qui viennent avec vous') + '</label><div id="g-list"></div>'
       + '<div id="g-fam" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>'
       + '<button class="btn s" id="g-add" style="margin-top:6px">+ Ajouter une personne</button>'
+      + (!regId && o.famMax != null && o.famRest <= 0 ? '<div class="msg warn" style="margin:6px 0">Les ' + o.famMax + ' places sont prises : votre demande sera mise en <b>liste d\'attente</b>, dans l\'ordre d\'arrivée (son heure est enregistrée).</div>' : '')
       + '<div id="g-choix"></div>'
       + '<div id="g-tot" class="row" style="margin-top:10px"></div>' + (o.payOblig && !regId ? '<div class="msg warn" style="margin:6px 0">💳 Paiement obligatoire à l\'inscription : sans règlement, la réservation n\'est pas valide.</div>' : '') + (regId ? '' : '<div id="g-pay">' + payChoix(o.payOblig) + '</div>') + '<label>Remarque (facultatif)</label><textarea id="g-note"></textarea>'
       + '<div style="margin-top:12px"><button class="btn p" id="g-go">' + (regId ? 'Envoyer la modification' : 'Envoyer mon inscription') + '</button></div><div id="g-msg"></div>');
@@ -3572,7 +3573,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }).join('');
       }
       if (QI.length) h += QI.map(function (q) { return '<label>' + E(q.t) + (q.r ? '' : ' (facultatif)') + '</label>' + selC(CH.choix[q.id] || '', q, 'data-q="' + q.id + '" data-w="i"'); }).join('');
-      if (o.maxPers && 1 + guests.length > o.maxPers) h += '<div class="msg warn" style="margin-top:6px">Maximum ' + o.maxPers + ' personnes par inscription (vous compris). Pour plus, contactez le CSE.</div>';
+      if (o.maxPers && 1 + guests.length > o.maxPers) h += '<div class="msg warn" style="margin-top:6px">🛏️ Vous êtes ' + (1 + guests.length) + ' : une chambre accueille ' + o.maxPers + ' personnes maximum. Vous pouvez quand même envoyer votre demande : elle est <b>enregistrée avec son heure</b>, mise en attente, et le CSE vous contactera pour voir s\'il est possible d\'ajouter une chambre. Vous paierez quand le CSE aura confirmé.</div>';
       b.innerHTML = h;
       b.querySelectorAll('[data-q]').forEach(function (s) { s.onchange = function () { var w = s.dataset.w, m = w === 's' ? CH.choixSal : w === 'i' ? CH.choix : (guests[Number(w)].choix = guests[Number(w)].choix || {}); if (s.value) m[s.dataset.q] = s.value; else delete m[s.dataset.q]; }; });
       b.querySelectorAll('[data-n]').forEach(function (inp) { inp.onchange = function () { var g = guests[Number(inp.dataset.n)]; var y = parseInt(inp.value, 10); if (y > 1900) g.naiss = String(y); else delete g.naiss; majTot(); choixDraw(); draw0(); }; });
@@ -3611,12 +3612,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $('g-go').onclick = function () {
       if (guests.some(function (g) { return !String(g.name || '').trim(); })) return say('g-msg', 'Indiquez le nom de chaque personne (ou retirez-la).', 'bad');
       if (o.invites === false && guests.some(function (g) { return !(g.isChild && g.fam); })) return say('g-msg', 'Cette sortie est sans invités : seuls vos enfants peuvent venir avec vous. Retirez les autres personnes.', 'bad');
-      if (o.maxPers && 1 + guests.length > o.maxPers) return say('g-msg', 'Maximum ' + o.maxPers + ' personnes par inscription (vous compris). Pour plus, contactez le CSE.', 'bad');
       var manque = choixManque(); if (manque.length) return say('g-msg', 'À compléter : ' + manque.join(', ') + '.', 'bad');
       if (!regId && !(tot() > 0) && $('g-gratuit') && !$('g-gratuit').checked) return say('g-msg', 'Cliquez sur « 🎁 Gratuit » pour valider.', 'bad');
       var G = guests.map(function (g) { var z = { name: g.name.trim(), isChild: !!g.isChild, fam: !!(g.fam && g.isChild) }; if (g.choix && Object.keys(g.choix).length) z.choix = g.choix; if (g.isChild && g.naiss) z.naiss = g.naiss; return z; }), T = tot(), pc = regId || !(T > 0) ? '' : payChoixVal();
+      if (pc && o.maxPers && 1 + G.length > o.maxPers) pc = 'plus-tard';   // 11.14.39 : en attente (chambre en plus ?) : on paie quand le CSE a confirmé
       send(regId ? 'sortie-modif' : 'sortie', { outingId: outingId, regId: regId || null, sortie: o.nom, invites: G, choix: QS.length ? CH.choix : undefined, choixSal: QS.length ? CH.choixSal : undefined, note: $('g-note').value.trim(), total: T, paiement: !(T > 0) ? 'gratuit' : pc === 'cb' ? 'carte en ligne' : pc === 'vir' ? 'virement' : pc ? 'plus tard' : '' },
-        (regId ? 'Modifier mon inscription : ' : 'Inscription : ') + o.nom + ' (' + fd(o.date) + ') : moi' + (G.length ? ' + ' + G.length + ' personne(s)' : '') + (!(T > 0) ? ' · gratuit' : '') + choixResume() + (pc === 'cb' ? ' · paie par carte en ligne' : pc === 'vir' ? ' · paie par virement' : pc ? ' · paiera plus tard' : ''), 'g-msg', 'g-go',
+        (regId ? 'Modifier mon inscription : ' : 'Inscription : ') + o.nom + ' (' + fd(o.date) + ') : moi' + (G.length ? ' + ' + G.length + ' personne(s)' : '') + (!(T > 0) ? ' · gratuit' : '') + (o.maxPers && 1 + G.length > o.maxPers ? ' · 🛏️ ' + (1 + G.length) + ' personnes (plus de ' + o.maxPers + ' par chambre)' : '') + choixResume() + (pc === 'cb' ? ' · paie par carte en ligne' : pc === 'vir' ? ' · paie par virement' : pc ? ' · paiera plus tard' : ''), 'g-msg', 'g-go',
         (pc === 'cb' || pc === 'vir') && T > 0 ? function () { payApres('g-msg', 'Sortie : ' + o.nom, T, 'sorties', pc === 'vir'); } : null);
     };
   };
