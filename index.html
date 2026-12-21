@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"QtTjIFlY0GYoI/fbvZH2kg==","iv":"JMPy9rDhqKyNiI+Z","rev":"boot","lastModified":"2026-12-21T12:40:01.484Z","by":"Michaël GROSJEAN","data":"lLBbrShZofOuDDV23EEJxmogNTLb8oiPO+Iel+aSgWnX9cy5Cuxpq+SU8VgNxk1j21Nmt1LaavKNXKkocgoNIw=="},"at":"2026-12-21T12:40:01.532Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"qJfG8mkmCvIzthc7Hdx37w==","iv":"/Kkq8j6YAZPLibEc","rev":"boot","lastModified":"2026-12-21T17:03:06.443Z","by":"Michaël GROSJEAN","data":"7jbJoIFXz3VoGR8jU8l35gGKlun9+C4t8mZPnRz1KIHR9H+NyyrU9n3X2Zm3wM7fun6ekP8fySmLtWGR+sLXzg=="},"at":"2026-12-21T17:03:06.482Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.61";
+        const APP_VERSION = "V.11.14.62";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21794,6 +21794,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.62", date: "2026-12-21", items: ["Excel de la sortie : la carte EMOTIONS n'est plus ajoutée au coût (elle est comprise dans le prix de l'agence) ; résultat = facture de l'agence (à saisir) − participations des salariés."] },
   { v: "V.11.14.61", date: "2026-12-21", items: ["Sorties : carte ou bonus offert par personne (ex. carte EMOTIONS 30 € par adulte dès 17 ans, 15 € par enfant de 4 à 16 ans) et bouton « Excel complet » : Résumé (participants, choix du dimanche, hôtels, participations, encaissé, reste, total des cartes, résultat avec le prix du séjour à saisir), Familles et Personnes avec totaux."] },
   { v: "V.11.14.60", date: "2026-12-21", items: ["Sorties : questions posées à l'inscription (ex. choix du dimanche Europa-Park ou Rulantica pour chaque personne, souhait d'hôtel), tarif adulte selon l'âge atteint dans l'année (année de naissance des enfants), maximum de personnes par inscription, nombre maximum d'inscriptions (familles), paiement obligatoire à l'inscription. Récapitulatif des choix et liste CSV des participants. Bouton « Préremplir : Week-end Europa-Park & Rulantica » (la sortie reste cachée dans l'espace). Espace salarié 11.14.38."] },
   { v: "V.11.14.59", date: "2026-12-18", items: ["Espace salarié 11.14.37 : les notifications s'affichent aussi quand l'espace est fermé sur le téléphone (affichées directement par espace-sw.js, sans dépendre du chargement de Firebase)."] },
@@ -53967,14 +53968,14 @@ var qrcode = function() {
       S.push([]); row(c.nom.toUpperCase());
       var r1 = row(c.nom + ' adultes : ' + nA + ' × ' + c.adulte + ' €', fcell(nA + '*' + (Number(c.adulte) || 0), nA * (Number(c.adulte) || 0), EUR));
       var r2 = row(c.nom + ' enfants : ' + nE + ' × ' + c.enfant + ' €', fcell(nE + '*' + (Number(c.enfant) || 0), nE * (Number(c.enfant) || 0), EUR));
-      rB = row('Total ' + c.nom + ' (B)', fcell('B' + r1 + '+B' + r2, nA * (Number(c.adulte) || 0) + nE * (Number(c.enfant) || 0), EUR));
+      rB = row('Total ' + c.nom + ' (B, pour information : déjà compris si le prix de l\'agence l\'inclut)', fcell('B' + r1 + '+B' + r2, nA * (Number(c.adulte) || 0) + nE * (Number(c.enfant) || 0), EUR));
     }
     S.push([]); row('RÉSULTAT');
-    var vB = rB ? S[rB - 1][1].v : 0, vT = vB, vR = vT - sums.du;
-    var rC = row('Prix du séjour payé par le CSE (C) : à saisir', cell(0, EUR));
-    var rT = row('Coût total pour le CSE (C' + (rB ? ' + B' : '') + ')', fcell('B' + rC + (rB ? '+B' + rB : ''), vT, EUR));
+    var vT = 0, vR = vT - sums.du;
+    var rC = row('Prix total de la facture de l\'agence (C) : à saisir', cell(0, EUR));
+    var rT = row('Coût total pour le CSE (C)', fcell('B' + rC, vT, EUR));
     row('Payé par les salariés (A)', fcell('B' + rA, sums.du, EUR));
-    row('Reste à la charge du CSE (C' + (rB ? ' + B' : '') + ' − A)', fcell('B' + rT + '-B' + rA, vR, EUR));
+    row('Reste à la charge du CSE (C − A)', fcell('B' + rT + '-B' + rA, vR, EUR));
     row('Part du CSE par personne', fcell('IF(' + pers.length + '>0,(B' + rT + '-B' + rA + ')/' + pers.length + ',0)', pers.length ? Math.round(vR / pers.length * 100) / 100 : 0, EUR));
     var wb = X.utils.book_new();
     [['Résumé', S, [52, 18]], ['Familles', F, null], ['Personnes', P, null]].forEach(function (t) {
