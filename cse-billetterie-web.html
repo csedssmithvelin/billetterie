@@ -7006,7 +7006,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.64";
+        const APP_VERSION = "V.11.14.65";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21798,6 +21798,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.65", date: "2026-12-21", items: ["Sorties : lien de paiement par carte propre à une sortie (ex. SumUp Europa-Park), utilisé dans l'espace salarié (boutons « Payer par carte ») et ajouté aux e-mails qui parlent de la sortie ; le lien général reste pour le reste. Une demande en liste d'attente ne propose plus de payer avant l'accord du CSE. Espace 11.14.40."] },
   { v: "V.11.14.64", date: "2026-12-21", items: ["Sorties : une demande de plus de personnes que la chambre (ex. 4) n'est plus bloquée dans l'espace ; elle est mise en liste d'attente avec son heure de réservation, et le salarié est prévenu que le CSE le contacte (2e chambre ?). Liste d'attente : heure de réception, familles inscrites sur 50 ; l'heure de réservation est gardée quand on inscrit depuis la liste d'attente. Espace 11.14.39."] },
   { v: "V.11.14.63", date: "2026-12-21", items: ["Sorties à places limitées : chaque inscription garde l'heure de réception de la demande, n° d'arrivée dans la liste (tri « Ordre d'arrivée »), bouton « Accepter dans l'ordre d'arrivée » dans les demandes (complet → liste d'attente dans le même ordre), alerte si on accepte une demande alors que des plus anciennes attendent."] },
   { v: "V.11.14.62", date: "2026-12-21", items: ["Excel de la sortie : la carte EMOTIONS n'est plus ajoutée au coût (elle est comprise dans le prix de l'agence) ; résultat = facture de l'agence (à saisir) − participations des salariés."] },
@@ -43874,7 +43875,7 @@ var qrcode = function() {
       if (r.employeeId !== id) return; var o = (db.outings || []).filter(function (x) { return x.id === r.outingId; })[0]; if (!o) return;
       var d = iso(o.date); if (!d || d.slice(0, 4) < lim) return;
       var m = computeRegistrationAmount(r.outingId, r.guests || [], r.employeePrice);
-      f.sorties.push({ regId: r.id, outingId: o.id, nom: o.name, date: d, lieu: o.location || '', invites: (r.guests || []).map(function (g) { var z = { name: g.name, isChild: !!g.isChild, fam: !!g.fam }; if (g.choix) z.choix = g.choix; if (g.naiss) z.naiss = g.naiss; return z; }), choix: r.choix || undefined, choixSal: r.choixSal || undefined, montant: m, regle: !!r.paid || m === 0, aRegler: r.paid ? 0 : m });
+      f.sorties.push({ regId: r.id, outingId: o.id, nom: o.name, date: d, lieu: o.location || '', invites: (r.guests || []).map(function (g) { var z = { name: g.name, isChild: !!g.isChild, fam: !!g.fam }; if (g.choix) z.choix = g.choix; if (g.naiss) z.naiss = g.naiss; return z; }), choix: r.choix || undefined, choixSal: r.choixSal || undefined, payLink: o.payLink || undefined, montant: m, regle: !!r.paid || m === 0, aRegler: r.paid ? 0 : m });
     });
     (db.outings || []).forEach(function (o) { (o.waitlist || []).forEach(function (w, i) { if (w.employeeId === id && iso(o.date) >= T) f.attente.push({ outingId: o.id, nom: o.name, date: iso(o.date), pos: i + 1 }); }); });
     (db.loans || []).forEach(function (l) {
@@ -53671,7 +53672,18 @@ var qrcode = function() {
   function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function qs(o) { return (o && Array.isArray(o.choix) ? o.choix : []).filter(function (q) { return q && q.t && (q.o || []).length; }); }
   function regsOf(o) { return (db.registrations || []).filter(function (r) { return r.outingId === o.id && !r.cancelled; }); }
-  function hasOpts(o) { return !!(o && (qs(o).length || o.ageAdulte || o.maxPers || o.maxInscr || o.payOblig || o.carte)); }
+  function hasOpts(o) { return !!(o && (qs(o).length || o.ageAdulte || o.maxPers || o.maxInscr || o.payOblig || o.carte || o.payLink)); }
+  // V.11.14.65 : lien de paiement propre à une sortie (o.payLink), ajouté aux e-mails qui parlent de cette sortie
+  var rWPL = window.remWithPayLinks;
+  if (typeof rWPL === 'function' && !rWPL.__sc) {
+    window.remWithPayLinks = function (body, kind) {
+      var b = String(body || ''), add = [];
+      if (kind === 'registrations' || kind === 'all') (db.outings || []).forEach(function (o) { if (o.payLink && !o.archived && o.name && b.indexOf(o.name) >= 0 && b.indexOf(o.payLink) < 0) add.push(o); });
+      if (add.length) b = b.replace(/\s+$/, '') + '\n\n' + add.map(function (o) { return 'Pour « ' + o.name + ' », payez par carte ici : ' + o.payLink; }).join('\n');
+      return rWPL.call(this, b, kind);
+    };
+    window.remWithPayLinks.__sc = true;
+  }
   window.cseSortieOpts = hasOpts;
 
   // ---------- Tarif adulte selon l'âge (année civile) ----------
@@ -53709,6 +53721,7 @@ var qrcode = function() {
       + '<div class="p-2.5 rounded-xl border border-sky-200 bg-sky-50 space-y-1.5"><label class="block text-[11px] font-bold text-sky-900">🎁 Carte ou bonus offert par personne <span class="font-normal">(facultatif : compté dans l\'export Excel)</span></label>'
       + '<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px"><input type="text" id="oc-carte-nom" placeholder="Nom (ex : Carte EMOTIONS)" class="' + cls() + '"><input type="number" min="0" step="0.01" id="oc-carte-ad" placeholder="Adulte €" title="Montant par adulte" class="' + cls() + '"><input type="number" min="0" step="0.01" id="oc-carte-enf" placeholder="Enfant €" title="Montant par enfant" class="' + cls() + '"><input type="number" min="0" step="1" id="oc-carte-min" placeholder="Enfant dès (âge)" title="Âge minimum de l\'enfant pour avoir la carte" class="' + cls() + '"></div>'
       + '<p class="text-[10px] text-sky-800">Adulte = salarié, adultes, et enfants qui ont l\'âge adulte ci-dessus. Enfant = de « dès (âge) » jusqu\'à l\'âge adulte moins 1. Plus jeune : rien.</p></div>'
+      + '<div><label class="block text-[11px] font-semibold text-slate-600 mb-1">💳 Lien de paiement par carte pour cette sortie <span class="font-normal text-slate-400">(facultatif : sinon le lien SumUp général)</span></label><input type="url" id="oc-paylink" placeholder="https://pay.sumup.com/…" class="' + cls() + '"></div>'
       + '<label class="flex items-start gap-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-900 cursor-pointer"><input type="checkbox" id="oc-payob" class="mt-0.5"> <span><b>💳 Paiement obligatoire à l\'inscription</b><br><span class="text-rose-700">Affiché aux salariés : sans règlement, la réservation n\'est pas valide. Les inscriptions non réglées sont signalées dans la liste.</span></span></label>'
       + '</div>';
   }
@@ -53747,6 +53760,7 @@ var qrcode = function() {
     $('oc-maxp').value = o && o.maxPers ? o.maxPers : '';
     $('oc-maxf').value = o && o.maxInscr ? o.maxInscr : '';
     $('oc-payob').checked = !!(o && o.payOblig);
+    $('oc-paylink').value = (o && o.payLink) || '';
     var ca = (o && o.carte) || {}; $('oc-carte-nom').value = ca.nom || ''; $('oc-carte-ad').value = ca.adulte != null ? ca.adulte : ''; $('oc-carte-enf').value = ca.enfant != null ? ca.enfant : ''; $('oc-carte-min').value = ca.ageMin != null ? ca.ageMin : '';
     var mb = $('oc-modele'); if (mb) mb.style.display = (o || europaExiste()) ? 'none' : '';
   }
@@ -53757,6 +53771,7 @@ var qrcode = function() {
     return {
       choix: OCQ.map(function (q) { return { id: q.id || newId(), t: String(q.t || '').trim(), o: (q.o || []).filter(Boolean), p: !!q.p, r: !!q.r }; }).filter(function (q) { return q.t && q.o.length; }),
       ageAdulte: n('oc-age'), maxPers: n('oc-maxp'), maxInscr: n('oc-maxf'), payOblig: !!($('oc-payob') || {}).checked,
+      payLink: (function () { var u = String(($('oc-paylink') || {}).value || '').trim(); return /^https:\/\/\S+$/.test(u) ? u : null; })(),
       carte: (function () { var nm = String(($('oc-carte-nom') || {}).value || '').trim(), f = function (id) { var v = parseFloat(String(($(id) || {}).value || '').replace(',', '.')); return v >= 0 ? v : null; }; var ad = f('oc-carte-ad'), en = f('oc-carte-enf'); if (!nm && ad == null && en == null) return null; return { nom: nm || 'Carte offerte', adulte: ad || 0, enfant: en || 0, ageMin: f('oc-carte-min') || 0 }; })()
     };
   }
@@ -53768,7 +53783,7 @@ var qrcode = function() {
     try {
       var o = id0 ? outing(id0) : ((db.outings || []).length > n0 ? db.outings[db.outings.length - 1] : null);
       if (o && x) {
-        ['choix', 'ageAdulte', 'maxPers', 'maxInscr', 'payOblig', 'carte'].forEach(function (k) { var v = x[k]; if (v == null || v === false || (Array.isArray(v) && !v.length)) delete o[k]; else o[k] = v; });
+        ['choix', 'ageAdulte', 'maxPers', 'maxInscr', 'payOblig', 'carte', 'payLink'].forEach(function (k) { var v = x[k]; if (v == null || v === false || (Array.isArray(v) && !v.length)) delete o[k]; else o[k] = v; });
         saveDB();
       }
     } catch (er) { console.warn('[sortie-choix]', er); }
@@ -53799,6 +53814,7 @@ var qrcode = function() {
     set('oc-age', 17); set('oc-maxp', 4); set('oc-maxf', 50);
     set('oc-carte-nom', 'Carte EMOTIONS'); set('oc-carte-ad', 30); set('oc-carte-enf', 15); set('oc-carte-min', 4);
     var pb = $('oc-payob'); if (pb) pb.checked = true;
+    set('oc-paylink', 'https://pay.sumup.com/r/s/QBDS3MBT');
     var mb = $('oc-modele'); if (mb) mb.style.display = 'none';
     try { showToast ? showToast('Sortie préremplie : vérifiez puis cliquez sur Enregistrer (elle reste cachée dans l\'espace).', 'info') : 0; } catch (e) { }
   };
@@ -54060,6 +54076,7 @@ var qrcode = function() {
     if (o.maxPers) x.maxPers = Number(o.maxPers);
     if (o.maxInscr) { x.famMax = Number(o.maxInscr); x.famRest = Math.max(0, x.famMax - regsOf(o).length); }
     if (o.payOblig) x.payOblig = true;
+    if (o.payLink) x.payLink = o.payLink;
     return x;
   };
   // Demande venue de l'espace : texte des choix (fenêtre « Demandes »).

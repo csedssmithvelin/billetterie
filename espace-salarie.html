@@ -456,7 +456,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         sorties: [{ id: 901, nom: 'Marché de Noël de Strasbourg', date: plus(12), lieu: 'Strasbourg', notes: 'Départ en car à 8 h du parking de l\'usine.', limite: plus(5), prix: { salarie: 15, adulte: 20, enfant: 10 }, places: 50, restantes: 12 },
           { id: 902, nom: 'Karting en famille', date: plus(26), lieu: 'Épinal', notes: '', limite: plus(18), prix: { salarie: 10, adulte: 25, enfant: 15, enfantFam: 8 }, places: 30, restantes: 8 },
           { id: 904, nom: 'Pique-nique du CSE', date: plus(33), lieu: 'Parc de l\'usine', notes: '', limite: plus(25), prix: { salarie: 0, adulte: 0, enfant: 0, adulteFam: 0, enfantFam: 0 }, invites: false, places: null, restantes: null },
-          { id: 905, nom: 'Week-end Europa-Park & Rulantica', date: plus(160), lieu: 'Europa-Park, Rust (Allemagne)', notes: 'Samedi : Europa-Park + repas le soir. Dimanche au choix : Europa-Park ou Rulantica. Hôtel 4★ Colosseo ou Krønasår.', limite: plus(100), prix: { salarie: 90, adulte: 90, enfant: 60, adulteFam: 90, enfantFam: 60 }, places: null, restantes: null, choix: [{ id: 'qd', t: 'Choix du dimanche', o: ['Europa-Park', 'Rulantica'], p: true, r: true }, { id: 'qh', t: 'Souhait d\'hôtel', o: ['Hôtel Colosseo', 'Hôtel Krønasår', 'Pas de préférence'], p: false, r: true }], ageAdulte: 17, annee: Number(plus(160).slice(0, 4)), maxPers: 4, famMax: 50, famRest: 31, payOblig: true },
+          { id: 905, nom: 'Week-end Europa-Park & Rulantica', date: plus(160), lieu: 'Europa-Park, Rust (Allemagne)', notes: 'Samedi : Europa-Park + repas le soir. Dimanche au choix : Europa-Park ou Rulantica. Hôtel 4★ Colosseo ou Krønasår.', limite: plus(100), prix: { salarie: 90, adulte: 90, enfant: 60, adulteFam: 90, enfantFam: 60 }, places: null, restantes: null, choix: [{ id: 'qd', t: 'Choix du dimanche', o: ['Europa-Park', 'Rulantica'], p: true, r: true }, { id: 'qh', t: 'Souhait d\'hôtel', o: ['Hôtel Colosseo', 'Hôtel Krønasår', 'Pas de préférence'], p: false, r: true }], ageAdulte: 17, annee: Number(plus(160).slice(0, 4)), maxPers: 4, famMax: 50, famRest: 31, payOblig: true, payLink: 'https://pay.sumup.com/r/s/QBDS3MBT' },
           { id: 903, nom: 'Concert au Zénith', date: plus(40), lieu: 'Nancy', notes: '', limite: plus(30), prix: { salarie: 20, adulte: 35, enfant: 35 }, places: 20, restantes: 0 }],
         permanence: 'Le vendredi de 11h à 13h30', payLinks: [{ label: 'chèques vacances', url: 'https://pay.sumup.com/b2c/exemple1', kinds: ['cv'] }, { label: 'Marché de Noël', url: 'https://pay.sumup.com/b2c/exemple2', kinds: ['registrations'] }, { label: 'Billetterie', url: 'https://pay.sumup.com/b2c/exemple3', kinds: ['sales'] }],
         annonces: [{ id: 'a1', titre: 'Nouveaux billets Europa Park disponibles !', texte: 'Les billets 2027 sont arrivés : 30 € au lieu de 62 €. À prendre à la permanence ou sur Swile.', important: true, date: plus(-1) }],
@@ -774,7 +774,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function payLinkFor(x) {
     var L = links(); if (!L.length) return null;
     var kind = { cv: 'cv', sorties: 'registrations', achats: 'sales' }[x.t] || 'all', kOf = function (l) { return l.kinds && l.kinds.length ? l.kinds : ['all']; };
-    if (x.t === 'sorties') {
+    if (x.t === 'sorties') {   // 11.14.40 : lien propre à la sortie (ex. SumUp Europa-Park)
+      var nomS = norm(String(x.l || '').replace(/^Sortie : /, '')), pS = [].concat((D.pub || {}).sorties || [], (D.fiche || {}).sorties || []).filter(function (s) { return s && s.payLink && /^https:\/\//.test(s.payLink) && norm(s.nom) === nomS; })[0];
+      if (pS) return { label: 'Carte bancaire (' + pS.nom + ')', url: pS.payLink };
       var mots = norm(x.l.replace(/^Sortie : /, '')).split(/\s+/).filter(function (w) { return w.length >= 4; });
       var m = L.filter(function (l) { var n = norm(l.label); return mots.some(function (w) { return n.indexOf(w) >= 0; }); })[0]; if (m) return m;
     }
@@ -3462,7 +3464,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.39', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.40', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
@@ -3547,6 +3549,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var o = (D.pub.sorties || []).filter(function (s) { return s.id === outingId; })[0]; if (!o) return;
     var mine = regId ? (D.fiche.sorties || []).filter(function (x) { return x.regId === regId; })[0] : null;
     var guests = mine ? JSON.parse(JSON.stringify(mine.invites || [])) : [];
+    var ATT = !regId && ((o.famMax != null && o.famRest <= 0) || (o.places != null && o.restantes <= 0));   // 11.14.40 : liste d'attente → pas de paiement avant l'accord du CSE
     var CH = { choix: Object.assign({}, (mine && mine.choix) || {}), choixSal: Object.assign({}, (mine && mine.choixSal) || {}) }, QS = (o.choix || []).filter(function (q) { return q && q.t && (q.o || []).length; });
     sheet(head(regId ? 'Modifier mon inscription' : 'M\'inscrire : ' + o.nom, fd(o.date) + (o.lieu ? ' · ' + E(o.lieu) : ''))
       + '<p>Inscription au nom de <b>' + E(D.fiche.nom) + '</b>.</p><p class="mute" style="margin:0 0 6px">' + prixTxt(o) + '</p><label>' + (o.invites === false ? 'Vos enfants qui viennent avec vous' : 'Personnes qui viennent avec vous') + '</label><div id="g-list"></div>'
@@ -3554,7 +3557,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       + '<button class="btn s" id="g-add" style="margin-top:6px">+ Ajouter une personne</button>'
       + (!regId && o.famMax != null && o.famRest <= 0 ? '<div class="msg warn" style="margin:6px 0">Les ' + o.famMax + ' places sont prises : votre demande sera mise en <b>liste d\'attente</b>, dans l\'ordre d\'arrivée (son heure est enregistrée).</div>' : '')
       + '<div id="g-choix"></div>'
-      + '<div id="g-tot" class="row" style="margin-top:10px"></div>' + (o.payOblig && !regId ? '<div class="msg warn" style="margin:6px 0">💳 Paiement obligatoire à l\'inscription : sans règlement, la réservation n\'est pas valide.</div>' : '') + (regId ? '' : '<div id="g-pay">' + payChoix(o.payOblig) + '</div>') + '<label>Remarque (facultatif)</label><textarea id="g-note"></textarea>'
+      + '<div id="g-tot" class="row" style="margin-top:10px"></div>' + (o.payOblig && !regId ? '<div class="msg warn" style="margin:6px 0">💳 Paiement obligatoire à l\'inscription : sans règlement, la réservation n\'est pas valide.</div>' : '') + (regId ? '' : ATT ? '<div class="msg info" style="margin:6px 0">💳 Vous paierez seulement quand le CSE vous confirmera une place.</div>' : '<div id="g-pay">' + payChoix(o.payOblig) + '</div>') + '<label>Remarque (facultatif)</label><textarea id="g-note"></textarea>'
       + '<div style="margin-top:12px"><button class="btn p" id="g-go">' + (regId ? 'Envoyer la modification' : 'Envoyer mon inscription') + '</button></div><div id="g-msg"></div>');
     function tot() { return (Number(o.prix.salarie) || 0) + guests.reduce(function (s, g) { return s + (Number(pxDe(o, g)) || 0); }, 0); }
     var KINDS = [['ef', 'Mon enfant', 1, 1], ['ai', 'Adulte invité', 0, 0], ['ei', 'Enfant invité', 0, 1]];
@@ -3615,7 +3618,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var manque = choixManque(); if (manque.length) return say('g-msg', 'À compléter : ' + manque.join(', ') + '.', 'bad');
       if (!regId && !(tot() > 0) && $('g-gratuit') && !$('g-gratuit').checked) return say('g-msg', 'Cliquez sur « 🎁 Gratuit » pour valider.', 'bad');
       var G = guests.map(function (g) { var z = { name: g.name.trim(), isChild: !!g.isChild, fam: !!(g.fam && g.isChild) }; if (g.choix && Object.keys(g.choix).length) z.choix = g.choix; if (g.isChild && g.naiss) z.naiss = g.naiss; return z; }), T = tot(), pc = regId || !(T > 0) ? '' : payChoixVal();
-      if (pc && o.maxPers && 1 + G.length > o.maxPers) pc = 'plus-tard';   // 11.14.39 : en attente (chambre en plus ?) : on paie quand le CSE a confirmé
+      if (pc && o.maxPers && 1 + G.length > o.maxPers) pc = 'plus-tard';
+      if (ATT) pc = '';   // 11.14.39 : en attente (chambre en plus ?) : on paie quand le CSE a confirmé
       send(regId ? 'sortie-modif' : 'sortie', { outingId: outingId, regId: regId || null, sortie: o.nom, invites: G, choix: QS.length ? CH.choix : undefined, choixSal: QS.length ? CH.choixSal : undefined, note: $('g-note').value.trim(), total: T, paiement: !(T > 0) ? 'gratuit' : pc === 'cb' ? 'carte en ligne' : pc === 'vir' ? 'virement' : pc ? 'plus tard' : '' },
         (regId ? 'Modifier mon inscription : ' : 'Inscription : ') + o.nom + ' (' + fd(o.date) + ') : moi' + (G.length ? ' + ' + G.length + ' personne(s)' : '') + (!(T > 0) ? ' · gratuit' : '') + (o.maxPers && 1 + G.length > o.maxPers ? ' · 🛏️ ' + (1 + G.length) + ' personnes (plus de ' + o.maxPers + ' par chambre)' : '') + choixResume() + (pc === 'cb' ? ' · paie par carte en ligne' : pc === 'vir' ? ' · paie par virement' : pc ? ' · paiera plus tard' : ''), 'g-msg', 'g-go',
         (pc === 'cb' || pc === 'vir') && T > 0 ? function () { payApres('g-msg', 'Sortie : ' + o.nom, T, 'sorties', pc === 'vir'); } : null);
