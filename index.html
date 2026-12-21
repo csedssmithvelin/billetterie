@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"4dCxjX2bUirxEp25KpFNRA==","iv":"VcFbJF0l2V5CdlTo","rev":"boot","lastModified":"2026-12-21T21:07:06.355Z","by":"Michaël GROSJEAN","data":"7YXYqZrCZdtfYMtEmUf13BSryMQbqdSzKZIenRIiqcUE/PEbLvMIRrmK37RDv8+4Qoe3DP6TW35UC7Oq1NmcMQ=="},"at":"2026-12-21T21:07:06.459Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"Kv+wLYg9LjBp1VBpi0QIig==","iv":"NMK9LXOygnBa/ynO","rev":"boot","lastModified":"2026-12-21T21:23:30.208Z","by":"Michaël GROSJEAN","data":"y7+1thrp4QwgnIzLenW5t0laMWmjCAf3JjgTf/YOzQFdgDztk/Zo0+RfGWInHehXJa89kDbMZKC/r9X/fj2vPw=="},"at":"2026-12-21T21:23:30.242Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -3497,6 +3497,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
 
             <div id="tab-documents" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><h3 class="font-bold text-slate-800 text-base">📝 Devis</h3><p class="text-xs text-slate-500">Tous les devis reçus et rangés (agences, fournisseurs), avec recherche.</p></div><button type="button" onclick="cseDevisOuvrir()" class="px-4 py-2 rounded-xl text-sm font-bold text-white" style="background:#7c3aed">Voir les devis <span id="devis-nb"></span></button></div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><h3 class="font-bold text-slate-800 text-base">🗂️ Documents dans l'espace des salariés</h3><p class="text-xs text-slate-500">Reçus, justificatifs et documents signés que les salariés voient dans « Mes documents » : retirer ou effacer (essais, erreurs).</p></div><button type="button" onclick="cseDocEspOuvrir()" class="px-4 py-2 rounded-xl text-sm font-bold text-white" style="background:#b45309">Gérer</button></div>
                 <!-- CLASSEUR AUTOMATIQUE -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -7007,7 +7008,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.70";
+        const APP_VERSION = "V.11.14.71";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21799,6 +21800,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.71", date: "2026-12-21", items: ["Documents › « Documents dans l'espace des salariés » : liste de ce que chaque salarié voit dans « Mes documents », recherche, cocher puis « Retirer de l'espace » (le fichier reste sur le Drive), « Remettre » ou « Effacer » (essais, erreurs), avec confirmation. Les salariés ne peuvent pas supprimer leurs justificatifs."] },
   { v: "V.11.14.70", date: "2026-12-21", items: ["Coût des grosses sorties : suppléments selon la chambre (une inscription = une chambre) : par adulte selon 1, 2, 3 ou 4 adultes, par hôtel ; par enfant selon le nombre d'enfants et d'adultes ; réduction par personne selon un choix (Rulantica −11 €). Bouton « Charger les tarifs du devis Voyages Marcot » pour remplir tout d'un coup. Plus de 4 personnes : signalé « à voir »."] },
   { v: "V.11.14.69", date: "2026-12-21", items: ["Courrier reçu par mail : un devis peut être « 📁 juste rangé » (ni compte du CSE ni salarié), proposé par défaut pour les devis ; aussi dans « Papiers déjà classés ». Nouvelle section « 📝 Devis » (Documents et bouton dans le courrier) : tous les devis rangés, déjà classés compris, avec recherche."] },
   { v: "V.11.14.68", date: "2026-12-21", items: ["Sorties : choix « Sortie simple » (karting, patinoire… : seulement l'essentiel) ou « Grosse sortie » (questions, hôtel, chambres, cartes, coût du devis, paiement en plusieurs fois). Les réglages d'une grosse sortie passée en simple sont gardés de côté et reviennent si on repasse en grosse sortie."] },
@@ -51114,7 +51116,7 @@ var qrcode = function() {
   // ---------- cseEspaceFicheExtra : ce que chaque fiche salarié reçoit (publication) ----------
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try { var L = SG().filter(function (x) { return x.statut === 'attente' && String(x.empId) === String(e.id); }); if (L.length) f.aSigner = L.map(function (x) { return { id: x.id, kind: x.kind, type: KIND[x.kind][0], titre: x.titre, date: x.date, lignes: x.lignes, montant: x.montant || 0, texte: x.texte }; }); } catch (er) { } }; })();
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try {
-    var L = (db.docLog || []).filter(function (x) { return String(x.emp) === String(e.id) && x.url && x.partage && !x.remplace; }).slice(-80).reverse();
+    var L = (db.docLog || []).filter(function (x) { return String(x.emp) === String(e.id) && x.url && x.partage && !x.remplace && !x.masque; }).slice(-80).reverse();
     if (L.length) f.documents = L.map(function (x) { return { date: String(x.at || '').slice(0, 10), titre: x.titre || x.fichier || 'Document', url: x.url }; });
   } catch (er) { } }; })();
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try {
@@ -54298,6 +54300,75 @@ var qrcode = function() {
   setTimeout(nb, 2500);
   var oST = window.switchTab;
   if (typeof oST === 'function' && !oST.__devis) { window.switchTab = function (t) { var r = oST.apply(this, arguments); if (t === 'documents') try { nb(); } catch (e) { } return r; }; window.switchTab.__devis = true; }
+})();
+</script>
+
+<script id="docs-espace-11471">
+/* V.11.14.71 : gérer les documents visibles dans « Mes documents » de l'espace salarié (côté CSE seulement).
+   Retirer de l'espace = x.masque (le fichier reste sur le Drive) ; Effacer de l'appli = l'entrée du journal disparaît. */
+(function () {
+  'use strict';
+  function E(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function N(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function D() { return typeof db !== 'undefined' && db ? db : null; }
+  function emp(id) { return ((D() || {}).employees || []).filter(function (e) { return String(e.id) === String(id); })[0]; }
+  function nomE(e) { return e ? ((e.lastname || '') + ' ' + (e.firstname || '')).trim() : 'salarié supprimé'; }
+  function liste() { var d = D(); return (d && Array.isArray(d.docLog) ? d.docLog : []).filter(function (x) { return x.emp != null && x.url; }).slice().sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }); }
+  var Q = '', VOIR = 'espace', SEL = {};
+  function visible(x) { return !!x.partage && !x.remplace && !x.masque; }
+  function rendre() {
+    var box = document.getElementById('dpe-liste'); if (!box) return;
+    var q = N(Q).trim().split(/\s+/).filter(Boolean);
+    var L = liste().filter(function (x) { return VOIR === 'tous' || (VOIR === 'espace' ? visible(x) : x.masque); }).filter(function (x) { var t = N([x.titre, x.fichier, nomE(emp(x.emp)), x.at].join(' ')); return q.every(function (w) { return t.indexOf(w) >= 0; }); });
+    box.innerHTML = L.length ? L.slice(0, 300).map(function (x) {
+      var e = emp(x.emp), st = x.masque ? '<span style="color:#b45309">retiré de l\'espace</span>' : visible(x) ? '<span style="color:#047857">visible dans l\'espace</span>' : '<span class="text-slate-400">pas encore partagé</span>';
+      return '<label class="rounded-lg border border-slate-200 bg-slate-50 p-2 flex items-start gap-2 cursor-pointer"><input type="checkbox" data-dpe="' + E(x.id) + '"' + (SEL[x.id] ? ' checked' : '') + ' onchange="cseDocEspSel(this)" class="mt-1"><span class="flex-1 min-w-0"><b class="text-sm text-slate-800">' + E(nomE(e)) + '</b> · <span class="text-sm">' + E(x.titre || x.fichier || 'Document') + '</span><span class="block text-[11px] text-slate-500">' + E(String(x.at || '').slice(0, 10).split('-').reverse().join('/')) + ' · ' + st + '</span></span>'
+        + (/^https:\/\//.test(x.url) ? '<a class="text-xs underline text-violet-700" target="_blank" rel="noopener" href="' + E(x.url) + '" onclick="event.stopPropagation()">Ouvrir</a>' : '') + '</label>';
+    }).join('') : '<p class="text-sm text-slate-500 p-3">Aucun document.</p>';
+    var n = Object.keys(SEL).length, c = document.getElementById('dpe-nb'); if (c) c.textContent = n ? n + ' coché(s)' : L.length + ' document(s)';
+  }
+  window.cseDocEspSel = function (el) { var id = el.getAttribute('data-dpe'); if (el.checked) SEL[id] = 1; else delete SEL[id]; rendre(); };
+  window.cseDocEspTout = function () { var all = document.querySelectorAll('#dpe-liste [data-dpe]'), on = [].some.call(all, function (x) { return !x.checked; }); [].forEach.call(all, function (x) { var id = x.getAttribute('data-dpe'); if (on) SEL[id] = 1; else delete SEL[id]; }); rendre(); };
+  function choisis() { return liste().filter(function (x) { return SEL[x.id]; }); }
+  function publier() { try { saveDB(); } catch (e) { } try { if (typeof cseEspacePublish === 'function') cseEspacePublish(true); } catch (e) { } }
+  async function ok(t) { try { if (typeof uiConfirm === 'function') return await uiConfirm(t); } catch (e) { } return window.confirm(t); }
+  function T(m, k) { try { showToast(m, k || 'success'); } catch (e) { } }
+  window.cseDocEspRetirer = async function (remettre) {
+    var L = choisis(); if (!L.length) { T('Cochez d\'abord les documents.', 'warning'); return; }
+    if (!(await ok(remettre ? 'Remettre ' + L.length + ' document(s) dans l\'espace des salariés ?' : 'Retirer ' + L.length + ' document(s) de l\'espace des salariés ?\n\nLe salarié ne les verra plus dans « Mes documents ». Les fichiers restent sur le Drive.'))) return;
+    L.forEach(function (x) { if (remettre) delete x.masque; else x.masque = new Date().toISOString(); });
+    try { logAction('Modification', 'documents', (remettre ? 'Remis dans l\'espace : ' : 'Retiré de l\'espace : ') + L.map(function (x) { return x.titre || x.fichier; }).join(', ')); } catch (e) { }
+    SEL = {}; publier(); rendre(); T(remettre ? '✔ Remis dans l\'espace.' : '✔ Retiré de l\'espace (mise à jour de l\'espace envoyée).');
+  };
+  window.cseDocEspEffacer = async function () {
+    var L = choisis(); if (!L.length) { T('Cochez d\'abord les documents.', 'warning'); return; }
+    if (!(await ok('Effacer ' + L.length + ' document(s) de l\'appli ?\n\nIls disparaissent de l\'espace et de la liste. À faire seulement pour des essais ou des erreurs.\nLe fichier PDF reste sur le Drive : supprimez-le aussi là-bas si besoin (lien « Ouvrir »).'))) return;
+    var ids = L.map(function (x) { return String(x.id); }), urls = L.map(function (x) { return x.url; });
+    db.docLog = (db.docLog || []).filter(function (x) { return ids.indexOf(String(x.id)) < 0; });
+    db.attachments = (db.attachments || []).filter(function (a) { return !(a.entityType === 'employee' && a.url && urls.indexOf(a.url) >= 0); });
+    try { logAction('Suppression', 'documents', 'Documents effacés de l\'appli et de l\'espace : ' + L.map(function (x) { return x.titre || x.fichier; }).join(', ')); } catch (e) { }
+    SEL = {}; publier(); rendre(); T('✔ Effacé(s). Pensez à supprimer aussi le PDF sur le Drive si c\'était un essai.');
+  };
+  window.cseDocEspOuvrir = function (q) {
+    var m = document.getElementById('dpe-modal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'dpe-modal';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9600;display:none;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto';
+      m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:780px;width:100%;padding:20px" class="space-y-3"><div class="flex items-center gap-2"><h3 class="font-extrabold text-slate-800 text-base flex-1">🗂️ Documents dans l\'espace des salariés</h3><span id="dpe-nb" class="text-xs text-slate-500"></span><button type="button" class="text-slate-400 text-xl px-2" onclick="document.getElementById(\'dpe-modal\').style.display=\'none\'">✕</button></div>'
+        + '<p class="text-xs text-slate-500">Ce que chaque salarié voit dans « Mes documents » (reçus, justificatifs, documents signés). Seul le CSE peut les retirer : les salariés ne peuvent pas supprimer leurs justificatifs.</p>'
+        + '<div class="flex flex-wrap gap-2 items-center"><input id="dpe-q" type="search" placeholder="Nom du salarié, document, date…" class="flex-1 min-w-[200px] p-2 border border-slate-300 rounded-lg text-sm" oninput="cseDocEspQ(this.value)">'
+        + '<select id="dpe-voir" class="p-2 border border-slate-300 rounded-lg text-sm" onchange="cseDocEspVoir(this.value)"><option value="espace">Visibles dans l\'espace</option><option value="masques">Retirés de l\'espace</option><option value="tous">Tous</option></select></div>'
+        + '<div class="flex flex-wrap gap-2"><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" onclick="cseDocEspTout()">Tout cocher / décocher</button><button type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg text-white" style="background:#b45309" onclick="cseDocEspRetirer()">Retirer de l\'espace</button><button type="button" class="px-3 py-1.5 text-xs border rounded-lg" onclick="cseDocEspRetirer(1)">Remettre dans l\'espace</button><button type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg text-white" style="background:#b91c1c" onclick="cseDocEspEffacer()">🗑️ Effacer (essai ou erreur)</button></div>'
+        + '<div id="dpe-liste" class="space-y-1.5"></div></div>';
+      m.addEventListener('click', function (e) { if (e.target === m) m.style.display = 'none'; });
+      document.body.appendChild(m);
+    }
+    SEL = {}; if (q != null) Q = String(q); m.style.display = 'flex';
+    var i = document.getElementById('dpe-q'); if (i) i.value = Q; var v = document.getElementById('dpe-voir'); if (v) v.value = VOIR;
+    rendre();
+  };
+  window.cseDocEspQ = function (v) { Q = String(v || ''); rendre(); };
+  window.cseDocEspVoir = function (v) { VOIR = v; SEL = {}; rendre(); };
 })();
 </script>
 
