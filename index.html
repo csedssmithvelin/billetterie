@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"fDEUM5QJ9xdeu/t3/MBBgA==","iv":"u+oi/zwiL6Wapmgq","rev":"boot","lastModified":"2026-12-22T15:23:11.158Z","by":"Michaël GROSJEAN","data":"95L+dc7cYwdalDMAM8IGliqMBxZyoprWMntv+nMLMkpzkPsMKFeT021JhZ5BDmZ5KYT0qNHw9rbmNOnbyhNv1A=="},"at":"2026-12-22T15:23:11.200Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"sPLbkvCiQkeqdORIpBpClw==","iv":"qMQhYD8Hdim06ZrD","rev":"boot","lastModified":"2026-12-22T16:43:08.426Z","by":"Michaël GROSJEAN","data":"XCqYLXMa6BA8HWGqVNNPYza6wvMtUbWZFTKes2IM7oOZW0LZ237gDsakJK1r9qcNpUueS99FQmtoH5zU8w1NYA=="},"at":"2026-12-22T16:43:08.461Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -2953,7 +2953,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 <div data-bg="projets" id="plan12-root" class="space-y-4"></div>
                 <div data-bg="projets" id="proj-root" class="space-y-4"></div>
 
-                <div data-bg="apercu" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-8">
+                <div data-bg="apercu" id="bud-faitle" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-8">
                     <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-indigo-600"></i> Comptes ASC faits le</span>
                             <input type="date" id="upd-date-comptesASC" onchange="setUpdateDate('comptesASC', this.value)" class="p-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold">
@@ -2974,7 +2974,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                         </div>
                 </div>
 
-                <div data-bg="apercu" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div data-bg="apercu" id="bud-tuiles" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                     <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Solde reporté (début d'année)</span>
                         <h3 class="text-xl font-extrabold text-slate-700 mt-2" id="budget-kpi-carryover">0,00 €</h3>
@@ -2992,7 +2992,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                         <h3 class="text-xl font-extrabold text-slate-800 mt-2" id="budget-kpi-balance">0,00 €</h3>
                     </div>
                 </div>
-                <p data-bg="apercu" class="text-[11px] text-slate-400 italic">Montants approximatifs à titre de suivi — le solde d'une année se reporte automatiquement sur le début de l'année suivante (comme un compte). Le prévisionnel/simulation n'est compté dans ces totaux que si la case ci-dessus est cochée.</p>
+                <p data-bg="apercu" id="bud-note" class="text-[11px] text-slate-400 italic">Montants approximatifs à titre de suivi — le solde d'une année se reporte automatiquement sur le début de l'année suivante (comme un compte). Le prévisionnel/simulation n'est compté dans ces totaux que si la case ci-dessus est cochée.</p>
 
                 <div data-bg="envel" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                         <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-calculator text-brand-600"></i> Dotations calculées sur la masse salariale</h3>
@@ -3042,7 +3042,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     <p class="text-[11px] text-slate-400 italic">La prévision de fin d'année extrapole le rythme des dépenses payées depuis le 1er janvier. Les dépenses d'un CSE sont irrégulières (sorties, repas de fin d'année) : à lire comme un ordre de grandeur, pas comme une certitude.</p>
                 </div>
 
-                <div data-bg="apercu" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div data-bg="apercu" id="bud-annees" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-calendar-days text-indigo-600"></i> Vue par année (compte cumulé)</h3>
                     <p class="text-xs text-slate-500">Le suivi se fait année par année (du 1er janvier au 31 décembre) : chaque année a ses recettes, ses dépenses et son enveloppe. Le solde de fin d'année se reporte simplement sur l'année suivante. Le bouton « Nouvelle année » des paramètres ne modifie jamais ces données.</p>
                     <div class="overflow-x-auto">
@@ -3063,13 +3063,13 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     </div>
                 </div>
 
-                <div data-bg="apercu" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div data-bg="apercu" id="bud-soldes" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-sack-dollar text-emerald-600"></i> Solde actuel de chaque compte</h3>
-                    <p class="text-xs text-slate-500">Argent restant sur chaque compte courant et chaque livret d'épargne, d'après toutes les opérations réelles enregistrées. Cliquez sur une carte pour l'ouvrir dans le Livret de Compte ci-dessous.</p>
+                    <p class="text-xs text-slate-500">Argent restant sur chaque compte courant et chaque livret d'épargne, d'après toutes les opérations réelles enregistrées. Cliquez sur une carte pour l'ouvrir dans le Livret de Compte (onglet Banque &amp; rapprochement).</p>
                     <div id="account-balances-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                 </div>
 
-                <div data-bg="apercu" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div data-bg="apercu" id="bud-livret" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-book text-brand-600"></i> Livret de Compte</h3>
                         <div class="flex items-center gap-2 flex-wrap">
@@ -6207,6 +6207,18 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
     <div id="print-sheet-root"></div>
 
     <script id="coeur-appli">
+        // V.11.14.82 — UNE seule règle pour savoir si une ligne est un virement interne (l'argent change
+        // de compte sans quitter le CSE) : case « virement interne » cochée, OU catégorie « Virement interne »,
+        // OU libellé « VIREMENT INTERNE / VIR VERS LIVRET… ». Ces lignes ne sont jamais des recettes ni des
+        // dépenses (dépensé, reste, %, graphiques, rapports) ; les SOLDES des comptes ne changent pas.
+        function cseVirInterne(b) {
+            if (!b) return false;
+            if (b.transfer) return true;
+            var t = String((b.category || '') + ' ' + (b.label || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ');
+            return /VIREMENT INTERNE|VIR(EMENT)? (INTERNE|DE LIVRET|VERS LIVRET|DU LIVRET|AU LIVRET)/.test(t);
+        }
+        window.cseVirInterne = cseVirInterne;
+
         // =====================================================================
         //  INTERFACE : boîtes de dialogue modernes, notifications (toasts), thème clair / sombre,
         //  surlignage des recherches, badges de stock, versions locales des données.
@@ -7009,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.81";
+        const APP_VERSION = "V.11.14.82";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -15015,8 +15027,8 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
 
             const inc = excluded.filter(b => b.type === 'income').reduce((s, b) => s + b.amount, 0);
             const exp = excluded.filter(b => b.type === 'expense').reduce((s, b) => s + b.amount, 0);
-            const transfers = excluded.filter(b => b.transfer);
-            const forecasts = excluded.filter(b => !b.transfer);
+            const transfers = excluded.filter(b => cseVirInterne(b));
+            const forecasts = excluded.filter(b => !cseVirInterne(b));
             // Situation normale : uniquement des virements internes qui s'équilibrent
             // (autant sorti d'un compte que rentré sur l'autre) -> aucun impact sur les totaux.
             const balanced = forecasts.length === 0 && Math.abs(inc - exp) < 0.01;
@@ -15041,10 +15053,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                   + `.${(!includeForecast && forecasts.length) ? ' Cochez « Inclure le prévisionnel » plus haut pour les compter.' : ''}`;
 
             const rows = applyBudgetSort(excluded).map(b => {
-                const reason = b.transfer
+                const reason = cseVirInterne(b)
                     ? '<span class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 font-bold rounded text-[10px]">Virement interne</span>'
                     : '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-700 font-bold rounded text-[10px]">Prévisionnel</span>';
-                const fix = b.transfer
+                const fix = (cseVirInterne(b) && !b.transfer) ? '<span class="text-[10px] text-slate-400">reconnu à son nom / sa catégorie</span>' : b.transfer
                     ? `<button onclick="toggleBudgetTransferFlag(${b.id})" class="px-2 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold rounded-lg text-[10px]"><i class="fa-solid fa-rotate-left"></i> Pas un virement : réintégrer</button>`
                     : `<button onclick="markBudgetEntryRealized(${b.id})" class="px-2 py-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold rounded-lg text-[10px]"><i class="fa-solid fa-check"></i> Passer en Réalisé</button>`;
                 return `<tr class="hover:bg-white/60">
@@ -15967,7 +15979,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
 
             // --- Budget ASC / FCT (les lignes budgétaires ne sont jamais remises à zéro) ---
             function budgetSummaryFor(envelope) {
-                const entries = (db.budgetEntries || []).filter(b => b.envelope === envelope && b.status !== 'previsionnel' && !b.transfer && (parseDateParts(b.date) || {}).y === year);
+                const entries = (db.budgetEntries || []).filter(b => b.envelope === envelope && b.status !== 'previsionnel' && !cseVirInterne(b) && (parseDateParts(b.date) || {}).y === year);
                 const inc = entries.filter(b => b.type === 'income').reduce((s, b) => s + b.amount, 0);
                 const exp = entries.filter(b => b.type === 'expense').reduce((s, b) => s + b.amount, 0);
                 return { inc, exp, net: inc - exp };
@@ -16234,7 +16246,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
 
         // Dépensé sur une année pour un budget (hors virements internes). Le prévisionnel n'est compté que sur demande.
         function budgetYearSpent(envelope, year, includeForecast) {
-            return (db.budgetEntries || []).filter(b => b.envelope === envelope && b.type === 'expense' && (includeForecast || b.status !== 'previsionnel') && !b.transfer && (parseDateParts(b.date) || {}).y === year).reduce((s, b) => s + b.amount, 0);
+            return (db.budgetEntries || []).filter(b => b.envelope === envelope && b.type === 'expense' && (includeForecast || b.status !== 'previsionnel') && !cseVirInterne(b) && (parseDateParts(b.date) || {}).y === year).reduce((s, b) => s + b.amount, 0);
         }
 
         // Enveloppe d'un budget pour UNE année : montant alloué, dépensé et ce qu'il reste (null si aucune enveloppe définie).
@@ -16261,7 +16273,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const todayISO = todayLocalISO();
             const curYear = today.getFullYear();
             const phase = year < curYear ? 'past' : (year > curYear ? 'future' : 'current');
-            const list = (db.budgetEntries || []).filter(b => b.envelope === envelope && b.type === 'expense' && !b.transfer && (parseDateParts(b.date) || {}).y === year);
+            const list = (db.budgetEntries || []).filter(b => b.envelope === envelope && b.type === 'expense' && !cseVirInterne(b) && (parseDateParts(b.date) || {}).y === year);
             const sum = (arr) => arr.reduce((s, b) => s + (Number(b.amount) || 0), 0);
             const paidList = list.filter(b => b.status !== 'previsionnel');
             const plannedList = list.filter(b => b.status === 'previsionnel');
@@ -16507,7 +16519,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                 const hasData = entries.length > 0;
                 const label = `${acc === 'epargne' ? 'Livret Épargne' : 'Compte Courant'} ${envelopeLabels[env]}`;
                 return `
-                    <button onclick="setLivretEnvelope('${env}'); setLivretAccountType('${acc}'); document.getElementById('livret-tbody').closest('.bg-white').scrollIntoView({behavior:'smooth', block:'start'});" class="text-left bg-slate-50 hover:bg-slate-100 rounded-xl p-4 border border-slate-200 transition ${!hasData ? 'opacity-60' : ''}">
+                    <button onclick="try{budgetShowGroup('banque')}catch(e){}; setLivretEnvelope('${env}'); setLivretAccountType('${acc}'); document.getElementById('livret-tbody').closest('.bg-white').scrollIntoView({behavior:'smooth', block:'start'});" class="text-left bg-slate-50 hover:bg-slate-100 rounded-xl p-4 border border-slate-200 transition ${!hasData ? 'opacity-60' : ''}">
                         <div class="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide">
                             <i class="fa-solid ${acc === 'epargne' ? 'fa-piggy-bank' : 'fa-building-columns'}"></i> ${label}
                         </div>
@@ -17688,6 +17700,10 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             // exclus des totaux : ce n'est pas une vraie dépense/recette, juste de l'argent qui
             // change de poche sans quitter le CSE. Ils restent visibles dans le Livret de Compte.
             const matchesStatus = (b) => (includeForecast || b.status !== 'previsionnel') && !b.transfer;
+            // V.11.14.82 : recettes / dépenses = même règle partout (cseVirInterne : case cochée, catégorie ou libellé « virement interne »).
+            // Les soldes, eux, restent calculés exactement comme avant (matchesStatus).
+            const matchesTotaux = (b) => matchesStatus(b) && !cseVirInterne(b);
+            const netOf82 = (list) => list.reduce((s, b) => s + (b.type === 'income' ? b.amount : b.type === 'expense' ? -b.amount : 0), 0);
 
             // --- Enveloppe(s) budgétaire(s) allouée(s) : toujours les 3 comptes, indépendamment
             // du filtre "Budget" ci-dessus (qui ne concerne que le tableau des lignes et le livret).
@@ -17706,10 +17722,12 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const allYearsSorted = [...yearsInData].sort((a, b) => a - b);
             let running = 0;
             const yearlyRows = allYearsSorted.map(y => {
-                const yearEntries = db.budgetEntries.filter(b => matchesEnvelope(b) && matchesStatus(b) && (parseDateParts(b.date) || {}).y === y);
+                const yearEntriesSolde = db.budgetEntries.filter(b => matchesEnvelope(b) && matchesStatus(b) && (parseDateParts(b.date) || {}).y === y);
+                const yearEntries = yearEntriesSolde.filter(b => !cseVirInterne(b));
                 const inc = yearEntries.filter(b => b.type === 'income').reduce((s, b) => s + b.amount, 0);
                 const exp = yearEntries.filter(b => b.type === 'expense').reduce((s, b) => s + b.amount, 0);
-                const net = inc - exp;
+                const net = netOf82(yearEntriesSolde);
+                const vi = Math.round((net - (inc - exp)) * 100) / 100;
                 running += net;
                 // Enveloppe de l'année (uniquement pour les budgets ayant une enveloppe définie cette année-là)
                 const envList = selectedEnvelope === 'all' ? ['ASC', 'FCT', 'PECHE'] : [selectedEnvelope];
@@ -17718,7 +17736,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     const st = budgetEnvelopeStatus(env, y, includeForecast);
                     if (st) { hasAlloc = true; allocTotal += st.alloc; remainingTotal += st.remaining; }
                 });
-                return { year: y, inc, exp, net, cumulative: running, hasAlloc, allocTotal, remainingTotal };
+                return { year: y, inc, exp, net, vi, cumulative: running, hasAlloc, allocTotal, remainingTotal };
             });
             const yearlyTbody = document.getElementById('budget-yearly-tbody');
             if (yearlyTbody) {
@@ -17727,7 +17745,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                         <td class="p-3 font-bold text-slate-800">${r.year}</td>
                         <td class="p-3 text-right text-emerald-600">${formatEuro(r.inc)}</td>
                         <td class="p-3 text-right text-rose-600">${formatEuro(r.exp)}</td>
-                        <td class="p-3 text-right font-bold ${r.net >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatEuro(r.net)}</td>
+                        <td class="p-3 text-right font-bold ${r.net >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatEuro(r.net)}${r.vi ? `<div class="text-[10px] font-normal text-slate-400" title="Virements internes : l'argent change de compte, ce n'est ni une recette ni une dépense, mais il compte dans le solde.">dont virements internes ${formatEuro(r.vi)}</div>` : ''}</td>
                         <td class="p-3 text-right font-black ${r.cumulative >= 0 ? 'text-slate-800' : 'text-rose-700'}">${formatEuro(r.cumulative)}</td>
                         <td class="p-3 text-right text-slate-600">${r.hasAlloc ? formatEuro(r.allocTotal) : '<span class="text-slate-300">—</span>'}</td>
                         <td class="p-3 text-right font-bold ${r.hasAlloc ? (r.remainingTotal >= 0 ? 'text-emerald-700' : 'text-rose-700') : ''}">${r.hasAlloc ? formatEuro(r.remainingTotal) : '<span class="text-slate-300">—</span>'}</td>
@@ -17737,10 +17755,13 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             // --- KPIs pour l'année sélectionnée (avec solde reporté des années antérieures) ---
             const priorRow = yearlyRows.filter(r => yearNum !== null && r.year < yearNum).slice(-1)[0];
             const carryOver = selectedYear === 'all' ? 0 : (priorRow ? priorRow.cumulative : 0);
-            const yearFilteredForKpi = db.budgetEntries.filter(b => matchesEnvelope(b) && matchesStatus(b) && (selectedYear === 'all' || (parseDateParts(b.date) || {}).y === yearNum));
+            const yearFilteredSolde = db.budgetEntries.filter(b => matchesEnvelope(b) && matchesStatus(b) && (selectedYear === 'all' || (parseDateParts(b.date) || {}).y === yearNum));
+            const yearFilteredForKpi = yearFilteredSolde.filter(b => !cseVirInterne(b));
             const totalIncome = yearFilteredForKpi.filter(b => b.type === 'income').reduce((s, b) => s + b.amount, 0);
             const totalExpense = yearFilteredForKpi.filter(b => b.type === 'expense').reduce((s, b) => s + b.amount, 0);
-            const endBalance = carryOver + totalIncome - totalExpense;
+            const endBalance = carryOver + netOf82(yearFilteredSolde);
+            const viKpi = Math.round((netOf82(yearFilteredSolde) - (totalIncome - totalExpense)) * 100) / 100;
+            try { const ke = document.getElementById('budget-kpi-expense'); if (ke) { let nv = document.getElementById('budget-kpi-vi'); if (!nv) { nv = document.createElement('p'); nv.id = 'budget-kpi-vi'; nv.className = 'text-[10px] text-slate-400 mt-1'; (document.getElementById('budget-kpi-balance') || ke).parentNode.appendChild(nv); } nv.textContent = viKpi ? 'dont virements internes ' + formatEuro(viKpi) + ' (ni recette ni dépense, mais compté dans le solde)' : ''; } } catch (e) { }
 
             if (document.getElementById('budget-kpi-carryover')) document.getElementById('budget-kpi-carryover').innerText = formatEuro(carryOver);
             if (document.getElementById('budget-kpi-income')) document.getElementById('budget-kpi-income').innerText = formatEuro(totalIncome);
@@ -17816,7 +17837,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
             const sorted = applyBudgetSort(yearFilteredAll);
             updateBudgetSortIndicators();
             // Lignes visibles dans le tableau mais NON comptées dans les totaux / le résumé
-            renderBudgetExcludedBox(yearFilteredAll.filter(b => !matchesStatus(b)), includeForecast);
+            renderBudgetExcludedBox(yearFilteredAll.filter(b => !matchesTotaux(b)), includeForecast);
             const tbody = document.getElementById('budget-entries-tbody');
             if (tbody) {
                 if (sorted.length === 0) {
@@ -21801,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.82", date: "2026-12-22", items: ["💰 Un seul calcul du « dépensé » et du « reste » sur toutes les pages (Budget, Enveloppes, tableau de bord, rapport mensuel, bilans, statistiques) : dépenses réelles, sans les virements internes. Un virement interne est reconnu à sa case cochée, à sa catégorie ou à son libellé (« VIREMENT INTERNE », « VIR VERS LIVRET »…). Les soldes des comptes ne changent pas.", "📊 Budget › Vue d'ensemble plus courte : les 4 chiffres de l'année, la ligne enveloppe (dépensé, reste), UNE prévision de fin d'année (la même que la page Enveloppes), le solde des comptes, les autres années repliées. « Réel et prévisionnel par mois » est passé dans Catégories & graphiques, « Comptes faits le » et le Livret de Compte dans Banque & rapprochement.", "🏠 Tableau de bord : un seul bloc « 💶 Argent » (solde et dépensé par budget, banque, caisse, à encaisser, factures, disponible) au lieu de 5 ; les anciens blocs restent dans « Voir le détail ». Doublons enlevés (Ventes du mois, À encaisser, Obligations).", "🧾 Écritures : le compteur « dépenses sans justificatif » suit le budget et l'année choisis (avant : tous les budgets mélangés).", "📱 Espace salarié 11.14.42 : accueil plus court (en haut « À faire » avec « À régler » en premier, puis « Mes prochaines sorties » ; le reste derrière « Voir plus »). Doublons enlevés : montant offert par le CSE (gardé dans « Ce que le CSE m'a apporté »), sorties ouvertes (plus dans « À la une » sauf si le CSE les y met), 2e compte à rebours. Le bloc « Reste à régler » qui oubliait les chèques vacances est retiré : un seul total « À régler », chèques vacances compris."] },
   { v: "V.11.14.81", date: "2026-12-22", items: ["Budget › 📅 Prévisionnel : un seul tableau et un seul calcul sur 3 ans. Chaque ligne indique ce qui sort et ce qui rentre chaque année, avec son mois, sa fréquence et son statut (on fait, à voir, on arrête). Vous pouvez ajouter une ligne ou un projet (comme Europa-Park), la modifier ou la supprimer. Le graphique et le mois par mois sur 36 mois montrent les entrées, les sorties, le livret ⇄ courant et le total. Chaque somme se clique pour voir les vraies opérations. La reprise depuis l'appli écarte les virements entre livret et courant, ne compte qu'une fois un événement annuel (un seul Noël), reprend le budget prévisionnel déjà saisi et vos choix de Projets, et ne compte pas deux fois un projet et la sortie préparée du même nom. Les anciens blocs Projets et Les mois à venir sont rangés, et la courbe de l'année est dans la Vue d'ensemble. « Présenter aux élus » montre les mêmes chiffres."] },
   { v: "V.11.14.80", date: "2026-12-22", items: ["Nouvel onglet « 🔁 Convertisseur » dans Documents (rien ne quitte l'ordinateur) : PDF vers Word (texte modifiable posé à sa place sur le fond de page d'origine, ou copie identique), PDF vers JPEG, Word vers PDF et JPEG (par le Google Drive du CSE, le plus fidèle, ou dans l'appli), JPEG vers PDF et Word sans perte, réunir plusieurs PDF et photos en un PDF, alléger un PDF ou une photo, pages d'un PDF (garder, enlever, tourner, changer l'ordre), Excel vers PDF, PDF vers Excel (montants et dates en vrais nombres), photo de document vers PDF propre (coins, redressée, ombres enlevées). Nouveau fichier à publier : lib-convert.js."] },
   { v: "V.11.14.79", date: "2026-12-22", items: ["Prévisionnel sur 3 ans : un virement entre le livret et le compte courant classé dans une activité (ex. Noël) était compté comme « encaissé » et comme dépense en plus. Ces virements internes sont maintenant écartés, barrés et expliqués dans le détail. Les lignes déjà remplies sont corrigées une fois, sans toucher aux montants que vous avez changés vous-même."] },
@@ -27207,7 +27229,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
             const budgetRows = [], budgetDetail = [];
             let totalInc = 0, totalExp = 0;
             envs.forEach(env => {
-                const entries = (db.budgetEntries || []).filter(b => b.envelope === env && b.status !== 'previsionnel' && !b.transfer && inYear(b.date) && !/VIREMENT INTERNE/.test(reconNorm(b.category || '')));
+                const entries = (db.budgetEntries || []).filter(b => b.envelope === env && b.status !== 'previsionnel' && !cseVirInterne(b) && inYear(b.date));
                 const alloc = (db.budgetEnvelopes || []).find(a => a.envelope === env && a.year === year);
                 if (!entries.length && !alloc && env !== 'ASC' && env !== 'FCT') return;
                 const inc = dgSum(entries.filter(b => b.type === 'income'), b => b.amount);
@@ -30230,7 +30252,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
         function dashExpensesByMonth(year) {
             const y = String(year), arr = new Array(12).fill(0);
             (db.budgetEntries || []).forEach(b => {
-                if (b.type !== 'expense' || b.status === 'previsionnel' || b.transfer) return;
+                if (b.type !== 'expense' || b.status === 'previsionnel' || cseVirInterne(b)) return;
                 const i = b1Iso(b.date); if (i.startsWith(y)) arr[Number(i.slice(5, 7)) - 1] += Math.abs(Number(b.amount) || 0);
             });
             return { arr, known: arr.some(v => v) };
@@ -30287,7 +30309,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             else { const a = db.archives && db.archives[String(y - 1)]; if (a && Array.isArray(a.salesByMonth)) salesPrev = b1Sum(a.salesByMonth, m) + (a.salesByMonth[m] || 0) * (d / new Date(y - 1, m + 1, 0).getDate()); }
             rows.push({ label: 'Ventes billetterie', cur: salesCur, prev: salesPrev, euro: true, good: 'up' });
             ['ASC', 'FCT'].forEach(env => {
-                const f = year => upto((db.budgetEntries || []).filter(b => b.envelope === env && b.type === 'expense' && b.status !== 'previsionnel' && !b.transfer), year).reduce((a, b) => a + Math.abs(Number(b.amount) || 0), 0);
+                const f = year => upto((db.budgetEntries || []).filter(b => b.envelope === env && b.type === 'expense' && b.status !== 'previsionnel' && !cseVirInterne(b)), year).reduce((a, b) => a + Math.abs(Number(b.amount) || 0), 0);
                 const hasPrev = (db.budgetEntries || []).some(b => b.envelope === env && b1Iso(b.date).startsWith(String(y - 1)));
                 rows.push({ label: `Dépenses ${env}`, cur: f(y), prev: hasPrev ? f(y - 1) : null, euro: true, good: 'none' });
             });
@@ -31367,7 +31389,7 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
             if (/^Banque\s*›/i.test(String(b.category || ''))) return true; // « Banque » seul = pas encore classé : reste à justifier
             return !!b.supplierInvoiceId && b3Attach('supplierInvoice', b.supplierInvoiceId).length > 0;
         }
-        function budgetNeedsProof(b) { return b.type === 'expense' && b.status !== 'previsionnel' && !b.transfer && !b.noInvoice && !budgetProofElsewhere(b); }
+        function budgetNeedsProof(b) { return b.type === 'expense' && b.status !== 'previsionnel' && !cseVirInterne(b) && !b.noInvoice && !budgetProofElsewhere(b); }
         function budgetJustifButtonHtml(b) {
             const n = b3Attach('budgetEntry', b.id).length, need = budgetNeedsProof(b);
             if (!n && b.noInvoice) return `<button type="button" data-missing="0" onclick="attachOpenModal('budgetEntry','${b.id}',null,'${b3Esc(String(b.label || '').replace(/'/g, ' '))}')" class="b3-just px-1 text-amber-600" title="Sans facture : ${b3Esc(b.noInvoiceReason || '')} (cliquez pour joindre un document quand même)" aria-label="Sans facture"><i class="fa-solid fa-file-circle-minus"></i></button>`;
@@ -31376,8 +31398,13 @@ Vous pouvez demander à consulter, corriger ou effacer vos données, ou vous opp
         function budgetAfterRender() {
             document.querySelectorAll('#budget-entries-tbody .b3-just').forEach(b => { const tr = b.closest('tr'); if (tr) tr.classList.toggle('sg-hidden', budgetOnlyMissing && b.dataset.missing !== '1'); });
             const info = document.getElementById('budget-missing-info'); if (!info) return;
-            const L = budgetMissingList();
-            info.innerHTML = L.length ? `<i class="fa-solid fa-file-circle-exclamation"></i> ${L.length} dépense(s) ${new Date().getFullYear()} sans justificatif (${formatEuro(L.reduce((a, b) => a + Math.abs(Number(b.amount) || 0), 0))})` : '<i class="fa-solid fa-circle-check"></i> Toutes les dépenses de l\'année ont un justificatif';
+            // V.11.14.82 : le compteur suit les filtres « Budget » et « Année » de la page (avant : tous les budgets).
+            const envF = (document.getElementById('budget-envelope-filter') || {}).value || 'all';
+            const yF = (document.getElementById('budget-year-filter') || {}).value || String(new Date().getFullYear());
+            const yMiss = /^\d{4}$/.test(yF) ? yF : '';
+            const L = (db.budgetEntries || []).filter(b => budgetNeedsProof(b) && (!yMiss || String(ccIso(b.date) || '').startsWith(yMiss)) && (envF === 'all' || (b.envelope || 'ASC') === envF) && !b3Attach('budgetEntry', b.id).length);
+            const envLab = envF === 'ASC' ? ' ASC' : envF === 'FCT' ? ' Fonctionnement' : envF === 'PECHE' ? ' Pêche' : '';
+            info.innerHTML = L.length ? `<i class="fa-solid fa-file-circle-exclamation"></i> ${L.length} dépense(s)${envLab} ${yMiss || ''} sans justificatif (${formatEuro(L.reduce((a, b) => a + Math.abs(Number(b.amount) || 0), 0))})` : '<i class="fa-solid fa-circle-check"></i> Toutes les dépenses de l\'année ont un justificatif';
             info.className = 'text-xs font-semibold ' + (L.length ? 'text-rose-700' : 'text-emerald-700');
         }
         function budgetToggleMissing() {
@@ -32706,7 +32733,7 @@ function projAnalyse() {
     var keyOf = function (c) { var p = budgetCatIsSub(c) ? budgetCatParent(c) : c; return /^CHEQUES VACANCES/.test(N(p)) ? p : c; };
     var groups = {}, subs = 0, other = 0, subsList = [];
     (db.budgetEntries || []).forEach(function (b) {
-        if ((b.envelope || 'ASC') !== env || b.status === 'previsionnel' || b.transfer) return;
+        if ((b.envelope || 'ASC') !== env || b.status === 'previsionnel' || cseVirInterne(b)) return;
         var d = xIso(b.date); if (!d || d < from || d > today) return;
         var c = b.category || '', a = Number(b.amount) || 0;
         if (!c || /^BANQUE/.test(N(c))) return;
@@ -33552,7 +33579,7 @@ function annualExtraHtml(year, v, part) {
     }
     // --- après les sections d'activité : ressources, trésorerie, engagements, commentaires ---
     var envs = dgEnvelopeOptions().map(function (o) { return o.value; });
-    var real = (db.budgetEntries || []).filter(function (b) { return b.status !== 'previsionnel' && !b.transfer; });
+    var real = (db.budgetEntries || []).filter(function (b) { return b.status !== 'previsionnel' && !cseVirInterne(b); });
     var yOf = function (d) { return dgYearOf(d) || 0; };
     var res = [], treso = [];
     envs.forEach(function (env) {
@@ -35535,7 +35562,7 @@ function xStatsRender(force) {
     // Budget ASC : où va l'argent
     var cats = {}, ascTot = 0;
     (db.budgetEntries || []).forEach(function (b) {
-        if (b.envelope !== 'ASC' || b.type !== 'expense' || b.status === 'previsionnel' || b.transfer) return;
+        if (b.envelope !== 'ASC' || b.type !== 'expense' || b.status === 'previsionnel' || cseVirInterne(b)) return;
         if (xIso(b.date).slice(0, 4) !== String(year)) return;
         var c = b.category || 'Autre'; cats[c] = (cats[c] || 0) + (Number(b.amount) || 0); ascTot += Number(b.amount) || 0;
     });
@@ -35647,7 +35674,7 @@ function xBudgetChartRender() {
     var envs = envSel === 'all' ? ['ASC', 'FCT', 'PECHE'] : [envSel];
     var z = function () { return new Array(12).fill(0); }, er = z(), ep = z(), ir = z(), ip = z();
     (db.budgetEntries || []).forEach(function (b) {
-        if (envs.indexOf(b.envelope || 'ASC') < 0 || b.transfer) return;
+        if (envs.indexOf(b.envelope || 'ASC') < 0 || cseVirInterne(b)) return;
         var m = xMonthIdx(b.date, y); if (m < 0) return;
         var a = Number(b.amount) || 0, prev = b.status === 'previsionnel';
         if (b.type === 'expense') { if (prev) ep[m] += a; else er[m] += a; } else { if (prev) ip[m] += a; else ir[m] += a; }
@@ -36404,7 +36431,7 @@ function xStatsMoney(year) {
     // Sorties : dépenses ASC « sorties » − participations des salariés (estimation)
     var outExp = 0;
     (db.budgetEntries || []).forEach(function (b) {
-        if (b.envelope !== 'ASC' || b.type !== 'expense' || b.status === 'previsionnel' || b.transfer) return;
+        if (b.envelope !== 'ASC' || b.type !== 'expense' || b.status === 'previsionnel' || cseVirInterne(b)) return;
         if (xIso(b.date).slice(0, 4) !== y) return;
         if (X_SORTIE_RE.test((b.category || '') + ' ' + (b.label || '')) && !/swile|billet/i.test((b.category || '') + ' ' + (b.label || ''))) outExp += Number(b.amount) || 0;
     });
@@ -37465,7 +37492,7 @@ function statsFinRender(year) {
     // Dépenses / recettes par mois (réel et prévu), tous budgets
     var z = function () { return new Array(12).fill(0); }, er = z(), ep = z(), ir = z(), ip = z(), byEnv = {}, cats = {};
     (db.budgetEntries || []).forEach(function (b) {
-        if (b.transfer) return; var d = xIso(b.date); if (d.slice(0, 4) !== y) return;
+        if (cseVirInterne(b)) return; var d = xIso(b.date); if (d.slice(0, 4) !== y) return;
         var m = Number(d.slice(5, 7)) - 1, a = Number(b.amount) || 0, pv = b.status === 'previsionnel', e = b.envelope || 'ASC';
         var o = byEnv[e] || (byEnv[e] = { ir: 0, ip: 0, er: 0, ep: 0 });
         if (b.type === 'expense') { if (pv) { ep[m] += a; o.ep += a; } else { er[m] += a; o.er += a; var c = b.category || 'Autre'; cats[c] = (cats[c] || 0) + a; } }
@@ -37761,7 +37788,7 @@ function pilArchived(y) { return !!(db.archives && db.archives[String(y)]); }
 function pilFin(from, to) {
     var r = { inc: 0, exp: 0, catInc: {}, catExp: {}, envInc: {}, envExp: {} };
     (db.budgetEntries || []).forEach(function (b) {
-        if (!pilReal(b) || b.transfer) return;
+        if (!pilReal(b) || cseVirInterne(b)) return;
         var d = pilIso(b.date); if (!pilIn(d, from, to)) return;
         var a = Number(b.amount) || 0, c = String(b.category || 'Sans catégorie'), e = b.envelope || 'ASC';
         if (/VIREMENT INTERNE/.test(reconNorm(c))) return; // argent qui passe d'un budget du CSE à l'autre : ni recette ni dépense pour le CSE
@@ -37842,7 +37869,7 @@ function pilAct(from, to) {
     try {
         var outExp = 0;
         (db.budgetEntries || []).forEach(function (b) {
-            if (b.envelope !== 'ASC' || b.type !== 'expense' || !pilReal(b) || b.transfer) return;
+            if (b.envelope !== 'ASC' || b.type !== 'expense' || !pilReal(b) || cseVirInterne(b)) return;
             if (!pilIn(pilIso(b.date), from, to)) return;
             var t = (b.category || '') + ' ' + (b.label || '');
             if (X_SORTIE_RE.test(t) && !/swile|billet/i.test(t)) outExp += Number(b.amount) || 0;
@@ -38214,7 +38241,7 @@ function pilEnvHtml(year, toIso) {
     var tone = { ok: ['b-ok', 'Dans le budget', '#059669'], watch: ['b-watch', 'À surveiller', '#d97706'], over: ['b-over', 'Dépassement', '#e11d48'], none: ['b-none', 'Sans enveloppe', '#64748b'] };
     return L.map(function (f) {
         var paid = f.paid;
-        if (toIso && toIso < year + '-12-31') { paid = 0; (db.budgetEntries || []).forEach(function (b) { if (b.envelope === f.envelope && b.type === 'expense' && pilReal(b) && !b.transfer && pilIn(pilIso(b.date), year + '-01-01', toIso)) paid += Number(b.amount) || 0; }); }
+        if (toIso && toIso < year + '-12-31') { paid = 0; (db.budgetEntries || []).forEach(function (b) { if (b.envelope === f.envelope && b.type === 'expense' && pilReal(b) && !cseVirInterne(b) && pilIn(pilIso(b.date), year + '-01-01', toIso)) paid += Number(b.amount) || 0; }); }
         var t = tone[f.status] || tone.none; if (f.status === 'over' && f.hasAlloc && paid <= f.alloc) t = ['b-over', 'Risque de dépassement', '#d97706'];
         var base = f.hasAlloc && f.alloc > 0 ? f.alloc : Math.max(paid, 1), pct = f.hasAlloc && f.alloc > 0 ? Math.round(paid / f.alloc * 100) : null;
         return '<div class="pdoc-env"><div class="h"><span>' + pilEnvLabel(f.envelope) + '</span><span class="pdoc-badge ' + t[0] + '">' + t[1] + '</span></div>'
@@ -38299,7 +38326,7 @@ function pilMonthlyDoc(ym, print) {
     var n = 0, h = pilHead(title, 'Période du ' + pilFr(from) + ' au ' + pilFr(to) + (partialMonth ? ' (mois en cours)' : ''));
     if (fin) {
         var envs = pilEnvelopes(y), allocT = 0, spentT = 0;
-        envs.forEach(function (f) { if (!f.hasAlloc) return; allocT += f.alloc; (db.budgetEntries || []).forEach(function (b) { if (b.envelope === f.envelope && b.type === 'expense' && pilReal(b) && !b.transfer && pilIn(pilIso(b.date), y + '-01-01', to)) spentT += Number(b.amount) || 0; }); });
+        envs.forEach(function (f) { if (!f.hasAlloc) return; allocT += f.alloc; (db.budgetEntries || []).forEach(function (b) { if (b.envelope === f.envelope && b.type === 'expense' && pilReal(b) && !cseVirInterne(b) && pilIn(pilIso(b.date), y + '-01-01', to)) spentT += Number(b.amount) || 0; }); });
         var pct = allocT ? Math.round(spentT / allocT * 100) : null;
         var top = Object.keys(F.catExp).map(function (k) { return { n: k, v: F.catExp[k] }; }).sort(function (p, q) { return q.v - p.v; }).slice(0, 8);
         var topI = Object.keys(F.catInc).map(function (k) { return { n: k, v: F.catInc[k] }; }).sort(function (p, q) { return q.v - p.v; }).slice(0, 8);
@@ -38403,7 +38430,7 @@ function pilActivityRows(y) {
     var from = y + '-01-01', to = y + '-12-31', N = reconNorm, G = {};
     var keyOf = function (c) { var p = budgetCatIsSub(c) ? budgetCatParent(c) : c; return /^CHEQUES VACANCES/.test(N(p)) ? p : c; };
     (db.budgetEntries || []).forEach(function (b) {
-        if (b.status === 'previsionnel' || b.transfer || (b.envelope || 'ASC') === 'FCT') return;
+        if (b.status === 'previsionnel' || cseVirInterne(b) || (b.envelope || 'ASC') === 'FCT') return;
         var d = pilIso(b.date); if (!d || d < from || d > to) return;
         var c = b.category || ''; if (!c || /^(BANQUE|SUBVENTIONS? DE L.ENTREPRISE|TPE SUMUP|VERSEMENT SALARIES)/.test(N(c))) return;
         var k = keyOf(c), g = G[k] || (G[k] = { key: k, label: budgetCatIsSub(k) ? budgetCatChild(k) : k, cost: 0, income: 0 });
@@ -39711,7 +39738,7 @@ function plan12PrintHtml(env) {
 function v59Spent(env, y) {
     var r = { exp: 0, rest: 0 }, today = todayLocalISO();
     (db.budgetEntries || []).forEach(function (b) {
-        if ((b.envelope || 'ASC') !== env || b.type !== 'expense' || b.transfer || /VIREMENT INTERNE/.test(reconNorm(b.category || ''))) return;
+        if ((b.envelope || 'ASC') !== env || b.type !== 'expense' || cseVirInterne(b)) return;
         var d = ccIso(b.date) || ''; if (d.slice(0, 4) !== String(y)) return;
         if (b.status === 'previsionnel') { if (d > today) r.rest += Number(b.amount) || 0; } else r.exp += Number(b.amount) || 0;
     });
@@ -39954,7 +39981,7 @@ function annualV65Html(year) {
         (db.budgetEntries || []).forEach(function (b) {
             if ((b.envelope || 'ASC') !== e || b.status === 'previsionnel') return; var d = ccIso(b.date) || ''; if (d < from || d > end) return;
             var a = (b.type === 'income' ? 1 : -1) * (Number(b.amount) || 0);
-            if (b.transfer) return; if (/VIREMENT INTERNE/.test(reconNorm(b.category || ''))) { vi += a; return; }
+            if (b.transfer) return; if (cseVirInterne(b)) { vi += a; return; }
             if (a > 0) inc += a; else exp -= a;
         });
         return { e: e, s0: s0, s1: s1, inc: v59R(inc), exp: v59R(exp), vi: v59R(vi) };
@@ -43771,7 +43798,7 @@ var qrcode = function() {
     var late = R.filter(function (r) { return r.due && r.due < t; }), owe = R.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
     var noDoc = 0; try {
       (db.supplierInvoices || []).forEach(function (i) { if (!docsFor('supplierInvoice', i.id).length) noDoc++; });
-      (db.budgetEntries || []).forEach(function (e) { if (e.type === 'expense' && e.supplierInvoiceId == null && !e.transfer && !budgetEntrySources(e).some(function (s) { return docsFor(s.entityType, s.entityId).length; })) noDoc++; });
+      (db.budgetEntries || []).forEach(function (e) { if (e.type === 'expense' && e.supplierInvoiceId == null && !cseVirInterne(e) && !budgetEntrySources(e).some(function (s) { return docsFor(s.entityType, s.entityId).length; })) noDoc++; });
     } catch (e) { }
     var pend = 0; try { pend = reconPending().length; } catch (e) { }
     var sum = 0; try { sum = (db.sumupTx || []).filter(function (x) { return !x.validated && !sumupIsCancelled(x) && x.type === 'Vente'; }).length; } catch (e) { }
@@ -47849,7 +47876,7 @@ var qrcode = function() {
     var tr = [['0 €', 0], ['moins de 50 €', 0], ['50 à 100 €', 0], ['100 à 200 €', 0], ['200 à 400 €', 0], ['plus de 400 €', 0]];
     parSal.forEach(function (x) { tr[x <= 0 ? 0 : x < 50 ? 1 : x < 100 ? 2 : x < 200 ? 3 : x < 400 ? 4 : 5][1]++; });
     var BE = (db.budgetEntries || []).filter(function (b) { return inY(b.date) && b.status === 'reel'; }), dep = {}, rec = {}, depFct = 0, totDep = 0, totRec = 0;
-    BE.forEach(function (b) { var a = Math.abs(Number(b.amount) || 0), cat = b.category || 'Autre'; if (b.transfer || /virement\s+interne/i.test(String(cat).normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return; if ((b.envelope || 'ASC') !== 'ASC') { if (b.type === 'expense') depFct += a; return; } if (b.type === 'expense') { dep[cat] = (dep[cat] || 0) + a; totDep += a; } else { rec[cat] = (rec[cat] || 0) + a; totRec += a; } });
+    BE.forEach(function (b) { var a = Math.abs(Number(b.amount) || 0), cat = b.category || 'Autre'; if (cseVirInterne(b) || /virement\s+interne/i.test(String(cat).normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return; if ((b.envelope || 'ASC') !== 'ASC') { if (b.type === 'expense') depFct += a; return; } if (b.type === 'expense') { dep[cat] = (dep[cat] || 0) + a; totDep += a; } else { rec[cat] = (rec[cat] || 0) + a; totRec += a; } });
     var bil = {}, nbBil = 0, caBil = 0; (db.sales || []).forEach(function (s) { if (!inY(iso2(s.date))) return; caBil += Number(s.totalPaid) || 0; (s.items || []).forEach(function (i) { bil[i.ticketTitle || 'Billet'] = (bil[i.ticketTitle || 'Billet'] || 0) + (Number(i.qty) || 0); nbBil += Number(i.qty) || 0; }); });
     var sorties = (db.outings || []).filter(function (o) { return inY(iso2(o.date)); }).map(function (o) { var n = 0; (db.registrations || []).forEach(function (r) { if (r.outingId === o.id && !r.cancelled && !r.waitlist) n += 1 + (r.guests || []).length; }); return [o.name + ' (' + fd(iso2(o.date)) + ')', n, n + ' pers.']; });
     var cvL = (db.chequesVacances || []).filter(function (c) { try { return String(cvDossierYear(c) + 1) === String(Y); } catch (e) { return false; } }), cvTot = 0, cvCse = 0; cvL.forEach(function (c) { cvTot += Number(c.totalValue) || 0; cvCse += Number(c.cseAmount) || 0; });
@@ -48403,11 +48430,11 @@ var qrcode = function() {
 
   // ---------- 15d) Budget par activité + alertes (Aujourd'hui) ----------
   function bud(y) { var c = cfg(); c.budgetCats = c.budgetCats || {}; c.budgetCats[y] = c.budgetCats[y] || {}; return c.budgetCats[y]; }
-  function budDep(y) { var o = {}; (db.budgetEntries || []).forEach(function (b) { if (b.type !== 'expense' || b.transfer || String(b.date || '').slice(0, 4) !== String(y) && !(typeof ccIso === 'function' && String(ccIso(b.date) || '').slice(0, 4) === String(y))) return; var k = (b.envelope || 'ASC') + ' · ' + (b.category || 'Autre'); o[k] = (o[k] || 0) + (Number(b.amount) || 0); }); return o; }
+  function budDep(y) { var o = {}; (db.budgetEntries || []).forEach(function (b) { if (b.type !== 'expense' || cseVirInterne(b) || String(b.date || '').slice(0, 4) !== String(y) && !(typeof ccIso === 'function' && String(ccIso(b.date) || '').slice(0, 4) === String(y))) return; var k = (b.envelope || 'ASC') + ' · ' + (b.category || 'Autre'); o[k] = (o[k] || 0) + (Number(b.amount) || 0); }); return o; }
   function budAlertes(y) {
     var B = bud(y), D = budDep(y), L = [];
     Object.keys(B).forEach(function (k) { var p = Number(B[k]) || 0; if (!(p > 0)) return; var r = (D[k] || 0) / p; if (r >= 0.8) L.push({ k: k, r: r, dep: D[k] || 0, p: p }); });
-    ['ASC', 'FCT'].forEach(function (env) { try { var f = budgetForecastCalc(env, Number(y)); if (f && f.hasAlloc && f.alloc > 0) { var r = f.committed / f.alloc; if (r >= 0.8) L.push({ k: 'Enveloppe ' + env, r: r, dep: f.committed, p: f.alloc }); } } catch (e) { } });
+    ['ASC', 'FCT'].forEach(function (env) { try { var f = budgetForecastCalc(env, Number(y)); if (f && f.hasAlloc && f.alloc > 0) { var r = f.paid / f.alloc; if (r >= 0.8) L.push({ k: 'Enveloppe ' + env, r: r, dep: f.paid, p: f.alloc }); else { var rc = f.committed / f.alloc; if (rc >= 1) L.push({ k: 'Enveloppe ' + env + ' (avec le prévu)', r: rc, dep: f.committed, p: f.alloc }); } } } catch (e) { } });
     return L.sort(function (a, b) { return b.r - a.r; });
   }
   window.cseBudSet = function (k, v) { var y = String(new Date().getFullYear()), B = bud(y), n = parseFloat(String(v).replace(',', '.')); if (n > 0) B[k] = Math.round(n * 100) / 100; else delete B[k]; save(); budCard(true); };
@@ -48419,7 +48446,7 @@ var qrcode = function() {
     var h = '<h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-gauge-high text-brand-600"></i> Budget par activité ' + y + '</h3><p class="text-xs text-slate-500">Prévu par activité (catégorie du budget). Alerte dans « Aujourd\'hui » à 80 % et à 100 %, et notification au trésorier et au secrétaire. Dépenses comptées : réelles et prévisionnelles.</p>'
       + '<div class="space-y-1.5">' + (cats.length ? cats.map(function (k) { var p = Number(B[k]) || 0, d = D[k] || 0, r = p > 0 ? d / p : 0, col = r >= 1 ? 'bg-rose-500' : r >= 0.8 ? 'bg-amber-500' : 'bg-emerald-500';
         return '<div style="grid-template-columns:1fr 110px" class="grid gap-2 items-center text-xs"><div><div class="flex justify-between"><b class="text-slate-700">' + E(k) + '</b><span class="' + (r >= 1 ? 'text-rose-700 font-bold' : r >= 0.8 ? 'text-amber-700 font-bold' : 'text-slate-500') + '">' + eur(d) + (p > 0 ? ' / ' + eur(p) + ' (' + Math.round(r * 100) + ' %)' : '') + '</span></div>' + (p > 0 ? '<div class="h-1.5 bg-slate-100 rounded-full overflow-hidden mt-0.5"><div class="h-full ' + col + '" style="width:' + Math.min(100, Math.round(r * 100)) + '%"></div></div>' : '') + '</div><input type="number" min="0" step="10" placeholder="Prévu €" value="' + (p > 0.01 ? p : '') + '" class="p-1 border rounded text-xs" onchange="cseBudSet(\'' + E(k).replace(/'/g, '&#39;') + '\',this.value)"></div>'; }).join('') : '<p class="text-xs text-slate-400">Aucune dépense ' + y + ' pour le moment.</p>') + '</div>'
-    var tous = {}; (db.budgetEntries || []).forEach(function (x) { if (x.type === 'expense' && !x.transfer) tous[(x.envelope || 'ASC') + ' · ' + (x.category || 'Autre')] = 1; }); var aj = Object.keys(tous).filter(function (k) { return cats.indexOf(k) < 0; }).sort();
+    var tous = {}; (db.budgetEntries || []).forEach(function (x) { if (x.type === 'expense' && !cseVirInterne(x)) tous[(x.envelope || 'ASC') + ' · ' + (x.category || 'Autre')] = 1; }); var aj = Object.keys(tous).filter(function (k) { return cats.indexOf(k) < 0; }).sort();
     if (aj.length) h += '<div class="flex gap-2 items-center pt-1"><select id="v99-bud-new" class="p-1 border rounded text-xs flex-1"><option value="">Ajouter une activité des années passées…</option>' + aj.map(function (k) { return '<option value="' + E(k) + '">' + E(k) + '</option>'; }).join('') + '</select><button type="button" class="' + BTN + '" onclick="cseBudAjout()">Ajouter</button></div>';
     if (force || c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; }
   }
@@ -48817,7 +48844,7 @@ var qrcode = function() {
     var parB = {}; V.forEach(function (s) { (s.items || []).forEach(function (i) { var k = i.ticketTitle || 'Billet'; parB[k] = (parB[k] || 0) + (Number(i.qty) || 0); }); });
     var So = (db.outings || []).filter(function (o) { return inM(o.date); }), Rg = db.registrations || [];
     var Pr = (db.loans || []).filter(function (l) { return inM(l.startDate); }), Re = (db.loans || []).filter(function (l) { return l.pickedUp && !l.returned && dIso(l.endDate) < today(); });
-    var Bd = (db.budgetEntries || []).filter(function (b) { return inM(b.date) && !b.transfer; }), dep = {}, rec = 0; Bd.forEach(function (b) { if (b.type === 'expense') { var k = (b.envelope || 'ASC') + ' · ' + (b.category || 'Autre'); dep[k] = (dep[k] || 0) + (Number(b.amount) || 0); } else if (b.type === 'income') rec += Number(b.amount) || 0; });
+    var Bd = (db.budgetEntries || []).filter(function (b) { return inM(b.date) && !cseVirInterne(b); }), dep = {}, rec = 0; Bd.forEach(function (b) { if (b.type === 'expense') { var k = (b.envelope || 'ASC') + ' · ' + (b.category || 'Autre'); dep[k] = (dep[k] || 0) + (Number(b.amount) || 0); } else if (b.type === 'income') rec += Number(b.amount) || 0; });
     var dT = Object.keys(dep).reduce(function (s, k) { return s + dep[k]; }, 0), F = MS.fils || {}, nMsg = 0; Object.keys(F).forEach(function (t) { (F[t].liste || []).forEach(function (m) { if (m.de === 'sal' && String(m.at).slice(0, 7) === M) nMsg++; }); });
     var tb = function (h, rows) { return '<table style="width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 12px"><tr>' + h.map(function (x, i) { return '<th style="text-align:' + (i ? 'right' : 'left') + ';border-bottom:2px solid #1e3a8a;padding:4px">' + x + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (x, i) { return '<td style="text-align:' + (i ? 'right' : 'left') + ';border-bottom:1px solid #e2e8f0;padding:4px">' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'; };
     var kp = function (l, v) { return '<div style="flex:1;min-width:120px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:#64748b">' + l + '</div><div style="font-size:18px;font-weight:800;color:#0f172a">' + v + '</div></div>'; };
@@ -48941,7 +48968,7 @@ var qrcode = function() {
     var cb = $('nav-colis-badge'), colis = cb && cb.style.display !== 'none' ? parseInt(cb.textContent, 10) || 0 : 0;
     var pr = (db.loans || []).filter(function (l) { return l.pickedUp && !l.returned; }), prR = pr.filter(function (l) { return dIso(l.endDate) < t; }).length;
     var msg = msNonLus(), imp = 0, impN = 0, cvR = 0; try { dus().forEach(function (x) { if (x.kind === 'cv') { if (x.due < t) cvR += Number(x.montant) || 0; return; } imp += Number(x.montant) || 0; impN++; }); } catch (e) { }
-    var bu = 0, al = 0; try { ['ASC', 'FCT'].forEach(function (env) { var r = budgetForecastCalc(env, Number(t.slice(0, 4))); if (r && r.hasAlloc) { bu += Number(r.committed) || 0; al += Number(r.alloc) || 0; } }); } catch (e) { }
+    var bu = 0, al = 0; try { ['ASC', 'FCT'].forEach(function (env) { var r = budgetForecastCalc(env, Number(t.slice(0, 4))); if (r && r.hasAlloc) { bu += Number(r.paid) || 0; al += Number(r.alloc) || 0; } }); } catch (e) { }
     var pc = al > 0 ? Math.round(bu / al * 100) : null;
     var T = [
       { k: 'sales-summary', ic: '🎟️', l: 'Ventes du mois', v: eur(vT), s: V.length + ' vente(s)', c: '#2563eb' },
@@ -50029,7 +50056,7 @@ var qrcode = function() {
     var V = (db.sales || []).filter(function (s) { return inM(s.date); }), vT = V.reduce(function (s, x) { return s + (Number(x.totalPaid) || 0); }, 0), vQ = 0, parB = {};
     V.forEach(function (s) { (s.items || []).forEach(function (i) { var q = Number(i.qty) || 0; vQ += q; var k = i.ticketTitle || 'Billet'; parB[k] = (parB[k] || 0) + q; }); });
     var So = (db.outings || []).filter(function (o) { return inM(o.date); }), Rg = db.registrations || [];
-    var Bd = (db.budgetEntries || []).filter(function (b) { return inM(b.date) && !b.transfer; }), dep = {}, rec = 0; Bd.forEach(function (b) { if (b.type === 'expense') { var k = (b.envelope || 'ASC') + ' · ' + (b.category || 'Autre'); dep[k] = (dep[k] || 0) + (Number(b.amount) || 0); } else if (b.type === 'income') rec += Number(b.amount) || 0; });
+    var Bd = (db.budgetEntries || []).filter(function (b) { return inM(b.date) && !cseVirInterne(b); }), dep = {}, rec = 0; Bd.forEach(function (b) { if (b.type === 'expense') { var k = (b.envelope || 'ASC') + ' · ' + (b.category || 'Autre'); dep[k] = (dep[k] || 0) + (Number(b.amount) || 0); } else if (b.type === 'income') rec += Number(b.amount) || 0; });
     var dT = Object.keys(dep).reduce(function (s, k) { return s + dep[k]; }, 0), Pr = (db.loans || []).filter(function (l) { return inM(l.startDate); });
     var bars = function (O, fmt) { var K = Object.keys(O).sort(function (a, b) { return O[b] - O[a]; }).slice(0, 6), mx = Math.max.apply(null, K.map(function (k) { return O[k]; }).concat([1])); return K.length ? '<div class="pz-bars">' + K.map(function (k, i) { return '<div class="pz-bar"><span>' + E(k) + '</span><i style="--w:' + Math.max(4, Math.round(O[k] / mx * 100)) + '%;--d:' + (i * 90) + 'ms"></i><b>' + (fmt ? fmt(O[k]) : O[k]) + '</b></div>'; }).join('') + '</div>' : '<p class="pz-vide">Rien ce mois-ci.</p>'; };
     var Ob = []; try { [oblYear, oblYear + 1].forEach(function (y) { oblList(y).forEach(function (it) { var s = oblStatus(y, it); if (!s.done && (s.key === 'late' || s.key === 'soon')) Ob.push((s.key === 'late' ? '🔴 ' : '🟠 ') + it.t + ' — ' + s.label); }); }); } catch (e) { }
@@ -50511,7 +50538,7 @@ var qrcode = function() {
     var r = { tot: 0, cats: {}, mois: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, V = v8().chiffres, detail = V.detail !== 'cat', masque = V.masqueSoc !== false, SEP = typeof BUDGET_CAT_SEP !== 'undefined' ? BUDGET_CAT_SEP : ' › ';
     (db.budgetEntries || []).forEach(function (b) {
       var d = String((typeof ccIso === 'function' ? ccIso(b.date) : b.date) || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d.slice(0, 4) !== String(Y) || (upto && d.slice(5) > upto)) return;
-      if (b.status !== 'reel' || b.type !== 'expense' || b.transfer || (b.envelope || 'ASC') !== 'ASC') return;
+      if (b.status !== 'reel' || b.type !== 'expense' || cseVirInterne(b) || (b.envelope || 'ASC') !== 'ASC') return;
       var cat = String(b.category || 'Autre'); if (/virement\s+interne/i.test(cat.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return;
       var a = Math.abs(Number(b.amount) || 0), i = cat.indexOf(SEP), par = i >= 0 ? cat.slice(0, i) : cat, ch = i >= 0 ? cat.slice(i + SEP.length) : '';
       if (masque && /oeuvres sociales|aides? social|secours|deces|naissance|mariage|pacs|maladie|evenements? de vie/i.test((par + ' ' + ch).replace(/œ/gi, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) ch = '';
@@ -51624,7 +51651,7 @@ var qrcode = function() {
   function depMois(env, y) {
     var m = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cat = {};
     (db.budgetEntries || []).forEach(function (b) {
-      if (b.type !== 'expense' || b.status === 'previsionnel' || b.transfer) return;
+      if (b.type !== 'expense' || b.status === 'previsionnel' || cseVirInterne(b)) return;
       if (env !== 'all' && b.envelope !== env) return;
       var p = ymd(b.date); if (!p || p.y !== y) return;
       var a = Number(b.amount) || 0; m[p.m - 1] += a;
@@ -51658,6 +51685,20 @@ var qrcode = function() {
       for (var k2 = mNow; k2 < 12; k2++) proj[k2] = Math.max(proj[k2], proj[k2 - 1]);
       if (!fini) pDe = 0;
     }
+    // V.11.14.82 : une seule prévision de fin d'année — la même que la page « Enveloppes » (budgetForecastCalc :
+    // rythme depuis janvier, jamais en dessous de ce qui est déjà prévu). La courbe est ajustée pour finir sur ce chiffre.
+    try {
+      if (proj && typeof budgetForecastCalc === 'function') {
+        var envs82 = env === 'all' ? ['ASC', 'FCT', 'PECHE'] : [env], F82 = 0;
+        envs82.forEach(function (e) { var f = budgetForecastCalc(e, y); F82 += Number(f && f.projected) || 0; });
+        var b82 = ca[mNow - 1] || 0, p82 = proj[11], i0 = mNow - 1;
+        if (F82 >= b82) {
+          for (var q = i0; q < 12; q++) proj[q] = (p82 - b82) > 0.01 ? b82 + (proj[q] - b82) * (F82 - b82) / (p82 - b82) : b82 + (F82 - b82) * (q - i0 + 1) / (12 - i0);
+          proj[11] = F82; proj[i0] = Math.max(proj[i0], ca[i0]);
+          methode = 'comme la page Enveloppes : rythme depuis janvier, sans descendre sous les dépenses déjà prévues';
+        }
+      }
+    } catch (e82) { }
     var ecarts = [];
     if (mNow > 0 && y - 1 >= an0) Object.keys(A.cat).forEach(function (k) {
       var a = A.cat[k].slice(0, mNow).reduce(function (s, v) { return s + v; }, 0), b = (B.cat[k] || []).slice(0, mNow).reduce(function (s, v) { return s + v; }, 0);
@@ -56605,5 +56646,151 @@ var qrcode = function() {
 
 </script>
 
+
+<script id="budget-court-11482">
+/* V.11.14.82 — Budget › Vue d'ensemble plus courte (rien n'est supprimé, les blocs changent seulement d'onglet) :
+   ordre : 4 chiffres de l'année + ligne « enveloppe » → prévision de fin d'année (une seule) → solde des comptes
+   → autres années (repliées). Déplacés : « Réel et prévisionnel par mois » → Catégories & graphiques ;
+   « Comptes faits le » et « Livret de Compte » → Banque & rapprochement. */
+(function () {
+  function $(i) { return document.getElementById(i); }
+  function eur(n) { try { return formatEuro(n); } catch (e) { return Math.round(n) + ' €'; } }
+  function enveloppeLigne() {
+    var t = $('bud-tuiles'); if (!t) return;
+    var el = $('bud-env-ligne');
+    if (!el) { el = document.createElement('div'); el.id = 'bud-env-ligne'; el.setAttribute('data-bg', 'apercu'); el.className = 'bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm text-sm text-slate-700 flex flex-wrap items-center gap-x-6 gap-y-2'; t.parentNode.insertBefore(el, t.nextSibling); }
+    var envF = ($('budget-envelope-filter') || {}).value || 'ASC', yF = ($('budget-year-filter') || {}).value || '';
+    var y = /^\d{4}$/.test(yF) ? Number(yF) : null;
+    if (!y) { el.innerHTML = '<span class="text-slate-400 italic text-xs">Choisissez une année pour voir l\'enveloppe.</span>'; return; }
+    var envs = envF === 'all' ? ['ASC', 'FCT', 'PECHE'] : [envF], al = 0, dep = 0, has = false;
+    envs.forEach(function (e) { var st = null; try { st = budgetEnvelopeStatus(e, y, false); } catch (x) { } if (st) { has = true; al += st.alloc; dep += st.spent; } else { try { dep += budgetYearSpent(e, y, false); } catch (x) { } } });
+    if (!has) { el.innerHTML = '<span>💰 Dépensé en ' + y + ' : <b>' + eur(dep) + '</b></span><span class="text-xs text-slate-400">Aucune enveloppe saisie pour ' + y + ' (onglet Enveloppes & dotations).</span>'; return; }
+    var reste = al - dep, pc = al > 0 ? Math.round(dep / al * 100) : 0, col = pc >= 100 ? '#e11d48' : pc >= 80 ? '#d97706' : '#059669';
+    el.innerHTML = '<span>💰 Enveloppe ' + y + ' : <b>' + eur(al) + '</b></span>'
+      + '<span>Dépensé : <b style="color:' + col + '">' + eur(dep) + ' (' + pc + ' %)</b></span>'
+      + '<span>' + (reste >= 0 ? 'Il reste' : 'Dépassement') + ' : <b style="color:' + col + '">' + eur(Math.abs(reste)) + '</b></span>'
+      + '<span class="flex-1 min-w-[120px] h-2 bg-slate-200 rounded-full overflow-hidden"><span style="display:block;height:100%;width:' + Math.min(100, pc) + '%;background:' + col + '"></span></span>'
+      + '<span class="text-[11px] text-slate-400 w-full">Même calcul sur toutes les pages : dépenses réelles, sans les virements internes.</span>';
+  }
+  function annees() {
+    var c = $('bud-annees'); if (!c || c.__82) return; c.__82 = 1;
+    var h = c.querySelector('h3'); if (!h) return;
+    var d = document.createElement('details'); d.className = 'space-y-3';
+    var sm = document.createElement('summary'); sm.className = 'cursor-pointer font-bold text-slate-800 text-base list-none flex items-center gap-2'; sm.innerHTML = h.innerHTML + ' <span class="text-xs font-semibold text-slate-400">(toutes les années — cliquer pour ouvrir)</span>';
+    d.appendChild(sm);
+    while (h.nextSibling) d.appendChild(h.nextSibling);
+    h.replaceWith(d);
+  }
+  function arranger() {
+    try {
+      var root = $('tab-budget'); if (!root) return;
+      var x = $('budget-x-chart'); if (x) x.setAttribute('data-bg', 'cat');
+      var f = $('bud-faitle'); if (f) f.setAttribute('data-bg', 'banque');
+      var lv = $('bud-livret'); if (lv) lv.setAttribute('data-bg', 'banque');
+      var note = $('bud-note'); if (note) note.style.display = 'none';
+      enveloppeLigne(); annees();
+      // ordre de la vue d'ensemble
+      var ordre = ['bud-tuiles', 'bud-env-ligne', 'v12-prev', 'bud-soldes', 'bud-annees'].map($).filter(Boolean);
+      var ancre = ordre[0]; if (ancre && ancre.parentNode === root) { for (var i = 1; i < ordre.length; i++) { if (ordre[i].parentNode === root && ordre[i - 1].nextSibling !== ordre[i]) root.insertBefore(ordre[i], ordre[i - 1].nextSibling); } }
+      // les blocs déplacés vers Banque : après le rapprochement
+      var rc = $('recon-card'); if (rc && f && lv) { if (rc.nextSibling !== f) rc.parentNode.insertBefore(f, rc.nextSibling); if (f.nextSibling !== lv) rc.parentNode.insertBefore(lv, f.nextSibling); }
+      // le graphique mensuel : en tête de Catégories & graphiques
+      if (x) { var firstCat = [].filter.call(root.querySelectorAll('[data-bg="cat"]'), function (e) { return e !== x; })[1]; if (firstCat && x.nextSibling !== firstCat) root.insertBefore(x, firstCat); }
+      var g = (typeof budgetGroup !== 'undefined' && budgetGroup) || 'apercu';
+      root.querySelectorAll('[data-bg]').forEach(function (c) { c.classList.toggle('bg-hidden', c.getAttribute('data-bg') !== g); });
+    } catch (e) { console.warn('[budget-court]', e); }
+  }
+  window.cseBudgetArranger = arranger;
+  function wrap(n) { var f = window[n]; if (typeof f !== 'function' || f.__82) return; var g = function () { var r = f.apply(this, arguments); setTimeout(arranger, 0); return r; }; g.__82 = 1; window[n] = g; }
+  function go() { ['renderBudgetTab', 'budgetShowGroup', 'xBudgetChartRender'].forEach(wrap); arranger(); }
+  if (document.readyState === 'complete') setTimeout(go, 1200); else window.addEventListener('load', function () { setTimeout(go, 1200); });
+})();
+</script>
+
+<script id="dash-argent-11482">
+/* V.11.14.82 — Tableau de bord : UN seul bloc « 💶 Argent » au lieu de 5 (Budget utilisé, Solde disponible,
+   Situation financière + trésorerie, Mes budgets, Tableau du trésorier). Les anciens blocs ne sont pas supprimés :
+   ils sont repliés et réapparaissent avec « Voir le détail ». Doublons cachés : « Ventes du mois » et
+   « À encaisser » de la 2e rangée, bouton « Obligations » du bandeau (déjà dans « Ma journée »).
+   Mêmes calculs que la page Budget : dépensé = dépenses réelles sans virements internes ; soldes inchangés. */
+(function () {
+  function $(i) { return document.getElementById(i); }
+  function E(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function M(v) { try { return formatEuro(v); } catch (e) { return Math.round(v) + ' €'; } }
+  function detail() { try { return localStorage.getItem('cse_dash_argent_detail') === '1'; } catch (e) { return false; } }
+  window.cseArgentDetail = function () { try { localStorage.setItem('cse_dash_argent_detail', detail() ? '0' : '1'); } catch (e) { } KEY = ''; appliquer(); };
+  function peutVoir() { try { return typeof xFinCanSee !== 'function' || xFinCanSee(); } catch (e) { return true; } }
+  var NOMS = { ASC: 'Activités sociales (ASC)', FCT: 'Fonctionnement', PECHE: 'Pêche' };
+  function carteHtml() {
+    var y = new Date().getFullYear(), envs = [];
+    ['ASC', 'FCT', 'PECHE'].forEach(function (env) {
+      var has = (db.budgetEntries || []).some(function (b) { return (b.envelope || 'ASC') === env; }) || (db.budgetEnvelopes || []).some(function (a) { return a.envelope === env && a.year === y; });
+      if (has || env !== 'PECHE') envs.push(env);
+    });
+    var cols = envs.map(function (env) {
+      var solde = 0, f = null; try { solde = computeBudgetKpi(env).cumulative; } catch (e) { } try { f = budgetForecastCalc(env, y); } catch (e) { }
+      var paid = f ? f.paid : 0, al = f && f.hasAlloc ? f.alloc : 0, pc = al > 0 ? Math.round(paid / al * 100) : null;
+      var col = pc == null ? '#64748b' : pc >= 100 ? '#e11d48' : pc >= 80 ? '#d97706' : '#059669';
+      var planned = f ? (f.committed - f.paid) : 0;
+      return '<button type="button" onclick="openBudgetFromDashboard(\'' + env + '\')" class="text-left bg-slate-50 hover:bg-slate-100 rounded-xl p-3 border border-slate-200 transition">'
+        + '<div class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">' + E(NOMS[env]) + '</div>'
+        + '<div class="text-xl font-extrabold text-slate-800 mt-0.5">' + M(solde) + '</div><div class="text-[10.5px] text-slate-400 -mt-0.5">sur les comptes (courant + livret)</div>'
+        + '<div class="text-xs text-slate-600 mt-2">Dépensé en ' + y + ' : <b style="color:' + col + '">' + M(paid) + '</b>' + (al ? ' sur ' + M(al) + ' (' + pc + ' %)' : '') + '</div>'
+        + (al ? '<div class="h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1"><div style="height:100%;width:' + Math.min(100, pc) + '%;background:' + col + '"></div></div><div class="text-xs mt-1" style="color:' + col + '">' + (al - paid >= 0 ? 'Il reste ' + M(al - paid) : 'Dépassement ' + M(paid - al)) + '</div>' : '<div class="text-[10.5px] text-slate-400 mt-1">enveloppe ' + y + ' non saisie</div>')
+        + (planned > 0.005 ? '<div class="text-[10.5px] text-slate-400 mt-0.5">+ déjà prévu : ' + M(planned) + '</div>' : '')
+        + '</button>';
+    }).join('');
+    var bank = null, cash = { amount: 0 }, rc = 0, rcN = 0, sup = { total: 0, n: 0, lateN: 0 };
+    try { bank = xBankBalance(); } catch (e) { } try { cash = xCashInHand(); } catch (e) { } try { var r = recvCollect(); rc = r.reduce(function (t, x) { return t + (Number(x.amount) || 0); }, 0); rcN = r.length; } catch (e) { } try { sup = xSuppliersToPay(); } catch (e) { }
+    var dispo = bank ? Math.round((bank.amount + cash.amount + rc - sup.total) * 100) / 100 : null;
+    var it = function (lab, val, sub, onclick, colr) { return '<button type="button" onclick="' + onclick + '" class="text-left px-3 py-2 rounded-lg hover:bg-slate-50"><div class="text-[11px] text-slate-500">' + lab + '</div><div class="text-base font-bold" style="color:' + (colr || '#1e293b') + '">' + M(val) + '</div>' + (sub ? '<div class="text-[10.5px] text-slate-400">' + sub + '</div>' : '') + '</button>'; };
+    var ligne = bank ? '<div class="grid gap-1 border-t border-slate-100 pt-2 mt-3" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
+      + it('Banque', bank.amount, bank.manual ? 'relevé du ' + E(formatDateDisplay(bank.date)) : 'd\'après le budget · saisir le relevé', 'xSetBankBalance()')
+      + it('Caisse espèces', cash.amount, '', "switchTab('cash')")
+      + it('À encaisser', rc, rcN ? pluralFr(rcN, 'impayé') : 'aucun impayé', "switchTab('receivables')", rc ? '#d97706' : '')
+      + it('Factures à payer', sup.total, sup.n ? pluralFr(sup.n, 'facture') + (sup.lateN ? ', ' + sup.lateN + ' en retard' : '') : 'aucune', "switchTab('suppliers')", sup.lateN ? '#e11d48' : '')
+      + '<div class="px-3 py-2 rounded-lg bg-slate-800 text-white"><div class="text-[11px] opacity-80">Disponible théorique</div><div class="text-base font-extrabold">' + M(dispo) + '</div><div class="text-[10.5px] opacity-70">banque + caisse + à encaisser − factures</div></div>'
+      + '</div>' + (bank.manual && Math.abs(bank.amount - bank.budget) >= 1 ? '<p class="text-[11px] text-amber-700 mt-2"><i class="fa-solid fa-circle-info"></i> Écart de ' + M(bank.amount - bank.budget) + ' entre le relevé et les écritures du budget (' + M(bank.budget) + ') : écritures manquantes ou solde de départ à saisir. <button type="button" class="underline font-semibold" onclick="try{switchTab(\'budget\');budgetShowGroup(\'apercu\');setTimeout(function(){var b=document.getElementById(\'ec-btn\');if(b)b.click();},400)}catch(e){}">Trouver l\'écart</button></p>' : '') : '';
+    return '<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold text-slate-800 text-base">💶 Argent</h3><div class="flex flex-wrap gap-2">'
+      + '<button type="button" onclick="cseTreso()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold rounded-lg text-xs"><i class="fa-solid fa-wallet"></i> Tableau du trésorier</button>'
+      + '<button type="button" onclick="cseArgentDetail()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold rounded-lg text-xs">' + (detail() ? '▲ Masquer le détail' : '▼ Voir le détail (trésorerie mois par mois)') + '</button></div></div>'
+      + '<div class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">' + cols + '</div>' + ligne;
+  }
+  var KEY = '', busy = false;
+  function cacher(el, oui) { if (!el) return; var v = oui ? 'none' : ''; if (el.style.display !== v) el.style.display = v; }
+  function appliquer() {
+    if (busy) return; busy = true;
+    try {
+      var tab = $('tab-dashboard'); if (!tab) return;
+      var kpi = $('v101-kpi'), strip = $('dash-kpi-strip');
+      var ok = peutVoir(), det = detail();
+      var card = $('dash-argent');
+      if (ok) {
+        var key = (db.lastModified || '') + '|' + JSON.stringify(db.bankBalance || null) + '|' + new Date().toDateString() + '|' + det;
+        if (!card) { card = document.createElement('div'); card.id = 'dash-argent'; card.className = 'bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-4'; KEY = ''; }
+        var anc = kpi || strip; if (anc && (card.parentNode !== anc.parentNode || anc.nextSibling !== card)) anc.parentNode.insertBefore(card, anc.nextSibling);
+        if (key !== KEY) { KEY = key; card.innerHTML = carteHtml(); }
+      } else if (card) cacher(card, true);
+      if (kpi) kpi.querySelectorAll('[data-k="budget"],[data-k="receivables"]').forEach(function (b) { cacher(b, ok); });
+      if (kpi && ok && kpi.classList.contains('xl:grid-cols-6')) { kpi.classList.remove('xl:grid-cols-6'); kpi.classList.add('xl:grid-cols-4'); }
+      if (strip) {
+        cacher(strip.querySelector('.kpi-hero'), ok && !det);
+        strip.querySelectorAll('.kpi-mini').forEach(function (b) { var t = (b.innerText || '').trim(); if (/^(Ventes du mois|À encaisser)/.test(t)) cacher(b, true); });
+      }
+      cacher($('v69-treso-btn'), ok);
+      cacher($('dash-x-fin'), ok && !det);
+      cacher($('dash-x-budgets'), ok && !det);
+      tab.querySelectorAll('.v11-hero-b button').forEach(function (b) { if (/obligations/.test(b.getAttribute('onclick') || '')) cacher(b, true); });
+    } catch (e) { console.warn('[dash-argent]', e); } finally { busy = false; }
+  }
+  window.cseArgentAppliquer = appliquer;
+  function go() {
+    var tab = $('tab-dashboard'); if (!tab) return;
+    var t = 0; new MutationObserver(function () { if (busy) return; clearTimeout(t); t = setTimeout(appliquer, 30); }).observe(tab, { childList: true, subtree: true });
+    appliquer();
+  }
+  if (document.readyState === 'complete') setTimeout(go, 800); else window.addEventListener('load', function () { setTimeout(go, 800); });
+})();
+</script>
 </body>
 </html>

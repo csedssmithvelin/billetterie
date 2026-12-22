@@ -1019,7 +1019,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function uneHtml(open) {
     var P = D.pub || {}, L = [], t0 = today(), vu = {};
     var add = function (x) { if (vu[x.k]) return; vu[x.k] = 1; L.push(x); };
-    (P.sorties || []).forEach(function (o) { if (o.une || ((open || []).some(function (z) { return z.id === o.id; }) && o.date >= t0 && (!o.limite || o.limite >= t0))) add({ k: 'o' + o.id, go: 'sorties', ph: o.photo, emo: '🎭', lb: o.une ? '⭐ À la une' : 'Sortie', t: o.nom, s: fd(o.date) + (o.lieu ? ' · ' + o.lieu : '') + (o.restantes != null ? ' · ' + o.restantes + ' place(s)' : ''), une: o.une, d: o.date }); });
+    (P.sorties || []).forEach(function (o) { if (o.une && o.date >= t0) add({ k: 'o' + o.id, go: 'sorties', ph: o.photo, emo: '🎭', lb: o.une ? '⭐ À la une' : 'Sortie', t: o.nom, s: fd(o.date) + (o.lieu ? ' · ' + o.lieu : '') + (o.restantes != null ? ' · ' + o.restantes + ' place(s)' : ''), une: o.une, d: o.date }); });
     (P.billets || []).forEach(function (b) { if ((b.une || b.nouveau) && b.stock > 0) add({ k: 'b' + b.id, go: 'billets', ph: b.photo, emo: b.cinema ? '🎬' : '🎟️', lb: b.une ? '⭐ À la une' : '🆕 Nouveau', t: b.titre, s: eur(b.prix) + (b.prixPublic ? ' au lieu de ' + eur(b.prixPublic) : '') + ' · ' + b.stock + ' en stock', une: b.une, d: '0' }); });
     (P.bonsPlans || []).forEach(function (p) { if (p.nouveau) add({ k: 'p' + p.id, go: 'bonsplans', ph: p.photo, emo: '🏷️', lb: '🆕 Bon plan', t: p.nom, s: p.reduc || p.cat, d: '1' }); });
     L.sort(function (a, c) { return (c.une ? 1 : 0) - (a.une ? 1 : 0) || String(a.d).localeCompare(String(c.d)); }); L = L.slice(0, 8);
@@ -2049,9 +2049,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!PUBLIC && D.pub && D.pub.codePropose !== false && !(D.code && D.code.actif) && !v11Pref('codeplustard', false)) A = '<div class="card v11-code"><h2>🔒 Protégez votre espace</h2><p class="mute">Choisissez un code à 4 chiffres : si votre lien part par erreur chez quelqu\'un d\'autre, il ne pourra pas ouvrir votre espace. Ce téléphone, lui, reste ouvert.</p><button class="btn p" onclick="cseV11Code()">Choisir mon code</button> <button class="btn" onclick="cseV11CodePlusTard()">Plus tard</button></div>' + A;
     var m = new Date().getMonth();
     if ((m === 11 || m === 0) && !PUBLIC && ((f.offert || []).length || (f.sorties || []).length || (f.achats || []).length)) N = '<button class="card v11-annee" onclick="cseMonAnnee()"><span>🎁</span><div><b>Mon année ' + (m === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear()) + ' avec le CSE</b><div class="mute">Votre récap en 5 images, à partager.</div></div><span class="sa">›</span></button>' + N;
-    x += v11Sec('📌', 'À faire', A, 'faire') + v11Sec('✨', 'Nouveau', N, 'nouv') + v11Sec('💙', 'Pour vous', I, 'info');
+    // 11.14.42 : accueil court — en haut « À faire » (dont « À régler ») et « Mes prochaines sorties » ;
+    // « Nouveau » et « Pour vous » sont derrière le bouton « Voir plus » (le choix reste pendant la visite).
+    var plus = v11Sec('✨', 'Nouveau', N, 'nouv') + v11Sec('💙', 'Pour vous', I, 'info'), ouvert = accPlusOuvert();
+    var nb = (plus.match(/class="card/g) || []).length;
+    x += v11Sec('📌', 'À faire', A, 'faire');
+    if (plus) x += '<div id="acc-plus-pos"></div><button type="button" id="acc-plus-btn" class="btn" style="width:100%;margin:6px 0 12px" onclick="cseAccPlus()">' + (ouvert ? '▲ Voir moins' : '▼ Voir plus : nouveautés, sorties, infos' + (nb ? ' (' + nb + ')' : '')) + '</button><div id="acc-plus"' + (ouvert ? '' : ' hidden') + '>' + plus + '</div>';
     return x;
   }
+  function accPlusOuvert() { try { return sessionStorage.getItem('cse_acc_plus') === '1'; } catch (e) { return false; } }
+  window.cseAccPlus = function () { var o = !accPlusOuvert(); try { sessionStorage.setItem('cse_acc_plus', o ? '1' : '0'); } catch (e) { } var z = $('acc-plus'), b = $('acc-plus-btn'); if (z) z.hidden = !o; if (b) { var nb = z ? z.querySelectorAll('.card').length : 0; b.textContent = o ? '▲ Voir moins' : '▼ Voir plus : nouveautés, sorties, infos' + (nb ? ' (' + nb + ')' : ''); } if (o && z) try { z.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } };
   window.cseV11CodePlusTard = function () { v11SetPref('codeplustard', true); render(); };
 
   // ---------- Code personnel ----------
@@ -2444,7 +2451,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var f = D.fiche || {}, P = D.pub || {}, t = today(), L = [];
     var mes = (f.sorties || []).filter(function (x) { return x.date >= t; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); })[0];
     var ouv = (P.sorties || []).filter(function (x) { return x.date >= t; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); })[0];
-    var so = mes || ouv; if (so) L.push(['🎭', (mes ? 'Votre sortie ' : 'Prochaine sortie : ') + so.nom, v117Jours(so.date), 'sorties']);
+    var so = mes ? null : ouv; if (so) L.push(['🎭', 'Prochaine sortie : ' + so.nom, v117Jours(so.date), 'sorties']);
     try { var y = new Date().getFullYear(), F = feries(y).concat(feries(y + 1)).map(function (x) { return [iso(x[0]), x[1]]; }).filter(function (x) { return x[0] >= t; })[0]; if (F) L.push(['🎉', F[1], v117Jours(F[0]), 'droits']); } catch (e) { }
     var v = v117Vacances(); if (v) { var n = v117Jours(v.debut); L.push(['🏖️', v.nom, n, '', n <= 0 ? 'en cours, jusqu\'au ' + fd(v.fin) : '']); }
     if (!L.length) return '';
@@ -2963,7 +2970,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var B = v12Badges(), eu = B.filter(function (b) { return b.ok; });
     return '<div class="card v12w-card"><div class="v12w' + (v12Calme() ? ' calme' : '') + '" onclick="cseQr()" title="Ouvrir ma carte CSE"><div class="v12w-t">' + E(((P.cse || {}).nom || 'CSE').toUpperCase()) + ' · CARTE ADHÉRENT</div><div class="v12w-chip"></div>'
       + '<div class="v12w-n">' + E(f.nom || '') + '</div><div class="v12w-s">' + E([f.service, f.equipe && f.equipe.groupe ? 'équipe ' + (f.equipe.nom || f.equipe.groupe) : ''].filter(Boolean).join(' · ')) + '</div><div class="v12w-q">' + svg + '</div></div>'
-      + '<div class="v12j">' + v12Jauges().map(function (j) { var pc = j[3] ? Math.min(100, Math.round(j[2] / j[3] * 100)) : 0; return '<div class="v12j-r"><span>' + j[0] + ' ' + E(j[1]) + '</span><b>' + (j[5] ? eur(j[2]) : j[2] + (j[0] === '🎬' ? ' / ' + j[3] : '')) + '</b></div><div class="v12j-b"><i style="width:' + pc + '%"></i></div>' + (j[4] && !j[5] ? '<div class="mute" style="font-size:12px">' + E(j[4]) + '</div>' : ''); }).join('') + '</div>'
+      + '<div class="v12j">' + v12Jauges().filter(function (j) { return j[0] === '🎬'; }).map(function (j) { var pc = j[3] ? Math.min(100, Math.round(j[2] / j[3] * 100)) : 0; return '<div class="v12j-r"><span>' + j[0] + ' ' + E(j[1]) + '</span><b>' + (j[5] ? eur(j[2]) : j[2] + (j[0] === '🎬' ? ' / ' + j[3] : '')) + '</b></div><div class="v12j-b"><i style="width:' + pc + '%"></i></div>' + (j[4] && !j[5] ? '<div class="mute" style="font-size:12px">' + E(j[4]) + '</div>' : ''); }).join('') + '</div>'
       + '<button class="btn s" style="margin-top:10px" onclick="cseBadges()">🏅 Mon parcours : ' + eu.length + ' / ' + B.length + ' badges ' + eu.slice(0, 5).map(function (b) { return b.ic; }).join('') + '</button></div>';
   }
   // --- 2) Mes sorties en « pass » ---
@@ -3077,8 +3084,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function v12Apres() {
     if (!D || PUBLIC) return;
     if (TAB === 'accueil') {
-      var a = $('app'), w = document.createElement('div'); w.id = 'v12-top'; w.innerHTML = v12Wallet() + v12Pass();
+      var a = $('app'), w = document.createElement('div'); w.id = 'v12-top'; w.innerHTML = v12Wallet();
       var s = a.querySelector('#tq'); var ref = s ? s.closest('.card') : null; if (ref && ref.parentNode === a) a.insertBefore(w, ref.nextSibling); else a.insertBefore(w, a.firstChild);
+      var pass = v12Pass(); if (pass) { var wp = document.createElement('div'); wp.id = 'v12-pass'; wp.innerHTML = pass; var pos = $('acc-plus-pos'), fa = a.querySelector('section.v11-sec.faire'); if (pos) pos.parentNode.insertBefore(wp, pos); else if (fa) fa.parentNode.insertBefore(wp, fa.nextSibling); else w.parentNode.insertBefore(wp, w.nextSibling); }
     }
     if (TAB === 'carte') v12CarteInit();
     if (!$('v12-bot')) { var b = document.createElement('button'); b.id = 'v12-bot'; b.type = 'button'; b.title = 'Assistant du CSE'; b.textContent = '🤖'; b.onclick = function () { cseAssist(); }; document.body.appendChild(b); }
@@ -3153,18 +3161,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         (f.sorties || []).forEach(function (x) { if (x.aRegler > 0) PAY.push({ d: x.date, l: 'Sortie : ' + x.nom, m: x.aRegler, late: x.date < today(), t: 'sorties' }); });
         (f.achats || []).forEach(function (a) { if (!a.regle) PAY.push({ d: a.date, l: 'Billets : ' + a.desc, m: a.total || 0, late: true, t: 'achats' }); });
         PAY.sort(function (a, b) { return String(a.d).localeCompare(String(b.d)); });
-        if (PAY.length) A += '<div class="card" style="border-left:4px solid var(--warn)"><h2>💶 À régler</h2>' + PAY.map(function (x) { return '<div class="row" style="cursor:pointer" onclick="cseGo(\'' + x.t + '\')"><div class="l"><b>' + E(x.l) + '</b><div class="mute">' + (x.d ? (x.t === 'achats' ? 'Achat du ' : x.t === 'sorties' ? 'Sortie le ' : 'Avant le ') + fd(x.d) : 'Date à voir avec le CSE') + '</div></div><div class="r">' + eur(x.m) + '<br>' + (x.late ? '<span class="tag bad">' + 'à régler' + '</span>' : '<span class="tag warn">à venir</span>') + (x.t === 'cv' && cvModeK(x.mode) ? cvRegler(x) : x.t === 'cv' && !payLinkFor(x) ? (rib() ? '<br><span style="display:inline-block;margin-top:6px">' + virBtn(x.l, x.m) + '</span>' : '') : '<br><span style="display:inline-block;margin-top:6px">' + payBtn(x.t, x.l, x.m) + '</span>') + '</div></div>'; }).join('')
-          + '<div class="row"><div class="l"><b>Total</b><div class="mute">Billets, sorties et chèques vacances · à régler à la permanence du CSE' + (payLinksFor(PAY).length ? ' ou en ligne' : '') + '</div></div><div class="r">' + eur(PAY.reduce(function (a, x) { return a + x.m; }, 0)) + '</div></div>' + payButtons(PAY) + '</div>';
+        if (PAY.length) A = '<div class="card" style="border-left:4px solid var(--warn)"><h2>💶 À régler</h2>' + PAY.map(function (x) { return '<div class="row" style="cursor:pointer" onclick="cseGo(\'' + x.t + '\')"><div class="l"><b>' + E(x.l) + '</b><div class="mute">' + (x.d ? (x.t === 'achats' ? 'Achat du ' : x.t === 'sorties' ? 'Sortie le ' : 'Avant le ') + fd(x.d) : 'Date à voir avec le CSE') + '</div></div><div class="r">' + eur(x.m) + '<br>' + (x.late ? '<span class="tag bad">' + 'à régler' + '</span>' : '<span class="tag warn">à venir</span>') + (x.t === 'cv' && cvModeK(x.mode) ? cvRegler(x) : x.t === 'cv' && !payLinkFor(x) ? (rib() ? '<br><span style="display:inline-block;margin-top:6px">' + virBtn(x.l, x.m) + '</span>' : '') : '<br><span style="display:inline-block;margin-top:6px">' + payBtn(x.t, x.l, x.m) + '</span>') + '</div></div>'; }).join('')
+          + '<div class="row"><div class="l"><b>Total</b><div class="mute">Billets, sorties et chèques vacances · à régler à la permanence du CSE' + (payLinksFor(PAY).length ? ' ou en ligne' : '') + '</div></div><div class="r">' + eur(PAY.reduce(function (a, x) { return a + x.m; }, 0)) + '</div></div>' + payButtons(PAY) + '</div>' + A; // 11.14.42 : « À régler » en premier
         A += permCards();
         if (!SIMPLE) A += sondCards();
-        if (!SIMPLE && !D.prefs && !DEMO_PREFS_VU()) A += alertesCard(true);
+        if (!SIMPLE && !D.prefs && !DEMO_PREFS_VU()) I = alertesCard(true) + I; // 11.14.42 : réglage, pas une action → « Voir plus »
         I += pushCard();
         I += permCard();
-        if (!SIMPLE) I += '<div class="kpis">'
-          + '<div class="kpi" onclick="cseGo(\'offert\')"><span>Vos subventions CSE en ' + new Date().getFullYear() + '</span><b>' + eur(offY) + '</b></div>'
-          + '<div class="kpi" onclick="cseGo(\'achats\')"><span>Reste à régler</span><b style="color:' + (due ? 'var(--bad)' : 'var(--ok)') + '">' + eur(due) + '</b></div>'
-          + '<div class="kpi" onclick="cseGo(\'cv\')"><span>Chèques vacances : à payer</span><b>' + eur(cvDue) + '</b></div>'
-          + '<div class="kpi" onclick="cseGo(\'sorties\')"><span>Sorties ouvertes</span><b>' + open.length + '</b></div></div>';
+        // 11.14.42 : l'ancien bloc « Vos subventions / Reste à régler / Chèques vacances / Sorties ouvertes » faisait doublon
+        // (et son « Reste à régler » oubliait les chèques vacances) : le total à régler est dans « 💶 À régler » en haut.
         if (open.length && !SIMPLE) N += '<div class="card" style="margin-top:12px"><h2>🎭 Sorties où vous pouvez vous inscrire</h2>' + open.slice(0, 4).map(outingRow).join('') + '</div>';
         if (!SIMPLE) I += cvCard('🏖️ Chèques vacances');
         if (!SIMPLE) I += '<div class="card"><h2>💡 Une idée, une question pour la réunion ?</h2><p class="mute">Boîte à idées, idée de sortie, question à poser à la prochaine réunion du CSE.</p><button class="btn p" onclick="cseGo(\'idees\')">Donner mon idée</button></div>';
@@ -3464,7 +3469,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.41', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.42', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();
