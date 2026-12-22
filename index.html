@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"iT86zD8ZH8UqAJCzwg/yjQ==","iv":"ajtDlehss7+FSNb1","rev":"boot","lastModified":"2026-12-21T21:39:41.168Z","by":"Michaël GROSJEAN","data":"QxOhLGTf0IwLp7QUJux9EkORz9+qbdTU4f/30HGRtSLTm29zGnBxHRmfnNlX6Gpeow1GJ9yK9euUcb5a03g9Dw=="},"at":"2026-12-21T21:39:41.204Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"IAlsmspnZQZHq8Yeintmcw==","iv":"Zh9QUrrBRCQbr30n","rev":"boot","lastModified":"2026-12-22T13:15:54.083Z","by":"Michaël GROSJEAN","data":"VJV8Q8+wKdT8HRfDhKAq6keaw9cQKDhKwIGzvLyYHx8nxUAwy5eNRr9xlY39bJfBZpKtW1XbUi0RWvHVSt8O5Q=="},"at":"2026-12-22T13:15:54.115Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -2948,6 +2948,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
                     <button type="button" onclick="budgetGo('cat')" class="subnav-pill" data-bgo="cat"><i class="fa-solid fa-tags"></i> Catégories &amp; graphiques</button>
                     <button type="button" onclick="budgetGo('projets')" class="subnav-pill" data-bgo="projets"><i class="fa-solid fa-route"></i> Projets &amp; année prochaine</button>
                 </div>
+                <div data-bg="projets" id="plan3-root" class="space-y-4"></div>
                 <div data-bg="projets" id="pfollow-root" class="space-y-4"></div>
                 <div data-bg="projets" id="plan12-root" class="space-y-4"></div>
                 <div data-bg="projets" id="proj-root" class="space-y-4"></div>
@@ -7008,7 +7009,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.72";
+        const APP_VERSION = "V.11.14.73";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21800,6 +21801,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.73", date: "2026-12-22", items: ["Nouveau : « 📅 Prévisionnel sur 3 ans » dans Budget › Projets & année prochaine. Un tableau simple avec une ligne par dépense ou recette (sorties, achats de billets, chèques vacances, Noël, aides…), le mois, la fréquence (une fois, tous les mois, tous les 2, 3, 4 ou 6 mois) et le montant pour 3 années. Vous pouvez ajouter vos propres lignes. Tout se recalcule : « ça passe » ou « ça ne passe pas » chaque année, reste reporté sur l'année suivante, courbe mois par mois. Le bouton « Remplir depuis l'appli » reprend les dépenses des 12 derniers mois et les sorties préparées. Les chèques vacances comptent l'année où ils sont payés. Ce tableau ne touche jamais aux vrais comptes."] },
   { v: "V.11.14.72", date: "2026-12-21", items: ["Documents dans l'espace des salariés : la demande de confirmation s'affichait derrière la fenêtre, donc « Effacer » et « Retirer » semblaient sans effet. Corrigé, et un message vert dit combien de documents ont été effacés ou retirés."] },
   { v: "V.11.14.71", date: "2026-12-21", items: ["Documents › « Documents dans l'espace des salariés » : liste de ce que chaque salarié voit dans « Mes documents », recherche, cocher puis « Retirer de l'espace » (le fichier reste sur le Drive), « Remettre » ou « Effacer » (essais, erreurs), avec confirmation. Les salariés ne peuvent pas supprimer leurs justificatifs."] },
   { v: "V.11.14.70", date: "2026-12-21", items: ["Coût des grosses sorties : suppléments selon la chambre (une inscription = une chambre) : par adulte selon 1, 2, 3 ou 4 adultes, par hôtel ; par enfant selon le nombre d'enfants et d'adultes ; réduction par personne selon un choix (Rulantica −11 €). Bouton « Charger les tarifs du devis Voyages Marcot » pour remplir tout d'un coup. Plus de 4 personnes : signalé « à voir »."] },
@@ -54370,6 +54372,238 @@ var qrcode = function() {
   };
   window.cseDocEspQ = function (v) { Q = String(v || ''); rendre(); };
   window.cseDocEspVoir = function (v) { VOIR = v; SEL = {}; var s = document.getElementById('dpe-voir'); if (s) s.value = v; rendre(); };
+})();
+</script>
+
+<script id="plan3-11473">
+// =====================================================================
+// V.11.14.73 : PRÉVISIONNEL SUR 3 ANS (Budget › Projets & année prochaine)
+// Tableau simple : une ligne par dépense ou recette, mois de départ, fréquence
+// (une fois, tous les mois, tous les 2, 3, 4 ou 6 mois), montant par paiement pour 3 années.
+// Montant vide = recopié de l'année d'avant (+ hausse des prix pour les dépenses).
+// Stockage : db.plan3ans[env] = { an0, depart, hausse, lignes: [{id,t,nom,m,f,v:[a,b,c],src,cle,note}] }
+// Ne crée jamais de ligne dans le vrai budget.
+// =====================================================================
+(function () {
+  'use strict';
+  var MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var FREQ = [[0, 'une fois'], [1, 'tous les mois'], [2, 'tous les 2 mois'], [3, 'tous les 3 mois'], [4, 'tous les 4 mois'], [6, 'tous les 6 mois']];
+  var ENV = 'ASC';
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eur(n) { return Math.round(Number(n) || 0).toLocaleString('fr-FR') + ' €'; }
+  function num(s) { var n = parseFloat(String(s == null ? '' : s).replace(/[\s\u202f\u00a0€]/g, '').replace(',', '.')); return isNaN(n) ? null : n; }
+  function N(s) { try { return reconNorm(s || ''); } catch (e) { return String(s || '').toUpperCase(); } }
+  function today() { try { return todayLocalISO(); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function uid() { try { return generateUniqueId(); } catch (e) { return 'p3' + Date.now() + Math.random().toString(36).slice(2, 7); } }
+  function peutModifier() { try { return typeof reconCanEdit !== 'function' || reconCanEdit(); } catch (e) { return true; } }
+  function peutVoir() { try { return typeof xFinCanSee !== 'function' || xFinCanSee(); } catch (e) { return true; } }
+  function envNom(e) { try { return v59Env(e); } catch (x) { return e; } }
+  function envs() { try { return V59_ENVS.slice(); } catch (e) { return ['ASC']; } }
+  function an0Defaut() { var t = today(), y = +t.slice(0, 4); return +t.slice(5, 7) >= 10 ? y + 1 : y; }
+  function plan(create) {
+    if (!db.plan3ans || typeof db.plan3ans !== 'object') { if (!create) return null; db.plan3ans = {}; }
+    var p = db.plan3ans[ENV];
+    if (!p && create) p = db.plan3ans[ENV] = { an0: an0Defaut(), depart: null, hausse: 0, lignes: [] };
+    return p || null;
+  }
+  function vide() { return { an0: an0Defaut(), depart: null, hausse: 0, lignes: [] }; }
+  function P() { return plan(false) || vide(); }
+  function sauver(msg) { try { if (msg && typeof logAction === 'function') logAction('Modification', 'budget', msg); } catch (e) { } try { saveDB(); } catch (e) { console.warn('[plan3] save', e); } }
+  function soldeActuel() { try { return Math.round((xBudgetBalance().env || {})[ENV] || 0); } catch (e) { return 0; } }
+
+  // Nombre de paiements dans l'année pour une ligne (mois de départ m, fréquence f)
+  function nbPaiements(l) { var f = Number(l.f) || 0, m = Number(l.m) || 1; if (!f) return 1; return Math.floor((12 - m) / f) + 1; }
+  function moisPaiements(l) { var f = Number(l.f) || 0, m = Number(l.m) || 1, r = []; if (!f) return [m]; for (var k = m; k <= 12; k += f) r.push(k); return r; }
+  // Montant d'un paiement pour l'année i (vide = recopié de l'année d'avant, + hausse pour les dépenses)
+  function montant(p, l, i) {
+    var v = l.v || [];
+    if (v[i] != null) return Number(v[i]) || 0;
+    for (var j = i - 1; j >= 0; j--) if (v[j] != null) return (Number(v[j]) || 0) * Math.pow(1 + (l.t === 'dep' ? (Number(p.hausse) || 0) / 100 : 0), i - j);
+    return 0;
+  }
+  function totalAn(p, l, i) { return montant(p, l, i) * nbPaiements(l); }
+  function calcul(p) {
+    var dep = p.depart != null ? Number(p.depart) || 0 : soldeActuel(), R = [], bal = [];
+    for (var i = 0; i < 3; i++) {
+      var rec = 0, d = 0, b = dep, parMois = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      p.lignes.forEach(function (l) {
+        var a = montant(p, l, i); if (!a) return;
+        moisPaiements(l).forEach(function (m) { parMois[m - 1] += l.t === 'rec' ? a : -a; });
+        if (l.t === 'rec') rec += a * nbPaiements(l); else d += a * nbPaiements(l);
+      });
+      parMois.forEach(function (x) { b += x; bal.push(b); });
+      var fin = dep + rec - d; R.push({ y: p.an0 + i, debut: dep, rec: rec, dep: d, fin: fin }); dep = fin;
+    }
+    return { R: R, bal: bal };
+  }
+
+  // ---------- Remplir depuis l'appli ----------
+  function remplir(silencieux) {
+    if (!peutModifier()) { try { rbacToast('Votre rôle ne permet pas de modifier le budget.'); } catch (e) { } return; }
+    var p = plan(true), an, ajout = 0, cles = {}; p.remplie = true;
+    p.lignes.forEach(function (l) { if (l.cle) cles[l.cle] = 1; });
+    var envAv = window.__projEnv; try { window.__projEnv = ENV; an = projAnalyse(); } catch (e) { console.warn('[plan3] analyse', e); an = null; } finally { window.__projEnv = envAv; }
+    function add(l) { if (cles[l.cle]) return; cles[l.cle] = 1; l.id = uid(); p.lignes.push(l); ajout++; }
+    if (an) {
+      var subM = 0; try { subM = projSubsBase(an, projState(false)); } catch (e) { subM = an.subsAuto || 0; }
+      if (subM > 0) add({ t: 'rec', nom: "Subvention de l'entreprise", m: 1, f: 1, v: [Math.round(subM), null, null], src: 'hab', cle: 'sub', note: 'versée chaque mois (moyenne des versements)' });
+      var dbl = true; try { dbl = projState(false).subsDoubleDec !== false; } catch (e) { }
+      if (subM > 0 && dbl) add({ t: 'rec', nom: "Subvention de l'entreprise – 2e versement de décembre", m: 12, f: 0, v: [Math.round(subM), null, null], src: 'hab', cle: 'sub-dec', note: 'décembre compté double, comme dans Projets & année prochaine' });
+      if (an.otherM > 0) add({ t: 'rec', nom: 'Autres recettes régulières', m: 1, f: 1, v: [Math.round(an.otherM), null, null], src: 'hab', cle: 'autres-rec', note: 'SumUp, versements… (moyenne par mois)' });
+      an.items.forEach(function (it) {
+        var cv = /^CHEQUES VACANCES/.test(N(it.key));
+        var net = it.cost;
+        var l = it.spread && !cv ? { m: 1, f: 1, a: Math.round(net / 12) } : { m: it.month || 12, f: 0, a: Math.round(net) };
+        add({ t: 'dep', nom: it.label, m: l.m, f: l.f, v: [l.a, null, null], src: cv ? 'cv' : 'hab', cle: 'cat:' + it.key, note: (cv ? 'payés l\'année de la commande (ex. chèques ' + (p.an0 + 1) + ' dans ' + p.an0 + ') · ' : '') + 'dépensé sur les 12 derniers mois : ' + eur(it.cost) });
+        if (it.income > 0.5) add({ t: 'rec', nom: it.label + ' – part des salariés', m: l.m, f: l.f, v: [l.f ? Math.round(it.income / 12) : Math.round(it.income), null, null], src: 'hab', cle: 'catrec:' + it.key, note: 'encaissé sur les 12 derniers mois : ' + eur(it.income) });
+      });
+    }
+    // Sorties préparées dans l'appli (dates dans les 3 années)
+    (db.outings || []).forEach(function (o) {
+      if (!o || o.archived) return;
+      var d = ''; try { d = xIso(o.date); } catch (e) { d = String(o.date || ''); }
+      var y = +String(d).slice(0, 4), i = y - p.an0; if (!(i >= 0 && i < 3)) return;
+      var v = [0, 0, 0]; v[i] = 0;
+      add({ t: 'dep', nom: o.name || o.title || 'Sortie', m: +d.slice(5, 7) || 6, f: 0, v: v, src: 'so', cle: 'sortie:' + o.id, note: 'sortie du ' + d.split('-').reverse().join('/') + ' · coût CSE à saisir' });
+    });
+    if (!silencieux || ajout) sauver('Prévisionnel 3 ans : ' + ajout + ' ligne(s) reprise(s) de l\'appli');
+    if (!silencieux) { try { toast(ajout ? ajout + ' ligne(s) ajoutée(s) depuis l\'appli ✔' : 'Rien de nouveau à ajouter : tout est déjà dans le tableau.', 'success'); } catch (e) { } }
+    rendre();
+  }
+
+  // ---------- Affichage ----------
+  var TAG = { cv: ['chèques vacances', '#eef2ff', '#4338ca'], so: ['sortie préparée', '#f0fdf4', '#15803d'], hab: ['habituel', '#f1f5f9', '#475569'] };
+  function tag(s) { var t = TAG[s]; return t ? ' <span style="display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:' + t[1] + ';color:' + t[2] + '">' + t[0] + '</span>' : ''; }
+  function ligneHtml(p, l, k, ro) {
+    var dis = ro ? ' disabled' : '';
+    var mo = MOIS.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (+l.m === i + 1 ? ' selected' : '') + '>' + m + '</option>'; }).join('');
+    var fr = FREQ.map(function (f) { return '<option value="' + f[0] + '"' + ((+l.f || 0) === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('');
+    var n = nbPaiements(l);
+    return '<tr><td style="min-width:220px"><input class="p3-nom" value="' + E(l.nom) + '" data-k="' + k + '" data-c="nom"' + dis + '>' + tag(l.src)
+      + (l.note ? '<div style="font-size:10.5px;color:#64748b;padding-left:8px">' + E(l.note) + '</div>' : '') + '</td>'
+      + '<td><select class="p3-sel" data-k="' + k + '" data-c="m"' + dis + ' title="Mois du (premier) paiement">' + mo + '</select></td>'
+      + '<td><select class="p3-sel" data-k="' + k + '" data-c="f"' + dis + '>' + fr + '</select>' + (n > 1 ? '<div style="font-size:10.5px;color:#64748b">' + n + ' paiements par an</div>' : '') + '</td>'
+      + [0, 1, 2].map(function (i) {
+        var perso = l.v && l.v[i] != null, a = montant(p, l, i);
+        return '<td style="text-align:right"><input class="p3-mt" data-k="' + k + '" data-i="' + i + '" value="' + (a || perso ? Math.round(a).toLocaleString('fr-FR') : '') + '"' + dis
+          + (perso ? '' : ' style="color:#94a3b8" title="Recopié de l\'année d\'avant' + (l.t === 'dep' && p.hausse ? ' + ' + p.hausse + ' %' : '') + '. Tapez un montant pour le changer."') + '>'
+          + (n > 1 && a ? '<div style="font-size:10.5px;color:#64748b">= ' + eur(a * n) + ' / an</div>' : '') + '</td>';
+      }).join('')
+      + '<td>' + (ro ? '' : '<button type="button" class="p3-del" data-k="' + k + '" title="Supprimer la ligne" style="border:0;background:none;color:#94a3b8;cursor:pointer;font-size:15px">🗑</button>') + '</td></tr>';
+  }
+  function graph(p, bal) {
+    var W = 1000, H = 220, l = 62, r = 12, t = 14, bo = 34, w = W - l - r, h = H - t - bo;
+    var lo = Math.min(0, Math.min.apply(null, bal)), hi = Math.max.apply(null, bal.concat([1])); var pad = (hi - lo) * .08 || 1; hi += pad; if (lo < 0) lo -= pad;
+    var X = function (i) { return l + w * (i + .5) / 36; }, Y = function (v) { return t + (hi - v) / (hi - lo) * h; };
+    var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;font-family:Segoe UI,Arial" role="img" aria-label="Solde mois par mois">';
+    for (var k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#94a3b8" stroke-opacity=".25"/><text x="' + (l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + (Math.abs(v) >= 1000 ? Math.round(v / 1000) + ' k€' : Math.round(v) + ' €') + '</text>'; }
+    g += '<rect x="' + l + '" y="' + Y(0) + '" width="' + w + '" height="' + Math.max(0, t + h - Y(0)) + '" fill="#fee2e2" opacity=".6"/><line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#dc2626" stroke-dasharray="5 4"/>';
+    [12, 24].forEach(function (i) { var x = l + w * i / 36; g += '<line x1="' + x + '" x2="' + x + '" y1="' + t + '" y2="' + (t + h) + '" stroke="#94a3b8" stroke-opacity=".5"/>'; });
+    for (var a = 0; a < 3; a++) g += '<text x="' + (l + w * (a * 12 + 6) / 36) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">' + (p.an0 + a) + '</text>';
+    for (var q = 0; q < 36; q++) if (q % 12 === 0 || q % 12 === 5 || q % 12 === 11) g += '<text x="' + X(q) + '" y="' + (H - 20) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + MOIS[q % 12] + '</text>';
+    g += '<polyline points="' + bal.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + '" fill="none" stroke="#4f46e5" stroke-width="2.5"/>';
+    bal.forEach(function (v, i) { g += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.5" fill="' + (v < 0 ? '#dc2626' : '#4f46e5') + '"><title>' + MOIS[i % 12] + ' ' + (p.an0 + Math.floor(i / 12)) + ' : ' + eur(v) + '</title></circle>'; });
+    return g + '</svg>';
+  }
+  function tableHtml(p, C, ro) {
+    var h = '<tr><td colspan="7" style="background:rgba(148,163,184,.12);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em">Ce qui rentre</td></tr>';
+    p.lignes.forEach(function (l, k) { if (l.t === 'rec') h += ligneHtml(p, l, k, ro); });
+    h += '<tr><td colspan="7" style="background:rgba(148,163,184,.12);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em">Ce qui sort</td></tr>';
+    p.lignes.forEach(function (l, k) { if (l.t === 'dep') h += ligneHtml(p, l, k, ro); });
+    var tot = function (lab, f, st) { return '<tr style="font-weight:700' + (st || '') + '"><td>' + lab + '</td><td></td><td></td>' + C.R.map(function (r) { return '<td style="text-align:right;padding-right:10px' + (f(r) < 0 && st ? ';color:#b91c1c' : st ? ';color:#047857' : '') + '">' + eur(f(r)) + '</td>'; }).join('') + '<td></td></tr>'; };
+    h += tot('Argent au 1er janvier', function (r) { return r.debut; });
+    h += tot('+ Recettes de l\'année', function (r) { return r.rec; });
+    h += tot('− Dépenses de l\'année', function (r) { return r.dep; });
+    h += tot('= Reste au 31 décembre', function (r) { return r.fin; }, ';font-size:15px');
+    return '<table class="p3-tab" style="width:100%;border-collapse:collapse"><thead><tr><th>Ligne</th><th>Mois</th><th>Fréquence</th>' + C.R.map(function (r) { return '<th style="text-align:right;padding-right:10px">' + r.y + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' + h + '</tbody></table>';
+  }
+  function rendre() {
+    var root = document.getElementById('plan3-root'); if (!root) return;
+    if (!peutVoir()) { root.innerHTML = ''; return; }
+    var p = P(), ro = !peutModifier(), C = calcul(p);
+    var envSel = envs().map(function (e) { return '<option value="' + e + '"' + (e === ENV ? ' selected' : '') + '>' + E(envNom(e)) + '</option>'; }).join('');
+    var anSel = [0, 1, 2, -1].map(function (d) { var y = +today().slice(0, 4) + d; return y; }).sort().map(function (y) { return '<option value="' + y + '"' + (y === p.an0 ? ' selected' : '') + '>' + y + ' – ' + (y + 2) + '</option>'; }).join('');
+    var bilan = C.R.map(function (r) {
+      var ok = r.fin >= 0, s = r.rec - r.dep;
+      return '<div style="border-radius:14px;padding:12px 14px;border:1px solid ' + (ok ? '#a7f3d0' : '#fecaca') + ';background:' + (ok ? 'rgba(16,185,129,.08)' : 'rgba(239,68,68,.08)') + '"><div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">' + r.y + ' ' + (ok ? '✅ ça passe' : '❌ ça ne passe pas') + '</div><div style="font-size:24px;font-weight:800;color:' + (ok ? '#047857' : '#b91c1c') + '">' + eur(r.fin) + '</div><div style="font-size:12px" class="text-slate-600">reste au 31/12 · l\'année ' + (s >= 0 ? 'met de côté ' + eur(s) : 'puise ' + eur(-s) + ' dans la réserve') + '</div></div>';
+    }).join('');
+    var low = 0; C.bal.forEach(function (v, i) { if (v < C.bal[low]) low = i; });
+    var bad = []; C.bal.forEach(function (v, i) { if (v < 0) bad.push(MOIS[i % 12] + ' ' + (p.an0 + Math.floor(i / 12))); });
+    var alerte = !p.lignes.length ? '' : bad.length ? '<p style="color:#b91c1c;font-weight:600;font-size:13px">⚠️ Il manquerait de l\'argent en : ' + E(bad.join(', ')) + '. Décalez une dépense ou baissez un montant.</p>'
+      : '<p style="color:#047857;font-weight:600;font-size:13px">✅ Le compte reste toujours positif. Point le plus bas : ' + MOIS[low % 12] + ' ' + (p.an0 + Math.floor(low / 12)) + ' (' + eur(C.bal[low]) + ').</p>';
+    var dep = p.depart != null ? p.depart : soldeActuel();
+    root.innerHTML = '<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">'
+      + '<div><h3 class="font-bold text-slate-800 text-lg">📅 Prévisionnel sur 3 ans</h3><p class="text-xs text-slate-500">Une ligne par dépense ou recette : le mois, la fréquence et le montant de chaque paiement. Tout se recalcule. Ce tableau ne touche jamais à vos vrais comptes.</p></div>'
+      + '<div class="flex flex-wrap gap-3 items-end text-xs font-semibold text-slate-500">'
+      + '<label class="flex flex-col gap-1">Budget<select id="p3-env" class="p-2 bg-slate-50 border rounded-lg text-sm">' + envSel + '</select></label>'
+      + '<label class="flex flex-col gap-1">Années<select id="p3-an0" class="p-2 bg-slate-50 border rounded-lg text-sm"' + (ro ? ' disabled' : '') + '>' + anSel + '</select></label>'
+      + '<label class="flex flex-col gap-1">Argent sur le compte au 1er janvier ' + p.an0 + '<span class="flex gap-1 items-center"><input id="p3-dep" class="p-2 bg-slate-50 border rounded-lg text-sm" style="width:130px;text-align:right" value="' + Math.round(dep).toLocaleString('fr-FR') + '"' + (ro ? ' disabled' : '') + '>'
+      + (p.depart != null && !ro ? '<button type="button" id="p3-dep-auto" class="text-[11px] text-indigo-600 underline" title="Reprendre le solde actuel du compte (' + eur(soldeActuel()) + ')">solde actuel</button>' : '') + '</span>'
+      + (p.depart == null ? '<span style="font-weight:400;font-size:10.5px">= solde actuel du compte</span>' : '') + '</label>'
+      + '<label class="flex flex-col gap-1">Hausse des prix chaque année<select id="p3-hausse" class="p-2 bg-slate-50 border rounded-lg text-sm"' + (ro ? ' disabled' : '') + '>' + [0, 2, 3, 5, 10].map(function (x) { return '<option value="' + x + '"' + ((+p.hausse || 0) === x ? ' selected' : '') + '>' + (x ? '+ ' + x + ' %' : 'aucune') + '</option>'; }).join('') + '</select></label></div>'
+      + (p.lignes.length ? '<div class="grid grid-cols-1 md:grid-cols-3 gap-3">' + bilan + '</div>' : '<p class="text-sm text-slate-600">Le tableau est vide. Cliquez « Remplir depuis l\'appli » pour reprendre vos dépenses des 12 derniers mois et vos sorties préparées, ou ajoutez vos lignes vous-même.</p>')
+      + '<div style="overflow-x:auto">' + tableHtml(p, C, ro) + '</div>'
+      + '<div class="flex flex-wrap gap-2">' + (ro ? '' : '<button type="button" id="p3-add-dep" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50">➕ Ajouter une dépense</button><button type="button" id="p3-add-rec" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50">➕ Ajouter une recette</button><button type="button" id="p3-fill" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50" title="Ajoute les dépenses et recettes des 12 derniers mois (une ligne par catégorie) et les sorties préparées. Les lignes déjà présentes ne sont pas touchées.">🔄 Remplir depuis l\'appli</button>')
+      + '<button type="button" id="p3-print" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50">🖨️ Imprimer / PDF</button>'
+      + (ro || !p.lignes.length ? '' : '<button type="button" id="p3-clear" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50" style="color:#b91c1c">Vider le tableau</button>') + '</div>'
+      + '<p class="text-[11px] text-slate-500" style="line-height:1.5">• Le montant est celui de <b>chaque paiement</b> : « tous les 2 mois » à partir de janvier = 6 paiements dans l\'année.<br>• Un montant vide (en gris) est recopié de l\'année d\'avant, avec la hausse choisie pour les dépenses. Tapez 0 si la ligne n\'a pas lieu cette année-là.<br>• <b>Chèques vacances</b> : comptés l\'année où ils sont commandés et payés (les chèques ' + (p.an0 + 1) + ' sont dans la colonne ' + p.an0 + ').<br>• Ce qui reste au 31 décembre est reporté au 1er janvier suivant.</p>'
+      + (p.lignes.length ? '<div><h4 class="font-bold text-slate-700 text-sm">Mois par mois : le compte reste-t-il au-dessus de zéro ?</h4>' + graph(p, C.bal) + alerte + '</div>' : '')
+      + '</div>';
+    brancher(root);
+  }
+  function brancher(root) {
+    var on = function (id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+    on('p3-env', 'change', function () { ENV = this.value; rendre(); });
+    on('p3-an0', 'change', function () { var p = plan(true); p.an0 = +this.value; sauver(); rendre(); });
+    on('p3-dep', 'change', function () { var p = plan(true), n = num(this.value); p.depart = this.value.trim() === '' || n == null ? null : n; sauver(); rendre(); });
+    on('p3-dep-auto', 'click', function () { var p = plan(true); p.depart = null; sauver(); rendre(); });
+    on('p3-hausse', 'change', function () { var p = plan(true); p.hausse = +this.value; sauver(); rendre(); });
+    on('p3-add-dep', 'click', function () { ajouter('dep'); });
+    on('p3-add-rec', 'click', function () { ajouter('rec'); });
+    on('p3-fill', 'click', function () { remplir(false); });
+    on('p3-print', 'click', imprimer);
+    on('p3-clear', 'click', function () { if (!confirm('Vider tout le tableau du prévisionnel ' + envNom(ENV) + ' ? (vos vrais comptes ne sont pas touchés)')) return; var p = plan(true); p.lignes = []; sauver('Prévisionnel 3 ans vidé'); rendre(); });
+    root.querySelectorAll('.p3-nom').forEach(function (el) { el.addEventListener('change', function () { var p = plan(true), l = p.lignes[+el.dataset.k]; if (l) { l.nom = el.value.trim() || l.nom; sauver(); } }); });
+    root.querySelectorAll('.p3-sel').forEach(function (el) { el.addEventListener('change', function () { var p = plan(true), l = p.lignes[+el.dataset.k]; if (!l) return; l[el.dataset.c] = +el.value; sauver(); rendre(); }); });
+    root.querySelectorAll('.p3-mt').forEach(function (el) {
+      el.addEventListener('focus', function () { el.select(); });
+      el.addEventListener('change', function () {
+        var p = plan(true), l = p.lignes[+el.dataset.k], i = +el.dataset.i; if (!l) return;
+        l.v = l.v || [null, null, null]; var n = num(el.value);
+        l.v[i] = el.value.trim() === '' ? (i === 0 ? 0 : null) : (n == null ? 0 : n);
+        sauver(); rendre();
+        var nx = document.querySelector('#plan3-root .p3-mt[data-k="' + el.dataset.k + '"][data-i="' + Math.min(2, i + 1) + '"]'); if (nx && i < 2) nx.focus();
+      });
+    });
+    root.querySelectorAll('.p3-del').forEach(function (el) { el.addEventListener('click', function () { var p = plan(true), l = p.lignes[+el.dataset.k]; if (!l || !confirm('Supprimer la ligne « ' + l.nom + ' » ?')) return; p.lignes.splice(+el.dataset.k, 1); sauver(); rendre(); }); });
+  }
+  function ajouter(t) {
+    if (!peutModifier()) return;
+    var p = plan(true); p.lignes.push({ id: uid(), t: t, nom: t === 'rec' ? 'Nouvelle recette' : 'Nouvelle dépense', m: 1, f: 0, v: [0, null, null], src: '' });
+    sauver(); rendre();
+    var all = document.querySelectorAll('#plan3-root .p3-nom'), k = p.lignes.length - 1;
+    for (var i = 0; i < all.length; i++) if (+all[i].dataset.k === k) { all[i].focus(); all[i].select(); }
+  }
+  function imprimer() {
+    var p = P(), C = calcul(p), w = window.open('', '_blank'); if (!w) { try { toast('Autorisez les fenêtres pour imprimer.', 'warning'); } catch (e) { } return; }
+    var t = tableHtml(p, C, true).replace(/<input[^>]*value="([^"]*)"[^>]*>/g, '$1').replace(/<select[^>]*>([\s\S]*?)<\/select>/g, function (m, o) { var s = /<option[^>]*selected[^>]*>([^<]*)</.exec(o); return s ? s[1] : ''; });
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Prévisionnel ' + p.an0 + '-' + (p.an0 + 2) + '</title><style>body{font-family:Arial,sans-serif;margin:20px;color:#0f172a;font-size:12px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e2e8f0;padding:4px 6px;text-align:left}th{font-size:10px;text-transform:uppercase;color:#64748b}</style></head><body><h2>Prévisionnel ' + E(envNom(ENV)) + ' ' + p.an0 + ' – ' + (p.an0 + 2) + '</h2><p>Édité le ' + today().split('-').reverse().join('/') + ' · hausse des prix ' + (p.hausse || 0) + ' % par an · montants par paiement</p>' + t + '<div style="margin-top:14px">' + graph(p, C.bal) + '</div><script>setTimeout(function(){print()},400)<\/script></body></html>');
+    w.document.close();
+  }
+  window.csePlan3Rendre = rendre;
+  window.csePlan3Remplir = remplir;
+  window.csePlan3Calcul = function (env) { var a = ENV; if (env) ENV = env; try { return calcul(P()); } finally { ENV = a; } };
+  // Afficher quand on ouvre « Projets & année prochaine » ; premier passage : remplissage automatique
+  var f = window.budgetShowGroup;
+  if (typeof f === 'function' && !f.__p3) {
+    var g = function (grp) { var r = f.apply(this, arguments); if (grp === 'projets') setTimeout(function () { try { var p = plan(false); if ((!p || !p.lignes.length) && peutModifier() && !(p && p.remplie)) { remplir(true); } rendre(); } catch (e) { console.error('[plan3]', e); } }, 0); return r; };
+    g.__p3 = true; window.budgetShowGroup = g;
+  }
+  var st = document.createElement('style');
+  st.textContent = '#plan3-root .p3-tab th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#64748b;border-bottom:1px solid rgba(148,163,184,.4);padding:6px;text-align:left}#plan3-root .p3-tab td{padding:5px 6px;border-bottom:1px solid rgba(148,163,184,.18);vertical-align:top}'
+    + '#plan3-root .p3-nom{width:100%;border:1px solid transparent;padding:6px 8px;border-radius:8px;background:transparent;color:inherit}#plan3-root .p3-nom:hover,#plan3-root .p3-nom:focus{border-color:rgba(148,163,184,.6);outline:none}'
+    + '#plan3-root .p3-mt{width:100px;text-align:right;border:1px solid rgba(148,163,184,.5);padding:6px 8px;border-radius:8px;background:rgba(148,163,184,.08);color:inherit}#plan3-root .p3-sel{padding:5px 6px;border:1px solid rgba(148,163,184,.5);border-radius:8px;background:rgba(148,163,184,.08);font-size:13px;color:inherit}';
+  document.head.appendChild(st);
 })();
 </script>
 
