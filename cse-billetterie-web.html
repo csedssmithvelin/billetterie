@@ -7009,7 +7009,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.73";
+        const APP_VERSION = "V.11.14.74";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21801,6 +21801,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.74", date: "2026-12-22", items: ["Prévisionnel sur 3 ans : nouveau bouton « 📊 Présenter aux élus », un document très détaillé à afficher en plein écran (bouton « Plus gros » pour la réunion) ou à imprimer en PDF : hypothèses, résumé « ça passe ? », points d'attention, détail de chaque ligne (quand, nombre de paiements, montant, total, part du budget, comparaison avec les 12 derniers mois), répartition des dépenses, et mois par mois ce qui entre, ce qui sort, ce qui reste et ce qui est payé. Place pour les remarques des élus."] },
   { v: "V.11.14.73", date: "2026-12-22", items: ["Nouveau : « 📅 Prévisionnel sur 3 ans » dans Budget › Projets & année prochaine. Un tableau simple avec une ligne par dépense ou recette (sorties, achats de billets, chèques vacances, Noël, aides…), le mois, la fréquence (une fois, tous les mois, tous les 2, 3, 4 ou 6 mois) et le montant pour 3 années. Vous pouvez ajouter vos propres lignes. Tout se recalcule : « ça passe » ou « ça ne passe pas » chaque année, reste reporté sur l'année suivante, courbe mois par mois. Le bouton « Remplir depuis l'appli » reprend les dépenses des 12 derniers mois et les sorties préparées. Les chèques vacances comptent l'année où ils sont payés. Ce tableau ne touche jamais aux vrais comptes."] },
   { v: "V.11.14.72", date: "2026-12-21", items: ["Documents dans l'espace des salariés : la demande de confirmation s'affichait derrière la fenêtre, donc « Effacer » et « Retirer » semblaient sans effet. Corrigé, et un message vert dit combien de documents ont été effacés ou retirés."] },
   { v: "V.11.14.71", date: "2026-12-21", items: ["Documents › « Documents dans l'espace des salariés » : liste de ce que chaque salarié voit dans « Mes documents », recherche, cocher puis « Retirer de l'espace » (le fichier reste sur le Drive), « Remettre » ou « Effacer » (essais, erreurs), avec confirmation. Les salariés ne peuvent pas supprimer leurs justificatifs."] },
@@ -54376,6 +54377,7 @@ var qrcode = function() {
 </script>
 
 <script id="plan3-11473">
+// V.11.14.74 : « Présenter aux élus » détaillé (écran plein + impression / PDF)
 // =====================================================================
 // V.11.14.73 : PRÉVISIONNEL SUR 3 ANS (Budget › Projets & année prochaine)
 // Tableau simple : une ligne par dépense ou recette, mois de départ, fréquence
@@ -54443,10 +54445,10 @@ var qrcode = function() {
     var p = plan(true), an, ajout = 0, cles = {}; p.remplie = true;
     p.lignes.forEach(function (l) { if (l.cle) cles[l.cle] = 1; });
     var envAv = window.__projEnv; try { window.__projEnv = ENV; an = projAnalyse(); } catch (e) { console.warn('[plan3] analyse', e); an = null; } finally { window.__projEnv = envAv; }
-    function add(l) { if (cles[l.cle]) return; cles[l.cle] = 1; l.id = uid(); p.lignes.push(l); ajout++; }
+    function add(l) { if (cles[l.cle]) { if (l.ref != null) p.lignes.forEach(function (x) { if (x.cle === l.cle && x.ref == null) x.ref = l.ref; }); return; } cles[l.cle] = 1; l.id = uid(); p.lignes.push(l); ajout++; }
     if (an) {
       var subM = 0; try { subM = projSubsBase(an, projState(false)); } catch (e) { subM = an.subsAuto || 0; }
-      if (subM > 0) add({ t: 'rec', nom: "Subvention de l'entreprise", m: 1, f: 1, v: [Math.round(subM), null, null], src: 'hab', cle: 'sub', note: 'versée chaque mois (moyenne des versements)' });
+      if (subM > 0) add({ t: 'rec', nom: "Subvention de l'entreprise", m: 1, f: 1, v: [Math.round(subM), null, null], src: 'hab', cle: 'sub', ref: Math.round(an.subsTotal || 0), note: 'versée chaque mois (moyenne des versements)' });
       var dbl = true; try { dbl = projState(false).subsDoubleDec !== false; } catch (e) { }
       if (subM > 0 && dbl) add({ t: 'rec', nom: "Subvention de l'entreprise – 2e versement de décembre", m: 12, f: 0, v: [Math.round(subM), null, null], src: 'hab', cle: 'sub-dec', note: 'décembre compté double, comme dans Projets & année prochaine' });
       if (an.otherM > 0) add({ t: 'rec', nom: 'Autres recettes régulières', m: 1, f: 1, v: [Math.round(an.otherM), null, null], src: 'hab', cle: 'autres-rec', note: 'SumUp, versements… (moyenne par mois)' });
@@ -54454,8 +54456,8 @@ var qrcode = function() {
         var cv = /^CHEQUES VACANCES/.test(N(it.key));
         var net = it.cost;
         var l = it.spread && !cv ? { m: 1, f: 1, a: Math.round(net / 12) } : { m: it.month || 12, f: 0, a: Math.round(net) };
-        add({ t: 'dep', nom: it.label, m: l.m, f: l.f, v: [l.a, null, null], src: cv ? 'cv' : 'hab', cle: 'cat:' + it.key, note: (cv ? 'payés l\'année de la commande (ex. chèques ' + (p.an0 + 1) + ' dans ' + p.an0 + ') · ' : '') + 'dépensé sur les 12 derniers mois : ' + eur(it.cost) });
-        if (it.income > 0.5) add({ t: 'rec', nom: it.label + ' – part des salariés', m: l.m, f: l.f, v: [l.f ? Math.round(it.income / 12) : Math.round(it.income), null, null], src: 'hab', cle: 'catrec:' + it.key, note: 'encaissé sur les 12 derniers mois : ' + eur(it.income) });
+        add({ t: 'dep', nom: it.label, m: l.m, f: l.f, v: [l.a, null, null], src: cv ? 'cv' : 'hab', cle: 'cat:' + it.key, ref: Math.round(it.cost), note: (cv ? 'payés l\'année de la commande (ex. chèques ' + (p.an0 + 1) + ' dans ' + p.an0 + ') · ' : '') + 'dépensé sur les 12 derniers mois : ' + eur(it.cost) });
+        if (it.income > 0.5) add({ t: 'rec', nom: it.label + ' – part des salariés', m: l.m, f: l.f, v: [l.f ? Math.round(it.income / 12) : Math.round(it.income), null, null], src: 'hab', cle: 'catrec:' + it.key, ref: Math.round(it.income), note: 'encaissé sur les 12 derniers mois : ' + eur(it.income) });
       });
     }
     // Sorties préparées dans l'appli (dates dans les 3 années)
@@ -54544,7 +54546,7 @@ var qrcode = function() {
       + (p.lignes.length ? '<div class="grid grid-cols-1 md:grid-cols-3 gap-3">' + bilan + '</div>' : '<p class="text-sm text-slate-600">Le tableau est vide. Cliquez « Remplir depuis l\'appli » pour reprendre vos dépenses des 12 derniers mois et vos sorties préparées, ou ajoutez vos lignes vous-même.</p>')
       + '<div style="overflow-x:auto">' + tableHtml(p, C, ro) + '</div>'
       + '<div class="flex flex-wrap gap-2">' + (ro ? '' : '<button type="button" id="p3-add-dep" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50">➕ Ajouter une dépense</button><button type="button" id="p3-add-rec" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50">➕ Ajouter une recette</button><button type="button" id="p3-fill" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50" title="Ajoute les dépenses et recettes des 12 derniers mois (une ligne par catégorie) et les sorties préparées. Les lignes déjà présentes ne sont pas touchées.">🔄 Remplir depuis l\'appli</button>')
-      + '<button type="button" id="p3-print" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50">🖨️ Imprimer / PDF</button>'
+      + '<button type="button" id="p3-pres-btn" class="px-3 py-2 rounded-lg font-semibold text-sm text-white" style="background:#4f46e5">📊 Présenter aux élus (détaillé)</button><button type="button" id="p3-print" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50">🖨️ Imprimer / PDF détaillé</button>'
       + (ro || !p.lignes.length ? '' : '<button type="button" id="p3-clear" class="px-3 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50" style="color:#b91c1c">Vider le tableau</button>') + '</div>'
       + '<p class="text-[11px] text-slate-500" style="line-height:1.5">• Le montant est celui de <b>chaque paiement</b> : « tous les 2 mois » à partir de janvier = 6 paiements dans l\'année.<br>• Un montant vide (en gris) est recopié de l\'année d\'avant, avec la hausse choisie pour les dépenses. Tapez 0 si la ligne n\'a pas lieu cette année-là.<br>• <b>Chèques vacances</b> : comptés l\'année où ils sont commandés et payés (les chèques ' + (p.an0 + 1) + ' sont dans la colonne ' + p.an0 + ').<br>• Ce qui reste au 31 décembre est reporté au 1er janvier suivant.</p>'
       + (p.lignes.length ? '<div><h4 class="font-bold text-slate-700 text-sm">Mois par mois : le compte reste-t-il au-dessus de zéro ?</h4>' + graph(p, C.bal) + alerte + '</div>' : '')
@@ -54562,6 +54564,7 @@ var qrcode = function() {
     on('p3-add-rec', 'click', function () { ajouter('rec'); });
     on('p3-fill', 'click', function () { remplir(false); });
     on('p3-print', 'click', imprimer);
+    on('p3-pres-btn', 'click', presenter);
     on('p3-clear', 'click', function () { if (!confirm('Vider tout le tableau du prévisionnel ' + envNom(ENV) + ' ? (vos vrais comptes ne sont pas touchés)')) return; var p = plan(true); p.lignes = []; sauver('Prévisionnel 3 ans vidé'); rendre(); });
     root.querySelectorAll('.p3-nom').forEach(function (el) { el.addEventListener('change', function () { var p = plan(true), l = p.lignes[+el.dataset.k]; if (l) { l.nom = el.value.trim() || l.nom; sauver(); } }); });
     root.querySelectorAll('.p3-sel').forEach(function (el) { el.addEventListener('change', function () { var p = plan(true), l = p.lignes[+el.dataset.k]; if (!l) return; l[el.dataset.c] = +el.value; sauver(); rendre(); }); });
@@ -54584,14 +54587,112 @@ var qrcode = function() {
     var all = document.querySelectorAll('#plan3-root .p3-nom'), k = p.lignes.length - 1;
     for (var i = 0; i < all.length; i++) if (+all[i].dataset.k === k) { all[i].focus(); all[i].select(); }
   }
+  // ---------- V.11.14.74 : présentation détaillée aux élus (écran + impression / PDF) ----------
+  var FREQ_TXT = { 0: 'une fois', 1: 'chaque mois', 2: 'tous les 2 mois', 3: 'tous les 3 mois', 4: 'tous les 4 mois', 6: 'tous les 6 mois' };
+  var MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function pct(a, b) { return b ? (Math.round(a / b * 1000) / 10).toLocaleString('fr-FR') + ' %' : '–'; }
+  function quand(l) { var f = +l.f || 0; return f ? FREQ_TXT[f] + ' dès ' + MOIS_L[(+l.m || 1) - 1] : MOIS_L[(+l.m || 1) - 1]; }
+  function rapportHtml() {
+    var p = P(), C = calcul(p), R = C.R, Y0 = p.an0, auj = today().split('-').reverse().join('/');
+    var recs = p.lignes.filter(function (l) { return l.t === 'rec'; }), deps = p.lignes.filter(function (l) { return l.t === 'dep'; });
+    var h = '<div class="r3">';
+    h += '<div class="r3-tete"><div><div class="r3-sur">Comité social et économique · budget ' + E(envNom(ENV)) + '</div><h1>Prévisionnel ' + Y0 + ' – ' + (Y0 + 2) + '</h1><div class="r3-sous">Document de travail présenté aux élus · édité le ' + auj + '</div></div>'
+      + (db.config && db.config.logoDataUrl ? '<img src="' + E(db.config.logoDataUrl) + '" alt="" style="height:64px">' : '') + '</div>';
+    // 1. Hypothèses
+    h += '<h2>1. Les hypothèses de départ</h2><ul class="r3-hyp">'
+      + '<li>Argent sur le compte au 1er janvier ' + Y0 + ' : <b>' + eur(R[0].debut) + '</b>' + (p.depart == null ? ' (solde actuel du compte dans l\'appli)' : ' (montant saisi)') + '.</li>'
+      + '<li>Hausse des prix appliquée chaque année aux dépenses dont le montant n\'a pas été saisi : <b>' + (p.hausse ? p.hausse + ' %' : 'aucune') + '</b>.</li>'
+      + '<li>Chèques vacances : comptés l\'année où ils sont commandés et payés (les chèques ' + (Y0 + 1) + ' sont dans les dépenses de ' + Y0 + ').</li>'
+      + '<li>Ce qui reste au 31 décembre est reporté au 1er janvier suivant.</li>'
+      + '<li>' + recs.length + ' ligne(s) de recettes et ' + deps.length + ' ligne(s) de dépenses. Montants arrondis à l\'euro.</li></ul>';
+    // 2. Synthèse
+    h += '<h2>2. En résumé : est-ce que ça passe ?</h2><div class="r3-cartes">' + R.map(function (r) {
+      var ok = r.fin >= 0, s = r.rec - r.dep;
+      return '<div class="r3-carte ' + (ok ? 'ok' : 'ko') + '"><div class="r3-an">' + r.y + ' · ' + (ok ? '✅ ça passe' : '❌ ça ne passe pas') + '</div><div class="r3-gros">' + eur(r.fin) + '</div><div>reste au 31 décembre</div><div class="r3-pt">' + (s >= 0 ? 'L\'année met de côté ' + eur(s) : 'L\'année puise ' + eur(-s) + ' dans la réserve') + '</div></div>';
+    }).join('') + '</div>';
+    h += '<table class="r3-t"><thead><tr><th></th>' + R.map(function (r) { return '<th class="n">' + r.y + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + '<tr><td>Argent au 1er janvier</td>' + R.map(function (r) { return '<td class="n">' + eur(r.debut) + '</td>'; }).join('') + '</tr>'
+      + '<tr><td>+ Recettes</td>' + R.map(function (r) { return '<td class="n">' + eur(r.rec) + '</td>'; }).join('') + '</tr>'
+      + '<tr><td>− Dépenses</td>' + R.map(function (r) { return '<td class="n">' + eur(r.dep) + '</td>'; }).join('') + '</tr>'
+      + '<tr><td>Résultat de l\'année (recettes − dépenses)</td>' + R.map(function (r) { var s = r.rec - r.dep; return '<td class="n ' + (s < 0 ? 'neg' : 'pos') + '">' + (s >= 0 ? '+' : '−') + eur(Math.abs(s)) + '</td>'; }).join('') + '</tr>'
+      + '<tr class="fort"><td>= Reste au 31 décembre</td>' + R.map(function (r) { return '<td class="n ' + (r.fin < 0 ? 'neg' : 'pos') + '">' + eur(r.fin) + '</td>'; }).join('') + '</tr>'
+      + '<tr><td>Évolution des dépenses par rapport à l\'année d\'avant</td>' + R.map(function (r, i) { return '<td class="n">' + (i ? (r.dep >= R[i - 1].dep ? '+' : '') + pct(r.dep - R[i - 1].dep, R[i - 1].dep) : '–') + '</td>'; }).join('') + '</tr>'
+      + '</tbody></table>';
+    // 3. Points d'attention
+    var att = [];
+    var neg = []; C.bal.forEach(function (v, i) { if (v < 0) neg.push(MOIS_L[i % 12] + ' ' + (Y0 + Math.floor(i / 12)) + ' (' + eur(v) + ')'); });
+    if (neg.length) att.push('<b>Il manquerait de l\'argent</b> en : ' + E(neg.join(', ')) + '.');
+    var low = 0; C.bal.forEach(function (v, i) { if (v < C.bal[low]) low = i; });
+    if (C.bal.length) att.push('Point le plus bas du compte : <b>' + MOIS_L[low % 12] + ' ' + (Y0 + Math.floor(low / 12)) + '</b> avec ' + eur(C.bal[low]) + '.');
+    R.forEach(function (r) { if (r.rec - r.dep < 0) att.push('En ' + r.y + ', les dépenses dépassent les recettes de <b>' + eur(r.dep - r.rec) + '</b> : la réserve baisse.'); });
+    var zero = deps.filter(function (l) { return [0, 1, 2].every(function (i) { return !montant(p, l, i); }); });
+    if (zero.length) att.push('Dépense(s) encore sans montant : ' + E(zero.map(function (l) { return l.nom; }).join(', ')) + '. Le total est donc sous-estimé.');
+    deps.forEach(function (l) { if (l.ref > 0) { var a = totalAn(p, l, 0); if (a > l.ref * 1.2 && a - l.ref > 300) att.push(E(l.nom) + ' : ' + eur(a) + ' prévu en ' + Y0 + ' contre ' + eur(l.ref) + ' sur les 12 derniers mois (+' + pct(a - l.ref, l.ref) + ').'); } });
+    h += '<h2>3. Points d\'attention</h2>' + (att.length ? '<ul class="r3-att">' + att.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<p>Aucun point d\'attention : le compte reste positif tous les mois.</p>');
+    // 4. Détail par ligne
+    function bloc(L, titre, tot) {
+      var s = '<tr class="sec"><td colspan="' + (4 + 6) + '">' + titre + '</td></tr>';
+      L.forEach(function (l) {
+        s += '<tr><td><b>' + E(l.nom) + '</b>' + (l.note ? '<div class="pt">' + E(l.note) + '</div>' : '') + '</td><td>' + quand(l) + '</td><td class="n">' + nbPaiements(l) + '</td><td class="n">' + (l.ref ? eur(l.ref) : '–') + '</td>'
+          + [0, 1, 2].map(function (i) { var a = montant(p, l, i), t = totalAn(p, l, i), auto = !(l.v && l.v[i] != null); return '<td class="n">' + (nbPaiements(l) > 1 ? eur(a) + ' <span class="pt">× ' + nbPaiements(l) + '</span>' : '') + '</td><td class="n"><b>' + eur(t) + '</b>' + (auto && i ? '<span class="pt"> *</span>' : '') + '<div class="pt">' + pct(t, tot[i]) + '</div></td>'; }).join('') + '</tr>';
+      });
+      s += '<tr class="fort"><td colspan="4">Total ' + titre.toLowerCase() + '</td>' + [0, 1, 2].map(function (i) { return '<td></td><td class="n">' + eur(tot[i]) + '</td>'; }).join('') + '</tr>';
+      return s;
+    }
+    h += '<h2>4. Le détail ligne par ligne</h2><p class="pt">« par paiement » = montant de chaque versement quand la ligne revient plusieurs fois dans l\'année. * = montant recopié de l\'année d\'avant' + (p.hausse ? ' + ' + p.hausse + ' %' : '') + '. « 12 derniers mois » = ce qui a réellement été payé ou encaissé, quand l\'appli le connaît.</p>'
+      + '<table class="r3-t r3-det"><thead><tr><th>Ligne</th><th>Quand</th><th class="n">Nb</th><th class="n">12 derniers mois</th>' + R.map(function (r) { return '<th class="n">' + r.y + '<br><span class="pt">par paiement</span></th><th class="n">' + r.y + '<br><span class="pt">total · part</span></th>'; }).join('') + '</tr></thead><tbody>'
+      + bloc(recs, 'Recettes', R.map(function (r) { return r.rec; })) + bloc(deps, 'Dépenses', R.map(function (r) { return r.dep; })) + '</tbody></table>';
+    // 5. Répartition des dépenses
+    h += '<h2>5. Où va l\'argent : répartition des dépenses</h2><div class="r3-rep">' + R.map(function (r, i) {
+      var L = deps.map(function (l) { return { n: l.nom, a: totalAn(p, l, i) }; }).filter(function (x) { return x.a > 0; }).sort(function (a, b) { return b.a - a.a; });
+      var mx = L.length ? L[0].a : 1;
+      return '<div><h3>' + r.y + ' · ' + eur(r.dep) + '</h3>' + L.map(function (x) { return '<div class="r3-barre"><span class="lab">' + E(x.n) + '</span><span class="bar"><i style="width:' + Math.max(1, x.a / mx * 100) + '%"></i></span><span class="val">' + eur(x.a) + ' · ' + pct(x.a, r.dep) + '</span></div>'; }).join('') + '</div>';
+    }).join('') + '</div>';
+    // 6. Mois par mois
+    h += '<h2>6. Mois par mois : ce qui entre, ce qui sort, ce qui reste</h2>' + graph(p, C.bal);
+    R.forEach(function (r, i) {
+      h += '<h3>' + r.y + '</h3><table class="r3-t r3-mois"><thead><tr><th>Mois</th><th class="n">Entrées</th><th class="n">Sorties</th><th class="n">Reste fin de mois</th><th>Ce qui est payé ce mois-là</th></tr></thead><tbody>';
+      for (var m = 1; m <= 12; m++) {
+        var ent = 0, sor = 0, quoi = [];
+        p.lignes.forEach(function (l) { var a = montant(p, l, i); if (!a || moisPaiements(l).indexOf(m) < 0) return; if (l.t === 'rec') ent += a; else { sor += a; quoi.push({ n: l.nom, a: a }); } });
+        quoi.sort(function (a, b) { return b.a - a.a; });
+        var b = C.bal[i * 12 + m - 1];
+        h += '<tr' + (b < 0 ? ' class="rouge"' : '') + '><td>' + MOIS_L[m - 1] + '</td><td class="n">' + eur(ent) + '</td><td class="n">' + eur(sor) + '</td><td class="n ' + (b < 0 ? 'neg' : '') + '"><b>' + eur(b) + '</b></td><td class="pt">' + E(quoi.map(function (q) { return q.n + ' ' + eur(q.a); }).join(' · ')) + '</td></tr>';
+      }
+      h += '</tbody></table>';
+    });
+    h += '<div class="r3-pied">Prévisionnel établi avec l\'appli du CSE. Ce sont des prévisions : elles ne remplacent pas les comptes réels.<br>Remarques des élus :<div class="r3-lignes"></div></div></div>';
+    return h;
+  }
+  var R3_CSS = '.r3{font-family:Segoe UI,Arial,sans-serif;color:#0f172a;font-size:13px;line-height:1.45;max-width:1100px;margin:0 auto}.r3 h1{font-size:26px;margin:2px 0}.r3 h2{font-size:17px;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid #4f46e5;color:#312e81;break-after:avoid}.r3 h3{font-size:14px;margin:14px 0 6px;break-after:avoid}'
+    + '.r3-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid #4f46e5;padding-bottom:10px}.r3-sur{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6366f1;font-weight:700}.r3-sous{color:#64748b}'
+    + '.r3-hyp li,.r3-att li{margin:3px 0}.r3-att li{color:#7c2d12}.r3-cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.r3-carte{border-radius:12px;padding:10px 14px;border:1px solid}.r3-carte.ok{background:#ecfdf5;border-color:#a7f3d0}.r3-carte.ko{background:#fef2f2;border-color:#fecaca}.r3-an{font-weight:700;font-size:12px;text-transform:uppercase;color:#475569}.r3-gros{font-size:26px;font-weight:800}.ok .r3-gros{color:#047857}.ko .r3-gros{color:#b91c1c}'
+    + '.r3-t{width:100%;border-collapse:collapse;margin:6px 0}.r3-t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#475569;background:#f1f5f9;padding:6px;text-align:left;border-bottom:1px solid #cbd5e1}.r3-t td{padding:5px 6px;border-bottom:1px solid #e2e8f0;vertical-align:top}.r3-t tr{break-inside:avoid}.r3 .n{text-align:right;white-space:nowrap}.r3 .pt{font-size:10.5px;color:#64748b;font-weight:400}.r3 .neg{color:#b91c1c}.r3 .pos{color:#047857}.r3 tr.fort td{font-weight:800;border-top:2px solid #94a3b8;background:#f8fafc}.r3 tr.sec td{background:#eef2ff;color:#3730a3;font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.05em}.r3 tr.rouge td{background:#fef2f2}'
+    + '.r3-det td{font-size:12px}.r3-rep{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.r3-barre{display:grid;grid-template-columns:1fr;gap:1px;margin:5px 0;font-size:11.5px}.r3-barre .bar{display:block;height:9px;background:#e2e8f0;border-radius:5px;overflow:hidden}.r3-barre .bar i{display:block;height:100%;background:#6366f1}.r3-barre .val{color:#475569;font-size:10.5px}'
+    + '.r3-pied{margin-top:24px;font-size:11px;color:#64748b;border-top:1px solid #cbd5e1;padding-top:8px}.r3-lignes{height:70px;background:repeating-linear-gradient(#fff 0 22px,#cbd5e1 22px 23px)}'
+    + '@media (max-width:800px){.r3-cartes,.r3-rep{grid-template-columns:1fr}}@media print{.r3 h2{break-before:auto}.r3-t thead{display:table-header-group}}';
+  function presenter() {
+    var ov = document.getElementById('p3-pres'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'p3-pres';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;color:#0f172a';
+    ov.innerHTML = '<style>' + R3_CSS + '#p3-pres .p3-bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px 16px;background:rgba(255,255,255,.95);border-bottom:1px solid #e2e8f0}#p3-pres .p3-bar button{border:1px solid #cbd5e1;background:#fff;padding:8px 14px;border-radius:10px;font-weight:600;cursor:pointer;color:#0f172a}#p3-pres .p3-bar .p{background:#4f46e5;color:#fff;border-color:#4f46e5}#p3-pres .r3-in{padding:18px 22px 60px}#p3-pres.grand .r3{font-size:15px;max-width:1400px}</style>'
+      + '<div class="p3-bar"><button type="button" id="p3-pr-plus">🔍 Plus gros</button><button type="button" id="p3-pr-fs">⛶ Plein écran</button><button type="button" class="p" id="p3-pr-print">🖨️ Imprimer / PDF</button><button type="button" id="p3-pr-x">✕ Fermer</button></div><div class="r3-in">' + rapportHtml() + '</div>';
+    document.body.appendChild(ov);
+    document.getElementById('p3-pr-x').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } ov.remove(); };
+    document.getElementById('p3-pr-plus').onclick = function () { ov.classList.toggle('grand'); this.textContent = ov.classList.contains('grand') ? '🔍 Normal' : '🔍 Plus gros'; };
+    document.getElementById('p3-pr-fs').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else ov.requestFullscreen(); } catch (e) { } };
+    document.getElementById('p3-pr-print').onclick = imprimer;
+    var esc = function (e) { if (e.key === 'Escape' && document.getElementById('p3-pres') && !document.fullscreenElement) { ov.remove(); document.removeEventListener('keydown', esc); } };
+    document.addEventListener('keydown', esc);
+  }
   function imprimer() {
-    var p = P(), C = calcul(p), w = window.open('', '_blank'); if (!w) { try { toast('Autorisez les fenêtres pour imprimer.', 'warning'); } catch (e) { } return; }
-    var t = tableHtml(p, C, true).replace(/<input[^>]*value="([^"]*)"[^>]*>/g, '$1').replace(/<select[^>]*>([\s\S]*?)<\/select>/g, function (m, o) { var s = /<option[^>]*selected[^>]*>([^<]*)</.exec(o); return s ? s[1] : ''; });
-    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Prévisionnel ' + p.an0 + '-' + (p.an0 + 2) + '</title><style>body{font-family:Arial,sans-serif;margin:20px;color:#0f172a;font-size:12px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e2e8f0;padding:4px 6px;text-align:left}th{font-size:10px;text-transform:uppercase;color:#64748b}</style></head><body><h2>Prévisionnel ' + E(envNom(ENV)) + ' ' + p.an0 + ' – ' + (p.an0 + 2) + '</h2><p>Édité le ' + today().split('-').reverse().join('/') + ' · hausse des prix ' + (p.hausse || 0) + ' % par an · montants par paiement</p>' + t + '<div style="margin-top:14px">' + graph(p, C.bal) + '</div><script>setTimeout(function(){print()},400)<\/script></body></html>');
+    var p = P(), w = window.open('', '_blank'); if (!w) { try { toast('Autorisez les fenêtres pour imprimer.', 'warning'); } catch (e) { } return; }
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Prévisionnel ' + E(envNom(ENV)) + ' ' + p.an0 + '-' + (p.an0 + 2) + '</title><style>@page{size:A4 landscape;margin:12mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' + R3_CSS + '</style></head><body>' + rapportHtml() + '<script>setTimeout(function(){print()},500)<\/script></body></html>');
     w.document.close();
   }
   window.csePlan3Rendre = rendre;
   window.csePlan3Remplir = remplir;
+  window.csePlan3Presenter = presenter;
   window.csePlan3Calcul = function (env) { var a = ENV; if (env) ENV = env; try { return calcul(P()); } finally { ENV = a; } };
   // Afficher quand on ouvre « Projets & année prochaine » ; premier passage : remplissage automatique
   var f = window.budgetShowGroup;
