@@ -2,10 +2,10 @@
 // en arrière-plan ; une nouvelle version est annoncée par l'appli (« Nouvelle version, mettre à jour ? »).
 // Sans réseau, la dernière copie s'ouvre quand même.
 // Les données (Gist GitHub, Google) ne passent jamais par ce cache.
-const CACHE = 'cse-app-v4';   // V.11 : + outils Excel et PDF à part (lib-*.js), gardés pour le hors ligne
+const CACHE = 'cse-app-v5';   // V.11.14.80 : + lib-convert.js (Convertisseur), gardé pour le hors ligne
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib-xlsx.js', 'lib-pdf.js', 'lib-pdf-worker.js'].map(u => c.add(u).catch(() => {})))).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'lib-xlsx.js', 'lib-pdf.js', 'lib-pdf-worker.js', 'lib-convert.js'].map(u => c.add(u).catch(() => {})))).catch(() => {}));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
