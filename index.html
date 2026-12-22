@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"D6YWR5n6WW2HsWU4jwPpFg==","iv":"al1rBIoHMQqh5jdv","rev":"boot","lastModified":"2026-12-22T17:25:19.059Z","by":"Michaël GROSJEAN","data":"AjL+qRPP0pmvCYUvba6/WX1j4kPZjxWMVMXX+cadNBMbm/pf20hUSZPuRsPFfKNE4VBkxTt4wxXL8cYE2PkPVA=="},"at":"2026-12-22T17:25:19.093Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"GHbfZN9jjLuxy0sOglsmgQ==","iv":"3RVu0gwS8uQlTptV","rev":"boot","lastModified":"2026-12-22T17:36:27.856Z","by":"Michaël GROSJEAN","data":"QWLhWHZeiRDgobkvnu2npAHAQMUgBRhZ+79A15UVaIl6tAqI1cT+2iyXx57lXxD/ZwqhZsHk8xMegcNMcSSeaA=="},"at":"2026-12-22T17:36:27.891Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.84";
+        const APP_VERSION = "V.11.14.85";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.85", date: "2026-12-22", items: ["🔁 Convertisseur : 8 nouveaux outils, tout se fait dans l'ordinateur. ⬛ Cacher des infos (noms, n° de sécurité sociale, IBAN, téléphones, montants… retirés pour de bon du fichier). ✍️ Signer et tamponner un PDF (signature dessinée ou tampon du CSE, gardés dans cet ordinateur). 🖊️ Remplir un PDF (vraies cases du formulaire, ou texte, coches et date posés où on veut).", "🔢 Numéros de page et filigrane (« Page 1 / 5 », « COPIE », « CONFIDENTIEL »…). 🔍 Comparer deux versions d'un devis ou d'un contrat (PDF, Word, Excel) : enlevé en rouge, ajouté en vert. 📋 Copier le texte d'une photo ou d'un scan. 🗜️ Photos légères pour les mails, plusieurs d'un coup, sans position GPS. 🖼️ Récupérer les images d'un PDF telles quelles."] },
   { v: "V.11.14.84", date: "2026-12-22", items: ["🔁 Convertisseur › PDF vers Word : nouveau choix « Word classique » qui refait de vrais paragraphes, des tabulations et de vrais tableaux (pratique pour retravailler le texte). Le mode « Identique et modifiable » reste celui par défaut.", "🔎 Les PDF scannés (pages en photo) sont maintenant lus : leur texte devient modifiable dans Word et rangé en colonnes dans Excel. La première fois, l'outil de lecture (~5 Mo) se télécharge ; vos documents, eux, ne quittent jamais l'ordinateur.", "📷 Photo de document vers PDF : le texte de la photo est lu et le PDF devient cherchable (Ctrl+F) et copiable."] },
   { v: "V.11.14.83", date: "2026-12-22", items: ["🏠 Tableau de bord : les listes du bas (stock faible, billets bientôt périmés, chèques vacances en attente, prochaines sorties, prêts, dernières ventes) sont rangées dans « 📋 Listes détaillées », fermé par défaut.", "✍️ Signature sur papier : une ancienne demande « signer au doigt » d'un prêt ou d'un retour de matériel, créée avant le passage au papier, n'apparaît plus dans l'espace du salarié (elle reste dans l'appli)."] },
   { v: "V.11.14.82", date: "2026-12-22", items: ["💰 Un seul calcul du « dépensé » et du « reste » sur toutes les pages (Budget, Enveloppes, tableau de bord, rapport mensuel, bilans, statistiques) : dépenses réelles, sans les virements internes. Un virement interne est reconnu à sa case cochée, à sa catégorie ou à son libellé (« VIREMENT INTERNE », « VIR VERS LIVRET »…). Les soldes des comptes ne changent pas.", "📊 Budget › Vue d'ensemble plus courte : les 4 chiffres de l'année, la ligne enveloppe (dépensé, reste), UNE prévision de fin d'année (la même que la page Enveloppes), le solde des comptes, les autres années repliées. « Réel et prévisionnel par mois » est passé dans Catégories & graphiques, « Comptes faits le » et le Livret de Compte dans Banque & rapprochement.", "🏠 Tableau de bord : un seul bloc « 💶 Argent » (solde et dépensé par budget, banque, caisse, à encaisser, factures, disponible) au lieu de 5 ; les anciens blocs restent dans « Voir le détail ». Doublons enlevés (Ventes du mois, À encaisser, Obligations).", "🧾 Écritures : le compteur « dépenses sans justificatif » suit le budget et l'année choisis (avant : tous les budgets mélangés).", "📱 Espace salarié 11.14.42 : accueil plus court (en haut « À faire » avec « À régler » en premier, puis « Mes prochaines sorties » ; le reste derrière « Voir plus »). Doublons enlevés : montant offert par le CSE (gardé dans « Ce que le CSE m'a apporté »), sorties ouvertes (plus dans « À la une » sauf si le CSE les y met), 2e compte à rebours. Le bloc « Reste à régler » qui oubliait les chèques vacances est retiré : un seul total « À régler », chèques vacances compris."] },
@@ -55368,7 +55369,7 @@ var qrcode = function() {
 
 
 <script id="convertisseur-111480">
-/* V.11.14.84 : onglet « 🔁 Convertisseur » (Documents). Tout se fait dans l'ordinateur : aucun fichier n'est envoyé.
+/* V.11.14.85 : onglet « 🔁 Convertisseur » (Documents). Tout se fait dans l'ordinateur : aucun fichier n'est envoyé.
    Outils : PDF → Word (identique en image / modifiable : texte à sa place sur le fond de page), PDF → JPEG, Word → PDF, Word → JPEG,
    JPEG → PDF, JPEG → Word, réunir PDF + photos, alléger PDF / photo, pages d'un PDF (garder, enlever, tourner, ordre),
    Excel → PDF, PDF → Excel, photo de document → PDF propre (coins, redressé, plus lisible).
@@ -56304,7 +56305,15 @@ var qrcode = function() {
     { id: 'pages', ico: '✂️', t: 'Pages d\'un PDF', s: 'Garder, enlever, tourner, ranger', acc: '.pdf', multi: false },
     { id: 'excel-pdf', ico: '📊➜📄', t: 'Excel vers PDF', s: 'Un tableau qu\'on ne peut pas modifier', acc: '.xlsx,.xlsm,.xls,.ods,.csv', multi: false },
     { id: 'pdf-excel', ico: '📄➜📊', t: 'PDF vers Excel', s: 'Récupérer un tableau (relevé, facture)', acc: '.pdf', multi: false },
-    { id: 'photo-doc', ico: '📸➜📄', t: 'Photo de document en PDF propre', s: 'Recadrée, redressée, plus lisible', acc: 'image/*', multi: true }
+    { id: 'photo-doc', ico: '📸➜📄', t: 'Photo de document en PDF propre', s: 'Recadrée, redressée, plus lisible', acc: 'image/*', multi: true },
+    { id: 'masquer', ico: '⬛', t: 'Cacher des infos', s: 'Adresse, salaire, n° de sécu… retirés pour de bon', acc: '.pdf', multi: false },
+    { id: 'signer', ico: '✍️', t: 'Signer et tamponner', s: 'Signature ou tampon du CSE sur un PDF', acc: '.pdf', multi: false },
+    { id: 'remplir', ico: '🖊️', t: 'Remplir un PDF', s: 'Formulaire, dossier, bon de commande', acc: '.pdf', multi: false },
+    { id: 'numeroter', ico: '🔢', t: 'Numéros de page et filigrane', s: '« Page 1 / 5 », « COPIE », « CSE »', acc: '.pdf', multi: false },
+    { id: 'comparer', ico: '🔍', t: 'Comparer deux versions', s: 'Devis, contrat : ce qui a changé', acc: '.pdf,.docx,.xlsx,.xls,.ods,.csv,.txt', multi: true },
+    { id: 'texte-photo', ico: '📋', t: 'Copier le texte d\'une photo', s: 'Facture, affiche, scan', acc: 'image/*,.pdf', multi: true },
+    { id: 'photos-legeres', ico: '🗜️', t: 'Photos légères pour les mails', s: 'Plusieurs photos d\'un coup', acc: 'image/*', multi: true },
+    { id: 'images-pdf', ico: '🖼️⬅📄', t: 'Récupérer les images d\'un PDF', s: 'Logos, photos, telles quelles', acc: '.pdf', multi: false }
   ];
   var NOTES = {
     'pdf-word': '<b>Identique et modifiable</b> (conseillé pour corriger un mot ou un prix) : chaque ligne redevient du vrai texte Word, avec sa police, sa taille, son gras et sa couleur, posée exactement à sa place sur le fond d\'origine (traits, couleurs, logos, photos). Un long ajout ne repousse pas la suite.<br><b>Word classique</b> (pour retravailler le document) : le texte redevient de vrais paragraphes, avec tabulations et tableaux ; quand on écrit, la suite se décale comme dans n\'importe quel document Word. Les photos et logos sont gardés à leur place ; les cadres et fonds de couleur dessinés ne suivent pas.<br><b>Pages scannées</b> : l\'appli lit le texte de l\'image (en français) ; relisez-le, une lettre peut être mal lue. La première fois, l\'outil de lecture se télécharge (environ 5 Mo) ; vos documents, eux, ne quittent pas l\'ordinateur.<br><b>Copie identique</b> : pages en image, rien ne bouge, mais le texte ne se modifie pas.',
@@ -56320,6 +56329,14 @@ var qrcode = function() {
     'pdf-excel': 'L\'appli range le texte du PDF en lignes et colonnes, et transforme les montants (« 1 234,56 € ») et les dates en vrais nombres et vraies dates. Les pages scannées sont lues aussi. <b>À vérifier</b> : le résultat dépend beaucoup du PDF. Un tableau bien aligné ressort bien ; un document sans colonnes nettes, ou un scan de mauvaise qualité, beaucoup moins.',
     'photo-doc': 'Déplacez les 4 coins sur les coins de la feuille (l\'appli les place toute seule quand elle les trouve). La feuille est redressée, les ombres sont enlevées et le texte devient plus net. Une photo par page, au format A4 quand la feuille est une A4. Avec « texte cherchable », l\'appli lit aussi le texte : on peut le chercher et le copier dans le PDF.'
   };
+  NOTES.masquer = 'Tracez un rectangle sur ce qu\'il faut cacher, ou cherchez un nom, un n° de sécurité sociale, un IBAN, des téléphones… dans tout le document. Les pages concernées sont refaites : ce qui est sous le noir est <b>vraiment retiré du fichier</b> (on ne peut pas le retrouver en enlevant le rectangle ni par copier-coller). Le reste du texte de ces pages reste cherchable ; les autres pages sont recopiées sans aucune perte. <b>Vérifiez chaque page</b> avant d\'envoyer.';
+  NOTES.signer = 'Dessinez une signature (souris, doigt, stylet) ou choisissez une image (tampon du CSE, signature scannée), puis cliquez sur la page pour la poser. Déplacez-la, agrandissez-la avec le coin. Le reste du document est recopié <b>sans aucune perte</b>. Les signatures gardées restent seulement dans cet ordinateur. <i>Ce n\'est pas une signature électronique certifiée.</i>';
+  NOTES.remplir = 'Si le PDF a de vraies cases à remplir, elles s\'affichent à droite. Sinon (ou en plus), cliquez sur la page pour écrire où vous voulez, cocher une case ou mettre la date. Le reste du document est recopié <b>sans aucune perte</b>.';
+  NOTES.numeroter = 'Ajoute les numéros de page et/ou un texte en grand, en travers des pages (« COPIE », « CONFIDENTIEL », « CSE »…). Le reste est recopié <b>sans aucune perte</b>.';
+  NOTES.comparer = 'Choisissez <b>l\'ancienne version puis la nouvelle</b> (PDF, Word ou Excel, même mélangés). L\'appli montre en <span style="background:#fee2e2;color:#991b1b;text-decoration:line-through">rouge</span> ce qui a été enlevé et en <span style="background:#dcfce7;color:#166534;font-weight:600">vert</span> ce qui a été ajouté : un prix, une date, une clause… Seul le texte est comparé, pas la mise en page.';
+  NOTES['texte-photo'] = 'L\'appli lit le texte d\'une photo (facture, affiche, ticket, page scannée) ou d\'un PDF, pour le copier et le coller ailleurs. Une photo nette, à plat et bien éclairée donne le meilleur résultat. <b>Relisez</b> : il peut y avoir des erreurs de lecture. La première fois, l\'outil de lecture (environ 5 Mo) se télécharge ; vos photos, elles, ne quittent pas l\'ordinateur.';
+  NOTES['photos-legeres'] = 'Réduit d\'un coup toutes les photos (sorties, événements) pour les envoyer par e-mail ou les mettre dans l\'espace salarié. Les photos sont remises à l\'endroit et <b>la position GPS et les infos de l\'appareil sont enlevées</b>. Plusieurs photos = un fichier .zip. Les originaux ne sont pas modifiés.';
+  NOTES['images-pdf'] = 'Récupère les images rangées dans le PDF (logos, photos) <b>telles qu\'elles sont dans le fichier</b> : les JPEG sortent sans aucune perte. Plusieurs images = un fichier .zip. Pour avoir des pages entières en image, utilisez plutôt « PDF vers JPEG ».';
   var S = { tool: null, files: [], xl: null };
   C.ouvrir = function (id, fichiers) {
     S.tool = id; S.files = fichiers ? Array.from(fichiers) : []; S.xl = null;
@@ -56328,8 +56345,9 @@ var qrcode = function() {
     if (id === 'pages' && S.files[0]) pgCharger(S.files[0]);
     if (id === 'photo-doc' && S.files.length) scAjouter(S.files);
     if (id === 'excel-pdf' && S.files[0]) xlFeuilles();
+    if (ED_OUTILS[id]) { if (S.files[0]) edCharger(S.files[0]); else if (ED && !fichiers) ED = null; }
   };
-  C.fermer = function () { S.tool = null; S.files = []; rendre(); };
+  C.fermer = function () { S.tool = null; S.files = []; ED = null; rendre(); };
   function outil(id) { return OUTILS.find(function (o) { return o.id === id; }); }
   function bouton(cls, onclick, html, id) { return '<button type="button"' + (id ? ' id="' + id + '"' : '') + ' class="' + cls + '" onclick="' + onclick + '">' + html + '</button>'; }
   var B1 = 'px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm', B2 = 'px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold bg-white dark:bg-slate-800', BS = 'px-2 py-1 rounded border border-slate-300 dark:border-slate-600 text-xs bg-white dark:bg-slate-800';
@@ -56363,8 +56381,9 @@ var qrcode = function() {
   C.depot = function (files) {
     files = Array.from(files || []); if (!files.length) return;
     var g = files.map(genre), tous = function (f) { return g.every(f); }, ids = [];
-    if (tous(function (x) { return x === 'pdf'; })) ids = files.length > 1 ? ['reunir', 'alleger'] : ['pdf-word', 'pdf-jpeg', 'pages', 'alleger', 'pdf-excel', 'reunir'];
-    else if (tous(estImage)) ids = ['jpeg-pdf', 'photo-doc', 'jpeg-word', 'alleger', 'reunir'];
+    if (tous(function (x) { return x === 'pdf'; })) ids = files.length > 1 ? (files.length === 2 ? ['reunir', 'comparer', 'alleger'] : ['reunir', 'alleger']) : ['pdf-word', 'pdf-jpeg', 'pages', 'alleger', 'pdf-excel', 'masquer', 'signer', 'remplir', 'numeroter', 'texte-photo', 'images-pdf', 'reunir'];
+    else if (tous(estImage)) ids = ['jpeg-pdf', 'photo-doc', 'jpeg-word', 'photos-legeres', 'texte-photo', 'alleger', 'reunir'];
+    else if (files.length === 2 && tous(function (x) { return x === 'pdf' || x === 'docx' || x === 'xlsx'; })) ids = ['comparer'];
     else if (tous(function (x) { return x === 'pdf' || estImage(x); })) ids = ['reunir', 'alleger'];
     else if (g.length === 1 && (g[0] === 'docx' || g[0] === 'doc')) ids = ['word-pdf', 'word-jpeg'];
     else if (g.length === 1 && g[0] === 'xlsx') ids = ['excel-pdf'];
@@ -56378,6 +56397,7 @@ var qrcode = function() {
   C.ajout = function (files) {
     var o = outil(S.tool); files = Array.from(files || []); if (!files.length) return;
     S.files = o.multi ? S.files.concat(files) : [files[0]];
+    if (ED_OUTILS[S.tool]) { edCharger(files[0]); return; }
     if (S.tool === 'excel-pdf') { S.xl = null; xlFeuilles(); }
     rendrePanneau();
   };
@@ -56401,11 +56421,14 @@ var qrcode = function() {
     var corps = '';
     if (o.id === 'pages') corps = pgPanneau();
     else if (o.id === 'photo-doc') corps = scPanneau();
+    else if (ED_OUTILS[o.id]) corps = edPanneau(o);
     else corps = zoneFichier(o) + listeFichiers(o) + options(o) + '<div class="flex flex-wrap gap-2 pt-1">' + actions(o) + '</div>';
     h.innerHTML = '<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 space-y-3">'
       + '<div class="flex items-start justify-between gap-2"><h3 class="font-bold text-lg">' + o.ico + ' ' + esc(o.t) + '</h3>' + bouton('text-slate-400 hover:text-slate-700 text-lg', 'cseConv.fermer()', '<i class="fa-solid fa-xmark"></i>') + '</div>'
       + '<div class="text-sm text-slate-600 dark:text-slate-300 bg-amber-50 dark:bg-slate-700 border border-amber-200 dark:border-slate-600 rounded-lg p-3 leading-relaxed">' + NOTES[o.id] + '</div>' + corps + '</div>';
     if (o.id === 'photo-doc') scDessiner();
+    if (ED_OUTILS[o.id] && ED) edDessiner();
+    if (o.id === 'comparer' || o.id === 'texte-photo') h.insertAdjacentHTML('beforeend', '<div id="cv-cmp" class="mt-3"></div>');
   }
   var DPI = [['150', '150 ppp (e-mail)'], ['200', '200 ppp (conseillé)'], ['300', '300 ppp (impression)']];
   function options(o) {
@@ -56423,6 +56446,14 @@ var qrcode = function() {
         var fs = S.xl ? S.xl.map(function (n, i) { return [String(i), n]; }) : [['0', 'première feuille']];
         x += moteurs(true) + '<div class="flex flex-wrap gap-3 text-sm items-center">Feuille ' + sel('cv-feuille', fs.concat([['toutes', 'toutes les feuilles']]), '0') + ' Sens ' + sel('cv-orient', [['auto', 'automatique'], ['portrait', 'portrait'], ['paysage', 'paysage']], 'auto')
           + '<label class="flex items-center gap-1"><input type="checkbox" id="cv-grille-xl"> quadrillage gris</label></div>'; break;
+      case 'numeroter': x += '<label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="cv-num" checked> Numéroter les pages</label><div class="flex flex-wrap gap-3 text-sm items-center pl-6">'
+          + sel('cv-nfmt', [['{n}', '1, 2, 3…'], ['Page {n}', 'Page 1'], ['Page {n} / {t}', 'Page 1 / 5'], ['{n} / {t}', '1 / 5']], 'Page {n} / {t}') + ' ' + sel('cv-npos', [['bas-centre', 'en bas au milieu'], ['bas-droite', 'en bas à droite'], ['bas-gauche', 'en bas à gauche'], ['haut-droite', 'en haut à droite'], ['haut-centre', 'en haut au milieu']], 'bas-centre')
+          + ' Commencer à <input id="cv-ndeb" type="number" min="0" value="1" class="border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 w-16 bg-white dark:bg-slate-800"><label class="flex items-center gap-1"><input type="checkbox" id="cv-nsauf"> pas de numéro sur la 1re page (couverture)</label></div>'
+          + '<div class="text-sm font-semibold pt-1">Filigrane (laisser vide pour aucun) :</div><div class="flex flex-wrap gap-3 text-sm items-center pl-6"><input id="cv-fil" list="cv-fil-l" placeholder="ex. COPIE" class="border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 w-48 bg-white dark:bg-slate-800"><datalist id="cv-fil-l"><option>COPIE</option><option>CONFIDENTIEL</option><option>BROUILLON</option><option>CSE</option><option>ANNULÉ</option><option>PAYÉ</option></datalist>'
+          + sel('cv-fcoul', [['gris', 'gris'], ['rouge', 'rouge'], ['bleu', 'bleu']], 'gris') + ' ' + sel('cv-fop', [['0.12', 'très discret'], ['0.2', 'discret'], ['0.35', 'bien visible']], '0.2') + '</div>'; break;
+      case 'comparer': x += '<div class="text-xs text-slate-500">' + (S.files.length === 2 ? '1 = ancienne version, 2 = nouvelle (inversez avec ▲ ▼).' : 'Ajoutez 2 fichiers.') + '</div><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="cv-ocr"> Lire les pages scannées (plus lent)</label>'; break;
+      case 'photos-legeres': x += '<div class="flex flex-wrap gap-3 text-sm items-center">Taille ' + sel('cv-pmax', [['1280', 'e-mail (1280 px)'], ['1920', 'écran, espace salarié (1920 px)'], ['2560', 'grande, impression (2560 px)']], '1920') + ' Qualité ' + sel('cv-pq', [['0.75', 'légère'], ['0.82', 'équilibrée'], ['0.9', 'belle']], '0.82') + '</div>'; break;
+      case 'images-pdf': x += '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="cv-ipetit" checked> Laisser les toutes petites images (icônes, puces, traits)</label>'; break;
       case 'pdf-excel': x += radio('cvfeuil', 'une', 'une', 'tout sur une seule feuille') + radio('cvfeuil', 'page', 'une', 'une feuille Excel par page du PDF') + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="cv-ocr" checked> Lire le texte des pages scannées</label>'; break;
     }
     return x + '</div>';
@@ -56438,7 +56469,7 @@ var qrcode = function() {
     function b(cls, fn, html) { return '<button type="button" class="' + cls + '"' + dis + ' onclick="cseConv.lancer(\'' + fn + '\')">' + html + '</button>'; }
     switch (o.id) {
       case 'word-pdf': case 'excel-pdf': return b(B1, 'pdf', '<i class="fa-solid fa-file-pdf"></i> Créer le PDF') + b(B2, 'imprimer', '<i class="fa-solid fa-print"></i> Dans l\'appli : PDF net par « Enregistrer au format PDF »');
-      default: return b(B1, 'go', '<i class="fa-solid fa-wand-magic-sparkles"></i> ' + ({ 'pdf-word': 'Créer le fichier Word', 'pdf-jpeg': 'Créer les images', 'word-jpeg': 'Créer les images', 'jpeg-pdf': 'Créer le PDF', 'jpeg-word': 'Créer le fichier Word', reunir: 'Réunir en un PDF', alleger: 'Alléger', 'pdf-excel': 'Créer le fichier Excel' }[o.id] || 'Convertir'));
+      default: return b(B1, 'go', '<i class="fa-solid fa-wand-magic-sparkles"></i> ' + ({ 'pdf-word': 'Créer le fichier Word', 'pdf-jpeg': 'Créer les images', 'word-jpeg': 'Créer les images', 'jpeg-pdf': 'Créer le PDF', 'jpeg-word': 'Créer le fichier Word', reunir: 'Réunir en un PDF', alleger: 'Alléger', 'pdf-excel': 'Créer le fichier Excel', numeroter: 'Créer le PDF', comparer: 'Comparer', 'texte-photo': 'Lire le texte', 'photos-legeres': 'Alléger les photos', 'images-pdf': 'Récupérer les images' }[o.id] || 'Convertir'));
     }
   }
   async function xlFeuilles() {
@@ -56474,6 +56505,12 @@ var qrcode = function() {
           }
           if (rien.length) say('Pas plus léger : ' + rien.join(', ') + '.', 'info'); break;
         case 'excel-pdf': await excelVersPdf(f, { moteur: quoi === 'imprimer' ? 'appli' : val('cvmoteur'), sortie: quoi === 'imprimer' ? 'imprimer' : 'pdf', feuilles: v('cv-feuille') === 'toutes' ? 'toutes' : 'une', feuille: +v('cv-feuille') || 0, orient: v('cv-orient'), grille: !!($('cv-grille-xl') && $('cv-grille-xl').checked) }); break;
+        case 'masquer': case 'signer': case 'remplir': await edEnregistrer(); break;
+        case 'numeroter': await numeroter(f, { num: $('cv-num').checked, fmt: v('cv-nfmt'), pos: v('cv-npos'), debut: Math.max(0, parseInt(v('cv-ndeb'), 10) || 0), sauf1: $('cv-nsauf').checked, filigrane: v('cv-fil'), fcoul: v('cv-fcoul'), fop: +v('cv-fop') }); break;
+        case 'comparer': await comparer(S.files, { ocr: !!($('cv-ocr') && $('cv-ocr').checked) }); break;
+        case 'texte-photo': await texteDePhotos(S.files); break;
+        case 'photos-legeres': await photosLegeres(S.files, { max: +v('cv-pmax'), q: +v('cv-pq') }); break;
+        case 'images-pdf': await imagesDuPdf(f, { min: $('cv-ipetit').checked ? 40 : 2 }); break;
         case 'pdf-excel': await pdfVersExcel(f, { feuilles: val('cvfeuil'), ocr: !!($('cv-ocr') && $('cv-ocr').checked) }); break;
       }
       progres(null);
@@ -56824,6 +56861,659 @@ var qrcode = function() {
       try { pg.drawText(t, { x: it.x, y: H - it.y, size: size, font: font, opacity: 0 }); n++; } catch (e) { }
     });
     return n;
+  }
+  // =====================================================================
+  // 8 outils de plus : cacher des infos, signer et tamponner, remplir, numéroter + filigrane,
+  // comparer deux versions, texte d'une photo, photos légères en lot, images d'un PDF.
+  // =====================================================================
+  var ED_OUTILS = { masquer: 1, signer: 1, remplir: 1 };
+  function chiffre(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function d64(u) { var s = atob(u.split(',')[1]), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  async function pdfLibCharger(bytes) {
+    await outils();
+    try { return await PDFLib.PDFDocument.load(bytes, { updateMetadata: false }); }
+    catch (e) { if (/encrypt/i.test(e.message || '')) throw new Error('Ce PDF est protégé par un mot de passe : ouvrez-le, puis « Imprimer › Enregistrer au format PDF » pour en faire une copie libre.'); throw e; }
+  }
+  // garde seulement les caractères que la police standard sait écrire
+  function ecrivable(font, t) {
+    t = String(t || '').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D«»]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014]/g, '-').replace(/\u00A0|\u202F/g, ' ');
+    return Array.from(t).map(function (ch) { if (ch === '\n') return ch; try { font.encodeText(ch); return ch; } catch (e) { return '?'; } }).join('');
+  }
+  // texte invisible (cherchable, copiable) posé sur une page : items {t, x, y (ligne de base depuis le haut), w, size}
+  function calqueTexte(pg, font, items) {
+    var H = pg.getHeight(), n = 0;
+    items.forEach(function (it) {
+      var t = Array.from(it.t || '').filter(function (ch) { try { font.encodeText(ch); return true; } catch (e) { return false; } }).join('');
+      if (!t.trim()) return;
+      var w1 = font.widthOfTextAtSize(t, 1); if (!(w1 > 0)) return;
+      var size = Math.max(2, Math.min(it.w / w1, it.size * 1.6));
+      try { pg.drawText(t, { x: it.x, y: H - it.y, size: size, font: font, opacity: 0 }); n++; } catch (e) { }
+    });
+    return n;
+  }
+  // morceaux de texte d'une page pdf.js, en points « tels qu'affichés » (rotation comprise)
+  async function morceaux(page) {
+    var vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent(), L = window.pdfjsLib, out = [];
+    tc.items.forEach(function (it) {
+      if (!it.str) { if (it.hasEOL && out.length) out[out.length - 1].eol = true; return; }
+      var m = L.Util.transform(vp.transform, it.transform), fs = Math.hypot(m[2], m[3]) || Math.hypot(m[0], m[1]);
+      var horiz = Math.abs(m[1]) < 0.01 * Math.abs(m[0]) + 0.01;
+      var w = it.width * (horiz ? 1 : 1);
+      out.push({ t: it.str, x: m[4], y: m[5], w: w, size: fs, horiz: horiz, eol: !!it.hasEOL });
+    });
+    return out;
+  }
+
+  // =====================================================================
+  // Éditeur de page (cacher, signer, remplir)
+  // =====================================================================
+  var ED = null;
+  async function edCharger(f) {
+    if (!f || genre(f) !== 'pdf') { say('Choisissez un fichier PDF.', 'warning'); return; }
+    progres('Ouverture du PDF…');
+    try {
+      await outils();
+      var bytes = await u8(f), doc = await ouvrirPdf(bytes);
+      ED = { nom: f.name, bytes: bytes, doc: doc, n: doc.numPages, p: 0, objs: [], sel: -1, vps: {}, champs: null, pose: S.tool === 'masquer' ? 'noir' : S.tool === 'signer' ? 'img' : 'texte', taille: 11, imgSel: 0, trouve: '' };
+      if (S.tool === 'remplir') {
+        try {
+          var pl = await pdfLibCharger(bytes), form = pl.getForm();
+          ED.champs = form.getFields().map(function (c) {
+            var L = PDFLib, x = { nom: c.getName(), type: '', val: '', options: [] };
+            try {
+              if (c instanceof L.PDFTextField) { x.type = 'texte'; x.val = c.getText() || ''; x.multi = c.isMultiline(); }
+              else if (c instanceof L.PDFCheckBox) { x.type = 'case'; x.val = c.isChecked(); }
+              else if (c instanceof L.PDFDropdown || c instanceof L.PDFOptionList) { x.type = 'liste'; x.options = c.getOptions(); x.val = (c.getSelected() || [])[0] || ''; }
+              else if (c instanceof L.PDFRadioGroup) { x.type = 'radio'; x.options = c.getOptions(); x.val = c.getSelected() || ''; }
+            } catch (e) { }
+            return x;
+          }).filter(function (x) { return x.type; });
+        } catch (e) { ED.champs = []; if (/mot de passe/.test(e.message)) throw e; }
+      }
+      progres(null); rendrePanneau();
+    } catch (e) { progres(null); ED = null; say(e.message || String(e), 'error'); }
+  }
+  async function edVp(i) { if (!ED.vps[i]) { var pg = await ED.doc.getPage(i + 1); ED.vps[i] = pg.getViewport({ scale: 1 }); } return ED.vps[i]; }
+
+  // signatures et tampons gardés dans cet ordinateur
+  var CLE_SIG = 'cse_conv_signatures';
+  function sigListe() { try { return JSON.parse(localStorage.getItem(CLE_SIG) || '[]'); } catch (e) { return []; } }
+  function sigGarder(l) { while (l.length > 8) l.pop(); for (;;) { try { localStorage.setItem(CLE_SIG, JSON.stringify(l)); return; } catch (e) { if (!l.length) return; l.pop(); } } }
+
+  function edPanneau(o) {
+    if (!ED) return zoneFichier(o);
+    var barre = '', cote = '';
+    var nav = '<div class="flex items-center gap-2 text-sm">' + bouton(BS, 'cseConv.edPage(-1)', '◀') + '<span>Page <b>' + (ED.p + 1) + '</b> / ' + ED.n + '</span>' + bouton(BS, 'cseConv.edPage(1)', '▶')
+      + '<span class="text-xs text-slate-500 ml-2 break-all">' + esc(ED.nom) + '</span>' + bouton(BS + ' ml-auto', 'cseConv.edFermer()', 'Changer de fichier') + '</div>';
+    var nbIci = ED.objs.filter(function (x) { return x.p === ED.p; }).length, nbTot = ED.objs.length;
+    if (S.tool === 'masquer') {
+      barre = '<div class="text-sm"><b>Tracez un rectangle</b> sur ce qu\'il faut cacher (cliquez-glissez). Ou cherchez dans tout le document :</div>'
+        + '<div class="flex flex-wrap gap-2 items-center"><input id="ed-cherche" placeholder="un nom, un mot, un numéro…" value="' + esc(ED.trouve) + '" class="border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm w-56 bg-white dark:bg-slate-800">' + bouton(B2, "cseConv.edChercher('texte')", '🔎 Cacher partout') + '</div>'
+        + '<div class="flex flex-wrap gap-1 text-xs">' + [['secu', 'N° de sécurité sociale'], ['iban', 'IBAN'], ['tel', 'Téléphones'], ['mail', 'E-mails'], ['date', 'Dates'], ['montant', 'Montants en €']].map(function (k) { return bouton(BS, "cseConv.edChercher('" + k[0] + "')", '+ ' + k[1]); }).join('') + '</div>';
+    } else if (S.tool === 'signer') {
+      var l = sigListe();
+      barre = '<div class="flex flex-wrap gap-2">' + bouton(B2, 'cseConv.edSigDessiner()', '✍️ Dessiner une signature')
+        + '<label class="' + B2 + ' cursor-pointer">🖼️ Image (tampon, signature scannée)<input type="file" accept="image/*" class="hidden" onchange="cseConv.edSigImage(this.files[0]);this.value=\'\'"></label>'
+        + bouton(B2, "cseConv.edPose('date')", '📅 Date du jour') + bouton(B2, "cseConv.edPose('texte')", 'Aa Texte') + '</div>'
+        + '<label class="flex items-center gap-2 text-xs"><input type="checkbox" id="ed-transp" checked> Rendre le fond blanc de l\'image transparent</label>'
+        + '<div id="ed-sigpad"></div>'
+        + (l.length ? '<div class="text-sm">Choisissez puis <b>cliquez sur la page</b> pour la poser (déplacez, agrandissez avec le coin) :</div><div class="flex flex-wrap gap-2">' + l.map(function (s, i) {
+          var on = ED.pose === 'img' && ED.imgSel === i;
+          return '<div class="relative"><button type="button" onclick="cseConv.edSigChoisir(' + i + ')" class="rounded-lg border-2 ' + (on ? 'border-indigo-500' : 'border-slate-200') + ' bg-white p-1" style="width:120px;height:56px"><img src="' + s.src + '" style="max-width:100%;max-height:100%;margin:auto"></button><button type="button" title="Oublier" onclick="cseConv.edSigOublier(' + i + ')" class="absolute -top-2 -right-2 bg-white border rounded-full w-5 h-5 text-xs leading-none">✕</button></div>';
+        }).join('') + '</div><div class="text-xs text-slate-500">Les signatures et tampons restent seulement dans cet ordinateur (✕ pour les oublier).</div>' : '');
+    } else {
+      if (ED.champs && ED.champs.length) {
+        cote = '<div class="space-y-2"><div class="text-sm font-semibold">Les cases du formulaire (' + ED.champs.length + ') :</div><div class="space-y-1 max-h-96 overflow-auto pr-1">' + ED.champs.map(function (c, i) {
+          var lab = '<div class="text-xs text-slate-500 break-all">' + esc(c.nom) + '</div>', ch = '';
+          if (c.type === 'texte') ch = c.multi ? '<textarea rows="2" oninput="cseConv.edChamp(' + i + ',this.value)" class="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-800">' + esc(c.val) + '</textarea>' : '<input value="' + esc(c.val) + '" oninput="cseConv.edChamp(' + i + ',this.value)" class="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-800">';
+          else if (c.type === 'case') ch = '<label class="flex items-center gap-2 text-sm"><input type="checkbox"' + (c.val ? ' checked' : '') + ' onchange="cseConv.edChamp(' + i + ',this.checked)"> cochée</label>';
+          else ch = '<select onchange="cseConv.edChamp(' + i + ',this.value)" class="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-sm bg-white dark:bg-slate-800"><option value=""></option>' + c.options.map(function (op) { return '<option' + (op === c.val ? ' selected' : '') + '>' + esc(op) + '</option>'; }).join('') + '</select>';
+          return '<div>' + lab + ch + '</div>';
+        }).join('') + '</div><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="ed-aplatir"> Figer le formulaire (on ne pourra plus le modifier)</label></div>';
+      } else cote = '';
+      barre = '<div class="text-sm">' + (ED.champs && ED.champs.length ? 'Ce PDF a de vraies cases à remplir (à droite). Vous pouvez aussi écrire ailleurs : ' : 'Ce PDF n\'a pas de cases à remplir : <b>cliquez sur la page</b> à l\'endroit où écrire. ') + '</div>'
+        + '<div class="flex flex-wrap gap-2 items-center">' + bouton(ED.pose === 'texte' ? B1 : B2, "cseConv.edPose('texte')", 'Aa Écrire du texte') + bouton(ED.pose === 'croix' ? B1 : B2, "cseConv.edPose('croix')", '✔ Cocher') + bouton(ED.pose === 'date' ? B1 : B2, "cseConv.edPose('date')", '📅 Date du jour')
+        + '<span class="text-sm">Taille ' + sel('ed-taille', [['8', '8'], ['9', '9'], ['10', '10'], ['11', '11'], ['12', '12'], ['14', '14'], ['16', '16'], ['20', '20']], ED.taille) + '</span></div>';
+    }
+    var o2 = ED.sel >= 0 ? ED.objs[ED.sel] : null, selb = '';
+    if (o2) {
+      selb = '<div class="flex flex-wrap gap-2 items-center rounded-lg bg-indigo-50 dark:bg-slate-700 px-2 py-1.5 text-sm"><b>Élément choisi :</b>'
+        + (o2.type === 'texte' ? '<textarea id="ed-txt" rows="1" oninput="cseConv.edTexte(this.value)" class="border border-slate-300 rounded px-2 py-1 text-sm min-w-[16rem] bg-white dark:bg-slate-800" placeholder="Tapez le texte ici">' + esc(o2.t) + '</textarea>' : '')
+        + bouton(BS, 'cseConv.edSuppr()', '🗑️ Enlever') + '</div>';
+    }
+    var scene = '<div id="ed-zone" class="overflow-auto rounded-lg bg-slate-200 dark:bg-slate-900 p-2" style="max-height:78vh"><div id="ed-scene" style="position:relative;display:inline-block;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.3)"><canvas id="ed-cv" style="display:block;background:#fff"></canvas><div id="ed-calque" style="position:absolute;inset:0;cursor:crosshair"></div></div></div>';
+    var bas = '<div class="flex flex-wrap gap-2 items-center pt-1">' + bouton(B1, "cseConv.lancer('go')", '<i class="fa-solid fa-floppy-disk"></i> ' + (S.tool === 'masquer' ? 'Créer le PDF caché' : 'Enregistrer le PDF'))
+      + '<span class="text-xs text-slate-500">' + (S.tool === 'masquer' ? nbTot + ' zone(s) à cacher' : nbTot + ' élément(s) ajouté(s)') + (nbIci !== nbTot ? ', dont ' + nbIci + ' sur cette page' : '') + '</span></div>';
+    return nav + barre + selb + (cote ? '<div class="grid gap-3" style="grid-template-columns:minmax(0,1fr) minmax(14rem,20rem)">' + scene + cote + '</div>' : scene) + bas;
+  }
+  C.edFermer = function () { ED = null; S.files = []; rendrePanneau(); };
+  C.edPage = function (d) { if (!ED) return; var p = Math.max(0, Math.min(ED.n - 1, ED.p + d)); if (p === ED.p) return; ED.p = p; ED.sel = -1; rendrePanneau(); };
+  C.edPose = function (k) { if (!ED) return; ED.pose = k; rendrePanneau(); say(k === 'date' ? 'Cliquez sur la page pour poser la date.' : k === 'croix' ? 'Cliquez sur chaque case à cocher.' : 'Cliquez sur la page à l\'endroit où écrire.', 'info'); };
+  C.edChamp = function (i, v) { if (ED && ED.champs[i]) ED.champs[i].val = v; };
+  C.edTexte = function (v) { var o = ED && ED.objs[ED.sel]; if (!o || o.type !== 'texte') return; o.t = v; edMesure(o); edCalque(); };
+  C.edSuppr = function () { if (!ED || ED.sel < 0) return; ED.objs.splice(ED.sel, 1); ED.sel = -1; rendrePanneau(); };
+  C._ed = function () { return ED; };
+  C._outils = outils;
+
+  var edRendu = 0;
+  async function edDessiner() {
+    if (!ED) return; var cv = $('ed-cv'); if (!cv) return;
+    var jeton = ++edRendu, page = await ED.doc.getPage(ED.p + 1), vp1 = page.getViewport({ scale: 1 }); ED.vps[ED.p] = vp1;
+    var zone = $('ed-zone'), larg = Math.max(300, (zone ? zone.clientWidth : 800) - 20), sc = Math.min(1.6, larg / vp1.width), dpr = window.devicePixelRatio || 1;
+    ED.sc = sc;
+    var vp = page.getViewport({ scale: sc * dpr });
+    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); cv.style.width = Math.round(vp1.width * sc) + 'px'; cv.style.height = Math.round(vp1.height * sc) + 'px';
+    edCalque();
+    try { await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; } catch (e) { }
+    if (jeton !== edRendu) return;
+    var tx = $('ed-txt'); if (tx && !tx.value) tx.focus();
+  }
+  function edMesure(o) {
+    var x = document.createElement('canvas').getContext('2d'); x.font = o.size + 'px Helvetica, Arial, sans-serif';
+    var lignes = String(o.t || ' ').split('\n');
+    o.w = Math.max(20, Math.max.apply(null, lignes.map(function (l) { return x.measureText(l || ' ').width; })) + 2);
+    o.h = o.size * (1.2 * (lignes.length - 1) + 1.15);
+  }
+  function edCalque() {
+    var q = $('ed-calque'); if (!q || !ED) return; var sc = ED.sc || 1;
+    q.innerHTML = ED.objs.map(function (o, i) {
+      if (o.p !== ED.p) return '';
+      var on = i === ED.sel, st = 'position:absolute;left:' + (o.x * sc) + 'px;top:' + (o.y * sc) + 'px;width:' + (o.w * sc) + 'px;height:' + (o.h * sc) + 'px;cursor:move;box-sizing:border-box;' + (on ? 'outline:2px solid #6366f1;' : '');
+      var corps = '';
+      if (o.type === 'noir') { st += 'background:rgba(0,0,0,.85);'; }
+      else if (o.type === 'img') corps = '<img src="' + o.src + '" draggable="false" style="width:100%;height:100%;pointer-events:none">';
+      else if (o.type === 'croix') corps = '<div style="font:' + (o.size * sc) + 'px/1 sans-serif;color:#000;pointer-events:none">✔</div>';
+      else { st += 'outline:' + (on ? '2px solid #6366f1' : '1px dashed #94a3b8') + ';'; corps = '<div style="font:' + (o.size * sc) + 'px/' + (o.size * 1.2 * sc) + 'px Helvetica,Arial,sans-serif;color:#000;white-space:pre;pointer-events:none">' + (o.t ? esc(o.t) : '<span style="color:#94a3b8">texte…</span>') + '</div>'; }
+      var poignee = o.type === 'croix' ? '' : '<div data-coin="' + i + '" style="position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;background:#6366f1;border:2px solid #fff;border-radius:3px;cursor:nwse-resize"></div>';
+      return '<div data-obj="' + i + '" style="' + st + '">' + corps + (on || o.type === 'noir' ? poignee : '') + '</div>';
+    }).join('');
+    if (!q.dataset.ok) { q.dataset.ok = '1'; q.addEventListener('pointerdown', edAppui); }
+  }
+  function edPoint(ev) { var r = $('ed-calque').getBoundingClientRect(), sc = ED.sc || 1; return { x: (ev.clientX - r.left) / sc, y: (ev.clientY - r.top) / sc }; }
+  function edAppui(ev) {
+    if (!ED) return; ev.preventDefault();
+    var p0 = edPoint(ev), coin = ev.target.closest('[data-coin]'), ob = ev.target.closest('[data-obj]'), vp1 = ED.vps[ED.p], W = vp1 ? vp1.width : 9999, H = vp1 ? vp1.height : 9999;
+    var o, mode, ox, oy, ow, oh;
+    if (coin) { ED.sel = +coin.dataset.coin; o = ED.objs[ED.sel]; mode = 'taille'; }
+    else if (ob) { ED.sel = +ob.dataset.obj; o = ED.objs[ED.sel]; mode = 'bouge'; }
+    else {
+      var k = ED.pose;
+      if (k === 'noir') { o = { p: ED.p, type: 'noir', x: p0.x, y: p0.y, w: 1, h: 1 }; mode = 'trace'; }
+      else if (k === 'img') {
+        var l = sigListe(), s = l[ED.imgSel] || l[0]; if (!s) { say('Dessinez une signature ou choisissez une image d\'abord.', 'warning'); return; }
+        var w = Math.min(170, W * 0.3), h = w * (s.h / s.w); if (h > 90) { h = 90; w = h * s.w / s.h; }
+        o = { p: ED.p, type: 'img', src: s.src, rw: s.w, rh: s.h, x: p0.x - w / 2, y: p0.y - h / 2, w: w, h: h }; mode = 'bouge';
+      } else if (k === 'croix') { var sz = Math.max(8, +v('ed-taille') || ED.taille); o = { p: ED.p, type: 'croix', size: sz, x: p0.x - sz * 0.4, y: p0.y - sz * 0.6, w: sz * 0.85, h: sz }; mode = 'bouge'; }
+      else {
+        ED.taille = +v('ed-taille') || ED.taille;
+        var t = k === 'date' ? new Date().toLocaleDateString('fr-FR') : '';
+        o = { p: ED.p, type: 'texte', t: t, size: ED.taille, x: p0.x, y: p0.y - ED.taille * 0.8 }; edMesure(o); mode = 'bouge';
+        if (k === 'date') ED.pose = S.tool === 'signer' ? 'img' : 'texte';
+      }
+      ED.objs.push(o); ED.sel = ED.objs.length - 1;
+    }
+    ox = o.x; oy = o.y; ow = o.w; oh = o.h;
+    edCalque();
+    var bouge = false;
+    function mv(e) {
+      var p = edPoint(e), dx = p.x - p0.x, dy = p.y - p0.y; if (Math.abs(dx) + Math.abs(dy) > 1) bouge = true;
+      if (mode === 'trace') { o.x = Math.min(p0.x, p.x); o.y = Math.min(p0.y, p.y); o.w = Math.abs(dx); o.h = Math.abs(dy); }
+      else if (mode === 'bouge') { o.x = Math.max(-o.w / 2, Math.min(W - o.w / 2, ox + dx)); o.y = Math.max(-o.h / 2, Math.min(H - o.h / 2, oy + dy)); }
+      else if (mode === 'taille') {
+        if (o.type === 'img') { var nw = Math.max(15, ow + dx); o.w = nw; o.h = nw * oh / ow; }
+        else if (o.type === 'texte') { var f = Math.max(0.3, (ow + dx) / ow); o.size = Math.max(5, Math.round(ED.taille0 * f * 2) / 2); edMesure(o); }
+        else { o.w = Math.max(3, ow + dx); o.h = Math.max(3, oh + dy); }
+      }
+      edCalque();
+    }
+    ED.taille0 = o.size;
+    function up() {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+      if (mode === 'trace' && (o.w < 3 || o.h < 3)) { ED.objs.pop(); ED.sel = -1; }
+      rendrePanneau();
+      if (o.type === 'texte' && ED.objs[ED.sel] === o) setTimeout(function () { var t = $('ed-txt'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 50);
+    }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
+
+  // ---------- recherche des infos à cacher ----------
+  var MOTIFS = {
+    secu: /\b[12][\s.]?\d{2}[\s.]?(?:0[1-9]|1[0-2]|[2-9]\d)[\s.]?(?:\d{2}|2[AB])[\s.]?\d{3}[\s.]?\d{3}(?:[\s.]?\d{2})?\b/gi,
+    iban: /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b/g,
+    tel: /(?:\+33\s?\(?0?\)?\s?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b/g,
+    mail: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,
+    date: /\b\d{1,2}[\/.-]\d{1,2}[\/.-](?:\d{4}|\d{2})\b/g,
+    montant: /-?\d{1,3}(?:[\s\u00A0\u202F.]\d{3})*(?:[.,]\d{1,2})?\s?(?:€|EUR\b)/g
+  };
+  C.edChercher = async function (k) {
+    if (!ED) return; var re;
+    if (k === 'texte') {
+      var mot = (v('ed-cherche') || '').trim(); ED.trouve = mot;
+      if (mot.length < 2) { say('Tapez au moins 2 caractères.', 'warning'); return; }
+      var sans = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+      re = new RegExp(sans(mot).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'), 'gi'); re.sansAccent = sans;
+    } else re = new RegExp(MOTIFS[k].source, MOTIFS[k].flags);
+    progres('Recherche dans le document…');
+    var n = 0, pages = [];
+    try {
+      for (var i = 0; i < ED.n; i++) {
+        var page = await ED.doc.getPage(i + 1); ED.vps[i] = page.getViewport({ scale: 1 });
+        var ms = (await morceaux(page)).filter(function (m) { return m.horiz; }), txt = '', carte = [];
+        ms.forEach(function (m, j) {
+          for (var c = 0; c < m.t.length; c++) { txt += m.t[c]; carte.push([j, c]); }
+          txt += m.eol ? '\n' : ' '; carte.push(null);
+        });
+        var cible = re.sansAccent ? re.sansAccent(txt) : txt; if (cible.length !== txt.length) cible = txt;
+        re.lastIndex = 0; var r, avant = n;
+        while ((r = re.exec(cible))) {
+          if (!r[0].length) { re.lastIndex++; continue; }
+          var parM = {};
+          for (var q = r.index; q < r.index + r[0].length; q++) { var c2 = carte[q]; if (!c2) continue; (parM[c2[0]] = parM[c2[0]] || []).push(c2[1]); }
+          Object.keys(parM).forEach(function (j) {
+            var m = ms[j], a = Math.min.apply(null, parM[j]), b = Math.max.apply(null, parM[j]) + 1, cw = m.w / Math.max(1, m.t.length);
+            var x0 = m.x + cw * a - 1.5, x1 = m.x + cw * b + 1.5, y0 = m.y - m.size * 0.95, y1 = m.y + m.size * 0.28;
+            var deja = ED.objs.some(function (o) { return o.p === i && o.type === 'noir' && Math.abs(o.x - x0) < 2 && Math.abs(o.y - y0) < 2 && Math.abs(o.w - (x1 - x0)) < 3; });
+            if (!deja) ED.objs.push({ p: i, type: 'noir', x: x0, y: y0, w: x1 - x0, h: y1 - y0, auto: true });
+          });
+          n++;
+        }
+        if (n > avant) pages.push(i + 1);
+      }
+    } finally { progres(null); }
+    if (!n) { say('Rien trouvé' + (k === 'texte' ? ' pour « ' + ED.trouve + ' »' : '') + '. Si le PDF est un scan (photo), tracez les rectangles à la main.', 'warning'); rendrePanneau(); return; }
+    if (pages.indexOf(ED.p + 1) < 0) ED.p = pages[0] - 1;
+    ED.sel = -1; rendrePanneau();
+    say(n + ' passage(s) caché(s), page(s) ' + pages.join(', ') + '. Vérifiez chaque page avant d\'enregistrer.', 'success');
+  };
+
+  // ---------- signature dessinée / image ----------
+  C.edSigDessiner = function () {
+    var h = $('ed-sigpad'); if (!h) return;
+    h.innerHTML = '<div class="rounded-lg border border-slate-300 p-2 bg-slate-50 dark:bg-slate-700 space-y-2"><div class="text-sm">Signez dans le cadre (souris, doigt ou stylet) :</div><canvas id="ed-pad" width="600" height="200" style="width:100%;max-width:600px;height:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;touch-action:none;cursor:crosshair"></canvas><div class="flex gap-2">'
+      + bouton(B1, 'cseConv.edSigGarder()', 'Utiliser cette signature') + bouton(B2, "cseConv.edSigDessiner()", 'Effacer') + bouton(B2, "document.getElementById('ed-sigpad').innerHTML=''", 'Annuler') + '</div></div>';
+    var cv = $('ed-pad'), x = cv.getContext('2d'), der = null;
+    x.lineWidth = 3.2; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#1e3a8a';
+    function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); cv.setPointerCapture(e.pointerId); der = pt(e); x.beginPath(); x.arc(der.x, der.y, 1.4, 0, 7); x.fillStyle = '#1e3a8a'; x.fill(); cv.dataset.trace = '1'; });
+    cv.addEventListener('pointermove', function (e) { if (!der) return; var p = pt(e); x.beginPath(); x.moveTo(der.x, der.y); x.lineTo(p.x, p.y); x.stroke(); der = p; });
+    cv.addEventListener('pointerup', function () { der = null; });
+  };
+  function rogner(cv) {
+    var x = cv.getContext('2d'), d = x.getImageData(0, 0, cv.width, cv.height).data, x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+    for (var y = 0; y < cv.height; y++) for (var i = 0; i < cv.width; i++) if (d[(y * cv.width + i) * 4 + 3] > 20) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return null;
+    var m = 4; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(cv.width - 1, x1 + m); y1 = Math.min(cv.height - 1, y1 + m);
+    var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(cv, -x0, -y0); return o;
+  }
+  function sigAjouter(cv, nom) {
+    var r = rogner(cv); if (!r) { say('Rien à garder : le cadre est vide.', 'warning'); return; }
+    var l = sigListe(); l.unshift({ src: r.toDataURL('image/png'), w: r.width, h: r.height, nom: nom || '' }); sigGarder(l);
+    if (ED) { ED.pose = 'img'; ED.imgSel = 0; }
+    var h = $('ed-sigpad'); if (h) h.innerHTML = '';
+    rendrePanneau(); say('Cliquez sur la page pour poser la signature.', 'info');
+  }
+  C.edSigGarder = function () { var cv = $('ed-pad'); if (!cv || !cv.dataset.trace) { say('Signez d\'abord dans le cadre.', 'warning'); return; } sigAjouter(cv, 'signature'); };
+  C.edSigImage = async function (f) {
+    if (!f) return;
+    try {
+      var im = await imagePrete(f), s = Math.min(1, 1200 / Math.max(im.w, im.h)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.w * s); cv.height = Math.round(im.h * s); var x = cv.getContext('2d'); x.drawImage(im.img, 0, 0, cv.width, cv.height);
+      var transp = !$('ed-transp') || $('ed-transp').checked;
+      if (transp) {
+        var id = x.getImageData(0, 0, cv.width, cv.height), d = id.data;
+        for (var i = 0; i < d.length; i += 4) { var l = Math.min(d[i], d[i + 1], d[i + 2]); if (l > 225) d[i + 3] = 0; else if (l > 170) d[i + 3] = Math.round(d[i + 3] * (225 - l) / 55); }
+        x.putImageData(id, 0, 0);
+      }
+      sigAjouter(cv, f.name);
+    } catch (e) { say('Image illisible : ' + (e.message || e), 'error'); }
+  };
+  C.edSigChoisir = function (i) { if (!ED) return; ED.pose = 'img'; ED.imgSel = i; rendrePanneau(); };
+  C.edSigOublier = function (i) { var l = sigListe(); l.splice(i, 1); sigGarder(l); if (!l.length) try { localStorage.removeItem(CLE_SIG); } catch (e) { } if (ED) ED.imgSel = 0; rendrePanneau(); };
+
+  // ---------- enregistrement ----------
+  async function edEnregistrer() {
+    if (!ED) throw new Error('Choisissez un PDF.');
+    if (S.tool === 'masquer') return masquerEnregistrer();
+    var pdf = await pdfLibCharger(ED.bytes), L = PDFLib, nbChamps = 0;
+    if (ED.champs && ED.champs.length) {
+      var form = pdf.getForm();
+      ED.champs.forEach(function (c) {
+        try {
+          var f = form.getField(c.nom);
+          if (c.type === 'texte') { var av = f.getText() || ''; if (av !== c.val) { f.setText(c.val || undefined); nbChamps++; } }
+          else if (c.type === 'case') { if (f.isChecked() !== !!c.val) { c.val ? f.check() : f.uncheck(); nbChamps++; } }
+          else if (c.val) { f.select(c.val); nbChamps++; }
+        } catch (e) { console.warn('champ', c.nom, e); }
+      });
+      try { form.updateFieldAppearances(await pdf.embedFont(L.StandardFonts.Helvetica)); } catch (e) { }
+      if ($('ed-aplatir') && $('ed-aplatir').checked) { try { form.flatten(); } catch (e) { say('Le formulaire n\'a pas pu être figé : il reste modifiable.', 'warning'); } }
+    }
+    var font = await pdf.embedFont(L.StandardFonts.Helvetica), zapf = null, imgs = {}, n = 0;
+    for (var i = 0; i < ED.objs.length; i++) {
+      var o = ED.objs[i], pg = pdf.getPage(o.p), vp1 = await edVp(o.p), rot = L.degrees(pg.getRotation().angle || 0);
+      if (o.type === 'img') {
+        if (!imgs[o.src]) imgs[o.src] = await pdf.embedPng(d64(o.src));
+        var a = vp1.convertToPdfPoint(o.x, o.y + o.h);
+        pg.drawImage(imgs[o.src], { x: a[0], y: a[1], width: o.w, height: o.h, rotate: rot }); n++;
+      } else if (o.type === 'croix') {
+        if (!zapf) zapf = await pdf.embedFont(L.StandardFonts.ZapfDingbats);
+        var b = vp1.convertToPdfPoint(o.x, o.y + o.size * 0.85);
+        try { pg.drawText('✔', { x: b[0], y: b[1], size: o.size, font: zapf, color: L.rgb(0, 0, 0), rotate: rot }); } catch (e) { pg.drawText('X', { x: b[0], y: b[1], size: o.size, font: font, color: L.rgb(0, 0, 0), rotate: rot }); }
+        n++;
+      } else if (o.type === 'texte') {
+        var t = ecrivable(font, o.t); if (!t.trim()) continue;
+        t.split('\n').forEach(function (ligne, k) {
+          var c = vp1.convertToPdfPoint(o.x + 1, o.y + o.size * (0.86 + 1.2 * k));
+          if (ligne) pg.drawText(ligne, { x: c[0], y: c[1], size: o.size, font: font, color: L.rgb(0, 0, 0), rotate: rot });
+        });
+        n++;
+      }
+    }
+    if (!n && !nbChamps) throw new Error(S.tool === 'signer' ? 'Posez d\'abord une signature, un tampon ou un texte sur la page.' : 'Remplissez une case ou écrivez sur la page d\'abord.');
+    var out = await pdf.save({ useObjectStreams: false });
+    ajouterResultat(new Blob([out], { type: 'application/pdf' }), base(ED.nom) + (S.tool === 'signer' ? '-signe' : '-rempli') + '.pdf',
+      (nbChamps ? nbChamps + ' case(s) remplie(s)' : '') + (nbChamps && n ? ', ' : '') + (n ? n + ' élément(s) ajouté(s)' : '') + ' · le reste du document est intact');
+  }
+  async function masquerEnregistrer() {
+    var noirs = ED.objs.filter(function (o) { return o.type === 'noir'; });
+    if (!noirs.length) throw new Error('Tracez au moins un rectangle sur ce qu\'il faut cacher.');
+    var src = await pdfLibCharger(ED.bytes), out = await PDFLib.PDFDocument.create(), font = await out.embedFont(PDFLib.StandardFonts.Helvetica), dpi = 200, nbP = 0;
+    for (var i = 0; i < ED.n; i++) {
+      var ici = noirs.filter(function (o) { return o.p === i; });
+      if (!ici.length) { var cp = await out.copyPages(src, [i]); out.addPage(cp[0]); continue; }
+      progres('Page ' + (i + 1) + ' : effacement…', i / ED.n);
+      var page = await ED.doc.getPage(i + 1), vp1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: dpi / 72 }), cv = document.createElement('canvas');
+      cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); var x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+      await page.render({ canvasContext: x, viewport: vp }).promise;
+      var k = vp.width / vp1.width; x.fillStyle = '#000';
+      ici.forEach(function (o) { x.fillRect(Math.floor(o.x * k), Math.floor(o.y * k), Math.ceil(o.w * k) + 1, Math.ceil(o.h * k) + 1); });
+      var jb = await canvasBlob(cv, 'image/jpeg', 0.92), im = await out.embedJpg(new Uint8Array(await jb.arrayBuffer()));
+      var np = out.addPage([vp1.width, vp1.height]); np.drawImage(im, { x: 0, y: 0, width: vp1.width, height: vp1.height });
+      // le texte hors des zones cachées reste cherchable ; celui des zones cachées n'existe plus
+      var ms = (await morceaux(page)).filter(function (m) { return m.horiz; }), garde = [];
+      ms.forEach(function (m) {
+        var cw = m.w / Math.max(1, m.t.length), mot = '', x0 = m.x;
+        function pousse(fin) { if (mot.trim()) garde.push({ t: mot, x: x0, y: m.y, w: cw * mot.length, size: m.size }); mot = ''; x0 = fin; }
+        for (var c = 0; c < m.t.length; c++) {
+          var cx = m.x + cw * (c + 0.5), cache = ici.some(function (o) { return cx > o.x - 0.5 && cx < o.x + o.w + 0.5 && m.y - m.size * 0.4 > o.y - 1 && m.y - m.size * 0.4 < o.y + o.h + 1; });
+          if (cache) { pousse(m.x + cw * (c + 1)); continue; }
+          if (!mot) x0 = m.x + cw * c; mot += m.t[c];
+        }
+        pousse(0);
+      });
+      calqueTexte(np, font, garde); nbP++;
+      cv.width = 1;
+    }
+    out.setProducer('Convertisseur CSE'); out.setCreator('Convertisseur CSE');
+    var b = await out.save();
+    ajouterResultat(new Blob([b], { type: 'application/pdf' }), base(ED.nom) + '-masque.pdf', noirs.length + ' zone(s) cachée(s) pour de bon sur ' + nbP + ' page(s) · le texte caché est retiré du fichier');
+  }
+
+  // =====================================================================
+  // Numéroter les pages, filigrane
+  // =====================================================================
+  async function numeroter(f, o) {
+    var bytes = await u8(f), pdf = await pdfLibCharger(bytes), doc = await ouvrirPdf(bytes), L = PDFLib;
+    var font = await pdf.embedFont(L.StandardFonts.Helvetica), gras = await pdf.embedFont(L.StandardFonts.HelveticaBold), n = pdf.getPageCount(), fait = 0;
+    var fil = ecrivable(gras, o.filigrane || '').trim(), coul = o.fcoul === 'rouge' ? L.rgb(0.8, 0.1, 0.1) : o.fcoul === 'bleu' ? L.rgb(0.15, 0.25, 0.7) : L.rgb(0.45, 0.45, 0.45);
+    if (!o.num && !fil) throw new Error('Cochez « Numéroter les pages » ou tapez un texte de filigrane.');
+    var tot = n - (o.sauf1 ? 1 : 0);
+    for (var i = 0; i < n; i++) {
+      progres('Page ' + (i + 1) + '…', i / n);
+      var pg = pdf.getPage(i), vp = (await doc.getPage(i + 1)).getViewport({ scale: 1 }), r = pg.getRotation().angle || 0, W = vp.width, H = vp.height;
+      if (fil) {
+        var diag = Math.hypot(W, H), size = Math.min(140, diag * 0.75 / Math.max(1, gras.widthOfTextAtSize(fil, 1))), tw = gras.widthOfTextAtSize(fil, size), ang = Math.atan2(H, W);
+        // point de départ (affiché, origine en haut à gauche) pour que le texte soit centré sur la diagonale
+        var cx = W / 2 - Math.cos(ang) * tw / 2 + Math.sin(ang) * size * 0.35, cy = H / 2 + Math.sin(ang) * tw / 2 + Math.cos(ang) * size * 0.35;
+        var a = vp.convertToPdfPoint(cx, cy);
+        pg.drawText(fil, { x: a[0], y: a[1], size: size, font: gras, color: coul, opacity: o.fop, rotate: L.degrees(r + ang * 180 / Math.PI) });
+      }
+      if (o.num && !(o.sauf1 && i === 0)) {
+        var num = i + (o.debut || 1) - (o.sauf1 ? 1 : 0), t = o.fmt.replace('{n}', num).replace('{t}', tot + (o.debut || 1) - 1), sz = 10, w = font.widthOfTextAtSize(t, sz), m = 28;
+        var px = o.pos.indexOf('gauche') >= 0 ? m : o.pos.indexOf('droite') >= 0 ? W - m - w : (W - w) / 2, py = o.pos.indexOf('haut') === 0 ? m * 0.8 + sz : H - m * 0.8;
+        var b = vp.convertToPdfPoint(px, py);
+        pg.drawText(t, { x: b[0], y: b[1], size: sz, font: font, color: L.rgb(0.2, 0.2, 0.2), rotate: L.degrees(r) });
+      }
+      fait++;
+    }
+    var out = await pdf.save({ useObjectStreams: false });
+    ajouterResultat(new Blob([out], { type: 'application/pdf' }), base(f.name) + (o.num ? '-numerote' : '-filigrane') + '.pdf', fait + ' page(s)' + (o.num ? ', numérotées' : '') + (fil ? ', filigrane « ' + fil + ' »' : '') + ' · le reste est intact');
+  }
+
+  // =====================================================================
+  // Comparer deux versions
+  // =====================================================================
+  async function texteDe(f, ocr) {
+    var g = genre(f);
+    if (g === 'docx') {
+      await outils(); var z = await JSZip.loadAsync(await u8(f)), xml = await z.file('word/document.xml').async('string'), dom = new DOMParser().parseFromString(xml, 'application/xml');
+      var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', out = [];
+      Array.from(dom.getElementsByTagNameNS(W, 'p')).forEach(function (p) {
+        var s = '';
+        (function tour(n) { Array.from(n.childNodes).forEach(function (c) { if (c.namespaceURI === W && c.localName === 't') s += c.textContent; else if (c.namespaceURI === W && c.localName === 'tab') s += '\t'; else if (c.namespaceURI === W && (c.localName === 'br' || c.localName === 'cr')) s += '\n'; else if (c.childNodes && c.childNodes.length && !(c.namespaceURI === W && c.localName === 'p')) tour(c); }); })(p);
+        out.push(s);
+      });
+      return { texte: out.join('\n'), ocr: 0 };
+    }
+    if (g === 'xlsx') {
+      var X = await xlsxLib(), wb = X.read(await u8(f), { type: 'array' });
+      return { texte: wb.SheetNames.map(function (n) { return '— ' + n + ' —\n' + X.utils.sheet_to_csv(wb.Sheets[n], { FS: '\t', blankrows: false }); }).join('\n'), ocr: 0 };
+    }
+    if (g === 'pdf') {
+      var doc = await ouvrirPdf(await u8(f)), lignes = [], nOcr = 0;
+      for (var i = 1; i <= doc.numPages; i++) {
+        var page = await doc.getPage(i), ms = await morceaux(page);
+        if (!ms.some(function (m) { return m.t.trim(); }) && ocr) {
+          progres('Page ' + i + ' de « ' + f.name + ' » : lecture du scan…');
+          var rr = await rendrePage(page, 250, false), oc = await ocrCanvas(rr.cv, rr.vp.scale); rr.cv.width = 1; ms = oc.items; nOcr++;
+        }
+        ms = ms.slice().sort(function (a, b) { return Math.abs(a.y - b.y) < Math.max(2, a.size * 0.4) ? a.x - b.x : a.y - b.y; });
+        var cur = null, ligne = '';
+        ms.forEach(function (m) {
+          if (cur && Math.abs(m.y - cur.y) < Math.max(2, cur.size * 0.4)) { ligne += (m.x - cur.fin > cur.size * 0.15 && !/\s$/.test(ligne) ? ' ' : '') + m.t; cur.fin = m.x + m.w; }
+          else { if (cur) lignes.push(ligne); ligne = m.t; cur = { y: m.y, size: m.size, fin: m.x + m.w }; }
+        });
+        if (cur) lignes.push(ligne);
+      }
+      return { texte: lignes.join('\n'), ocr: nOcr };
+    }
+    if (/\.(txt|csv)$/i.test(f.name)) return { texte: await f.text(), ocr: 0 };
+    throw new Error('« ' + f.name + ' » : comparez des PDF, des Word (.docx) ou des Excel.');
+  }
+  // différences (Myers) entre deux listes
+  function differences(a, b) {
+    var n = a.length, m = b.length, max = n + m, off = max + 1, V = new Int32Array(2 * max + 3), trace = [];
+    if (!n || !m) return a.map(function (x) { return ['-', x]; }).concat(b.map(function (x) { return ['+', x]; }));
+    var fini = false;
+    for (var d = 0; d <= max && !fini; d++) {
+      trace.push(V.slice());
+      for (var k = -d; k <= d; k += 2) {
+        var x = (k === -d || (k !== d && V[off + k - 1] < V[off + k + 1])) ? V[off + k + 1] : V[off + k - 1] + 1, y = x - k;
+        while (x < n && y < m && a[x] === b[y]) { x++; y++; }
+        V[off + k] = x;
+        if (x >= n && y >= m) { fini = true; break; }
+      }
+    }
+    var res = [], x2 = n, y2 = m;
+    for (var dd = trace.length - 1; dd >= 0; dd--) {
+      var Vd = trace[dd], k2 = x2 - y2, pk = (k2 === -dd || (k2 !== dd && Vd[off + k2 - 1] < Vd[off + k2 + 1])) ? k2 + 1 : k2 - 1, px = Vd[off + pk], py = px - pk;
+      while (x2 > px && y2 > py) { res.push(['=', a[x2 - 1]]); x2--; y2--; }
+      if (dd > 0) { if (x2 === px) res.push(['+', b[y2 - 1]]); else res.push(['-', a[x2 - 1]]); }
+      x2 = px; y2 = py;
+    }
+    while (x2 > 0 && y2 > 0) { res.push(['=', a[x2 - 1]]); x2--; y2--; }
+    return res.reverse();
+  }
+  function mots(s) { return s.match(/\s+|[^\s]+/g) || []; }
+  function comparerTextes(t1, t2) {
+    var norm = function (s) { return s.replace(/[ \t\u00A0\u202F]+/g, ' ').replace(/ ?\n ?/g, '\n').trim(); };
+    var l1 = norm(t1).split('\n'), l2 = norm(t2).split('\n');
+    if (l1.length * 1 + l2.length > 40000) throw new Error('Documents trop longs pour être comparés ici.');
+    var ops = differences(l1, l2), blocs = [], i = 0, enl = 0, ajo = 0, nbModifs = 0;
+    while (i < ops.length) {
+      if (ops[i][0] === '=') { blocs.push({ t: '=', l: ops[i][1] }); i++; continue; }
+      var del = [], ins = [];
+      while (i < ops.length && ops[i][0] !== '=') { (ops[i][0] === '-' ? del : ins).push(ops[i][1]); i++; }
+      nbModifs++;
+      var w1 = mots(del.join('\n')), w2 = mots(ins.join('\n')), html = '';
+      var od = w1.length * w2.length < 4e6 ? differences(w1, w2) : w1.map(function (x) { return ['-', x]; }).concat(w2.map(function (x) { return ['+', x]; }));
+      od.forEach(function (o) {
+        var t = esc(o[1]).replace(/\n/g, '<br>');
+        if (o[0] === '=') html += t;
+        else if (o[0] === '-') { html += '<del style="background:#fee2e2;color:#991b1b">' + t + '</del>'; if (/\S/.test(o[1])) enl++; }
+        else { html += '<ins style="background:#dcfce7;color:#166534;text-decoration:none;font-weight:600">' + t + '</ins>'; if (/\S/.test(o[1])) ajo++; }
+      });
+      blocs.push({ t: '±', h: html });
+    }
+    // on n'affiche que les changements, avec 2 lignes autour
+    var montre = blocs.map(function () { return false; });
+    blocs.forEach(function (b, j) { if (b.t === '±') for (var q = Math.max(0, j - 2); q <= Math.min(blocs.length - 1, j + 2); q++) montre[q] = true; });
+    var corps = '', saut = 0;
+    blocs.forEach(function (b, j) {
+      if (!montre[j]) { saut++; return; }
+      if (saut) { corps += '<div style="color:#94a3b8;font-size:12px;margin:6px 0">… ' + saut + ' ligne(s) identique(s) …</div>'; saut = 0; }
+      corps += b.t === '=' ? '<div style="color:#64748b">' + (esc(b.l) || '&nbsp;') + '</div>' : '<div style="border-left:3px solid #f59e0b;padding-left:6px;margin:2px 0">' + b.h + '</div>';
+    });
+    if (saut) corps += '<div style="color:#94a3b8;font-size:12px;margin:6px 0">… ' + saut + ' ligne(s) identique(s) …</div>';
+    return { html: corps, modifs: nbModifs, enl: enl, ajo: ajo };
+  }
+  async function comparer(fs, o) {
+    if (fs.length !== 2) throw new Error('Choisissez exactement 2 fichiers : l\'ancienne version puis la nouvelle.');
+    progres('Lecture de « ' + fs[0].name + ' »…'); var a = await texteDe(fs[0], o.ocr);
+    progres('Lecture de « ' + fs[1].name + ' »…'); var b = await texteDe(fs[1], o.ocr);
+    if (!a.texte.trim() || !b.texte.trim()) throw new Error('Un des deux fichiers n\'a pas de texte lisible (scan ?). Cochez « Lire les pages scannées ».');
+    progres('Comparaison…'); await wait(10);
+    var r = comparerTextes(a.texte, b.texte);
+    var resume = r.modifs ? r.modifs + ' passage(s) modifié(s) : ' + r.enl + ' mot(s) enlevé(s), ' + r.ajo + ' mot(s) ajouté(s)' : 'Aucune différence de texte';
+    var entete = '<div style="font:14px/1.5 system-ui,sans-serif"><div style="font-weight:700;font-size:16px">' + esc(resume) + '</div><div style="font-size:13px;color:#475569">Ancienne : ' + esc(fs[0].name) + ' · Nouvelle : ' + esc(fs[1].name) + '</div>'
+      + '<div style="font-size:12px;margin:6px 0 10px"><del style="background:#fee2e2;color:#991b1b">enlevé</del> · <ins style="background:#dcfce7;color:#166534;text-decoration:none;font-weight:600">ajouté</ins> · seul le texte est comparé (pas la mise en page)' + (a.ocr || b.ocr ? ' · pages scannées lues : vérifiez' : '') + '</div>';
+    var vue = entete + '<div style="font:13px/1.55 system-ui,sans-serif;white-space:normal">' + (r.modifs ? r.html : '<i>Les deux documents ont le même texte.</i>') + '</div></div>';
+    var h = $('cv-cmp'); if (h) h.innerHTML = '<div class="rounded-xl border border-amber-300 bg-white dark:bg-slate-900 p-3 overflow-auto" style="max-height:70vh">' + vue + '</div>';
+    var page = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Comparaison</title></head><body style="max-width:900px;margin:20px auto;padding:0 16px">' + vue + '</body></html>';
+    ajouterResultat(new Blob([page], { type: 'text/html' }), 'comparaison-' + base(fs[1].name) + '.html', resume);
+  }
+
+  // =====================================================================
+  // Copier le texte d'une photo (ou d'un PDF)
+  // =====================================================================
+  async function texteImage(f) {
+    var im = await imagePrete(f), s = Math.min(1, 3000 / Math.max(im.w, im.h)), cv = document.createElement('canvas');
+    cv.width = Math.round(im.w * s); cv.height = Math.round(im.h * s); var x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im.img, 0, 0, cv.width, cv.height);
+    var w = await ocrWorker(), r = await w.recognize(cv); cv.width = 1;
+    return (r.data.text || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  async function texteDePhotos(fs) {
+    var parts = [], ocrN = 0;
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i], g = genre(f); progres('Lecture de « ' + f.name + ' »…', i / fs.length);
+      var t = '';
+      if (g === 'pdf') { var r = await texteDe(f, true); t = r.texte; ocrN += r.ocr; }
+      else if (estImage(g)) { t = await texteImage(f); ocrN++; }
+      else continue;
+      parts.push((fs.length > 1 ? '===== ' + f.name + ' =====\n' : '') + t);
+    }
+    var tout = parts.join('\n\n');
+    if (!tout.trim()) throw new Error('Aucun texte trouvé. La photo est peut-être floue ou trop sombre : reprenez-la bien à plat, avec de la lumière.');
+    var h = $('cv-cmp');
+    if (h) {
+      h.innerHTML = '<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 space-y-2"><div class="flex flex-wrap items-center gap-2"><b class="text-sm">Texte lu</b><span class="text-xs text-slate-500">' + (ocrN ? 'relisez-le : les erreurs de lecture sont possibles' : '') + '</span>'
+        + bouton(B1 + ' ml-auto', 'cseConv.copierTexte()', '<i class="fa-regular fa-copy"></i> Copier') + '</div><textarea id="cv-txt" rows="14" class="w-full border border-slate-300 dark:border-slate-600 rounded-lg p-2 text-sm font-mono bg-white dark:bg-slate-900"></textarea></div>';
+      $('cv-txt').value = tout;
+    }
+    ajouterResultat(new Blob([tout], { type: 'text/plain;charset=utf-8' }), (fs.length === 1 ? base(fs[0].name) : 'textes') + '.txt', chiffre(tout.split(/\s+/).filter(Boolean).length) + ' mot(s) lus');
+  }
+  C.copierTexte = async function () {
+    var t = $('cv-txt'); if (!t) return;
+    try { await navigator.clipboard.writeText(t.value); say('Texte copié : collez-le où vous voulez (Ctrl+V).', 'success'); }
+    catch (e) { t.select(); try { document.execCommand('copy'); say('Texte copié.', 'success'); } catch (er) { say('Sélectionnez le texte puis Ctrl+C.', 'info'); } }
+  };
+
+  // =====================================================================
+  // Photos légères en lot
+  // =====================================================================
+  async function photosLegeres(fs, o) {
+    var sorties = [], avant = 0, apres = 0, noms = {};
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i]; if (!estImage(genre(f))) continue;
+      progres('Photo ' + (i + 1) + ' / ' + fs.length + '…', i / fs.length);
+      var im = await imagePrete(f), s = Math.min(1, o.max / Math.max(im.w, im.h)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.w * s); cv.height = Math.round(im.h * s);
+      var x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high'; x.drawImage(im.img, 0, 0, cv.width, cv.height);
+      var b = await canvasBlob(cv, 'image/jpeg', o.q); cv.width = 1;
+      var garde = b.size >= f.size && genre(f) === 'jpeg' && s === 1;
+      var nom = base(f.name) + (garde ? '' : '-leger') + '.jpg'; while (noms[nom]) nom = nom.replace(/(\d*)\.jpg$/, function (m, d) { return (+d || 1) + 1 + '.jpg'; }); noms[nom] = 1;
+      sorties.push({ nom: nom, blob: garde ? f : b }); avant += f.size; apres += garde ? f.size : b.size;
+    }
+    if (!sorties.length) throw new Error('Choisissez des photos (JPEG, PNG).');
+    var note = sorties.length + ' photo(s) · ' + taille(avant) + ' → ' + taille(apres) + (avant ? ' (−' + Math.max(0, Math.round((1 - apres / avant) * 100)) + ' %)' : '') + ' · sans position GPS';
+    if (sorties.length === 1) ajouterResultat(sorties[0].blob, sorties[0].nom, note);
+    else { progres('Fabrication du .zip…'); var z = await zipper(sorties, 'photos-legeres.zip'); ajouterResultat(z.blob, z.nom, note); }
+  }
+
+  // =====================================================================
+  // Images d'un PDF (telles qu'elles sont dans le fichier)
+  // =====================================================================
+  async function imagesDuPdf(f, o) {
+    var bytes = await u8(f), pdf = await pdfLibCharger(bytes), L = PDFLib, ctx = pdf.context, sorties = [], vus = {}, rates = 0, petit = 0, num = 0;
+    function nomV(d, k) { var v = d.get(L.PDFName.of(k)); return v && ctx.lookup(v); }
+    function nombre(v) { return v && v.asNumber ? v.asNumber() : 0; }
+    var objets = ctx.enumerateIndirectObjects();
+    for (var q = 0; q < objets.length; q++) {
+      var ref = objets[q][0], obj = objets[q][1];
+      if (!(obj instanceof L.PDFRawStream)) continue;
+      var d = obj.dict, st = d.get(L.PDFName.of('Subtype')); if (!st || st.toString() !== '/Image') continue;
+      if (d.get(L.PDFName.of('ImageMask'))) continue;
+      // les masques de transparence (SMask) ne sont pas des images à part
+      var w = nombre(nomV(d, 'Width')), h = nombre(nomV(d, 'Height'));
+      if (w < o.min || h < o.min) { petit++; continue; }
+      if (vus[ref.toString()]) continue; vus[ref.toString()] = 1;
+      var filt = nomV(d, 'Filter'), fl = filt ? (filt.asArray ? filt.asArray().map(function (x) { return x.toString(); }) : [filt.toString()]) : [];
+      var cs = nomV(d, 'ColorSpace'), csn = cs ? (cs.asArray ? cs.asArray()[0].toString() : cs.toString()) : '', smask = d.get(L.PDFName.of('SMask'));
+      num++;
+      try {
+        if (fl.length === 1 && fl[0] === '/DCTDecode' && !smask && csn !== '/DeviceCMYK') { sorties.push({ nom: 'image-' + String(num).padStart(2, '0') + '.jpg', blob: new Blob([obj.contents], { type: 'image/jpeg' }) }); continue; }
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var x = cv.getContext('2d'), id = x.createImageData(w, h), px = id.data;
+        if (fl.indexOf('/DCTDecode') >= 0 || fl.indexOf('/JPXDecode') >= 0) {
+          if (fl.indexOf('/JPXDecode') >= 0 || csn === '/DeviceCMYK') { rates++; continue; }
+          var img = await chargerImg(URL.createObjectURL(new Blob([obj.contents], { type: 'image/jpeg' }))); x.drawImage(img, 0, 0, w, h); id = x.getImageData(0, 0, w, h); px = id.data;
+        } else {
+          var bpc = nombre(nomV(d, 'BitsPerComponent')) || 8, raw = L.decodePDFRawStream(obj).decode(), nc = 0, pal = null;
+          if (csn === '/DeviceRGB' || csn === '/CalRGB') nc = 3; else if (csn === '/DeviceGray' || csn === '/CalGray') nc = 1;
+          else if (csn === '/ICCBased') { var icc = ctx.lookup(cs.asArray()[1]); nc = nombre(icc.dict.get(L.PDFName.of('N'))) || 3; if (nc === 4) { rates++; continue; } }
+          else if (csn === '/Indexed') {
+            var arr = cs.asArray(), bas = ctx.lookup(arr[1]), bn = bas && bas.asArray ? bas.asArray()[0].toString() : bas ? bas.toString() : '', look = ctx.lookup(arr[3]);
+            var lb = look instanceof L.PDFRawStream ? L.decodePDFRawStream(look).decode() : look && look.asBytes ? look.asBytes() : null;
+            if (!lb || bn === '/DeviceCMYK') { rates++; continue; }
+            pal = { b: lb, n: bn === '/DeviceGray' || bn === '/CalGray' ? 1 : 3 }; nc = 1;
+          } else { rates++; continue; }
+          if (bpc !== 8 && !(bpc === 1 && nc === 1) && !(pal && bpc <= 8)) { rates++; continue; }
+          var ligne = Math.ceil(w * nc * bpc / 8);
+          for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+            var o4 = (yy * w + xx) * 4, v0, v1, v2;
+            if (bpc === 8 && !pal) { var o0 = yy * ligne + xx * nc; v0 = raw[o0]; v1 = nc === 3 ? raw[o0 + 1] : v0; v2 = nc === 3 ? raw[o0 + 2] : v0; }
+            else {
+              var bit = xx * bpc, by = raw[yy * ligne + (bit >> 3)], val = (by >> (8 - bpc - (bit & 7))) & ((1 << bpc) - 1);
+              if (pal) { var pi = val * pal.n; v0 = pal.b[pi]; v1 = pal.n === 3 ? pal.b[pi + 1] : v0; v2 = pal.n === 3 ? pal.b[pi + 2] : v0; }
+              else { v0 = v1 = v2 = val ? 255 : 0; }
+            }
+            px[o4] = v0; px[o4 + 1] = v1; px[o4 + 2] = v2; px[o4 + 3] = 255;
+          }
+        }
+        if (smask) {
+          var sm = ctx.lookup(smask);
+          if (sm instanceof L.PDFRawStream && nombre(sm.dict.get(L.PDFName.of('Width'))) === w && nombre(sm.dict.get(L.PDFName.of('Height'))) === h && nombre(sm.dict.get(L.PDFName.of('BitsPerComponent'))) === 8) {
+            try { var al = L.decodePDFRawStream(sm).decode(); for (var p2 = 0; p2 < w * h; p2++) px[p2 * 4 + 3] = al[p2]; } catch (e) { }
+          }
+        }
+        x.putImageData(id, 0, 0);
+        sorties.push({ nom: 'image-' + String(num).padStart(2, '0') + '.png', blob: await canvasBlob(cv, 'image/png') }); cv.width = 1;
+      } catch (e) { console.warn('image', e); rates++; }
+      if (sorties.length % 5 === 0) { progres(sorties.length + ' image(s) trouvée(s)…'); await wait(0); }
+    }
+    if (!sorties.length) throw new Error('Aucune image récupérable dans ce PDF' + (rates ? ' (' + rates + ' dans un format spécial)' : '') + '. Pour avoir les pages en image, utilisez « PDF vers JPEG ».');
+    var note = sorties.length + ' image(s)' + (petit ? ', ' + petit + ' toute(s) petite(s) laissée(s)' : '') + (rates ? ', ' + rates + ' dans un format non lisible ici' : '') + ' · JPEG d\'origine sans perte';
+    if (sorties.length === 1) ajouterResultat(sorties[0].blob, base(f.name) + '-' + sorties[0].nom, note);
+    else { var z = await zipper(sorties, base(f.name) + '-images.zip'); ajouterResultat(z.blob, z.nom, note); }
   }
 
   // ---------- Photo de document : écran ----------
