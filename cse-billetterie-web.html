@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.83";
+        const APP_VERSION = "V.11.14.84";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.84", date: "2026-12-22", items: ["🔁 Convertisseur › PDF vers Word : nouveau choix « Word classique » qui refait de vrais paragraphes, des tabulations et de vrais tableaux (pratique pour retravailler le texte). Le mode « Identique et modifiable » reste celui par défaut.", "🔎 Les PDF scannés (pages en photo) sont maintenant lus : leur texte devient modifiable dans Word et rangé en colonnes dans Excel. La première fois, l'outil de lecture (~5 Mo) se télécharge ; vos documents, eux, ne quittent jamais l'ordinateur.", "📷 Photo de document vers PDF : le texte de la photo est lu et le PDF devient cherchable (Ctrl+F) et copiable."] },
   { v: "V.11.14.83", date: "2026-12-22", items: ["🏠 Tableau de bord : les listes du bas (stock faible, billets bientôt périmés, chèques vacances en attente, prochaines sorties, prêts, dernières ventes) sont rangées dans « 📋 Listes détaillées », fermé par défaut.", "✍️ Signature sur papier : une ancienne demande « signer au doigt » d'un prêt ou d'un retour de matériel, créée avant le passage au papier, n'apparaît plus dans l'espace du salarié (elle reste dans l'appli)."] },
   { v: "V.11.14.82", date: "2026-12-22", items: ["💰 Un seul calcul du « dépensé » et du « reste » sur toutes les pages (Budget, Enveloppes, tableau de bord, rapport mensuel, bilans, statistiques) : dépenses réelles, sans les virements internes. Un virement interne est reconnu à sa case cochée, à sa catégorie ou à son libellé (« VIREMENT INTERNE », « VIR VERS LIVRET »…). Les soldes des comptes ne changent pas.", "📊 Budget › Vue d'ensemble plus courte : les 4 chiffres de l'année, la ligne enveloppe (dépensé, reste), UNE prévision de fin d'année (la même que la page Enveloppes), le solde des comptes, les autres années repliées. « Réel et prévisionnel par mois » est passé dans Catégories & graphiques, « Comptes faits le » et le Livret de Compte dans Banque & rapprochement.", "🏠 Tableau de bord : un seul bloc « 💶 Argent » (solde et dépensé par budget, banque, caisse, à encaisser, factures, disponible) au lieu de 5 ; les anciens blocs restent dans « Voir le détail ». Doublons enlevés (Ventes du mois, À encaisser, Obligations).", "🧾 Écritures : le compteur « dépenses sans justificatif » suit le budget et l'année choisis (avant : tous les budgets mélangés).", "📱 Espace salarié 11.14.42 : accueil plus court (en haut « À faire » avec « À régler » en premier, puis « Mes prochaines sorties » ; le reste derrière « Voir plus »). Doublons enlevés : montant offert par le CSE (gardé dans « Ce que le CSE m'a apporté »), sorties ouvertes (plus dans « À la une » sauf si le CSE les y met), 2e compte à rebours. Le bloc « Reste à régler » qui oubliait les chèques vacances est retiré : un seul total « À régler », chèques vacances compris."] },
   { v: "V.11.14.81", date: "2026-12-22", items: ["Budget › 📅 Prévisionnel : un seul tableau et un seul calcul sur 3 ans. Chaque ligne indique ce qui sort et ce qui rentre chaque année, avec son mois, sa fréquence et son statut (on fait, à voir, on arrête). Vous pouvez ajouter une ligne ou un projet (comme Europa-Park), la modifier ou la supprimer. Le graphique et le mois par mois sur 36 mois montrent les entrées, les sorties, le livret ⇄ courant et le total. Chaque somme se clique pour voir les vraies opérations. La reprise depuis l'appli écarte les virements entre livret et courant, ne compte qu'une fois un événement annuel (un seul Noël), reprend le budget prévisionnel déjà saisi et vos choix de Projets, et ne compte pas deux fois un projet et la sortie préparée du même nom. Les anciens blocs Projets et Les mois à venir sont rangés, et la courbe de l'année est dans la Vue d'ensemble. « Présenter aux élus » montre les mêmes chiffres."] },
@@ -55367,7 +55368,7 @@ var qrcode = function() {
 
 
 <script id="convertisseur-111480">
-/* V.11.14.80 : onglet « 🔁 Convertisseur » (Documents). Tout se fait dans l'ordinateur : aucun fichier n'est envoyé.
+/* V.11.14.84 : onglet « 🔁 Convertisseur » (Documents). Tout se fait dans l'ordinateur : aucun fichier n'est envoyé.
    Outils : PDF → Word (identique en image / modifiable : texte à sa place sur le fond de page), PDF → JPEG, Word → PDF, Word → JPEG,
    JPEG → PDF, JPEG → Word, réunir PDF + photos, alléger PDF / photo, pages d'un PDF (garder, enlever, tourner, ordre),
    Excel → PDF, PDF → Excel, photo de document → PDF propre (coins, redressé, plus lisible).
@@ -55519,8 +55520,8 @@ var qrcode = function() {
     return '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + id + '" name="image' + id + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>';
   }
   function sectPr(p) {
-    var w = Math.round(p.wPt * TW), h = Math.round(p.hPt * TW), m = Math.round((p.margePt || 0) * TW);
-    return '<w:sectPr><w:pgSz w:w="' + w + '" w:h="' + h + '"' + (w > h ? ' w:orient="landscape"' : '') + '/><w:pgMar w:top="' + m + '" w:right="' + m + '" w:bottom="' + m + '" w:left="' + m + '" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
+    var w = Math.round(p.wPt * TW), h = Math.round(p.hPt * TW), m = Math.round((p.margePt || 0) * TW), M = p.marges ? { t: Math.round(p.marges.h * TW), r: Math.round(p.marges.d * TW), b: Math.round(p.marges.b * TW), l: Math.round(p.marges.g * TW) } : { t: m, r: m, b: m, l: m };
+    return '<w:sectPr><w:pgSz w:w="' + w + '" w:h="' + h + '"' + (w > h ? ' w:orient="landscape"' : '') + '/><w:pgMar w:top="' + M.t + '" w:right="' + M.r + '" w:bottom="' + M.b + '" w:left="' + M.l + '" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
   }
   // pages : [{ wPt, hPt, margePt, fond:{bytes,type}|null, lignes:[{x,y,w,h,runs:[{t,font,size,b,i,color}]}] (pt, depuis le haut à gauche), image:{bytes,type,wPt,hPt} (dans le texte, centrée) }]
   async function fabriqueDocx(pages) {
@@ -55529,6 +55530,7 @@ var qrcode = function() {
     function addMedia(im) { media++; var ext = im.type === 'png' ? 'png' : 'jpeg', n = 'image' + media + '.' + ext; z.file('word/media/' + n, im.bytes); var rid = 'rIdM' + media; rels.push('<Relationship Id="' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + n + '"/>'); return rid; }
     pages.forEach(function (p, pi) {
       var dern = pi === pages.length - 1, runs = '';
+      if (p.flux) { body += xmlBlocs(p, addMedia, function () { return docId++; }, dern ? '' : sectPr(p)); if (dern) body += sectPr(p); return; }
       if (p.fond) {
         var rid = addMedia(p.fond), id = docId++, cx = Math.round(p.wPt * EMU), cy = Math.round(p.hPt * EMU);
         runs += '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="' + (1000 + pi) + '" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="' + id + '" name="Fond page ' + (pi + 1) + '"/><wp:cNvGraphicFramePr/>' + graphicPic(rid, id, cx, cy) + '</wp:anchor></w:drawing></w:r>';
@@ -55631,7 +55633,11 @@ var qrcode = function() {
       var co = couleur(m[4] * k, m[5] * k);
       items.push({ t: it.str, x: m[4], y: m[5], w: w, size: size, po: po, color: co.c, contour: !!co.contour });
     });
-    items.sort(function (a, b) { return Math.abs(a.y - b.y) > Math.min(a.size, b.size) * 0.3 ? a.y - b.y : a.x - b.x; });
+    return { lignes: grouper(items), chars: chars, items: items };
+  }
+  // morceaux de texte {t,x,y(ligne de base),w,size,po,color} → lignes (en pt, depuis le haut à gauche)
+  function grouper(items) {
+    items = items.slice().sort(function (a, b) { return Math.abs(a.y - b.y) > Math.min(a.size, b.size) * 0.3 ? a.y - b.y : a.x - b.x; });
     var lignes = [], cur = null;
     items.forEach(function (it) {
       var fin = cur ? cur.fin : 0;
@@ -55657,9 +55663,9 @@ var qrcode = function() {
       if (runs.length) runs[runs.length - 1].t = runs[runs.length - 1].t.replace(/\s+$/, '');
       if (!runs.length) return null;
       var larg = l.fin - l.x;
-      return { x: l.x, y: Math.max(0, l.y - asc), w: larg * 1.12 + l.size, h: l.size * 1.4, runs: runs, base: l.y, larg: larg };
+      return { x: l.x, y: Math.max(0, l.y - asc), w: larg * 1.12 + l.size, h: l.size * 1.4, runs: runs, base: l.y, larg: larg, size: l.size };
     }).filter(Boolean);
-    return { lignes: out, chars: chars };
+    return out;
   }
   C._lignesPage = lignesPage;
 
@@ -55692,7 +55698,7 @@ var qrcode = function() {
   // ---------- PDF → Word ----------
   async function pdfVersWord(f, o) {
     var pdfL = await pdfjs(); await outils();
-    var doc = await ouvrirPdf(await u8(f)), pages = [], dpi = o.dpi || 200, image = 0, sansTexte = 0;
+    var doc = await ouvrirPdf(await u8(f)), pages = [], dpi = o.dpi || 200, st = { image: 0, sansTexte: 0, ocr: 0 };
     for (var n = 1; n <= doc.numPages; n++) {
       progres('Page ' + n + ' sur ' + doc.numPages + '…', (n - 1) / doc.numPages);
       var p = await doc.getPage(n), vp1 = p.getViewport({ scale: 1 }), page = { wPt: vp1.width, hPt: vp1.height, lignes: [] };
@@ -55700,21 +55706,17 @@ var qrcode = function() {
         var r = await rendrePage(p, dpi, false);
         page.fond = { bytes: new Uint8Array(await (await canvasBlob(r.cv, 'image/jpeg', 0.92)).arrayBuffer()), type: 'jpeg' }; r.cv.width = 1;
       } else {
-        var r2 = await rendrePage(p, dpi, true), L = await lignesPage(p, r2, pdfL);
-        if (L.chars > 0 && r2.nb < L.chars * 0.5) {
-          // texte dessiné en traits (police particulière) : la page reste une image fidèle
-          r2.cv.width = 1; r2 = await rendrePage(p, dpi, false); image++; L.lignes = [];
-        } else if (!L.chars) sansTexte++;
-        page.fond = { bytes: new Uint8Array(await (await canvasBlob(r2.cv, 'image/jpeg', 0.92)).arrayBuffer()), type: 'jpeg' }; r2.cv.width = 1;
-        page.lignes = L.lignes;
+        page = await pagePdfVersWord(p, pdfL, o, st);
       }
       pages.push(page); p.cleanup(); await wait(0);
     }
     doc.destroy();
     progres('Fabrication du fichier Word…', 1);
-    var b = await fabriqueDocx(pages), note = o.mode === 'image' ? 'pages identiques (images)' : 'texte modifiable';
-    if (sansTexte) note += ' · ' + sansTexte + ' page(s) sans texte (document scanné ?)';
-    if (image) note += ' · ' + image + ' page(s) gardée(s) en image';
+    var b = await fabriqueDocx(pages), note = o.mode === 'image' ? 'pages identiques (images)' : o.mode === 'flux' ? 'Word classique (paragraphes et tableaux)' : 'texte modifiable à sa place';
+    if (st.ocr) note += ' · ' + st.ocr + ' page(s) scannée(s) lue(s) : relisez le texte';
+    if (st.ocr && o.mode === 'flux') note += ' (pour un scan, le mode « Identique et modifiable » garde aussi les images et les titres pâles)';
+    if (st.sansTexte) note += ' · ' + st.sansTexte + ' page(s) sans texte lisible' + (st.ocrErr ? ' (' + st.ocrErr + ')' : '');
+    if (st.image) note += ' · ' + st.image + ' page(s) gardée(s) en image';
     ajouterResultat(b, base(f.name) + '.docx', note);
   }
 
@@ -55734,7 +55736,7 @@ var qrcode = function() {
   }
   async function pdfVersExcel(f, o) {
     var pdfL = await pdfjs(), X = await xlsxLib();
-    var doc = await ouvrirPdf(await u8(f)), wb = X.utils.book_new(), tout = [], nbLignes = 0;
+    var doc = await ouvrirPdf(await u8(f)), wb = X.utils.book_new(), tout = [], nbLignes = 0, nbOcr = 0, ocrErr = '';
     for (var n = 1; n <= doc.numPages; n++) {
       progres('Page ' + n + ' sur ' + doc.numPages + '…', (n - 1) / doc.numPages);
       var p = await doc.getPage(n), tc = await p.getTextContent(), vp1 = p.getViewport({ scale: 1 }), items = [];
@@ -55744,6 +55746,9 @@ var qrcode = function() {
         if (Math.abs(m[1]) > Math.abs(m[0]) * 0.05 || m[0] <= 0) return;
         items.push({ t: it.str, x: m[4], y: m[5], w: it.width, size: size || 10 });
       });
+      if (!items.length && o.ocr !== false) {
+        try { progres('Page ' + n + ' : lecture du texte scanné…'); var rr = await rendrePage(p, 250, false), oc = await ocrCanvas(rr.cv, rr.vp.scale); rr.cv.width = 1; items = oc.items.map(function (it) { return { t: it.t, x: it.x, y: it.y, w: it.w, size: it.size }; }); if (items.length) nbOcr++; } catch (e) { ocrErr = e.message; }
+      }
       items.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
       // lignes
       var rows = [];
@@ -55764,12 +55769,15 @@ var qrcode = function() {
       });
       // colonnes : zones occupées sur la largeur
       var iv = [];
-      rows.forEach(function (r) { r.cells.forEach(function (c) { if (c.x1 - c.x0 < vp1.width * 0.4 || r.cells.length > 1) iv.push([c.x0, c.x1]); }); });
-      iv.sort(function (a, b) { return a[0] - b[0]; });
-      var cols = [];
-      iv.forEach(function (v) { var c = cols[cols.length - 1]; if (c && v[0] <= c[1] + 0.5) c[1] = Math.max(c[1], v[1]); else cols.push([v[0], v[1]]); });
+      // colonnes : là où des cellules se superposent en largeur ; un passage couvert par très peu de cellules (texte qui déborde) sépare quand même deux colonnes
+      var nbC = 0, cnt = new Uint16Array(Math.ceil(vp1.width) + 2);
+      rows.forEach(function (r) { r.cells.forEach(function (c) { if (c.x1 - c.x0 >= vp1.width * 0.25) return; nbC++; for (var xx = Math.max(0, Math.ceil(c.x0)); xx <= Math.min(cnt.length - 1, Math.floor(c.x1)); xx++) cnt[xx]++; }); });
+      var seuil = Math.max(1, Math.floor(rows.length * 0.12)), cols = [], deb = -1;
+      for (var xx = 0; xx < cnt.length; xx++) { if (cnt[xx] > seuil) { if (deb < 0) deb = xx; } else if (deb >= 0) { cols.push([deb, xx - 1]); deb = -1; } }
+      if (deb >= 0) cols.push([deb, cnt.length - 1]);
+      cols = cols.filter(function (c) { return c[1] - c[0] >= 3; });
       if (!cols.length) cols = [[0, vp1.width]];
-      function colDe0(c, L) { var mid = (c.x0 + c.x1) / 2, best = 0, bd = 1e9; L.forEach(function (k, i) { var d = mid < k[0] ? k[0] - mid : mid > k[1] ? mid - k[1] : 0; if (d < bd) { bd = d; best = i; } }); return best; }
+      function colDe0(c, L) { var mid = c.x1 - c.x0 >= vp1.width * 0.25 ? c.x0 + 1 : (c.x0 + c.x1) / 2, best = 0, bd = 1e9; L.forEach(function (k, i) { var d = mid < k[0] ? k[0] - mid : mid > k[1] ? mid - k[1] : 0; if (d < bd) { bd = d; best = i; } }); return best; }
       // deux colonnes voisines jamais remplies sur la même ligne (ex. titre « Qté » et ses nombres alignés à droite) = une seule colonne
       for (var fus = true; fus && cols.length > 1;) {
         fus = false;
@@ -55781,7 +55789,7 @@ var qrcode = function() {
           cols[ci] = [cols[ci][0], cols[ci + 1][1]]; cols.splice(ci + 1, 1); fus = true; break;
         }
       }
-      function colDe(c) { var mid = (c.x0 + c.x1) / 2, best = 0, bd = 1e9; cols.forEach(function (k, i) { var d = mid < k[0] ? k[0] - mid : mid > k[1] ? mid - k[1] : 0; if (d < bd) { bd = d; best = i; } }); return best; }
+      function colDe(c) { var mid = c.x1 - c.x0 >= vp1.width * 0.25 ? c.x0 + 1 : (c.x0 + c.x1) / 2, best = 0, bd = 1e9; cols.forEach(function (k, i) { var d = mid < k[0] ? k[0] - mid : mid > k[1] ? mid - k[1] : 0; if (d < bd) { bd = d; best = i; } }); return best; }
       var aoa = rows.map(function (r) {
         var line = new Array(cols.length).fill('');
         r.cells.forEach(function (c) { var i = colDe(c); line[i] = line[i] ? line[i] + ' ' + c.t.trim() : c.t.trim(); });
@@ -55793,9 +55801,9 @@ var qrcode = function() {
     }
     doc.destroy();
     if (o.feuilles !== 'page') ajouterFeuille(X, wb, tout, 'Tableau');
-    if (!nbLignes) throw new Error("Aucun texte trouvé dans ce PDF (document scanné ?) : rien à mettre dans Excel.");
+    if (!nbLignes) throw new Error(ocrErr || "Aucun texte trouvé dans ce PDF : rien à mettre dans Excel.");
     var out = X.write(wb, { bookType: 'xlsx', type: 'array' });
-    ajouterResultat(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), base(f.name) + '.xlsx', nbLignes + ' lignes, à vérifier');
+    ajouterResultat(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), base(f.name) + '.xlsx', nbLignes + ' lignes, à vérifier' + (nbOcr ? ' · ' + nbOcr + ' page(s) scannée(s) lue(s)' : ''));
   }
   function ajouterFeuille(X, wb, aoa, nom) {
     var ws = {}, maxC = 0, larg = [];
@@ -56299,7 +56307,7 @@ var qrcode = function() {
     { id: 'photo-doc', ico: '📸➜📄', t: 'Photo de document en PDF propre', s: 'Recadrée, redressée, plus lisible', acc: 'image/*', multi: true }
   ];
   var NOTES = {
-    'pdf-word': '<b>Texte modifiable</b> (conseillé) : chaque ligne redevient du vrai texte Word, avec sa police, sa taille, son gras, son italique et sa couleur, posée exactement à sa place. Les traits, cadres, fonds de couleur, logos et photos restent identiques au PDF : ils forment le fond de la page.<br><b>Ce qui change</b> : chaque ligne est une petite zone de texte. On corrige un mot ou un prix sans souci, mais un long ajout ne repousse pas la suite comme dans un vrai document Word. Si une police n\'est pas installée sur l\'ordinateur, Word en prend une proche. Un PDF scanné (une photo) n\'a pas de texte : il reste en image.<br><b>Copie identique</b> : chaque page est mise en image dans Word, rien ne bouge, mais le texte ne se modifie pas.',
+    'pdf-word': '<b>Identique et modifiable</b> (conseillé pour corriger un mot ou un prix) : chaque ligne redevient du vrai texte Word, avec sa police, sa taille, son gras et sa couleur, posée exactement à sa place sur le fond d\'origine (traits, couleurs, logos, photos). Un long ajout ne repousse pas la suite.<br><b>Word classique</b> (pour retravailler le document) : le texte redevient de vrais paragraphes, avec tabulations et tableaux ; quand on écrit, la suite se décale comme dans n\'importe quel document Word. Les photos et logos sont gardés à leur place ; les cadres et fonds de couleur dessinés ne suivent pas.<br><b>Pages scannées</b> : l\'appli lit le texte de l\'image (en français) ; relisez-le, une lettre peut être mal lue. La première fois, l\'outil de lecture se télécharge (environ 5 Mo) ; vos documents, eux, ne quittent pas l\'ordinateur.<br><b>Copie identique</b> : pages en image, rien ne bouge, mais le texte ne se modifie pas.',
     'pdf-jpeg': 'Copie identique de chaque page. <b>300 ppp</b> pour imprimer, <b>200</b> pour la plupart des usages, <b>150</b> pour un e-mail. <b>PNG</b> ne perd rien du tout mais pèse plus lourd que JPEG. Plusieurs pages = un fichier .zip avec une image par page.',
     'word-pdf': '<b>Le seul moyen exact à 100 %</b> reste Word lui-même : <b>Fichier › Enregistrer sous › PDF</b>. Ici, deux façons :<br><b>Avec le Google Drive du CSE</b> (conseillé) : Google relit le document et fabrique un vrai PDF, le texte reste du texte. Le fichier passe quelques secondes par le Drive du CSE puis est effacé. Très proche de Word ; une police absente chez Google peut être remplacée par une proche.<br><b>Dans l\'appli</b> : rien ne quitte l\'ordinateur, mais l\'appli n\'est pas Word : les tabulations, les images posées librement et les textes à effets peuvent bouger. Regardez toujours le résultat.',
     'word-jpeg': 'Chaque page du document Word devient une image. Mêmes remarques que pour Word vers PDF : avec le Google Drive du CSE c\'est très proche de Word ; dans l\'appli, la mise en page peut bouger.',
@@ -56309,8 +56317,8 @@ var qrcode = function() {
     'alleger': '<b>Photos</b> : réduites à une taille suffisante pour l\'écran et l\'impression.<br><b>PDF</b> : l\'appli essaie d\'abord sans aucune perte. Si cela ne suffit pas, les pages sont refaites en images plus légères : le document reste lisible et imprimable, mais le texte ne se sélectionne plus.<br>Le fichier d\'origine n\'est jamais modifié.',
     'pages': 'Les pages gardées sont recopiées <b>sans aucune perte</b>. Tournez, enlevez ou déplacez les pages, puis enregistrez.',
     'excel-pdf': '<b>Dans l\'appli</b> : reprend les valeurs telles qu\'affichées, les largeurs de colonnes, les cellules fusionnées, le gras, les couleurs, les bordures et les alignements, ajusté à la largeur de la page. Ne suivent pas : les graphiques, les images et les mises en forme conditionnelles.<br><b>Avec le Google Drive du CSE</b> : garde aussi les graphiques, mais met toutes les feuilles et choisit lui-même la mise en page. Le fichier passe quelques secondes par le Drive du CSE puis est effacé.<br><b>PDF net</b> = la fenêtre d\'impression s\'ouvre, choisissez « Enregistrer au format PDF » : le texte reste du texte.',
-    'pdf-excel': 'L\'appli range le texte du PDF en lignes et colonnes, et transforme les montants (« 1 234,56 € ») et les dates en vrais nombres et vraies dates. <b>À vérifier</b> : le résultat dépend beaucoup du PDF. Un tableau bien aligné ressort bien ; un document sans colonnes nettes ou un PDF scanné, beaucoup moins.',
-    'photo-doc': 'Déplacez les 4 coins sur les coins de la feuille (l\'appli les place toute seule quand elle les trouve). La feuille est redressée, les ombres sont enlevées et le texte devient plus net. Une photo par page, au format A4 quand la feuille est une A4.'
+    'pdf-excel': 'L\'appli range le texte du PDF en lignes et colonnes, et transforme les montants (« 1 234,56 € ») et les dates en vrais nombres et vraies dates. Les pages scannées sont lues aussi. <b>À vérifier</b> : le résultat dépend beaucoup du PDF. Un tableau bien aligné ressort bien ; un document sans colonnes nettes, ou un scan de mauvaise qualité, beaucoup moins.',
+    'photo-doc': 'Déplacez les 4 coins sur les coins de la feuille (l\'appli les place toute seule quand elle les trouve). La feuille est redressée, les ombres sont enlevées et le texte devient plus net. Une photo par page, au format A4 quand la feuille est une A4. Avec « texte cherchable », l\'appli lit aussi le texte : on peut le chercher et le copier dans le PDF.'
   };
   var S = { tool: null, files: [], xl: null };
   C.ouvrir = function (id, fichiers) {
@@ -56403,7 +56411,8 @@ var qrcode = function() {
   function options(o) {
     var x = '<div class="space-y-2">';
     switch (o.id) {
-      case 'pdf-word': x += radio('cvmode', 'texte', 'texte', '<b>Texte modifiable</b>, à sa place, sur le fond de page d\'origine (conseillé)') + radio('cvmode', 'image', 'texte', '<b>Copie identique</b> : pages en image, texte non modifiable')
+      case 'pdf-word': x += radio('cvmode', 'texte', 'texte', '<b>Identique et modifiable</b> : le texte à sa place, sur le fond de page d\'origine (conseillé pour corriger quelques mots)') + radio('cvmode', 'flux', 'texte', '<b>Word classique</b> : vrais paragraphes, tabulations et tableaux, le texte se décale quand on écrit (pour retravailler le document)') + radio('cvmode', 'image', 'texte', '<b>Copie identique</b> : pages en image, texte non modifiable')
+        + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="cv-ocr" checked> Lire le texte des pages scannées (photo ou scanner)</label>'
         + '<div class="text-sm">Qualité du fond : ' + sel('cv-dpi', [['200', 'normale (200 ppp)'], ['300', 'haute (300 ppp, fichier plus lourd)']], '200') + '</div>'; break;
       case 'pdf-jpeg': x += '<div class="flex flex-wrap gap-3 text-sm items-center">Résolution ' + sel('cv-dpi', DPI, '200') + ' Format ' + sel('cv-fmt', [['jpeg', 'JPEG'], ['png', 'PNG (sans perte)']], 'jpeg') + ' Pages <input id="cv-pages" placeholder="toutes (ou 1-3, 5)" class="border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-sm w-40 bg-white dark:bg-slate-800"></div>'; break;
       case 'word-pdf': x += moteurs(); break;
@@ -56414,7 +56423,7 @@ var qrcode = function() {
         var fs = S.xl ? S.xl.map(function (n, i) { return [String(i), n]; }) : [['0', 'première feuille']];
         x += moteurs(true) + '<div class="flex flex-wrap gap-3 text-sm items-center">Feuille ' + sel('cv-feuille', fs.concat([['toutes', 'toutes les feuilles']]), '0') + ' Sens ' + sel('cv-orient', [['auto', 'automatique'], ['portrait', 'portrait'], ['paysage', 'paysage']], 'auto')
           + '<label class="flex items-center gap-1"><input type="checkbox" id="cv-grille-xl"> quadrillage gris</label></div>'; break;
-      case 'pdf-excel': x += radio('cvfeuil', 'une', 'une', 'tout sur une seule feuille') + radio('cvfeuil', 'page', 'une', 'une feuille Excel par page du PDF'); break;
+      case 'pdf-excel': x += radio('cvfeuil', 'une', 'une', 'tout sur une seule feuille') + radio('cvfeuil', 'page', 'une', 'une feuille Excel par page du PDF') + '<label class="flex items-center gap-2 text-sm"><input type="checkbox" id="cv-ocr" checked> Lire le texte des pages scannées</label>'; break;
     }
     return x + '</div>';
   }
@@ -56443,7 +56452,7 @@ var qrcode = function() {
       var f = S.files[0];
       if (o.acc === '.pdf' && genre(f) !== 'pdf') throw new Error('Choisissez un fichier PDF.');
       switch (o.id) {
-        case 'pdf-word': await pdfVersWord(f, { mode: val('cvmode'), dpi: +v('cv-dpi') }); break;
+        case 'pdf-word': await pdfVersWord(f, { mode: val('cvmode'), dpi: +v('cv-dpi'), ocr: !!($('cv-ocr') && $('cv-ocr').checked) }); break;
         case 'pdf-jpeg': await pdfVersImages(f, { dpi: +v('cv-dpi'), format: v('cv-fmt'), pages: v('cv-pages') }); break;
         case 'word-pdf': await wordVers(f, { sortie: quoi === 'imprimer' ? 'imprimer' : 'pdf', moteur: quoi === 'imprimer' ? 'appli' : val('cvmoteur') }); break;
         case 'word-jpeg': await wordVers(f, { sortie: 'images', dpi: +v('cv-dpi'), format: v('cv-fmt'), moteur: val('cvmoteur') }); break;
@@ -56465,7 +56474,7 @@ var qrcode = function() {
           }
           if (rien.length) say('Pas plus léger : ' + rien.join(', ') + '.', 'info'); break;
         case 'excel-pdf': await excelVersPdf(f, { moteur: quoi === 'imprimer' ? 'appli' : val('cvmoteur'), sortie: quoi === 'imprimer' ? 'imprimer' : 'pdf', feuilles: v('cv-feuille') === 'toutes' ? 'toutes' : 'une', feuille: +v('cv-feuille') || 0, orient: v('cv-orient'), grille: !!($('cv-grille-xl') && $('cv-grille-xl').checked) }); break;
-        case 'pdf-excel': await pdfVersExcel(f, { feuilles: val('cvfeuil') }); break;
+        case 'pdf-excel': await pdfVersExcel(f, { feuilles: val('cvfeuil'), ocr: !!($('cv-ocr') && $('cv-ocr').checked) }); break;
       }
       progres(null);
     } catch (e) { progres(null); console.error(e); say(e.message || String(e), 'error'); }
@@ -56532,8 +56541,294 @@ var qrcode = function() {
       + '<div class="flex flex-wrap gap-2">' + bouton(B1, 'cseConv.pgEnregistrer(false)', '<i class="fa-solid fa-floppy-disk"></i> Enregistrer le PDF') + bouton(B2, 'cseConv.pgEnregistrer(true)', '<i class="fa-solid fa-scissors"></i> Un PDF par page') + '</div>';
   }
 
+  // =====================================================================
+  // V.11.14.84 : lecture des pages scannées (OCR, Tesseract en français, dans l'ordinateur)
+  // =====================================================================
+  var OCRV = { js: 'tesseract.js@7.0.0/dist/tesseract.min.js', worker: 'tesseract.js@7.0.0/dist/worker.min.js', core: 'tesseract.js-core@7.0.0', lang: '@tesseract.js-data/fra@1.0.0/4.0.0_best_int' };
+  var ocrP = null;
+  function ocrBase() { return window.CSE_OCR_BASE || 'https://cdn.jsdelivr.net/npm/'; }
+  function ocrWorker() {
+    if (ocrP) return ocrP;
+    ocrP = (async function () {
+      var b = ocrBase();
+      if (!window.Tesseract) await sc(b + OCRV.js);
+      // si l'outil ne répond pas (réseau coupé, pare-feu), on abandonne au bout de 2 minutes au lieu de tourner sans fin
+      return await Promise.race([
+        Tesseract.createWorker('fra', 1, { workerPath: b + OCRV.worker, corePath: b + OCRV.core, langPath: b + OCRV.lang }),
+        new Promise(function (_, non) { setTimeout(function () { non(new Error('délai')); }, 120000); })
+      ]);
+    })().catch(function (e) { ocrP = null; throw new Error("La lecture des pages scannées a besoin d'Internet la première fois (outil gratuit Tesseract, environ 5 Mo). Vos documents, eux, restent dans l'ordinateur."); });
+    return ocrP;
+  }
+  // Lit une image (canvas). k = pixels par point. Renvoie des morceaux comme le texte d'un PDF + les cadres des mots (px).
+  async function ocrCanvas(cv, k) {
+    var w = await ocrWorker(), r = await w.recognize(cv, {}, { blocks: true }), items = [], boites = [];
+    var x = cv.getContext('2d'), d = x.getImageData(0, 0, cv.width, cv.height).data, W = cv.width;
+    function couleurMot(b) {
+      var s = [0, 0, 0], n = 0, x0 = Math.max(0, b.x0), y0 = Math.max(0, b.y0), x1 = Math.min(cv.width - 1, b.x1), y1 = Math.min(cv.height - 1, b.y1), lum = [];
+      for (var yy = y0; yy <= y1; yy += 2) for (var xx = x0; xx <= x1; xx += 2) { var i = (yy * W + xx) * 4; lum.push([d[i] + d[i + 1] + d[i + 2], i]); }
+      if (!lum.length) return '000000';
+      lum.sort(function (a, c) { return a[0] - c[0]; });
+      var lim = Math.max(1, Math.floor(lum.length * 0.15));
+      for (var j = 0; j < lim; j++) { var q = lum[j][1]; s[0] += d[q]; s[1] += d[q + 1]; s[2] += d[q + 2]; n++; }
+      var c = s.map(function (v) { return Math.round(v / n); });
+      if (c[0] < 90 && c[1] < 90 && c[2] < 90) return '000000';
+      return c.map(function (v) { return v.toString(16).padStart(2, '0'); }).join('').toUpperCase();
+    }
+    (r.data.blocks || []).forEach(function (bl) {
+      (bl.paragraphs || []).forEach(function (pa) {
+        (pa.lines || []).forEach(function (li) {
+          if (li.confidence < 45) return; // ligne illisible (souvent un dessin ou un QR code)
+          var ra = li.rowAttributes || {}, hpx = ra.rowHeight > 4 ? ra.rowHeight * 1.15 : (li.bbox.y1 - li.bbox.y0) / 1.1, size = Math.max(5, Math.round(hpx / k * 2) / 2);
+          (li.words || []).forEach(function (wd) {
+            var t = (wd.text || '').trim(); if (!t || wd.confidence < 50 || !/[0-9A-Za-zÀ-ÿ€@]/.test(t)) return;
+            var b = wd.bbox, base = wd.baseline && isFinite(wd.baseline.y0) ? (wd.baseline.y0 + wd.baseline.y1) / 2 : b.y1;
+            if (!(base > b.y0)) base = b.y1;
+            var col = couleurMot(b);
+            items.push({ t: t, x: b.x0 / k, y: base / k, w: (b.x1 - b.x0) / k, size: size, po: { font: 'Calibri', b: false, i: false, asc: 0.8 }, color: col, contour: false });
+            boites.push(b);
+          });
+        });
+      });
+    });
+    return { items: items, boites: boites };
+  }
+  // efface les mots de l'image (remplacés par la couleur du papier autour) : le texte remis par-dessus ne se dédouble pas
+  function effacerMots(cv, boites) {
+    var x = cv.getContext('2d'), W = cv.width, H = cv.height;
+    boites.forEach(function (b) {
+      var x0 = Math.max(0, b.x0 - 3), y0 = Math.max(0, b.y0 - 3), x1 = Math.min(W - 1, b.x1 + 3), y1 = Math.min(H - 1, b.y1 + 3);
+      if (x1 <= x0 || y1 <= y0) return;
+      var top = x.getImageData(x0, y0, x1 - x0 + 1, 1).data, bot = x.getImageData(x0, y1, x1 - x0 + 1, 1).data, v = [];
+      for (var i = 0; i < top.length; i += 4) { v.push([top[i], top[i + 1], top[i + 2]]); v.push([bot[i], bot[i + 1], bot[i + 2]]); }
+      v.sort(function (a, c) { return (c[0] + c[1] + c[2]) - (a[0] + a[1] + a[2]); });
+      var m = v[Math.floor(v.length * 0.3)] || [255, 255, 255];
+      x.fillStyle = 'rgb(' + m[0] + ',' + m[1] + ',' + m[2] + ')'; x.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    });
+  }
+  C._ocrCanvas = ocrCanvas;
+
+  // =====================================================================
+  // Images et traits d'une page (pour le Word « classique »)
+  // =====================================================================
+  async function graphiquesPage(page, pdfL) {
+    var ol = await page.getOperatorList(), O = pdfL.OPS, vp1 = page.getViewport({ scale: 1 }), U = pdfL.Util;
+    var ctm = [1, 0, 0, 1, 0, 0], pile = [], images = [], traitsH = [], traitsV = [];
+    function boite(m, x0, y0, x1, y1) {
+      var pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(function (p) { var q = U.applyTransform(p, m); return vp1.convertToViewportPoint(q[0], q[1]); });
+      var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+      return { x: Math.min.apply(null, xs), y: Math.min.apply(null, ys), w: Math.max.apply(null, xs) - Math.min.apply(null, xs), h: Math.max.apply(null, ys) - Math.min.apply(null, ys) };
+    }
+    for (var i = 0; i < ol.fnArray.length; i++) {
+      var fn = ol.fnArray[i], a = ol.argsArray[i];
+      if (fn === O.save) pile.push(ctm.slice());
+      else if (fn === O.restore) ctm = pile.pop() || [1, 0, 0, 1, 0, 0];
+      else if (fn === O.transform) ctm = U.transform(ctm, a);
+      else if (fn === O.paintFormXObjectBegin) { pile.push(ctm.slice()); if (a && a[0]) ctm = U.transform(ctm, a[0]); }
+      else if (fn === O.paintFormXObjectEnd) ctm = pile.pop() || [1, 0, 0, 1, 0, 0];
+      else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject || fn === O.paintJpegXObject || fn === O.paintImageXObjectRepeat) images.push(boite(ctm, 0, 0, 1, 1));
+      else if (fn === O.constructPath && a && a[2] && a[2].length >= 4) {
+        var mm = a[2], b = boite(ctm, mm[0], mm[1], mm[2], mm[3]);
+        if (b.h < 2.5 && b.w > 6) traitsH.push(b); else if (b.w < 2.5 && b.h > 6) traitsV.push(b);
+      }
+    }
+    return { images: images.filter(function (b) { return b.w >= 8 && b.h >= 8; }), traitsH: traitsH, traitsV: traitsV, W: vp1.width, H: vp1.height };
+  }
+
+  // =====================================================================
+  // Mise en page « Word classique » : paragraphes, tabulations, tableaux
+  // =====================================================================
+  function fluxPage(lignes, W, H, graph) {
+    var blocs = [];
+    if (!lignes.length) return { blocs: blocs, marges: { g: 56, d: 56, h: 56, b: 40 } };
+    var segs = lignes.slice().sort(function (a, b) { return a.base - b.base || a.x - b.x; }), rows = [];
+    segs.forEach(function (s) { var r = rows[rows.length - 1]; if (r && Math.abs(s.base - r.base) <= Math.max(2, Math.min(s.size, r.segs[0].size) * 0.4)) r.segs.push(s); else rows.push({ base: s.base, segs: [s] }); });
+    rows.forEach(function (r) {
+      r.segs.sort(function (a, b) { return a.x - b.x; });
+      r.size = Math.max.apply(null, r.segs.map(function (s) { return s.size; }));
+      r.x = r.segs[0].x; var l = r.segs[r.segs.length - 1]; r.fin = l.x + l.larg;
+    });
+    var G = Math.min.apply(null, rows.map(function (r) { return r.x; })), D = Math.max.apply(null, rows.map(function (r) { return r.fin; })), LG = Math.max(50, D - G);
+    var marges = { g: Math.max(14, G), d: Math.max(14, W - D - 8), h: Math.max(14, rows[0].base - rows[0].size * 1.2 * 0.8), b: 14 };
+    D = W - marges.d; LG = D - G;
+    // tableaux : au moins 2 rangées de suite à 2 morceaux ou plus, dont au moins 2 à 3 morceaux ou plus
+    var dansTable = new Array(rows.length).fill(-1), tables = [];
+    for (var i = 0; i < rows.length;) {
+      if (rows[i].segs.length < 2) { i++; continue; }
+      var j = i, n3 = 0; while (j < rows.length && rows[j].segs.length >= 2 && (j === i || rows[j].base - rows[j - 1].base < rows[j].size * 3)) { if (rows[j].segs.length >= 3) n3++; j++; }
+      if (j - i >= 2 && n3 >= 2) { for (var q = i; q < j; q++) dansTable[q] = tables.length; tables.push({ de: i, a: j }); }
+      i = j;
+    }
+    var bas = null; // bas de la dernière ligne posée (pt depuis le haut)
+    function avant(base, L) { var top = base - 0.8 * L; var v = bas == null ? 0 : Math.max(0, top - bas); return v; }
+    function runsDe(seg) { return seg.runs.map(function (r) { return Object.assign({}, r); }); }
+    var p = null;
+    for (var ri = 0; ri < rows.length; ri++) {
+      var r = rows[ri];
+      if (dansTable[ri] >= 0) {
+        var T = tables[dansTable[ri]]; p = null;
+        var tr = rows.slice(T.de, T.a), iv = [];
+        tr.forEach(function (x) { x.segs.forEach(function (s) { iv.push([s.x, s.x + s.larg]); }); });
+        iv.sort(function (a, b) { return a[0] - b[0]; });
+        var cols = []; iv.forEach(function (v) { var c = cols[cols.length - 1]; if (c && v[0] <= c[1] + 0.5) c[1] = Math.max(c[1], v[1]); else cols.push([v[0], v[1]]); });
+        var colDe = function (s) { var mid = s.x + s.larg / 2, best = 0, bd = 1e9; cols.forEach(function (k, ii) { var dd = mid < k[0] ? k[0] - mid : mid > k[1] ? mid - k[1] : 0; if (dd < bd) { bd = dd; best = ii; } }); return best; };
+        for (var fus = true; fus && cols.length > 1;) {
+          fus = false; var occ = cols.map(function () { return {}; });
+          tr.forEach(function (x, xi) { x.segs.forEach(function (s) { occ[colDe(s)][xi] = 1; }); });
+          for (var ci = 0; ci < cols.length - 1; ci++) { if (cols[ci + 1][0] - cols[ci][1] > 25 || Object.keys(occ[ci]).some(function (k) { return occ[ci + 1][k]; })) continue; cols[ci] = [cols[ci][0], cols[ci + 1][1]]; cols.splice(ci + 1, 1); fus = true; break; }
+        }
+        var x0 = cols[0][0] - 3, larg = cols.map(function (c, ci2) { var fin = ci2 < cols.length - 1 ? (c[1] + cols[ci2 + 1][0]) / 2 : Math.max(c[1] + 4, Math.min(D, c[1] + 20)); var deb = ci2 ? (cols[ci2 - 1][1] + c[0]) / 2 : x0; return Math.max(12, fin - deb); });
+        var y0 = tr[0].base - tr[0].size, y1 = tr[tr.length - 1].base + tr[tr.length - 1].size * 0.4;
+        var bord = graph && graph.traitsH.some(function (t) { return t.y > y0 - 6 && t.y < y1 + 6 && t.x < x0 + 40 && t.x + t.w > x0 + 20; });
+        var L0 = tr[0].size * 1.2;
+        var trs = tr.map(function (x, xi) {
+          var cells = cols.map(function () { return { runs: [], align: 'left' }; });
+          x.segs.forEach(function (s) {
+            var c = colDe(s), cell = cells[c]; if (cell.runs.length) cell.runs.push({ t: ' ', font: s.runs[0].font, size: s.runs[0].size });
+            cell.runs = cell.runs.concat(runsDe(s));
+            if (Math.abs((s.x + s.larg) - cols[c][1]) < 2 && s.x - cols[c][0] > 3) cell.align = 'right';
+          });
+          var h = xi < tr.length - 1 ? tr[xi + 1].base - x.base : x.size * 1.3;
+          return { cells: cells, h: h };
+        });
+        blocs.push({ type: 'table', avant: avant(tr[0].base, L0), ind: x0 - G, cols: larg, rows: trs, bord: bord });
+        bas = tr[tr.length - 1].base + tr[tr.length - 1].size * 0.4;
+        ri = T.a - 1; continue;
+      }
+      var L = r.size * 1.2;
+      if (r.segs.length >= 2) { // ligne à tabulations (libellé … prix)
+        p = null;
+        var tabs = [], runs = runsDe(r.segs[0]);
+        r.segs.slice(1).forEach(function (s) {
+          var finS = s.x + s.larg;
+          if (Math.abs(finS - D) < 8 || finS > D) tabs.push({ val: 'right', pos: D - G }); else tabs.push({ val: 'left', pos: s.x - G });
+          runs.push({ tab: true, font: s.runs[0].font, size: s.runs[0].size }); runs = runs.concat(runsDe(s));
+        });
+        blocs.push({ type: 'p', runs: runs, ind: r.x - G, avant: avant(r.base, L), ligne: L, tabs: tabs, align: 'left' });
+        bas = r.base + 0.2 * L; continue;
+      }
+      var s0 = r.segs[0], mid = r.x + (r.fin - r.x) / 2;
+      // suite du paragraphe précédent ?
+      if (p && !p.ferme && Math.abs(r.size - p.size) < 0.7) {
+        var gap = r.base - p.dernBase, plein = p.dernFin >= D - Math.max(r.size * 3.5, LG * 0.1);
+        var alignOk = p.nb === 1 ? (Math.abs(r.x - p.x1) <= 4 || (r.x < p.x1 && r.x >= G - 2) || (r.x > p.x1 && r.x - p.x1 < 30 && /^[o•\-–·▪►✓*]\s/.test(p.texte))) : Math.abs(r.x - p.x2) <= 4;
+        if (gap > r.size * 0.9 && gap < r.size * 1.75 && plein && alignOk && p.bloc.align !== 'center' && p.bloc.align !== 'right') {
+          var b = p.bloc, last = b.runs[b.runs.length - 1], nr = runsDe(s0);
+          if (last && /[A-Za-zÀ-ÿ]-$/.test(last.t) && /^[a-zà-ÿ]/.test(nr[0].t)) last.t = last.t.slice(0, -1); else if (last) last.t = last.t.replace(/\s*$/, ' ');
+          b.runs = b.runs.concat(nr);
+          if (p.nb === 1) { p.x2 = r.x; var ind = r.x - G; b.premiere = (p.x1 - G) - ind; b.ind = ind; b.ligne = gap; }
+          p.ecarts.push(gap); b.ligne = p.ecarts.reduce(function (a, c) { return a + c; }, 0) / p.ecarts.length;
+          p.nb++; p.dernBase = r.base; p.dernFin = r.fin; p.fins.push(r.fin); b._fins = p.fins; p.texte += ' ' + s0.runs.map(function (x) { return x.t; }).join('');
+          bas = r.base + 0.2 * b.ligne; continue;
+        }
+      }
+      var align = 'left', ind = r.x - G;
+      if (Math.abs(mid - (G + D) / 2) < LG * 0.04 && r.x - G > LG * 0.06) { align = 'center'; ind = 0; }
+      else if (Math.abs(r.fin - D) < 5 && r.x - G > LG * 0.35) { align = 'right'; ind = 0; }
+      var bloc = { type: 'p', runs: runsDe(s0), ind: ind, avant: avant(r.base, L), ligne: L, align: align };
+      blocs.push(bloc);
+      p = { bloc: bloc, size: r.size, x1: r.x, x2: r.x, nb: 1, dernBase: r.base, dernFin: r.fin, fins: [r.fin], ecarts: [], texte: s0.runs.map(function (x) { return x.t; }).join('') };
+      bas = r.base + 0.2 * L;
+    }
+    // paragraphes de plusieurs lignes qui finissent toutes au bord droit : justifiés
+    blocs.forEach(function (b) { if (b.type === 'p' && b.align === 'left' && b._fins && b._fins.length >= 3) { var f = b._fins.slice(0, -1), mx = Math.max.apply(null, f); if (f.every(function (v) { return mx - v < 2.5; })) b.align = 'both'; } });
+    return { blocs: blocs, marges: marges };
+  }
+  C._fluxPage = fluxPage;
+
+  // XML Word des blocs « classiques »
+  function xmlBlocs(p, addMedia, nouvelId, sect) {
+    var TWp = function (v) { return Math.max(0, Math.round(v * 20)); }, out = '', ancres = '';
+    (p.flottants || []).forEach(function (im, k) {
+      var rid = addMedia(im), id = nouvelId(), cx = Math.round(im.w * 12700), cy = Math.round(im.h * 12700);
+      ancres += '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="' + (2000 + k) + '" behindDoc="' + (im.derriere ? 1 : 0) + '" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>' + Math.round(im.x * 12700) + '</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>' + Math.round(im.y * 12700) + '</wp:posOffset></wp:positionV><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="' + id + '" name="Image ' + id + '"/><wp:cNvGraphicFramePr/>' + graphicPic(rid, id, cx, cy) + '</wp:anchor></w:drawing></w:r>';
+    });
+    // sans le fond de la page, un texte très clair (blanc sur bandeau foncé) deviendrait invisible : il passe en gris foncé gras
+    function lisible(r) { var c = r.color; if (!c || c.length !== 6) return r; var v = parseInt(c.slice(0, 2), 16) * 0.3 + parseInt(c.slice(2, 4), 16) * 0.59 + parseInt(c.slice(4, 6), 16) * 0.11; if (v < 200) return r; var o = {}; for (var k in r) o[k] = r[k]; o.color = '404040'; o.b = true; o.contour = false; return o; }
+    function runsXml(runs) { return runs.map(lisible).map(function (r) { return r.tab ? '<w:r>' + rpr(r) + '<w:tab/></w:r>' : '<w:r>' + rpr(r) + '<w:t xml:space="preserve">' + xesc(r.t) + '</w:t></w:r>'; }).join(''); }
+    function para(b, extra, sectXml) {
+      var ppr = '';
+      if (b.tabs && b.tabs.length) ppr += '<w:tabs>' + b.tabs.map(function (t) { return '<w:tab w:val="' + t.val + '" w:pos="' + TWp(t.pos) + '"/>'; }).join('') + '</w:tabs>';
+      ppr += '<w:spacing w:before="' + TWp(b.avant || 0) + '" w:after="0" w:line="' + Math.max(120, TWp(b.ligne || 14)) + '" w:lineRule="exact"/>';
+      var ind = '<w:ind w:left="' + TWp(b.ind || 0) + '" w:right="0"';
+      if (b.premiere > 0.5) ind += ' w:firstLine="' + TWp(b.premiere) + '"'; else if (b.premiere < -0.5) ind += ' w:hanging="' + TWp(-b.premiere) + '"';
+      ppr += ind + '/>';
+      if (b.align && b.align !== 'left') ppr += '<w:jc w:val="' + (b.align === 'center' ? 'center' : b.align === 'right' ? 'right' : 'both') + '"/>';
+      return '<w:p><w:pPr>' + ppr + (sectXml || '') + '</w:pPr>' + (extra || '') + runsXml(b.runs || []) + '</w:p>';
+    }
+    var blocs = p.flux || [];
+    if (!blocs.length) blocs = [{ type: 'p', runs: [], ligne: 12 }];
+    blocs.forEach(function (b, i) {
+      var ext = i === 0 ? ancres : '', dern = i === blocs.length - 1;
+      if (b.type === 'table') {
+        if (ext) out += '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>' + ext + '</w:p>';
+        var tot = b.cols.reduce(function (a, c) { return a + c; }, 0), bd = b.bord ? '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (k) { return '<w:' + k + ' w:val="single" w:sz="4" w:space="0" w:color="808080"/>'; }).join('') + '</w:tblBorders>' : '';
+        if (b.avant > 1) out += '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' + Math.max(20, TWp(b.avant)) + '" w:lineRule="exact"/></w:pPr></w:p>';
+        out += '<w:tbl><w:tblPr><w:tblW w:w="' + TWp(tot) + '" w:type="dxa"/><w:tblInd w:w="' + TWp(b.ind) + '" w:type="dxa"/>' + bd + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + b.cols.map(function (c) { return '<w:gridCol w:w="' + TWp(c) + '"/>'; }).join('') + '</w:tblGrid>'
+          + b.rows.map(function (row) {
+            return '<w:tr><w:trPr><w:trHeight w:val="' + TWp(row.h) + '" w:hRule="atLeast"/></w:trPr>' + row.cells.map(function (c, ci) {
+              return '<w:tc><w:tcPr><w:tcW w:w="' + TWp(b.cols[ci]) + '" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (c.align === 'right' ? '<w:jc w:val="right"/>' : '') + '</w:pPr>' + runsXml(c.runs) + '</w:p></w:tc>';
+            }).join('') + '</w:tr>';
+          }).join('') + '</w:tbl>';
+        if (dern) out += '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>' + (sect || '') + '</w:pPr></w:p>';
+      } else out += para(b, ext, dern ? sect : '');
+    });
+    return out;
+  }
+  C._xmlBlocs = xmlBlocs;
+
+  // =====================================================================
+  // Page de PDF → page Word, selon le mode (texte à sa place / Word classique), avec OCR si la page est scannée
+  // =====================================================================
+  async function pagePdfVersWord(p, pdfL, o, stats) {
+    var dpi = o.dpi || 200, vp1 = p.getViewport({ scale: 1 }), page = { wPt: vp1.width, hPt: vp1.height, lignes: [] };
+    var r = await rendrePage(p, dpi, true), L = await lignesPage(p, r, pdfL), k = r.vp.scale;
+    if (L.chars > 0 && r.nb < L.chars * 0.5) { r.cv.width = 1; r = await rendrePage(p, dpi, false); stats.image++; L.lignes = []; L.chars = -1; }
+    if (!L.chars && o.ocr !== false) {
+      try {
+        progres('Page ' + p.pageNumber + ' : lecture du texte scanné…');
+        var oc = await ocrCanvas(r.cv, k);
+        if (oc.items.length) { L.lignes = grouper(oc.items); stats.ocr++; if (o.mode !== 'flux') effacerMots(r.cv, oc.boites); r.scan = true; }
+        else stats.sansTexte++;
+      } catch (e) { stats.sansTexte++; stats.ocrErr = e.message; }
+    } else if (!L.chars) stats.sansTexte++;
+    if (o.mode === 'flux') {
+      var g = r.scan ? { images: [], traitsH: [], traitsV: [] } : await graphiquesPage(p, pdfL), F = fluxPage(L.lignes, vp1.width, vp1.height, g);
+      page.flux = F.blocs; page.marges = F.marges; page.flottants = [];
+      var aire = vp1.width * vp1.height;
+      for (var i = 0; i < g.images.length; i++) {
+        var b = g.images[i]; if (b.w * b.h > aire * 0.8) { b = { x: 0, y: 0, w: vp1.width, h: vp1.height }; }
+        var c = document.createElement('canvas'), sx = Math.max(0, Math.round(b.x * k)), sy = Math.max(0, Math.round(b.y * k)), sw = Math.min(r.cv.width - sx, Math.round(b.w * k)), sh = Math.min(r.cv.height - sy, Math.round(b.h * k));
+        if (sw < 4 || sh < 4) continue;
+        c.width = sw; c.height = sh; c.getContext('2d').drawImage(r.cv, sx, sy, sw, sh, 0, 0, sw, sh);
+        page.flottants.push({ x: sx / k, y: sy / k, w: sw / k, h: sh / k, bytes: new Uint8Array(await (await canvasBlob(c, 'image/jpeg', 0.92)).arrayBuffer()), type: 'jpeg', derriere: b.w * b.h >= aire * 0.8 });
+      }
+      if (!L.lignes.length && !page.flottants.length) page.flottants.push({ x: 0, y: 0, w: vp1.width, h: vp1.height, bytes: new Uint8Array(await (await canvasBlob(r.cv, 'image/jpeg', 0.92)).arrayBuffer()), type: 'jpeg', derriere: true });
+    } else {
+      page.fond = { bytes: new Uint8Array(await (await canvasBlob(r.cv, 'image/jpeg', 0.92)).arrayBuffer()), type: 'jpeg' };
+      page.lignes = L.lignes;
+    }
+    r.cv.width = 1;
+    return page;
+  }
+
+  // Couche de texte invisible (PDF cherchable) sur une page faite d'une image
+  async function texteInvisible(pdf, pg, cv, k) {
+    var oc = await ocrCanvas(cv, k); if (!oc.items.length) return 0;
+    var font = await pdf.embedFont(PDFLib.StandardFonts.Helvetica), H = pg.getHeight(), n = 0;
+    oc.items.forEach(function (it) {
+      var t = Array.from(it.t).filter(function (ch) { try { font.encodeText(ch); return true; } catch (e) { return false; } }).join('');
+      if (!t) return;
+      var w1 = font.widthOfTextAtSize(t, 1); if (!(w1 > 0)) return;
+      var size = Math.max(2, Math.min(it.w / w1, it.size * 1.6));
+      try { pg.drawText(t, { x: it.x, y: H - it.y, size: size, font: font, opacity: 0 }); n++; } catch (e) { }
+    });
+    return n;
+  }
+
   // ---------- Photo de document : écran ----------
-  var SC = [], SCi = 0, glisse = -1;
+  var SC = [], SCi = 0, glisse = -1, SCocr = true;
+  C.scOcr = function (v) { SCocr = !!v; };
   async function scAjouter(files) {
     files = Array.from(files || []).filter(function (f) { return estImage(genre(f)); });
     if (!files.length) { say('Choisissez des photos (JPEG, PNG).', 'warning'); return; }
@@ -56557,7 +56852,7 @@ var qrcode = function() {
     if (!SC.length || occupe) return; occupe = true;
     try {
       await outils();
-      var pdf = await PDFLib.PDFDocument.create(), imgs = [];
+      var pdf = await PDFLib.PDFDocument.create(), imgs = [], nbMots = 0, ocrErr = '';
       for (var i = 0; i < SC.length; i++) {
         progres('Page ' + (i + 1) + ' sur ' + SC.length + ' : redressement…', i / SC.length);
         var cv = await redresser(SC[i], 200), jb = await canvasBlob(cv, 'image/jpeg', 0.85);
@@ -56565,12 +56860,13 @@ var qrcode = function() {
         else {
           var im = await pdf.embedJpg(new Uint8Array(await jb.arrayBuffer())), w = cv.width > cv.height ? 841.89 : 595.28, h = w * cv.height / cv.width;
           if (Math.abs(h - 841.89) < 3) h = 841.89; if (Math.abs(h - 595.28) < 3) h = 595.28;
-          pdf.addPage([w, h]).drawImage(im, { x: 0, y: 0, width: w, height: h });
+          var pg = pdf.addPage([w, h]); pg.drawImage(im, { x: 0, y: 0, width: w, height: h });
+          if (SCocr) { try { progres('Page ' + (i + 1) + ' sur ' + SC.length + ' : lecture du texte…', i / SC.length); nbMots += await texteInvisible(pdf, pg, cv, cv.width / w); } catch (e) { ocrErr = e.message; } }
         }
         cv.width = 1; await wait(0);
       }
       if (format === 'jpeg') { if (imgs.length === 1) ajouterResultat(imgs[0].blob, imgs[0].nom, 'photo redressée'); else { var z = await zipper(imgs, 'documents-propres.zip'); ajouterResultat(z.blob, z.nom, imgs.length + ' images'); } }
-      else ajouterResultat(new Blob([await pdf.save()], { type: 'application/pdf' }), (SC.length === 1 ? base(SC[0].nom) : 'document') + '-propre.pdf', SC.length + ' page(s)');
+      else ajouterResultat(new Blob([await pdf.save()], { type: 'application/pdf' }), (SC.length === 1 ? base(SC[0].nom) : 'document') + '-propre.pdf', SC.length + ' page(s)' + (SCocr ? (nbMots ? ', texte cherchable' : ocrErr ? ', texte non lu : ' + ocrErr : ', aucun texte lu') : ''));
       progres(null);
     } catch (e) { progres(null); console.error(e); say(e.message, 'error'); } finally { occupe = false; }
   };
@@ -56583,6 +56879,7 @@ var qrcode = function() {
       + '<canvas id="sc-cv" style="width:100%;max-width:560px;touch-action:none;cursor:crosshair;border-radius:8px;background:#0f172a"></canvas>'
       + '<div class="flex flex-wrap gap-1 mt-2">' + bouton(BS, "cseConv.scRegle('auto')", '🎯 Coins automatiques') + bouton(BS, "cseConv.scRegle('tout')", '⬜ Toute la photo') + bouton(BS, "cseConv.scRegle('rot',-90)", '↺') + bouton(BS, "cseConv.scRegle('rot',90)", '↻') + bouton(BS + ' text-red-600', 'cseConv.scRetirer(' + SCi + ')', '✕ Enlever') + '</div></div>'
       + '<div class="space-y-2 text-sm"><div><b>Rendu</b> (toutes les pages) ' + sel('sc-filtre', [['couleur', 'Couleur nette (conseillé)'], ['nb', 'Noir et blanc, comme un scanner'], ['gris', 'Gris'], ['origine', 'Couleur d\'origine']], s.filtre) + '</div>'
+      + '<label class="flex items-center gap-2"><input type="checkbox" id="sc-ocr"' + (SCocr ? ' checked' : '') + ' onchange="cseConv.scOcr(this.checked)"> <span><b>Texte cherchable</b> dans le PDF (l\'appli lit le texte)</span></label>'
       + '<div><b>Format</b> ' + sel('sc-format', [['auto', 'A4 si la feuille est une A4'], ['a4', 'toujours A4'], ['mesure', 'proportions de la feuille']], s.format) + '</div>'
       + '<div class="flex flex-wrap gap-2">' + bouton(B2, 'cseConv.scApercu()', '<i class="fa-solid fa-eye"></i> Aperçu de cette page') + bouton(B1, "cseConv.scCreer('pdf')", '<i class="fa-solid fa-file-pdf"></i> Créer le PDF (' + SC.length + ' page' + (SC.length > 1 ? 's' : '') + ')') + bouton(B2, "cseConv.scCreer('jpeg')", 'En JPEG') + '</div>'
       + '<div id="sc-apercu"></div></div></div>';
