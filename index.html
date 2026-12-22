@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"GHbfZN9jjLuxy0sOglsmgQ==","iv":"3RVu0gwS8uQlTptV","rev":"boot","lastModified":"2026-12-22T17:36:27.856Z","by":"Michaël GROSJEAN","data":"QWLhWHZeiRDgobkvnu2npAHAQMUgBRhZ+79A15UVaIl6tAqI1cT+2iyXx57lXxD/ZwqhZsHk8xMegcNMcSSeaA=="},"at":"2026-12-22T17:36:27.891Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"I3frByrSw0g4U38pJtQmFw==","iv":"b58JYNFm1aoSnYWn","rev":"boot","lastModified":"2026-12-22T17:41:20.958Z","by":"Michaël GROSJEAN","data":"bAVvRIyooDRDqCZw73EObXm5V2DOjvZb/LIIQT6fqjzfIT2q5SJbpWbrchX/nJpBWA5Oe7pXK+j/TIh+YOx7DQ=="},"at":"2026-12-22T17:41:20.992Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.85";
+        const APP_VERSION = "V.11.14.86";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.86", date: "2026-12-22", items: ["🔎 Documents › Google Drive : vrai moteur de recherche. Plusieurs mots (tous présents), \"expression exacte\" entre guillemets, recherche aussi dans le texte des PDF et des documents, filtres par type (PDF, Word, Excel, photos, dossiers) et par date, seulement dans le dossier du CSE. Chaque résultat montre le dossier où il est rangé.", "👁️ Lecteur intégré : bouton « Lire » (ou clic sur le nom) pour lire le document dans l'appli sans l'ouvrir dans un autre onglet (PDF, photos, Google Docs et Sheets ; Word et Excel par l'aperçu Google), avec ◀ ▶ pour passer au suivant, Télécharger, Ouvrir dans Drive et Convertir (envoie le fichier dans le Convertisseur)."] },
   { v: "V.11.14.85", date: "2026-12-22", items: ["🔁 Convertisseur : 8 nouveaux outils, tout se fait dans l'ordinateur. ⬛ Cacher des infos (noms, n° de sécurité sociale, IBAN, téléphones, montants… retirés pour de bon du fichier). ✍️ Signer et tamponner un PDF (signature dessinée ou tampon du CSE, gardés dans cet ordinateur). 🖊️ Remplir un PDF (vraies cases du formulaire, ou texte, coches et date posés où on veut).", "🔢 Numéros de page et filigrane (« Page 1 / 5 », « COPIE », « CONFIDENTIEL »…). 🔍 Comparer deux versions d'un devis ou d'un contrat (PDF, Word, Excel) : enlevé en rouge, ajouté en vert. 📋 Copier le texte d'une photo ou d'un scan. 🗜️ Photos légères pour les mails, plusieurs d'un coup, sans position GPS. 🖼️ Récupérer les images d'un PDF telles quelles."] },
   { v: "V.11.14.84", date: "2026-12-22", items: ["🔁 Convertisseur › PDF vers Word : nouveau choix « Word classique » qui refait de vrais paragraphes, des tabulations et de vrais tableaux (pratique pour retravailler le texte). Le mode « Identique et modifiable » reste celui par défaut.", "🔎 Les PDF scannés (pages en photo) sont maintenant lus : leur texte devient modifiable dans Word et rangé en colonnes dans Excel. La première fois, l'outil de lecture (~5 Mo) se télécharge ; vos documents, eux, ne quittent jamais l'ordinateur.", "📷 Photo de document vers PDF : le texte de la photo est lu et le PDF devient cherchable (Ctrl+F) et copiable."] },
   { v: "V.11.14.83", date: "2026-12-22", items: ["🏠 Tableau de bord : les listes du bas (stock faible, billets bientôt périmés, chèques vacances en attente, prochaines sorties, prêts, dernières ventes) sont rangées dans « 📋 Listes détaillées », fermé par défaut.", "✍️ Signature sur papier : une ancienne demande « signer au doigt » d'un prêt ou d'un retour de matériel, créée avant le passage au papier, n'apparaît plus dans l'espace du salarié (elle reste dans l'appli)."] },
@@ -40228,6 +40229,7 @@ function v65YcExtra(y, I) {
         return r.status === 204 ? null : r.json();
     }
     window.cseDriveApi = api; window.cseDriveIsConnected = connected;
+    window.cseDriveRootId = function () { return folderId(); };
     // V.11.14.80 : requête Drive brute (réponse non JSON, ex. export PDF) pour le Convertisseur
     window.cseDriveFetch = function (url, opts) { if (!connected()) return Promise.reject(new Error('Session Google expirée : reconnectez-vous')); opts = opts || {}; opts.headers = Object.assign({ Authorization: 'Bearer ' + gTok }, opts.headers || {}); return fetch(url, opts); };
     function cur() { return stack.length ? stack[stack.length - 1] : { id: folderId(), name: 'Drive du CSE' }; }
@@ -40236,9 +40238,11 @@ function v65YcExtra(y, I) {
         if (!connected()) return render();
         busy = true; render();
         try {
-            var q = query ? "(name contains '" + qs(query) + "' or fullText contains '" + qs(query) + "') and trashed=false" : "'" + (cur().id || 'root') + "' in parents and trashed=false";
-            var r = await api('files?q=' + encodeURIComponent(q) + '&fields=' + encodeURIComponent('files(id,name,mimeType,modifiedTime,size,md5Checksum,webViewLink,lastModifyingUser(displayName)),nextPageToken') + '&pageSize=300&supportsAllDrives=true&includeItemsFromAllDrives=true' + (query ? '' : '&orderBy=' + encodeURIComponent('folder,name_natural')));
-            items = dedoublonner(r.files || []); trier();
+            var q = query ? (window.cseDriveQ ? cseDriveQ(query) : "(name contains '" + qs(query) + "' or fullText contains '" + qs(query) + "') and trashed=false") : "'" + (cur().id || 'root') + "' in parents and trashed=false";
+            var r = await api('files?q=' + encodeURIComponent(q) + '&fields=' + encodeURIComponent('files(id,name,mimeType,modifiedTime,size,md5Checksum,webViewLink,parents,lastModifyingUser(displayName)),nextPageToken') + '&pageSize=300&supportsAllDrives=true&includeItemsFromAllDrives=true' + (query ? '' : '&orderBy=' + encodeURIComponent('folder,name_natural')));
+            items = dedoublonner(r.files || []);
+            if (query && window.cseDriveFiltre) items = await cseDriveFiltre(items, query);
+            trier();
         } catch (e) { toast(e.message, 'error'); items = []; }
         busy = false; render();
     }
@@ -40267,7 +40271,7 @@ function v65YcExtra(y, I) {
     }
     window.cseDriveTri = function (k) { if (TRI.k === k) TRI.d = -TRI.d; else { TRI.k = k; TRI.d = 1; } try { localStorage.setItem('cse_drive_tri', JSON.stringify(TRI)); } catch (e) { } trier(); render(); };
     function th(k, lab, st) { var on = TRI.k === k; return '<th class="p-3" style="cursor:pointer;user-select:none;white-space:nowrap' + (st || '') + '" onclick="cseDriveTri(\'' + k + '\')" title="Cliquer pour trier (encore pour inverser)">' + lab + ' <span class="' + (on ? 'text-brand-700' : 'text-slate-300') + '">' + (on ? (TRI.d > 0 ? '▲' : '▼') : '↕') + '</span></th>'; }
-    window.cseDriveOpen = function (i) { var f = items && items[i]; if (!f) return; if (f.mimeType === FOLDER_MIME) { query = ''; stack.push({ id: f.id, name: f.name }); items = null; load(); } else window.open(f.webViewLink, '_blank', 'noopener'); };
+    window.cseDriveOpen = function (i) { var f = items && items[i]; if (!f) return; if (f.mimeType === FOLDER_MIME) { query = ''; stack.push({ id: f.id, name: f.name }); items = null; load(); } else if (window.cseDocLire) cseDocLire(items, i, query); else window.open(f.webViewLink, '_blank', 'noopener'); };
     window.cseDriveCrumb = function (i) { query = ''; stack = stack.slice(0, i); items = null; load(); };
     window.cseDriveReload = function () { load(); };
     var searchT = null;
@@ -40297,18 +40301,18 @@ function v65YcExtra(y, I) {
         var crumbs = [{ name: 'Drive du CSE' }].concat(stack);
         h += '<div class="' + CARD + '" style="padding:14px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'
             + '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1;min-width:200px">' + crumbs.map(function (c, i) { return (i ? '<i class="fa-solid fa-chevron-right text-slate-400" style="font-size:10px"></i>' : '') + '<button type="button" class="text-xs text-slate-700 hover:underline' + (i === crumbs.length - 1 && !query ? ' font-bold' : '') + '" onclick="cseDriveCrumb(' + i + ')">' + (i ? '' : '<i class="fa-brands fa-google-drive"></i> ') + E(c.name) + '</button>'; }).join('') + '</div>'
-            + '<input type="search" class="' + IN + '" style="max-width:280px" placeholder="Chercher (nom ou contenu)…" value="' + E(query) + '" oninput="cseDriveSearch(this.value)">'
+            + '<input type="search" class="' + IN + '" style="max-width:280px" placeholder="Chercher un document (nom ou texte)…" value="' + E(query) + '" oninput="cseDriveSearch(this.value)">'
             + '<button type="button" class="' + BTN + '" onclick="cseDriveReload()" title="Actualiser"><i class="fa-solid fa-rotate"></i></button>'
             + (w && !query ? '<button type="button" class="' + BTN + '" onclick="cseDriveNew()"><i class="fa-solid fa-plus"></i> Nouveau</button><button type="button" class="' + BTNP + '" onclick="cseDriveUpload()"><i class="fa-solid fa-upload"></i> Déposer des fichiers</button>' : '')
-            + '</div><p class="text-[11px] text-slate-500"><i class="fa-solid fa-user"></i> ' + E(gUser || 'Connecté') + ' · <a href="#" class="underline" onclick="cseDriveDisconnect();return false">se déconnecter</a> · <a class="underline" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + E(cur().id || fid) + '">ouvrir ce dossier dans Google Drive</a> · <a href="#" class="underline" onclick="cseDriveSetup();return false">réglages</a></p></div>';
+            + '</div>' + (window.cseDriveFiltresHtml ? cseDriveFiltresHtml() : '') + '<p class="text-[11px] text-slate-500"><i class="fa-solid fa-user"></i> ' + E(gUser || 'Connecté') + ' · <a href="#" class="underline" onclick="cseDriveDisconnect();return false">se déconnecter</a> · <a class="underline" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + E(cur().id || fid) + '">ouvrir ce dossier dans Google Drive</a> · <a href="#" class="underline" onclick="cseDriveSetup();return false">réglages</a></p></div>';
         if (busy || items === null) { root.innerHTML = h + box('fa-solid fa-spinner fa-spin', 'Chargement…'); return; }
         if (!items.length) { root.innerHTML = h + '<div ondragover="event.preventDefault()" ondrop="cseDriveDrop(event)">' + box('fa-solid fa-folder-open', query ? 'Aucun fichier trouvé.' : 'Dossier vide. Glissez des fichiers ici pour les déposer.') + '</div>'; return; }
         h += '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm" style="overflow-x:auto" ondragover="event.preventDefault()" ondrop="cseDriveDrop(event)"><table class="w-full text-xs"><thead><tr class="text-left text-slate-500">' + th('name', 'Nom') + th('mod', 'Modifié') + th('by', 'Par') + th('size', 'Taille', ';text-align:right') + '<th class="p-3"></th></tr></thead><tbody>'
             + items.map(function (f, i) {
                 var isF = f.mimeType === FOLDER_MIME;
-                return '<tr class="border-t border-slate-100 hover:bg-slate-50"><td class="p-3" style="cursor:pointer" onclick="cseDriveOpen(' + i + ')"><span style="font-size:16px;margin-right:8px">' + icon(f.mimeType) + '</span><b class="text-slate-800">' + E(f.name) + '</b>' + (f.__copies > 1 ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold" title="Le même fichier (même nom, même taille, même contenu) existe ' + f.__copies + ' fois dans le Drive, sans doute dans des dossiers différents. Il n\'est affiché qu\'une fois.">' + f.__copies + ' copies identiques</span>' : '') + '</td>'
+                return '<tr class="border-t border-slate-100 hover:bg-slate-50"><td class="p-3" style="cursor:pointer" onclick="cseDriveOpen(' + i + ')"><span style="font-size:16px;margin-right:8px">' + icon(f.mimeType) + '</span><b class="text-slate-800">' + E(f.name) + '</b>' + (f.__chemin ? '<div class="text-[10px] text-slate-400" style="margin-left:26px">📁 ' + E(f.__chemin) + (f.__ou === 'texte' ? ' · <span style="color:#0f766e">mot trouvé dans le texte</span>' : '') + '</div>' : '') + (f.__copies > 1 ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold" title="Le même fichier (même nom, même taille, même contenu) existe ' + f.__copies + ' fois dans le Drive, sans doute dans des dossiers différents. Il n\'est affiché qu\'une fois.">' + f.__copies + ' copies identiques</span>' : '') + '</td>'
                     + '<td class="p-3 text-slate-500" style="white-space:nowrap">' + dt(f.modifiedTime) + '</td><td class="p-3 text-slate-500">' + E((f.lastModifyingUser || {}).displayName || '') + '</td><td class="p-3 text-slate-500" style="text-align:right">' + (isF ? '' : size(f.size)) + '</td>'
-                    + '<td class="p-3" style="white-space:nowrap;text-align:right">' + (isF ? '' : '<a class="' + BTN + '" style="padding:4px 8px" target="_blank" rel="noopener" href="' + E(f.webViewLink) + '"><i class="fa-solid fa-pen-to-square"></i> Ouvrir</a> ')
+                    + '<td class="p-3" style="white-space:nowrap;text-align:right">' + (isF ? '' : '<button type="button" class="' + BTN + '" style="padding:4px 8px" onclick="cseDriveOpen(' + i + ')" title="Lire ici, dans l\'appli"><i class="fa-solid fa-eye"></i> Lire</button> <a class="' + BTN + '" style="padding:4px 8px" target="_blank" rel="noopener" href="' + E(f.webViewLink) + '"><i class="fa-solid fa-pen-to-square"></i> Ouvrir</a> ')
                     + (w ? '<button type="button" class="text-slate-500 hover:text-slate-800" style="padding:4px 6px" title="Renommer" onclick="cseDriveRename(' + i + ')"><i class="fa-solid fa-i-cursor"></i></button><button type="button" class="text-slate-500 hover:text-rose-600" style="padding:4px 6px" title="Mettre à la corbeille" onclick="cseDriveTrash(' + i + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</td></tr>';
             }).join('') + '</tbody></table></div><p class="text-[11px] text-slate-400">Astuce : glissez des fichiers depuis l\'ordinateur sur la liste pour les déposer dans ce dossier.</p>';
         root.innerHTML = h;
@@ -57795,6 +57799,198 @@ var qrcode = function() {
   }
   if (document.readyState === 'complete') setTimeout(go, 800); else window.addEventListener('load', function () { setTimeout(go, 800); });
 })();
+</script>
+<script id="drive-lecteur-11486">
+/* V.11.14.86 : Documents › Google Drive — moteur de recherche (plusieurs mots, type, période, seulement le dossier du CSE,
+   dossier où est rangé chaque fichier) et lecteur intégré (PDF, photos, Google Docs/Sheets lus via le Drive du CSE ;
+   Word, Excel et autres par l'aperçu Google), avec précédent / suivant. */
+(function () {
+  if (window.cseDocLire) return;
+  var FOLDER = 'application/vnd.google-apps.folder';
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sans(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function qs(t) { return String(t).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  var F = { type: '', periode: '', cse: true };
+  try { var f0 = JSON.parse(localStorage.getItem('cse_drive_filtres') || 'null'); if (f0) { F.type = f0.type || ''; F.periode = f0.periode || ''; F.cse = f0.cse !== false; } } catch (e) { }
+  function garder() { try { localStorage.setItem('cse_drive_filtres', JSON.stringify(F)); } catch (e) { } }
+
+  // ---------- requête ----------
+  function mots(q) {
+    var out = [], re = /"([^"]+)"|(\S+)/g, m;
+    while ((m = re.exec(q))) { var w = (m[1] || m[2] || '').trim(); if (w && w.length >= 1) out.push(w); }
+    return out.slice(0, 8);
+  }
+  var TYPES = {
+    pdf: "mimeType = 'application/pdf'",
+    word: "(mimeType contains 'wordprocessingml' or mimeType = 'application/msword' or mimeType = 'application/vnd.google-apps.document' or mimeType = 'application/vnd.oasis.opendocument.text' or mimeType = 'application/rtf')",
+    excel: "(mimeType contains 'spreadsheetml' or mimeType = 'application/vnd.ms-excel' or mimeType = 'application/vnd.google-apps.spreadsheet' or mimeType = 'text/csv' or mimeType = 'application/vnd.oasis.opendocument.spreadsheet')",
+    image: "mimeType contains 'image/'",
+    dossier: "mimeType = '" + FOLDER + "'"
+  };
+  window.cseDriveQ = function (query) {
+    var parts = mots(query).map(function (w) { return "(name contains '" + qs(w) + "' or fullText contains '" + qs(/\s/.test(w) ? '"' + w + '"' : w) + "')"; });
+    if (!parts.length) parts.push("name contains ''");
+    if (TYPES[F.type]) parts.push(TYPES[F.type]);
+    var d = null, now = new Date();
+    if (F.periode === '30') d = new Date(now - 30 * 864e5);
+    else if (F.periode === '365') d = new Date(now - 365 * 864e5);
+    else if (/^\d{4}$/.test(F.periode)) { d = new Date(+F.periode, 0, 1); parts.push("modifiedTime < '" + new Date(+F.periode + 1, 0, 1).toISOString() + "'"); }
+    if (d) parts.push("modifiedTime >= '" + d.toISOString() + "'");
+    parts.push('trashed = false');
+    return parts.join(' and ');
+  };
+
+  // ---------- dossiers : chemin de chaque fichier, limite au dossier du CSE ----------
+  var DOS = null, dosLe = 0, dosP = null;
+  async function dossiers() {
+    if (DOS && Date.now() - dosLe < 10 * 60000) return DOS;
+    if (dosP) return dosP;
+    dosP = (async function () {
+      var map = {}, tok = '', n = 0;
+      do {
+        var r = await cseDriveApi('files?q=' + encodeURIComponent("mimeType = '" + FOLDER + "' and trashed = false") + '&fields=' + encodeURIComponent('files(id,name,parents),nextPageToken') + '&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''));
+        (r.files || []).forEach(function (f) { map[f.id] = { n: f.name, p: (f.parents || [])[0] || '' }; });
+        tok = r.nextPageToken || ''; n++;
+      } while (tok && n < 20);
+      DOS = map; dosLe = Date.now(); dosP = null; return map;
+    })().catch(function (e) { dosP = null; throw e; });
+    return dosP;
+  }
+  function chemin(map, parent, racine) {
+    var noms = [], id = parent, k = 0, dedans = false;
+    while (id && k++ < 40) {
+      if (id === racine) { dedans = true; break; }
+      var d = map[id]; if (!d) break;
+      noms.unshift(d.n); id = d.p;
+    }
+    return { dedans: dedans, texte: noms.join(' › ') };
+  }
+  // appelé par l'onglet Drive après une recherche
+  window.cseDriveFiltre = async function (items, query) {
+    var racine = window.cseDriveRootId ? cseDriveRootId() : '', ws = mots(query).map(sans);
+    var map = {}; try { map = await dossiers(); } catch (e) { }
+    var out = [];
+    items.forEach(function (f) {
+      var c = chemin(map, (f.parents || [])[0], racine);
+      if (F.cse && racine && !c.dedans) return;
+      f.__chemin = c.dedans ? ('Drive du CSE' + (c.texte ? ' › ' + c.texte : '')) : (c.texte || 'Mon Drive / partagé avec moi');
+      var nm = sans(f.name); f.__ou = ws.length && ws.every(function (w) { return nm.indexOf(w) >= 0; }) ? 'nom' : 'texte';
+      out.push(f);
+    });
+    window.__cseDriveCache = out;
+    return out;
+  };
+  window.cseDriveFiltresHtml = function () {
+    var IN = 'border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white', an = new Date().getFullYear(), ans = [];
+    for (var y = an; y >= an - 6; y--) ans.push([String(y), 'en ' + y]);
+    function s(id, opts, cur, fn) { return '<select class="' + IN + '" onchange="' + fn + '(this.value)">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select>'; }
+    return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px" class="text-xs text-slate-600"><span><i class="fa-solid fa-filter text-slate-400"></i> Recherche :</span>'
+      + s('t', [['', 'tous les types'], ['pdf', 'PDF'], ['word', 'Word / Docs'], ['excel', 'Excel / Sheets'], ['image', 'photos et images'], ['dossier', 'dossiers']], F.type, 'cseDriveFType')
+      + s('p', [['', 'toutes les dates'], ['30', 'modifiés depuis 30 jours'], ['365', 'depuis 1 an']].concat(ans), F.periode, 'cseDriveFPer')
+      + '<label style="display:flex;gap:4px;align-items:center"><input type="checkbox"' + (F.cse ? ' checked' : '') + ' onchange="cseDriveFCse(this.checked)"> seulement dans le dossier du CSE</label>'
+      + '<span class="text-slate-400">· plusieurs mots = tous présents ; "entre guillemets" = expression exacte · cherche aussi dans le texte des PDF et des documents</span></div>';
+  };
+  function relancer() { garder(); var i = document.querySelector('#drive-root input[type=search]'); if (i && i.value.trim() && window.cseDriveSearch) cseDriveSearch(i.value); }
+  window.cseDriveFType = function (v) { F.type = v; relancer(); };
+  window.cseDriveFPer = function (v) { F.periode = v; relancer(); };
+  window.cseDriveFCse = function (v) { F.cse = !!v; relancer(); };
+
+  // ---------- lecteur ----------
+  var L = { liste: [], i: 0, url: null, mots: [] };
+  var NATIF = { 'application/vnd.google-apps.document': 1, 'application/vnd.google-apps.spreadsheet': 1, 'application/vnd.google-apps.presentation': 1, 'application/vnd.google-apps.drawing': 1 };
+  function modal() {
+    var m = document.getElementById('cse-lecteur');
+    if (m) return m;
+    m = document.createElement('div'); m.id = 'cse-lecteur';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9990;background:rgba(15,23,42,.75);display:none;align-items:stretch;justify-content:center;padding:14px';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;display:flex;flex-direction:column;width:100%;max-width:1200px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4)">'
+      + '<div id="cse-lect-tete" style="padding:10px 14px;border-bottom:1px solid #e2e8f0;display:flex;flex-wrap:wrap;gap:8px;align-items:center"></div>'
+      + '<div id="cse-lect-corps" style="flex:1;min-height:0;background:#e2e8f0;position:relative"></div></div>';
+    m.addEventListener('click', function (e) { if (e.target === m) cseDocFermer(); });
+    document.body.appendChild(m);
+    document.addEventListener('keydown', function (e) {
+      if (m.style.display !== 'flex') return;
+      if (e.key === 'Escape') cseDocFermer();
+      else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) cseDocSuivant(e.key === 'ArrowRight' ? 1 : -1);
+    });
+    return m;
+  }
+  function taille(n) { n = +n || 0; return n > 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' Mo' : n > 1e3 ? Math.round(n / 1e3) + ' Ko' : n ? n + ' o' : ''; }
+  function libere() { if (L.url) { try { URL.revokeObjectURL(L.url); } catch (e) { } L.url = null; } }
+  window.cseDocFermer = function () { var m = document.getElementById('cse-lecteur'); if (m) { m.style.display = 'none'; document.getElementById('cse-lect-corps').innerHTML = ''; } libere(); };
+  window.cseDocSuivant = function (d) {
+    var n = L.liste.length, j = L.i;
+    for (var k = 0; k < n; k++) { j = (j + d + n) % n; if (L.liste[j] && L.liste[j].mimeType !== FOLDER) break; }
+    if (j !== L.i) { L.i = j; montrer(); }
+  };
+  // liste = fichiers affichés (pour précédent / suivant), i = celui à lire, motsCherches = pour surligner dans les PDF
+  window.cseDocLire = function (liste, i, motsCherches) {
+    L.liste = (liste || []).slice(); L.i = i || 0; L.mots = motsCherches ? mots(motsCherches) : [];
+    var m = modal(); m.style.display = 'flex'; montrer();
+  };
+  var jeton = 0;
+  async function lire(u) { var r = await cseDriveFetch(u); if (!r.ok) throw new Error('Google Drive : erreur ' + r.status); return r.blob(); }
+  async function montrer() {
+    var f = L.liste[L.i]; if (!f) return;
+    var t = ++jeton; libere();
+    var nbFich = L.liste.filter(function (x) { return x.mimeType !== FOLDER; }).length, pos = L.liste.slice(0, L.i + 1).filter(function (x) { return x.mimeType !== FOLDER; }).length;
+    var B = 'padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:13px;cursor:pointer;white-space:nowrap';
+    document.getElementById('cse-lect-tete').innerHTML = '<div style="flex:1;min-width:14rem"><div style="font-weight:700;font-size:15px;word-break:break-all">' + E(f.name) + '</div>'
+      + '<div style="font-size:12px;color:#64748b">' + (f.__chemin ? '📁 ' + E(f.__chemin) + ' · ' : '') + (f.modifiedTime ? 'modifié le ' + new Date(f.modifiedTime).toLocaleDateString('fr-FR') : '') + (f.size ? ' · ' + taille(f.size) : '') + (f.__ou === 'texte' ? ' · <b style="color:#0f766e">mot trouvé dans le texte du document</b>' : '') + '</div></div>'
+      + (nbFich > 1 ? '<button type="button" style="' + B + '" onclick="cseDocSuivant(-1)" title="Précédent (flèche gauche)">◀</button><span style="font-size:12px;color:#64748b">' + pos + ' / ' + nbFich + '</span><button type="button" style="' + B + '" onclick="cseDocSuivant(1)" title="Suivant (flèche droite)">▶</button>' : '')
+      + '<button type="button" style="' + B + '" onclick="cseDocTelecharger()"><i class="fa-solid fa-download"></i> Télécharger</button>'
+      + (window.cseConv ? '<button type="button" style="' + B + '" onclick="cseDocConvertir()" title="Envoyer ce fichier dans le Convertisseur (PDF → Word, signer, cacher des infos…)"><i class="fa-solid fa-arrows-rotate"></i> Convertir</button>' : '')
+      + '<a style="' + B + ';text-decoration:none;color:inherit" target="_blank" rel="noopener" href="' + E(f.webViewLink || ('https://drive.google.com/file/d/' + f.id + '/view')) + '"><i class="fa-brands fa-google-drive"></i> Ouvrir dans Drive</a>'
+      + '<button type="button" style="' + B + ';border:0;font-size:18px" onclick="cseDocFermer()" title="Fermer (Échap)">✕</button>';
+    var corps = document.getElementById('cse-lect-corps');
+    corps.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#475569;font-size:14px"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px"></i> Ouverture…</div>';
+    var mime = f.mimeType || '', petit = !f.size || +f.size < 40e6;
+    try {
+      var blob = null, type = '';
+      if (mime === 'application/pdf' && petit) { blob = await lire('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media&supportsAllDrives=true'); type = 'pdf'; }
+      else if (/^image\/(jpeg|png|gif|webp|bmp|svg)/.test(mime) && petit) { blob = await lire('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media&supportsAllDrives=true'); type = 'img'; }
+      else if (NATIF[mime]) { var r = await cseDriveFetch('https://www.googleapis.com/drive/v3/files/' + f.id + '/export?mimeType=application%2Fpdf'); if (r.ok) { blob = await r.blob(); type = 'pdf'; } }
+      else if (/^text\/(plain|csv)/.test(mime) && petit) { blob = await lire('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media&supportsAllDrives=true'); type = 'txt'; }
+      if (t !== jeton) return;
+      if (blob && blob.size) {
+        if (type === 'pdf') blob = new Blob([blob], { type: 'application/pdf' });
+        L.url = URL.createObjectURL(blob); L.blob = blob;
+        if (type === 'pdf') corps.innerHTML = '<iframe src="' + L.url + (L.mots.length ? '#search=' + encodeURIComponent(L.mots[0]) : '') + '" style="width:100%;height:100%;border:0;background:#fff" title="Document"></iframe>';
+        else if (type === 'img') corps.innerHTML = '<div style="position:absolute;inset:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:#334155"><img src="' + L.url + '" style="max-width:100%;max-height:100%;object-fit:contain" alt=""></div>';
+        else { var tx = await blob.text(); corps.innerHTML = '<pre style="position:absolute;inset:0;margin:0;padding:16px;overflow:auto;background:#fff;font-size:13px;white-space:pre-wrap">' + E(tx.slice(0, 500000)) + '</pre>'; }
+        return;
+      }
+    } catch (e) { if (t !== jeton) return; }
+    L.blob = null;
+    // Word, Excel, PowerPoint, vidéos… : aperçu Google (il faut être connecté à Google dans ce navigateur)
+    corps.innerHTML = '<iframe src="https://drive.google.com/file/d/' + encodeURIComponent(f.id) + '/preview" style="width:100%;height:100%;border:0;background:#fff" allow="autoplay" title="Aperçu"></iframe>'
+      + '<div style="position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border-radius:8px;padding:4px 8px;font-size:11px;color:#475569">Aperçu Google : si la page reste vide, connectez-vous à Google dans ce navigateur ou cliquez « Ouvrir dans Drive ».</div>';
+  }
+  async function contenu(f) {
+    if (L.blob && L.liste[L.i] === f && !NATIF[f.mimeType]) return { blob: L.blob, nom: f.name };
+    if (NATIF[f.mimeType]) {
+      var ex = { 'application/vnd.google-apps.document': ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.docx'], 'application/vnd.google-apps.spreadsheet': ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.xlsx'], 'application/vnd.google-apps.presentation': ['application/pdf', '.pdf'], 'application/vnd.google-apps.drawing': ['application/pdf', '.pdf'] }[f.mimeType];
+      var r = await cseDriveFetch('https://www.googleapis.com/drive/v3/files/' + f.id + '/export?mimeType=' + encodeURIComponent(ex[0])); if (!r.ok) throw new Error('Google Drive : erreur ' + r.status);
+      return { blob: await r.blob(), nom: f.name + ex[1] };
+    }
+    var r2 = await cseDriveFetch('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media&supportsAllDrives=true'); if (!r2.ok) throw new Error('Google Drive : erreur ' + r2.status);
+    return { blob: await r2.blob(), nom: f.name };
+  }
+  window.cseDocTelecharger = async function () {
+    var f = L.liste[L.i]; if (!f) return;
+    try { var c = await contenu(f), u = URL.createObjectURL(c.blob), a = document.createElement('a'); a.href = u; a.download = c.nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+    catch (e) { toast(e.message || String(e), 'error'); }
+  };
+  window.cseDocConvertir = async function () {
+    var f = L.liste[L.i]; if (!f || !window.cseConv) return;
+    try {
+      var c = await contenu(f), fi = new File([c.blob], c.nom, { type: c.blob.type || f.mimeType || '' });
+      cseDocFermer(); switchTab('convert');
+      setTimeout(function () { cseConv.depot([fi]); var p = document.getElementById('cv-propose'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200);
+    } catch (e) { toast(e.message || String(e), 'error'); }
+  };
+})();
+
 </script>
 </body>
 </html>
