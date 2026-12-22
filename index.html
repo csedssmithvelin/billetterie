@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"sPLbkvCiQkeqdORIpBpClw==","iv":"qMQhYD8Hdim06ZrD","rev":"boot","lastModified":"2026-12-22T16:43:08.426Z","by":"Michaël GROSJEAN","data":"XCqYLXMa6BA8HWGqVNNPYza6wvMtUbWZFTKes2IM7oOZW0LZ237gDsakJK1r9qcNpUueS99FQmtoH5zU8w1NYA=="},"at":"2026-12-22T16:43:08.461Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"7PoNpfnukV4i/p5l5qDraQ==","iv":"JI1o3zhdBLRA9k8z","rev":"boot","lastModified":"2026-12-22T16:48:39.930Z","by":"Michaël GROSJEAN","data":"zpKWEmk6FNgA+VHkNnRmN6DSnLx/1sW/1FhdM+GBuLFMoWCfQVlfJpQZ0j6CJrHxsIPUGraQK5QoKdjGhwQiSg=="},"at":"2026-12-22T16:48:39.965Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.82";
+        const APP_VERSION = "V.11.14.83";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.83", date: "2026-12-22", items: ["🏠 Tableau de bord : les listes du bas (stock faible, billets bientôt périmés, chèques vacances en attente, prochaines sorties, prêts, dernières ventes) sont rangées dans « 📋 Listes détaillées », fermé par défaut.", "✍️ Signature sur papier : une ancienne demande « signer au doigt » d'un prêt ou d'un retour de matériel, créée avant le passage au papier, n'apparaît plus dans l'espace du salarié (elle reste dans l'appli)."] },
   { v: "V.11.14.82", date: "2026-12-22", items: ["💰 Un seul calcul du « dépensé » et du « reste » sur toutes les pages (Budget, Enveloppes, tableau de bord, rapport mensuel, bilans, statistiques) : dépenses réelles, sans les virements internes. Un virement interne est reconnu à sa case cochée, à sa catégorie ou à son libellé (« VIREMENT INTERNE », « VIR VERS LIVRET »…). Les soldes des comptes ne changent pas.", "📊 Budget › Vue d'ensemble plus courte : les 4 chiffres de l'année, la ligne enveloppe (dépensé, reste), UNE prévision de fin d'année (la même que la page Enveloppes), le solde des comptes, les autres années repliées. « Réel et prévisionnel par mois » est passé dans Catégories & graphiques, « Comptes faits le » et le Livret de Compte dans Banque & rapprochement.", "🏠 Tableau de bord : un seul bloc « 💶 Argent » (solde et dépensé par budget, banque, caisse, à encaisser, factures, disponible) au lieu de 5 ; les anciens blocs restent dans « Voir le détail ». Doublons enlevés (Ventes du mois, À encaisser, Obligations).", "🧾 Écritures : le compteur « dépenses sans justificatif » suit le budget et l'année choisis (avant : tous les budgets mélangés).", "📱 Espace salarié 11.14.42 : accueil plus court (en haut « À faire » avec « À régler » en premier, puis « Mes prochaines sorties » ; le reste derrière « Voir plus »). Doublons enlevés : montant offert par le CSE (gardé dans « Ce que le CSE m'a apporté »), sorties ouvertes (plus dans « À la une » sauf si le CSE les y met), 2e compte à rebours. Le bloc « Reste à régler » qui oubliait les chèques vacances est retiré : un seul total « À régler », chèques vacances compris."] },
   { v: "V.11.14.81", date: "2026-12-22", items: ["Budget › 📅 Prévisionnel : un seul tableau et un seul calcul sur 3 ans. Chaque ligne indique ce qui sort et ce qui rentre chaque année, avec son mois, sa fréquence et son statut (on fait, à voir, on arrête). Vous pouvez ajouter une ligne ou un projet (comme Europa-Park), la modifier ou la supprimer. Le graphique et le mois par mois sur 36 mois montrent les entrées, les sorties, le livret ⇄ courant et le total. Chaque somme se clique pour voir les vraies opérations. La reprise depuis l'appli écarte les virements entre livret et courant, ne compte qu'une fois un événement annuel (un seul Noël), reprend le budget prévisionnel déjà saisi et vos choix de Projets, et ne compte pas deux fois un projet et la sortie préparée du même nom. Les anciens blocs Projets et Les mois à venir sont rangés, et la courbe de l'année est dans la Vue d'ensemble. « Présenter aux élus » montre les mêmes chiffres."] },
   { v: "V.11.14.80", date: "2026-12-22", items: ["Nouvel onglet « 🔁 Convertisseur » dans Documents (rien ne quitte l'ordinateur) : PDF vers Word (texte modifiable posé à sa place sur le fond de page d'origine, ou copie identique), PDF vers JPEG, Word vers PDF et JPEG (par le Google Drive du CSE, le plus fidèle, ou dans l'appli), JPEG vers PDF et Word sans perte, réunir plusieurs PDF et photos en un PDF, alléger un PDF ou une photo, pages d'un PDF (garder, enlever, tourner, changer l'ordre), Excel vers PDF, PDF vers Excel (montants et dates en vrais nombres), photo de document vers PDF propre (coins, redressée, ombres enlevées). Nouveau fichier à publier : lib-convert.js."] },
@@ -51154,7 +51155,7 @@ var qrcode = function() {
   (function () { var prev = window.cseEspacePubExtra; window.cseEspacePubExtra = function (P) { if (prev) { try { prev(P); } catch (er) { } } try { P.codePropose = cfg().espaceCode !== false; } catch (er) { } }; })();
 
   // ---------- cseEspaceFicheExtra : ce que chaque fiche salarié reçoit (publication) ----------
-  (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try { var L = SG().filter(function (x) { return x.statut === 'attente' && String(x.empId) === String(e.id); }); if (L.length) f.aSigner = L.map(function (x) { return { id: x.id, kind: x.kind, type: KIND[x.kind][0], titre: x.titre, date: x.date, lignes: x.lignes, montant: x.montant || 0, texte: x.texte }; }); } catch (er) { } }; })();
+  (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try { var pap83 = ((db.config || {}).sigPapier !== false); var L = SG().filter(function (x) { return x.statut === 'attente' && String(x.empId) === String(e.id) && !(pap83 && (x.kind === 'pret' || x.kind === 'retour')); }); /* V.11.14.83 : signature papier → plus de vieille demande « signer au doigt » pour les prêts */ if (L.length) f.aSigner = L.map(function (x) { return { id: x.id, kind: x.kind, type: KIND[x.kind][0], titre: x.titre, date: x.date, lignes: x.lignes, montant: x.montant || 0, texte: x.texte }; }); } catch (er) { } }; })();
   (function () { var prev = window.cseEspaceFicheExtra; window.cseEspaceFicheExtra = function (f, e) { if (prev) { try { prev(f, e); } catch (er) { } } try {
     var L = (db.docLog || []).filter(function (x) { return String(x.emp) === String(e.id) && x.url && x.partage && !x.remplace && !x.masque; }).slice(-80).reverse();
     if (L.length) f.documents = L.map(function (x) { return { date: String(x.at || '').slice(0, 10), titre: x.titre || x.fichier || 'Document', url: x.url }; });
@@ -56780,12 +56781,28 @@ var qrcode = function() {
       cacher($('v69-treso-btn'), ok);
       cacher($('dash-x-fin'), ok && !det);
       cacher($('dash-x-budgets'), ok && !det);
+      try { listes(); } catch (e) { }
       tab.querySelectorAll('.v11-hero-b button').forEach(function (b) { if (/obligations/.test(b.getAttribute('onclick') || '')) cacher(b, true); });
     } catch (e) { console.warn('[dash-argent]', e); } finally { busy = false; }
   }
   window.cseArgentAppliquer = appliquer;
+  // V.11.14.83 : les listes du bas (stock faible, billets bientôt périmés, CV en attente, sorties, prêts, ventes)
+  // répètent « À faire » : rangées dans « Listes détaillées », fermé par défaut (le choix est retenu).
+  function listes() {
+    var L = $('dash-b-lists'); if (!L) return;
+    var d = $('dash-listes-det');
+    if (!d) {
+      d = document.createElement('details'); d.id = 'dash-listes-det'; d.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4';
+      try { d.open = localStorage.getItem('cse_dash_listes') === '1'; } catch (e) { }
+      d.innerHTML = '<summary class="cursor-pointer font-bold text-slate-800 text-base">📋 Listes détaillées <span class="text-xs font-semibold text-slate-400">stock faible, billets bientôt périmés, chèques vacances en attente, prochaines sorties, prêts, dernières ventes</span></summary>';
+      d.addEventListener('toggle', function () { try { localStorage.setItem('cse_dash_listes', d.open ? '1' : '0'); } catch (e) { } });
+      L.parentNode.insertBefore(d, L); d.appendChild(L); L.style.marginTop = '14px';
+    }
+    var v = L.style.display === 'none' ? 'none' : ''; if (d.style.display !== v) d.style.display = v;
+  }
   function go() {
     var tab = $('tab-dashboard'); if (!tab) return;
+    try { listes(); } catch (e) { }
     var t = 0; new MutationObserver(function () { if (busy) return; clearTimeout(t); t = setTimeout(appliquer, 30); }).observe(tab, { childList: true, subtree: true });
     appliquer();
   }
