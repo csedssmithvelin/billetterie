@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"Bk1VuiPiANjcU0Wjcz6tYw==","iv":"AO7ecBRtLqZfY5ds","rev":"boot","lastModified":"2026-12-23T16:53:15.306Z","by":"Michaël GROSJEAN","data":"jML8U2uSFbn8xcC8SMHQpixu65uNQpg6BALuemn7kLU7u9INDlvo8pSv85yQMVr9NbxF7/glJCwUmo+19MGH1w=="},"at":"2026-12-23T16:53:15.340Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"l+0/SwPbtSwvP+kbAfuPwA==","iv":"wE+qU7d8tqO/rBSp","rev":"boot","lastModified":"2026-12-23T17:13:33.111Z","by":"Michaël GROSJEAN","data":"ixUvXiJYxdBlVRlAtTP6b+NDugmaTvMqjJGTEQgwfODQNwmWAAoTTDaxxngWP6pJRpcB77A4sbYEgbdhoG5tTA=="},"at":"2026-12-23T17:13:33.146Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.92";
+        const APP_VERSION = "V.11.14.93";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.93", date: "2026-12-23", items: ["🔑 Jeton GitHub automatique sur chaque PC : quand GitHub refuse le jeton d'un PC (au démarrage ou à une sauvegarde « Bad credentials »), l'appli reprend toute seule le jeton publié avec l'appli (relu en ligne, sans cache), demande le mot de passe des données s'il manque, puis relance la sauvegarde. Un jeton qui marche n'est jamais remplacé.", "🔑 Message clair si aucun jeton ne marche, au lieu de « Bad credentials ».", "🚀 Publication refusée si GitHub n'accepte pas le jeton du PC (il serait recopié sur tous les postes)."] },
   { v: "V.11.14.92", date: "2026-12-23", items: ["🚀 Publier une nouvelle version : l'appli envoie d'abord les saisies en attente (sinon elle refuse, avec un passage forcé « dépannage » qui télécharge une copie des données) et dépose une sauvegarde « avant-publication » dans le Drive.", "✅ Après la mise à jour, l'appli compare les ventes, clôtures, mouvements de caisse, inscriptions, chèques vacances, prêts et demandes avec juste avant la publication, et prévient s'il en manque (sans compter la Corbeille ni une clôture d'exercice).", "↩️ Nouveau bouton « Revenir à la version d'avant de l'appli » (Paramètres › Sauvegardes) : remet en ligne une version publiée avant (pas avant V.11.14.90), avec le jeton actuel, sans toucher aux données."] },
   { v: "V.11.14.91", date: "2026-12-23", items: ["🔑 Jeton GitHub : l'appli ne remplace plus jamais un jeton qui fonctionne par celui contenu dans la page publiée (une page publiée avant le changement de jeton remettait l'ancien jeton → « Bad credentials »). Celui de la page n'est pris que si le jeton du PC est refusé et que celui de la page est accepté."] },
   { v: "V.11.14.90", date: "2026-12-23", items: ["🛡️ Garde-fou corrigé : il bloquait aussi les envois de la version précédente (V.11.14.88) et la synchronisation restait en « Erreur ». Il ne refuse plus que les très vieilles copies de l'appli (avant V.11.14). Les versions récentes se fusionnent normalement."] },
@@ -58323,25 +58324,88 @@ var qrcode = function() {
   }
 
 
-  // V.11.14.88 : nouveau jeton GitHub publié avec l'appli → les postes à jour le prennent tout seuls
-  // (les vieilles copies gardent l'ancien jeton supprimé et ne peuvent plus rien envoyer).
-  (async function () {
+  // V.11.14.93 : JETON GITHUB QUI SE MET TOUT SEUL SUR CHAQUE PC
+  // Le jeton publié avec l'appli (CSE_BOOT, chiffré avec le mot de passe des données) est repris quand celui du PC
+  // est refusé par GitHub : au démarrage, et à chaque « Bad credentials ». On ne remplace jamais un jeton qui marche.
+  async function jetonTeste(t) {
+    if (!t) return false;
+    try { var r = await fetch('https://api.github.com/rate_limit', { headers: { Authorization: 'token ' + t }, cache: 'no-store' }); if (r.status === 401) return false; return r.ok ? true : null; }
+    catch (e) { return null; }   // pas de réseau / extension qui bloque : on ne sait pas
+  }
+  window.cseJetonTeste = jetonTeste;
+  async function bootsDisponibles() {
+    var l = []; if (window.CSE_BOOT && window.CSE_BOOT.tok) l.push(window.CSE_BOOT);
+    // La page en ligne peut être plus récente que celle chargée (cache) : on la relit sans cache.
+    if (/^https?:/.test(location.protocol)) {
+      try {
+        var u = location.href.split('#')[0].split('?')[0]; if (/\/$/.test(u)) u += 'index.html';
+        var t = await (await fetch(u + '?jeton=' + Date.now(), { cache: 'no-store' })).text();
+        var m = /<script id="cse-boot">window\.CSE_BOOT=([\s\S]*?);<\/script>/.exec(t);
+        if (m) { var b = JSON.parse(m[1].replace(/\\u003c/g, '<')); if (b && b.tok && !l.some(function (x) { return x.at === b.at; })) l.unshift(b); }
+      } catch (e) { }
+    }
+    return l;
+  }
+  var JT = { enCours: null };
+  // Renvoie true si ce PC a maintenant un jeton accepté par GitHub.
+  window.cseJetonReparer = function (interactif) {
+    if (JT.enCours) return JT.enCours;
+    JT.enCours = (async function () {
+      try {
+        var cur = localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+        var okCur = await jetonTeste(cur);
+        if (okCur === true) return true;
+        if (okCur === null && cur) return false;   // réseau incertain : on ne touche à rien
+        var boots = await bootsDisponibles(); if (!boots.length) return false;
+        var pw = dataPassword();
+        for (var essai = 0; essai < 4; essai++) {
+          if (!pw) {
+            if (!interactif) return false;
+            pw = await askDataPassword('Le jeton GitHub de ce PC n\'est plus valable. Saisissez le mot de passe des données du CSE : l\'appli reprend toute seule le nouveau jeton publié.');
+            if (!pw) return false;
+          }
+          for (var i = 0; i < boots.length; i++) {
+            var o = null; try { o = await tryDecrypt(boots[i].tok, pw); } catch (e) { }
+            if (!o || !o.t || o.t === cur) continue;
+            if ((await jetonTeste(o.t)) === true) {
+              safeLsSet(TOKEN_STORAGE_KEY, o.t); safeLsSet(DATA_PW_KEY, pw); safeLsSet('CSE_BOOT_AT', boots[i].at || '');
+              try { var inp = document.getElementById('cfg-github-token'); if (inp) inp.value = o.t; } catch (e) { }
+              try { toast('🔑 Nouveau jeton GitHub pris en compte sur ce PC ✔', 'success'); } catch (e) { }
+              try { logAction('Synchronisation', 'settings', 'Nouveau jeton GitHub repris de l\'appli publiée'); } catch (e) { }
+              return true;
+            }
+          }
+          if (!interactif) return false;
+          pw = null;   // mot de passe faux, ou jeton publié lui-même refusé : on redemande une fois
+          if (essai >= 1) return false;
+        }
+        return false;
+      } finally { JT.enCours = null; }
+    })();
+    return JT.enCours;
+  };
+  var MSG_JETON = 'Le jeton GitHub de ce PC n\'est plus valable, et celui de l\'appli publiée non plus (ou le mot de passe des données n\'est pas le bon). Sur un PC où la sauvegarde marche : Paramètres › Sauvegardes › « Publier la nouvelle version… » avec le zip, puis rechargez ce PC (Ctrl + F5). Sinon, collez un jeton valable dans Paramètres › Sécurité & RGPD.';
+  // À chaque refus « Bad credentials » : on reprend le jeton publié, puis on relance l'envoi une fois.
+  if (typeof window.cloudPush === 'function') {
+    var cp0 = window.cloudPush;
+    window.cloudPush = async function (token, opts) {
+      try { return await cp0.apply(this, arguments); }
+      catch (e) {
+        if (!/bad credentials|401/i.test(String(e && e.message))) throw e;
+        var auto = !!(opts && opts.auto);
+        if (await cseJetonReparer(!auto)) return await cp0.call(this, localStorage.getItem(TOKEN_STORAGE_KEY), opts);
+        var er = new Error(MSG_JETON); er.code = 'JETON'; throw er;
+      }
+    };
+  }
+  // Au démarrage : si le jeton du PC est refusé (ou absent), on reprend celui de la page sans rien demander ;
+  // s'il faut le mot de passe, on le demande une seule fois.
+  setTimeout(async function () {
     try {
-      var b = window.CSE_BOOT; if (!b || !b.tok || !b.at) return;
-      if (localStorage.getItem('CSE_BOOT_AT') === b.at) return;
-      var pw = dataPassword(); if (!pw) return;
-      var o = await tryDecrypt(b.tok, pw); if (!o || !o.t) return;
-      var cur = localStorage.getItem(TOKEN_STORAGE_KEY) || '';
-      if (cur === o.t) { safeLsSet('CSE_BOOT_AT', b.at); return; }
-      // V.11.14.91 : on ne remplace JAMAIS un jeton qui marche. On prend celui de la page seulement si
-      // le jeton du PC est refusé par GitHub ET que celui de la page est accepté.
-      var marche = async function (t) { if (!t) return false; try { var r = await fetch('https://api.github.com/gists/' + currentGistId(), { method: 'HEAD', headers: { Authorization: 'token ' + t }, cache: 'no-store' }); return r.status !== 401 && r.status !== 403 ? r.ok : false; } catch (e) { return null; } };
-      var okCur = await marche(cur); if (okCur !== false) return;
-      var okBoot = await marche(o.t); if (okBoot !== true) return;
-      safeLsSet(TOKEN_STORAGE_KEY, o.t); safeLsSet('CSE_BOOT_AT', b.at);
-      try { toast('Nouveau jeton GitHub pris en compte sur ce PC ✔', 'success'); } catch (e) { }
+      var ok = await cseJetonReparer(false);
+      if (!ok && (await jetonTeste(localStorage.getItem(TOKEN_STORAGE_KEY) || '')) === false && !dataPassword()) await cseJetonReparer(true);
     } catch (e) { console.warn('Jeton de l\'appli', e); }
-  })();
+  }, 4000);
 
 
   // =====================================================================
@@ -58384,6 +58448,8 @@ var qrcode = function() {
     var pubF0 = window.cseGhPublierFichiers;
     window.cseGhPublierFichiers = async function (files) {
       if (!files || !files.length) return;
+      // V.11.14.93 : jamais de publication avec un jeton que GitHub refuse (il serait recopié sur tous les PC).
+      if ((await jetonTeste(jeton())) === false && !(await cseJetonReparer(true))) { uiAlert('Publication refusée : GitHub refuse le jeton enregistré sur ce PC. Collez un jeton valable dans Paramètres › Sécurité & RGPD, puis recommencez.'); return; }
       if (!(await avantPublier())) return;
       var last0 = JSON.stringify((db.config || {}).ghPubLast || null);
       majPhoto(APP_VERSION);
