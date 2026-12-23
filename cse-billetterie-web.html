@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.91";
+        const APP_VERSION = "V.11.14.92";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.92", date: "2026-12-23", items: ["🚀 Publier une nouvelle version : l'appli envoie d'abord les saisies en attente (sinon elle refuse, avec un passage forcé « dépannage » qui télécharge une copie des données) et dépose une sauvegarde « avant-publication » dans le Drive.", "✅ Après la mise à jour, l'appli compare les ventes, clôtures, mouvements de caisse, inscriptions, chèques vacances, prêts et demandes avec juste avant la publication, et prévient s'il en manque (sans compter la Corbeille ni une clôture d'exercice).", "↩️ Nouveau bouton « Revenir à la version d'avant de l'appli » (Paramètres › Sauvegardes) : remet en ligne une version publiée avant (pas avant V.11.14.90), avec le jeton actuel, sans toucher aux données."] },
   { v: "V.11.14.91", date: "2026-12-23", items: ["🔑 Jeton GitHub : l'appli ne remplace plus jamais un jeton qui fonctionne par celui contenu dans la page publiée (une page publiée avant le changement de jeton remettait l'ancien jeton → « Bad credentials »). Celui de la page n'est pris que si le jeton du PC est refusé et que celui de la page est accepté."] },
   { v: "V.11.14.90", date: "2026-12-23", items: ["🛡️ Garde-fou corrigé : il bloquait aussi les envois de la version précédente (V.11.14.88) et la synchronisation restait en « Erreur ». Il ne refuse plus que les très vieilles copies de l'appli (avant V.11.14). Les versions récentes se fusionnent normalement."] },
   { v: "V.11.14.89", date: "2026-12-23", items: ["📧 E-mails automatiques : la réparation et « Remettre » n'envoient plus aucun e-mail (les inscriptions et ventes remises étaient prises pour de nouvelles saisies).", "📧 Sécurité : si plus de 3 e-mails automatiques devaient partir d'un coup (restauration, import…), l'appli demande d'abord, avec le détail ; « Ne rien envoyer » est proposé."] },
@@ -58341,6 +58342,167 @@ var qrcode = function() {
       try { toast('Nouveau jeton GitHub pris en compte sur ce PC ✔', 'success'); } catch (e) { }
     } catch (e) { console.warn('Jeton de l\'appli', e); }
   })();
+
+
+  // =====================================================================
+  // V.11.14.92 : MISES À JOUR SÛRES
+  //  1) avant de publier : saisies en attente envoyées (sinon refus, avec passage forcé) + sauvegarde Drive
+  //  2) après la mise à jour : contrôle des nombres (ventes, clôtures, inscriptions…) et alerte s'il en manque
+  //  3) « Revenir à la version d'avant » : republie l'ancienne appli (avec le jeton actuel), sans toucher aux données
+  // =====================================================================
+  var MAJ_K = 'CSE_MAJ_AVANT', MAJ_TYPES = [['sales', 'ventes'], ['cashClosures', 'clôtures de caisse'], ['cashMovements', 'mouvements de caisse'], ['registrations', 'inscriptions'], ['chequesVacances', 'dossiers de chèques vacances'], ['loans', 'prêts'], ['socialRequests', 'demandes de prestation']];
+  var RETOUR_MIN = 'V.11.14.90';
+  function majPhoto(verAvant) {
+    var ids = {}; MAJ_TYPES.forEach(function (t) { ids[t[0]] = (db[t[0]] || []).map(function (x) { return x && x.id; }).filter(function (v) { return v != null; }).map(String); });
+    try { localStorage.setItem(MAJ_K, JSON.stringify({ at: new Date().toISOString(), verAvant: verAvant || APP_VERSION, ids: ids, vu: false })); } catch (e) { }
+  }
+  function enAttente() { try { return typeof syncIsDirty === 'function' && syncIsDirty(); } catch (e) { return false; } }
+  async function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function avantPublier() {
+    // 1. Saisies pas encore envoyées
+    if (enAttente()) {
+      try { if (typeof window.cseEnvoiMaintenant === 'function') await window.cseEnvoiMaintenant(true); else { var t0 = localStorage.getItem(TOKEN_STORAGE_KEY); if (t0) await cloudPush(t0, { auto: true }); } } catch (e) { }
+      for (var i = 0; i < 10 && enAttente(); i++) await attendre(1000);
+      if (enAttente()) {
+        var force = await uiConfirm('Ce PC a des saisies pas encore envoyées en ligne, et l\'envoi n\'a pas marché.\n\nPublier maintenant peut faire perdre ces saisies si un autre poste recharge entre-temps. Le mieux : régler d\'abord le problème d\'envoi (voyant, jeton…).\n\nPublier quand même ? À faire seulement pour installer un correctif (dépannage) : une copie de vos données va être téléchargée avant.', { title: 'Saisies pas encore envoyées', okLabel: 'Publier quand même (dépannage)', cancelLabel: 'Annuler', tone: 'warning' });
+        if (!force) return false;
+        try { downloadJsonBackup(db, 'CSE_avant_publication_' + fileStamp() + '.json'); } catch (e) { }
+        try { logAction('Synchronisation', 'settings', 'Publication forcée avec des saisies pas encore envoyées'); } catch (e) { }
+      }
+    }
+    // 2. Sauvegarde dans le Drive du CSE
+    var avant = (db.config && db.config.bkVerif && db.config.bkVerif.at) || '';
+    try { if (typeof window.cseBkHebdo === 'function') await window.cseBkHebdo(false, 'avant-publication'); } catch (e) { }
+    var apres = (db.config && db.config.bkVerif && db.config.bkVerif.at) || '';
+    if (!apres || apres === avant) {
+      try { downloadJsonBackup(db, 'CSE_avant_publication_' + fileStamp() + '.json'); } catch (e) { }
+      if (!(await uiConfirm('La sauvegarde dans le Drive n\'a pas pu être faite (script Google, connexion…). Une copie de vos données vient d\'être téléchargée sur ce PC (dossier Téléchargements).\n\nContinuer la publication ?', { title: 'Sauvegarde avant publication', okLabel: 'Continuer' }))) return false;
+    } else { try { toast('✔ Sauvegarde déposée dans le Drive avant la publication.', 'success'); } catch (e) { } }
+    return true;
+  }
+  if (typeof window.cseGhPublierFichiers === 'function') {
+    var pubF0 = window.cseGhPublierFichiers;
+    window.cseGhPublierFichiers = async function (files) {
+      if (!files || !files.length) return;
+      if (!(await avantPublier())) return;
+      var last0 = JSON.stringify((db.config || {}).ghPubLast || null);
+      majPhoto(APP_VERSION);
+      await pubF0.apply(this, arguments);
+      var last1 = JSON.stringify((db.config || {}).ghPubLast || null);
+      if (last1 !== last0) {   // publication faite
+        if (db.config && db.config.retourVersion) { delete db.config.retourVersion; try { saveDB(); } catch (e) { } }
+      } else { try { localStorage.removeItem(MAJ_K); } catch (e) { } }
+    };
+  }
+
+  // 2) Contrôle après la mise à jour (sur ce PC, une seule fois, quand la nouvelle version tourne)
+  function archiveDepuis(at) {
+    var ans = [];
+    Object.keys(db.archives || {}).forEach(function (y) { var a = db.archives[y] || {}; var d = [a.closedAt].concat((a.reclosed || []).map(function (r) { return r && (r.at || r.closedAt || r); })); if (d.some(function (x) { return x && String(x) > at; })) ans.push(Number(y)); });
+    return ans.length ? Math.max.apply(null, ans) : 0;
+  }
+  window.cseMajControle = function (force) {
+    var s; try { s = JSON.parse(localStorage.getItem(MAJ_K) || 'null'); } catch (e) { s = null; }
+    if (!s || (!force && (s.vu || s.verAvant === APP_VERSION))) return null;
+    var Yarch = archiveDepuis(s.at), manque = [];
+    MAJ_TYPES.forEach(function (t) {
+      var cur = new Set((db[t[0]] || []).map(function (x) { return x && String(x.id); }));
+      var l = (s.ids[t[0]] || []).filter(function (id) {
+        if (cur.has(id)) return false;
+        if ((db.trash || []).some(function (z) { return z && z.data && (String(z.data.id) === id || (z.data._relatedRegistrations || []).some(function (r) { return r && String(r.id) === id; })); })) return false;   // supprimé exprès
+        if (Yarch && ['sales', 'cashClosures', 'cashMovements', 'chequesVacances'].indexOf(t[0]) >= 0) return false; // clôture d'exercice faite depuis
+        return true;
+      });
+      if (l.length) manque.push(l.length + ' ' + t[1]);
+    });
+    s.vu = true; try { localStorage.setItem(MAJ_K, JSON.stringify(s)); } catch (e) { }
+    if (manque.length) {
+      try { showDataWarning('<strong>Contrôle après la mise à jour :</strong> il manque ' + E(manque.join(', ')) + ' par rapport à juste avant la publication (' + E(s.verAvant) + '), sans passage par la Corbeille. <button type="button" onclick="cseRecupOuvrir()" style="text-decoration:underline;font-weight:700">🩹 Retrouver des données disparues</button> (une sauvegarde « avant-publication » est dans le Drive).'); } catch (e) { }
+      try { logAction('Synchronisation', 'settings', 'Contrôle après mise à jour ' + APP_VERSION + ' : il manque ' + manque.join(', ')); } catch (e) { }
+    } else {
+      try { toast('✔ Contrôle après la mise à jour (' + APP_VERSION + ') : aucune donnée ne manque.', 'success', { ms: 7000 }); } catch (e) { }
+    }
+    return manque;
+  };
+  (function () {
+    var n = 0, t = setInterval(function () {
+      n++; if (n > 120) { clearInterval(t); return; }
+      if (!window.__dbLoaded) return;
+      if (n < 20) return;   // laisse ~20 s à la synchronisation au démarrage
+      clearInterval(t); try { cseMajControle(false); } catch (e) { console.warn('Contrôle mise à jour', e); }
+    }, 1000);
+  })();
+
+  // 3) Revenir à la version d'avant de l'appli (index.html), sans toucher aux données
+  function depot() { var c = db.config || {}; if (c.ghRepo) return c.ghRepo; var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname), p = location.pathname.split('/').filter(Boolean)[0]; if (m && p && !/\.html?$/i.test(p)) return m[1] + '/' + p; return 'csedssmithvelin/billetterie'; }
+  function jeton() { try { return localStorage.getItem(TOKEN_STORAGE_KEY) || ''; } catch (e) { return ''; } }
+  async function ghApi(path, opt) {
+    opt = opt || {}; var h = { Authorization: 'Bearer ' + jeton(), Accept: opt.raw ? 'application/vnd.github.raw' : 'application/vnd.github+json' };
+    if (opt.body) h['Content-Type'] = 'application/json';
+    var r = await fetch('https://api.github.com/repos/' + depot() + '/' + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 401 ? 'jeton GitHub refusé (Paramètres › Sécurité & RGPD)' : 'GitHub a répondu ' + r.status);
+    return opt.raw ? r.text() : r.json();
+  }
+  var verDe = function (msg) { var m = /V\.\d+(?:\.\d+)+/.exec(String(msg || '')); return m ? m[0] : ''; };
+  window.cseRetourVersion = async function () {
+    if (typeof rbacAdminOnly === 'function' && !rbacAdminOnly('revenir à la version d\'avant')) return;
+    if (!jeton() || !dataPassword()) { uiAlert('Le jeton GitHub et le mot de passe des données doivent être enregistrés sur ce PC.'); return; }
+    var b = modal();
+    b.innerHTML = '<p class="text-xs text-slate-500">Lecture des versions publiées…</p>';
+    try {
+      var l = await ghApi('commits?path=index.html&per_page=15');
+      var vus = {}, items = [];
+      l.forEach(function (c, i) { var v = verDe(c.commit && c.commit.message); if (!v || vus[v]) return; vus[v] = 1; items.push({ sha: c.sha, v: v, at: c.commit.committer && c.commit.committer.date, actuelle: i === 0 }); });
+      b.innerHTML = '<div class="rounded-xl border border-slate-200 p-4 space-y-3 text-xs">'
+        + '<h4 class="font-bold text-slate-800 text-sm">↩️ Revenir à une version d\'avant de l\'appli</h4>'
+        + '<p class="text-slate-600">Seul le fichier de l\'appli est remis en ligne (avec le jeton actuel de ce PC). <b>Vos données ne changent pas.</b> La page des salariés n\'est pas touchée. Pas de retour avant ' + RETOUR_MIN + ' (versions sans les protections).</p>'
+        + '<div class="border border-slate-200 rounded-lg divide-y divide-slate-100">' + items.slice(0, 8).map(function (x) {
+          var ok = !x.actuelle && verCmp(x.v, RETOUR_MIN) >= 0 && verCmp(x.v, APP_VERSION) < 0;
+          return '<div class="flex items-center gap-2 px-3 py-2"><span class="flex-1"><b>' + E(x.v) + '</b>' + (x.at ? ' · publiée le ' + E(new Date(x.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })) : '') + (x.actuelle ? ' <span class="text-emerald-700 font-bold">(en ligne)</span>' : '') + '</span>'
+            + (ok ? '<button type="button" onclick="cseRetourVersionGo(\'' + E(x.sha) + '\',\'' + E(x.v) + '\')" class="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg font-semibold">Revenir à celle-ci</button>' : '') + '</div>';
+        }).join('') + '</div></div><div id="recup-res"></div>';
+    } catch (e) { b.innerHTML = '<p class="text-xs text-rose-600">Lecture impossible : ' + E(e.message) + '</p>'; }
+  };
+  window.cseRetourVersionGo = async function (sha, v) {
+    if (!(await uiConfirm('Remettre en ligne l\'appli ' + v + ' à la place de ' + APP_VERSION + ' ?\n\nVos données ne changent pas. Tous les postes devront recharger (Ctrl + F5) dans 1 à 2 minutes.', { title: 'Revenir à la version d\'avant', okLabel: 'Revenir à ' + v }))) return;
+    var res = document.getElementById('recup-res');
+    try {
+      if (res) res.innerHTML = '<p class="text-xs text-slate-500">Téléchargement de ' + E(v) + '…</p>';
+      var src = await ghApi('contents/index.html?ref=' + encodeURIComponent(sha), { raw: true });
+      if (src.indexOf('id="cse-boot"') < 0) throw new Error('fichier non reconnu');
+      var tok = await cloudEncrypt({ t: jeton() }, dataPassword(), { rev: 'boot', lastModified: new Date().toISOString(), by: (getCurrentUserName() || '') });
+      var boot = { gist: currentGistId(), tok: tok, at: new Date().toISOString() };
+      src = src.replace(/<script id="cse-boot">[\s\S]*?<\/script>/, function () { return '<script id="cse-boot">window.CSE_BOOT=' + JSON.stringify(boot).replace(/</g, '\\u003c') + ';<\/script>'; });
+      var cur = await ghApi('contents/'), shaCur = ((cur || []).filter(function (f) { return f.path === 'index.html'; })[0] || {}).sha;
+      var b64 = await new Promise(function (ok, ko) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = ko; r.readAsDataURL(new Blob([src], { type: 'text/html' })); });
+      await ghApi('contents/index.html', { method: 'PUT', body: { message: 'Retour à ' + v + ' depuis l\'appli (' + (getCurrentUserName() || 'CSE') + ')', content: b64, sha: shaCur } });
+      // Les données gardent la trace : la version la plus récente autorisée redevient v (sinon l'ancienne appli passerait en lecture seule).
+      db.config = db.config || {}; db.config.retourVersion = { ver: v, depuis: APP_VERSION, at: new Date().toISOString(), by: getCurrentUserName() || '' };
+      db.minAppVersion = v;
+      try { logAction('Synchronisation', 'settings', 'Retour à la version ' + v + ' de l\'appli (au lieu de ' + APP_VERSION + ')'); } catch (e) { }
+      saveDB(); db.minAppVersion = v;
+      try { var t = jeton(); if (t) await cloudPush(t, { auto: true }); } catch (e) { }
+      if (res) res.innerHTML = '<div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">✔ ' + E(v) + ' remise en ligne. Dans 1 à 2 minutes, rechargez ce PC et les autres postes (Ctrl + F5).</div>';
+    } catch (e) { if (res) res.innerHTML = '<p class="text-xs text-rose-600">Retour impossible : ' + E(e.message) + '</p>'; }
+  };
+  // Une version plus récente que celle remise en ligne ne doit pas relever la version minimale (l'ancienne passerait en lecture seule).
+  if (typeof window.saveDB === 'function') {
+    var sdR = window.saveDB, sdRW = function () {
+      var rv = db && db.config && db.config.retourVersion;
+      var r = sdR.apply(this, arguments);
+      try { if (rv && rv.ver && verCmp(APP_VERSION, rv.ver) > 0) { db.minAppVersion = rv.ver; if (!document.getElementById('retour-ban')) { var d = document.createElement('div'); d.id = 'retour-ban'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:10000;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:10px 14px;border-radius:12px;font-size:13px;max-width:92vw'; d.innerHTML = '↩️ L\'appli est revenue à la version <b>' + E(rv.ver) + '</b>. Rechargez cette page (Ctrl + F5).'; document.body.appendChild(d); } } } catch (e) { }
+      return r;
+    };
+    for (var kR in sdR) sdRW[kR] = sdR[kR]; window.saveDB = sdRW;
+  }
+  function boutonRetour() {
+    var b = document.getElementById('recup-btn'); if (!b || document.getElementById('retour-btn')) return;
+    var n = document.createElement('button'); n.type = 'button'; n.id = 'retour-btn';
+    n.className = 'px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-xl transition flex items-center gap-2';
+    n.innerHTML = '↩️ Revenir à la version d\'avant de l\'appli'; n.onclick = function () { cseRetourVersion(); };
+    b.parentNode.insertBefore(n, b.nextSibling);
+  }
+  setTimeout(boutonRetour, 0); setTimeout(boutonRetour, 3000);
 
   // ---------- Points d'entrée ----------
   function bouton() {
