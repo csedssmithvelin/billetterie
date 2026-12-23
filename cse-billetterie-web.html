@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.87";
+        const APP_VERSION = "V.11.14.88";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.88", date: "2026-12-23", items: ["🛠️ « Retrouver des données disparues » : nouveau bouton « Réparer ». Il reprend la dernière bonne version en ligne et y ajoute tout ce qui a été fait depuis l'envoi qui a abîmé les données (vos données actuelles sont d'abord téléchargées par sécurité).", "🛡️ Garde-fou : si des données en ligne ont été envoyées par une version de l'appli plus ancienne que celle déjà utilisée, ce PC les refuse, garde les siennes et l'affiche dans un bandeau rouge.", "🔑 Après un changement de jeton GitHub publié avec l'appli, chaque poste à jour prend le nouveau jeton tout seul : les vieilles copies ne peuvent plus rien envoyer."] },
   { v: "V.11.14.87", date: "2026-12-23", items: ["🩹 Paramètres › Sauvegardes : nouveau bouton « Retrouver des données disparues ». Il trouve dans l'historique GitHub la version où des ventes, mouvements ou clôtures de caisse d'un mois ont disparu (date, heure, qui l'a envoyée), puis compare une ancienne version (GitHub ou sauvegarde du Drive) avec l'appli et remet SEULEMENT ce qui manque, sans rien effacer. Les éléments mis à la Corbeille ne sont pas proposés.", "Historique GitHub : à côté de « Restaurer cette version », nouveau bouton « Remettre seulement ce qui manque »."] },
   { v: "V.11.14.86", date: "2026-12-22", items: ["🔎 Documents › Google Drive : vrai moteur de recherche. Plusieurs mots (tous présents), \"expression exacte\" entre guillemets, recherche aussi dans le texte des PDF et des documents, filtres par type (PDF, Word, Excel, photos, dossiers) et par date, seulement dans le dossier du CSE. Chaque résultat montre le dossier où il est rangé.", "👁️ Lecteur intégré : bouton « Lire » (ou clic sur le nom) pour lire le document dans l'appli sans l'ouvrir dans un autre onglet (PDF, photos, Google Docs et Sheets ; Word et Excel par l'aperçu Google), avec ◀ ▶ pour passer au suivant, Télécharger, Ouvrir dans Drive et Convertir (envoie le fichier dans le Convertisseur)."] },
   { v: "V.11.14.85", date: "2026-12-22", items: ["🔁 Convertisseur : 8 nouveaux outils, tout se fait dans l'ordinateur. ⬛ Cacher des infos (noms, n° de sécurité sociale, IBAN, téléphones, montants… retirés pour de bon du fichier). ✍️ Signer et tamponner un PDF (signature dessinée ou tampon du CSE, gardés dans cet ordinateur). 🖊️ Remplir un PDF (vraies cases du formulaire, ou texte, coches et date posés où on veut).", "🔢 Numéros de page et filigrane (« Page 1 / 5 », « COPIE », « CONFIDENTIEL »…). 🔍 Comparer deux versions d'un devis ou d'un contrat (PDF, Word, Excel) : enlevé en rouge, ajouté en vert. 📋 Copier le texte d'une photo ou d'un scan. 🗜️ Photos légères pour les mails, plusieurs d'un coup, sans position GPS. 🖼️ Récupérer les images d'un PDF telles quelles."] },
@@ -58138,7 +58139,8 @@ var qrcode = function() {
         + '<div><b>Trouvé.</b> Version du <b>' + E(quandTxt(cA)) + '</b>' + (av.meta.by ? ' (envoyée par ' + E(av.meta.by) + ')' : '') + ' : ' + ligne(av.n) + '.</div>'
         + '<div>Version suivante, du <b>' + E(quandTxt(cP)) + '</b>' + (ap.meta.by ? ' (envoyée par <b>' + E(ap.meta.by) + '</b>' + (ap.meta.appVersion ? ', appli ' + E(ap.meta.appVersion) : '') + ')' : '') + ' : ' + ligne(ap.n) + '.</div>'
         + '<div>C\'est cet envoi qui a retiré les éléments. Regardez dans le Journal des actions ce qui a été fait sur ce poste juste avant.</div>'
-        + '<button type="button" onclick="cseRecupGit(\'' + E(cA.version) + '\',\'' + E(quandTxt(cA)) + '\')" class="mt-1 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg"><i class="fa-solid fa-code-compare"></i> Voir ce qui manque par rapport à cette version</button></div>');
+        + '<div class="flex flex-wrap gap-2 mt-1"><button type="button" onclick="cseRecupReparer(\'' + E(cA.version) + '\',\'' + E(cP.version) + '\',\'' + E(quandTxt(cA)) + '\',\'' + E(quandTxt(cP)) + '\')" class="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg"><i class="fa-solid fa-screwdriver-wrench"></i> Réparer : revenir à cette version en gardant ce qui a été fait depuis</button>'
+        + '<button type="button" onclick="cseRecupGit(\'' + E(cA.version) + '\',\'' + E(quandTxt(cA)) + '\')" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg"><i class="fa-solid fa-code-compare"></i> Voir seulement ce qui manque</button></div></div>');
     } catch (e) {
       say('<span class="text-rose-600">Recherche impossible : ' + E(e && e.code === 'NEED_PASSWORD' ? 'mot de passe des données non saisi' : e.message) + '</span>');
     }
@@ -58216,6 +58218,104 @@ var qrcode = function() {
     toast(ajout + ' élément(s) remis : ' + resume + '.', 'success', { ms: 8000 });
     comparer(R.data, R.label);
   };
+
+
+  // ---------- V.11.14.88 : RÉPARER (revenir à la bonne version en gardant ce qui a été fait depuis) ----------
+  // base = version abîmée (envoyée par la vieille copie), mine = données actuelles, theirs = dernière bonne version.
+  // Fusion à 3 : ce qui a été changé depuis la version abîmée est gardé ; tout le reste reprend la bonne version.
+  function formeComme(d) {
+    var garde = db, out;
+    try { db = JSON.parse(JSON.stringify(d)); ensureDbShape(); out = db; } finally { db = garde; }
+    return out;
+  }
+  var COMPTE = [['sales', 'Ventes'], ['cashMovements', 'Mouvements de caisse'], ['cashClosures', 'Clôtures de caisse'], ['employees', 'Salariés'], ['registrations', 'Inscriptions'], ['chequesVacances', 'Chèques vacances'], ['budgetEntries', 'Lignes du budget'], ['loans', 'Prêts'], ['outings', 'Sorties']];
+  window.cseRecupReparer = async function (bonSha, mauvaisSha, bonQuand, mauvaisQuand) {
+    if (!admin()) { alert('Seul un administrateur peut réparer les données.'); return; }
+    if (typeof syncIsDirty === 'function' && syncIsDirty()) { alert('Ce PC a des modifications pas encore envoyées. Faites d\'abord « Sauvegarder sur GitHub » (ou utilisez un PC à jour), puis recommencez.'); return; }
+    var res = document.getElementById('recup-res'); if (!res) { modal(); res = document.getElementById('recup-res'); }
+    res.innerHTML = '<p class="text-xs text-slate-500">Ouverture des deux versions…</p>';
+    var bon, mauvais;
+    try { bon = (await ghRevisionData(bonSha)).data; mauvais = (await ghRevisionData(mauvaisSha)).data; }
+    catch (e) { res.innerHTML = '<p class="text-xs text-rose-600">Ouverture impossible : ' + E(e.message) + '</p>'; return; }
+    var r;
+    try { r = syncMerge3(formeComme(mauvais), db, formeComme(bon)); } catch (e) { res.innerHTML = '<p class="text-xs text-rose-600">Calcul impossible : ' + E(e.message) + '</p>'; return; }
+    var nv = r.result;
+    var mois = (document.getElementById('recup-mois') || {}).value || '';
+    var lignes = COMPTE.map(function (t) { return '<tr><td class="pr-3">' + t[1] + '</td><td class="text-right pr-3">' + (db[t[0]] || []).length + '</td><td class="text-right font-bold">' + (nv[t[0]] || []).length + '</td></tr>'; }).join('');
+    var cm = mois ? compteMois(nv, mois) : null;
+    R.repar = { nv: nv, conflits: r.conflicts || [], bonQuand: bonQuand, mauvaisQuand: mauvaisQuand };
+    res.innerHTML = '<div class="rounded-xl border border-brand-200 p-4 space-y-3 text-xs">'
+      + '<h4 class="font-bold text-slate-800 text-sm">Réparer : revenir à la version du ' + E(bonQuand) + ' en gardant ce qui a été fait depuis le ' + E(mauvaisQuand) + '</h4>'
+      + '<table class="text-xs"><tr class="text-slate-500"><th class="text-left pr-3">Nombre de</th><th class="pr-3">maintenant</th><th>après réparation</th></tr>' + lignes + '</table>'
+      + (cm ? '<p>Pour ' + mois.slice(5) + '/' + mois.slice(0, 4) + ' après réparation : <b>' + cm.sales + ' vente(s), ' + cm.cashMovements + ' mouvement(s), ' + cm.cashClosures + ' clôture(s)</b>.</p>' : '')
+      + (R.repar.conflits.length ? '<p class="text-amber-700">' + R.repar.conflits.length + ' information(s) modifiée(s) des deux côtés : c\'est la saisie la plus récente (celle de maintenant) qui est gardée.</p>' : '')
+      + '<p class="text-slate-500">Avant de réparer, vos données actuelles sont téléchargées dans un fichier JSON (Téléchargements) et gardées comme point de restauration. La version réparée est ensuite envoyée en ligne pour tous les postes.</p>'
+      + '<div class="flex justify-end gap-2"><button type="button" onclick="cseRecupFermer()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">Fermer</button>'
+      + '<button type="button" onclick="cseRecupReparerGo()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm"><i class="fa-solid fa-screwdriver-wrench"></i> Réparer maintenant</button></div></div>';
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  window.cseRecupReparerGo = async function () {
+    var P = R.repar; if (!P) return;
+    if (!(await uiConfirm('Réparer les données maintenant ?\n\nVersion de départ : ' + P.bonQuand + '\nPlus tout ce qui a été fait depuis le ' + P.mauvaisQuand + '.\n\nVos données actuelles sont d\'abord téléchargées par sécurité.', { title: 'Réparer les données' }))) return;
+    try { downloadJsonBackup(db, 'CSE_avant_reparation_' + fileStamp() + '.json'); } catch (e) { }
+    try { await verSnapshot(JSON.stringify(db), new Date().toISOString(), 'Avant réparation'); } catch (e) { }
+    var prev = db;
+    db = JSON.parse(JSON.stringify(P.nv));
+    try { rbacCarryOver(prev); } catch (e) { }
+    ensureDbShape(); try { delete db.config.githubToken; } catch (e) { }
+    if (prev.minAppVersion && verCmp(prev.minAppVersion, db.minAppVersion || 'V.0') > 0) db.minAppVersion = prev.minAppVersion;
+    if (!db.minAppVersion || verCmp(APP_VERSION, db.minAppVersion) > 0) db.minAppVersion = APP_VERSION;
+    db.lastModified = new Date().toISOString();
+    try { rbacRebase(); } catch (e) { }
+    try { logAction('Restauration', 'settings', 'Réparation : version du ' + P.bonQuand + ' + ce qui a été fait depuis le ' + P.mauvaisQuand); } catch (e) { }
+    // La version en ligne vient d'une vieille copie : on autorise CET envoi à la remplacer.
+    try { window.__cseVieuxOk = '*'; var cr = await cloudRead({ askPassword: true }); if (cr && cr.rev) { window.__cseVieuxOk = cr.rev; syncSetBase(cr.rev, null); } } catch (e) { }
+    syncSetDirty(true); localStoreSave();
+    try { refreshUI(); } catch (e) { }
+    R.repar = null;
+    var tok = ''; try { tok = localStorage.getItem(TOKEN_STORAGE_KEY) || ''; } catch (e) { }
+    var etat = 'pas encore envoyée en ligne : cliquez « Sauvegarder sur GitHub »';
+    if (tok) { try { var x = await cloudPush(tok, { auto: true }); if (x === 'ok') etat = 'envoyée en ligne pour tous les postes'; } catch (e) { etat = 'pas envoyée en ligne (' + e.message + ') : cliquez « Sauvegarder sur GitHub »'; } }
+    window.__cseVieuxOk = null;
+    try { hideDataWarning(); } catch (e) { }
+    var res = document.getElementById('recup-res');
+    if (res) res.innerHTML = '<div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">✔ Données réparées, ' + E(etat) + '. Sur les autres postes : rechargez l\'appli.</div>';
+    toast('Données réparées, ' + etat + '.', 'success', { ms: 9000 });
+  };
+
+  // ---------- Garde-fou : un envoi venant d'une version de l'appli plus ancienne que celle déjà utilisée est refusé ----------
+  if (typeof window.cloudParseText === 'function') {
+    var cpt0 = window.cloudParseText;
+    window.cloudParseText = async function (text, ask) {
+      var res = await cpt0.apply(this, arguments);
+      try {
+        var env = JSON.parse(text);
+        var av = env && (env.appVersion || null);
+        var min = db && db.minAppVersion;
+        if (res && res.data && av && min && verCmp(av, min) < 0 && !(window.__cseVieuxOk && (window.__cseVieuxOk === '*' || res.rev === window.__cseVieuxOk))) {
+          var who = env.by ? ' par ' + env.by : '';
+          var quand = env.lastModified ? ' le ' + new Date(env.lastModified).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+          try { showDataWarning('<strong>Données en ligne refusées :</strong> elles ont été envoyées' + quand + who + ' avec une <b>ancienne version de l\'appli (' + E(av) + ')</b>, plus ancienne que la vôtre (' + E(min) + '). Ce PC garde ses données et n\'envoie rien. Fermez la vieille copie, puis Paramètres › Sauvegardes › « 🩹 Retrouver des données disparues » › Chercher › Réparer.'); } catch (e) { }
+          var err = new Error('Données en ligne envoyées par une ancienne version de l\'appli (' + av + ')'); err.code = 'VIEILLE_APPLI'; throw err;
+        }
+      } catch (e) { if (e && e.code === 'VIEILLE_APPLI') throw e; }
+      return res;
+    };
+  }
+
+
+  // V.11.14.88 : nouveau jeton GitHub publié avec l'appli → les postes à jour le prennent tout seuls
+  // (les vieilles copies gardent l'ancien jeton supprimé et ne peuvent plus rien envoyer).
+  (async function () {
+    try {
+      var b = window.CSE_BOOT; if (!b || !b.tok || !b.at) return;
+      if (localStorage.getItem('CSE_BOOT_AT') === b.at) return;
+      var pw = dataPassword(); if (!pw) return;
+      var o = await tryDecrypt(b.tok, pw); if (!o || !o.t) return;
+      if (localStorage.getItem(TOKEN_STORAGE_KEY) !== o.t) { safeLsSet(TOKEN_STORAGE_KEY, o.t); try { toast('Nouveau jeton GitHub pris en compte sur ce PC ✔', 'success'); } catch (e) { } }
+      safeLsSet('CSE_BOOT_AT', b.at);
+    } catch (e) { console.warn('Jeton de l\'appli', e); }
+  })();
 
   // ---------- Points d'entrée ----------
   function bouton() {
