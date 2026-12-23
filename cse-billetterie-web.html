@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.88";
+        const APP_VERSION = "V.11.14.89";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.89", date: "2026-12-23", items: ["📧 E-mails automatiques : la réparation et « Remettre » n'envoient plus aucun e-mail (les inscriptions et ventes remises étaient prises pour de nouvelles saisies).", "📧 Sécurité : si plus de 3 e-mails automatiques devaient partir d'un coup (restauration, import…), l'appli demande d'abord, avec le détail ; « Ne rien envoyer » est proposé."] },
   { v: "V.11.14.88", date: "2026-12-23", items: ["🛠️ « Retrouver des données disparues » : nouveau bouton « Réparer ». Il reprend la dernière bonne version en ligne et y ajoute tout ce qui a été fait depuis l'envoi qui a abîmé les données (vos données actuelles sont d'abord téléchargées par sécurité).", "🛡️ Garde-fou : si des données en ligne ont été envoyées par une version de l'appli plus ancienne que celle déjà utilisée, ce PC les refuse, garde les siennes et l'affiche dans un bandeau rouge.", "🔑 Après un changement de jeton GitHub publié avec l'appli, chaque poste à jour prend le nouveau jeton tout seul : les vieilles copies ne peuvent plus rien envoyer."] },
   { v: "V.11.14.87", date: "2026-12-23", items: ["🩹 Paramètres › Sauvegardes : nouveau bouton « Retrouver des données disparues ». Il trouve dans l'historique GitHub la version où des ventes, mouvements ou clôtures de caisse d'un mois ont disparu (date, heure, qui l'a envoyée), puis compare une ancienne version (GitHub ou sauvegarde du Drive) avec l'appli et remet SEULEMENT ce qui manque, sans rien effacer. Les éléments mis à la Corbeille ne sont pas proposés.", "Historique GitHub : à côté de « Restaurer cette version », nouveau bouton « Remettre seulement ce qui manque »."] },
   { v: "V.11.14.86", date: "2026-12-22", items: ["🔎 Documents › Google Drive : vrai moteur de recherche. Plusieurs mots (tous présents), \"expression exacte\" entre guillemets, recherche aussi dans le texte des PDF et des documents, filtres par type (PDF, Word, Excel, photos, dossiers) et par date, seulement dans le dossier du CSE. Chaque résultat montre le dossier où il est rangé.", "👁️ Lecteur intégré : bouton « Lire » (ou clic sur le nom) pour lire le document dans l'appli sans l'ouvrir dans un autre onglet (PDF, photos, Google Docs et Sheets ; Word et Excel par l'aperçu Google), avec ◀ ▶ pour passer au suivant, Télécharger, Ouvrir dans Drive et Convertir (envoie le fichier dans le Convertisseur)."] },
@@ -48133,6 +48134,14 @@ var qrcode = function() {
     }
     AM.base = S;
     ev = ev.filter(function (x) { return amOn(amOffCle(x)) && emp(x.empId); });
+    // V.11.14.89 : plus de 3 e-mails d'un coup (restauration, réparation, import…) → on demande avant d'envoyer.
+    if (ev.length > 3) {
+      var grp = {}; ev.forEach(function (x) { grp[x.type] = (grp[x.type] || 0) + 1; });
+      var det = Object.keys(grp).map(function (k) { var t = AM_TYPES.filter(function (a) { return a[0] === k; })[0]; return grp[k] + ' × ' + (t ? t[1].replace(/^\S+\s/, '') : k); }).join('\n');
+      var lot = ev; ev = [];
+      Promise.resolve(typeof uiConfirm === 'function' ? uiConfirm(ev.length + lot.length + ' e-mails automatiques aux salariés seraient envoyés d\'un coup :\n\n' + det + '\n\nC\'est souvent le signe d\'une restauration ou d\'une réparation des données (ces personnes ont déjà été prévenues). Les envoyer quand même ?', { title: 'Envoi groupé d\'e-mails', okLabel: 'Envoyer', cancelLabel: 'Ne rien envoyer' }) : false)
+        .then(function (ok) { if (ok) { AM.q = AM.q.concat(lot); setTimeout(amSuivant, 1500); } else say('Aucun e-mail envoyé pour ces ' + lot.length + ' changements.', 'info'); });
+    }
     if (ev.length) { AM.q = AM.q.concat(ev); setTimeout(amSuivant, 1500); }
   }
   function amTexte0(x) {
@@ -48408,6 +48417,8 @@ var qrcode = function() {
     });
   }
   var amB = setInterval(function () { if (window.__dbLoaded && !seed()) { clearInterval(amB); if (!AM.base) AM.base = amEtat(); } }, 500);
+  // V.11.14.89 : après une restauration ou une réparation, tout ce qui est là est « déjà connu » (aucun e-mail).
+  window.cseAmRebase = function () { try { AM.q = []; AM.base = amEtat(); } catch (e) { } };
   // V.11.11.2 : ce qui arrive des autres appareils pendant un enregistrement (fusion) n'est pas une nouvelle saisie
   if (typeof window.syncMergeRemoteIntoDb === 'function') { var smA = window.syncMergeRemoteIntoDb; window.syncMergeRemoteIntoDb = function () { var r = smA.apply(this, arguments); try { if (AM.base) { var S2 = amEtat(); Object.keys(S2).forEach(function (k) { if (!(k in AM.base)) AM.base[k] = S2[k]; }); } } catch (e) { } return r; }; }
   if (typeof window.livePull === 'function') { var lp1 = window.livePull; window.livePull = async function () { AM.pull = true; try { return await lp1.apply(this, arguments); } finally { try { AM.base = amEtat(); } catch (e) { } AM.pull = false; } }; }
@@ -58213,7 +58224,9 @@ var qrcode = function() {
     });
     var resume = Object.keys(n).map(function (k) { var t = TYPES.find(function (t) { return t[0] === k; }); return n[k] + ' ' + (t ? t[1].toLowerCase() : k); }).join(', ');
     try { logAction('Restauration', 'settings', 'Données retrouvées depuis ' + R.label + ' : ' + resume); } catch (e) { }
+    try { window.cseAmRebase && cseAmRebase(); } catch (e) { }
     saveDB();
+    try { window.cseAmRebase && cseAmRebase(); } catch (e) { }
     try { refreshUI(); } catch (e) { }
     toast(ajout + ' élément(s) remis : ' + resume + '.', 'success', { ms: 8000 });
     comparer(R.data, R.label);
@@ -58271,6 +58284,7 @@ var qrcode = function() {
     // La version en ligne vient d'une vieille copie : on autorise CET envoi à la remplacer.
     try { window.__cseVieuxOk = '*'; var cr = await cloudRead({ askPassword: true }); if (cr && cr.rev) { window.__cseVieuxOk = cr.rev; syncSetBase(cr.rev, null); } } catch (e) { }
     syncSetDirty(true); localStoreSave();
+    try { window.cseAmRebase && cseAmRebase(); } catch (e) { }
     try { refreshUI(); } catch (e) { }
     R.repar = null;
     var tok = ''; try { tok = localStorage.getItem(TOKEN_STORAGE_KEY) || ''; } catch (e) { }
