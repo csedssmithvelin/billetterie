@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.90";
+        const APP_VERSION = "V.11.14.91";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.91", date: "2026-12-23", items: ["🔑 Jeton GitHub : l'appli ne remplace plus jamais un jeton qui fonctionne par celui contenu dans la page publiée (une page publiée avant le changement de jeton remettait l'ancien jeton → « Bad credentials »). Celui de la page n'est pris que si le jeton du PC est refusé et que celui de la page est accepté."] },
   { v: "V.11.14.90", date: "2026-12-23", items: ["🛡️ Garde-fou corrigé : il bloquait aussi les envois de la version précédente (V.11.14.88) et la synchronisation restait en « Erreur ». Il ne refuse plus que les très vieilles copies de l'appli (avant V.11.14). Les versions récentes se fusionnent normalement."] },
   { v: "V.11.14.89", date: "2026-12-23", items: ["📧 E-mails automatiques : la réparation et « Remettre » n'envoient plus aucun e-mail (les inscriptions et ventes remises étaient prises pour de nouvelles saisies).", "📧 Sécurité : si plus de 3 e-mails automatiques devaient partir d'un coup (restauration, import…), l'appli demande d'abord, avec le détail ; « Ne rien envoyer » est proposé."] },
   { v: "V.11.14.88", date: "2026-12-23", items: ["🛠️ « Retrouver des données disparues » : nouveau bouton « Réparer ». Il reprend la dernière bonne version en ligne et y ajoute tout ce qui a été fait depuis l'envoi qui a abîmé les données (vos données actuelles sont d'abord téléchargées par sécurité).", "🛡️ Garde-fou : si des données en ligne ont été envoyées par une version de l'appli plus ancienne que celle déjà utilisée, ce PC les refuse, garde les siennes et l'affiche dans un bandeau rouge.", "🔑 Après un changement de jeton GitHub publié avec l'appli, chaque poste à jour prend le nouveau jeton tout seul : les vieilles copies ne peuvent plus rien envoyer."] },
@@ -58329,8 +58330,15 @@ var qrcode = function() {
       if (localStorage.getItem('CSE_BOOT_AT') === b.at) return;
       var pw = dataPassword(); if (!pw) return;
       var o = await tryDecrypt(b.tok, pw); if (!o || !o.t) return;
-      if (localStorage.getItem(TOKEN_STORAGE_KEY) !== o.t) { safeLsSet(TOKEN_STORAGE_KEY, o.t); try { toast('Nouveau jeton GitHub pris en compte sur ce PC ✔', 'success'); } catch (e) { } }
-      safeLsSet('CSE_BOOT_AT', b.at);
+      var cur = localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+      if (cur === o.t) { safeLsSet('CSE_BOOT_AT', b.at); return; }
+      // V.11.14.91 : on ne remplace JAMAIS un jeton qui marche. On prend celui de la page seulement si
+      // le jeton du PC est refusé par GitHub ET que celui de la page est accepté.
+      var marche = async function (t) { if (!t) return false; try { var r = await fetch('https://api.github.com/gists/' + currentGistId(), { method: 'HEAD', headers: { Authorization: 'token ' + t }, cache: 'no-store' }); return r.status !== 401 && r.status !== 403 ? r.ok : false; } catch (e) { return null; } };
+      var okCur = await marche(cur); if (okCur !== false) return;
+      var okBoot = await marche(o.t); if (okBoot !== true) return;
+      safeLsSet(TOKEN_STORAGE_KEY, o.t); safeLsSet('CSE_BOOT_AT', b.at);
+      try { toast('Nouveau jeton GitHub pris en compte sur ce PC ✔', 'success'); } catch (e) { }
     } catch (e) { console.warn('Jeton de l\'appli', e); }
   })();
 
