@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"gSkQsSyMSyAvvvNIy6DzVQ==","iv":"9AaXH7bRfnsUlVkV","rev":"boot","lastModified":"2026-12-23T16:17:35.288Z","by":"Michaël GROSJEAN","data":"lU4aHj5vHlkHyUGGGmV3g5UYDRO5Pdkd0tzTi8CgOr7hzqPEbJmsPtzqS2a2QL6ZLJqqiLtmFN+rpRRF8m3vew=="},"at":"2026-12-23T16:17:35.330Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"19WjEoXP3AbndE+juy689Q==","iv":"7Uyq8JnQrA4R08GA","rev":"boot","lastModified":"2026-12-23T16:27:28.501Z","by":"Michaël GROSJEAN","data":"YnklOA3NP+77iIobydNRG6Np/fMwyIkJEXZc/6fsjLqEAGWKX/qgvwuPKD+GNPxxhh5u66NByAFzM0JV0eMogA=="},"at":"2026-12-23T16:27:28.534Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.89";
+        const APP_VERSION = "V.11.14.90";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.90", date: "2026-12-23", items: ["🛡️ Garde-fou corrigé : il bloquait aussi les envois de la version précédente (V.11.14.88) et la synchronisation restait en « Erreur ». Il ne refuse plus que les très vieilles copies de l'appli (avant V.11.14). Les versions récentes se fusionnent normalement."] },
   { v: "V.11.14.89", date: "2026-12-23", items: ["📧 E-mails automatiques : la réparation et « Remettre » n'envoient plus aucun e-mail (les inscriptions et ventes remises étaient prises pour de nouvelles saisies).", "📧 Sécurité : si plus de 3 e-mails automatiques devaient partir d'un coup (restauration, import…), l'appli demande d'abord, avec le détail ; « Ne rien envoyer » est proposé."] },
   { v: "V.11.14.88", date: "2026-12-23", items: ["🛠️ « Retrouver des données disparues » : nouveau bouton « Réparer ». Il reprend la dernière bonne version en ligne et y ajoute tout ce qui a été fait depuis l'envoi qui a abîmé les données (vos données actuelles sont d'abord téléchargées par sécurité).", "🛡️ Garde-fou : si des données en ligne ont été envoyées par une version de l'appli plus ancienne que celle déjà utilisée, ce PC les refuse, garde les siennes et l'affiche dans un bandeau rouge.", "🔑 Après un changement de jeton GitHub publié avec l'appli, chaque poste à jour prend le nouveau jeton tout seul : les vieilles copies ne peuvent plus rien envoyer."] },
   { v: "V.11.14.87", date: "2026-12-23", items: ["🩹 Paramètres › Sauvegardes : nouveau bouton « Retrouver des données disparues ». Il trouve dans l'historique GitHub la version où des ventes, mouvements ou clôtures de caisse d'un mois ont disparu (date, heure, qui l'a envoyée), puis compare une ancienne version (GitHub ou sauvegarde du Drive) avec l'appli et remet SEULEMENT ce qui manque, sans rien effacer. Les éléments mis à la Corbeille ne sont pas proposés.", "Historique GitHub : à côté de « Restaurer cette version », nouveau bouton « Remettre seulement ce qui manque »."] },
@@ -58305,11 +58306,13 @@ var qrcode = function() {
       try {
         var env = JSON.parse(text);
         var av = env && (env.appVersion || null);
-        var min = db && db.minAppVersion;
-        if (res && res.data && av && min && verCmp(av, min) < 0 && !(window.__cseVieuxOk && (window.__cseVieuxOk === '*' || res.rev === window.__cseVieuxOk))) {
+        // V.11.14.90 : on refuse seulement les copies VRAIMENT anciennes (avant V.11.14, sans les protections actuelles).
+        // Une version récente mais pas la toute dernière (ex. .88 quand ce PC a .89) est fusionnée normalement.
+        var min = 'V.11.14.0';
+        if (res && res.data && av && verCmp(av, min) < 0 && !(window.__cseVieuxOk && (window.__cseVieuxOk === '*' || res.rev === window.__cseVieuxOk))) {
           var who = env.by ? ' par ' + env.by : '';
           var quand = env.lastModified ? ' le ' + new Date(env.lastModified).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
-          try { showDataWarning('<strong>Données en ligne refusées :</strong> elles ont été envoyées' + quand + who + ' avec une <b>ancienne version de l\'appli (' + E(av) + ')</b>, plus ancienne que la vôtre (' + E(min) + '). Ce PC garde ses données et n\'envoie rien. Fermez la vieille copie, puis Paramètres › Sauvegardes › « 🩹 Retrouver des données disparues » › Chercher › Réparer.'); } catch (e) { }
+          try { showDataWarning('<strong>Données en ligne refusées :</strong> elles ont été envoyées' + quand + who + ' avec une <b>très ancienne version de l\'appli (' + E(av) + ')</b>. Ce PC garde ses données et n\'envoie rien. Fermez la vieille copie, puis Paramètres › Sauvegardes › « 🩹 Retrouver des données disparues » › Chercher › Réparer.'); } catch (e) { }
           var err = new Error('Données en ligne envoyées par une ancienne version de l\'appli (' + av + ')'); err.code = 'VIEILLE_APPLI'; throw err;
         }
       } catch (e) { if (e && e.code === 'VIEILLE_APPLI') throw e; }
