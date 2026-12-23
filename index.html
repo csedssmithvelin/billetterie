@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0f172a">
     <title>Portail & Gestion Intégrée CSE - Velin / DS Smith</title>
     <link rel="icon" type="image/png" href="icon-192.png">
-    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"I3frByrSw0g4U38pJtQmFw==","iv":"b58JYNFm1aoSnYWn","rev":"boot","lastModified":"2026-12-22T17:41:20.958Z","by":"Michaël GROSJEAN","data":"bAVvRIyooDRDqCZw73EObXm5V2DOjvZb/LIIQT6fqjzfIT2q5SJbpWbrchX/nJpBWA5Oe7pXK+j/TIh+YOx7DQ=="},"at":"2026-12-22T17:41:20.992Z"};</script>
+    <script id="cse-boot">window.CSE_BOOT={"gist":"c2a25e13c7a879d14b96623ce7ab5a9b","tok":{"cseEncrypted":1,"format":"AES-256-GCM / PBKDF2-SHA256","iter":250000,"salt":"Dv2b1pjKv3ZFvsl+Ji48pg==","iv":"GOFAOn8pXZHalqe/","rev":"boot","lastModified":"2026-12-23T15:50:56.526Z","by":"Michaël GROSJEAN","data":"kuXTP2pB6nQSbFCqxF34h3py8SBIxK5Iuq0PuJJn8VvzYKaCa+0ItG6dlGRnFprBhIc+DjhvTCTu2k/WgBwZMQ=="},"at":"2026-12-23T15:50:56.562Z"};</script>
 
     
     <!-- Icônes Font Awesome et police Inter : intégrées au fichier -->
@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.86";
+        const APP_VERSION = "V.11.14.87";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.87", date: "2026-12-23", items: ["🩹 Paramètres › Sauvegardes : nouveau bouton « Retrouver des données disparues ». Il trouve dans l'historique GitHub la version où des ventes, mouvements ou clôtures de caisse d'un mois ont disparu (date, heure, qui l'a envoyée), puis compare une ancienne version (GitHub ou sauvegarde du Drive) avec l'appli et remet SEULEMENT ce qui manque, sans rien effacer. Les éléments mis à la Corbeille ne sont pas proposés.", "Historique GitHub : à côté de « Restaurer cette version », nouveau bouton « Remettre seulement ce qui manque »."] },
   { v: "V.11.14.86", date: "2026-12-22", items: ["🔎 Documents › Google Drive : vrai moteur de recherche. Plusieurs mots (tous présents), \"expression exacte\" entre guillemets, recherche aussi dans le texte des PDF et des documents, filtres par type (PDF, Word, Excel, photos, dossiers) et par date, seulement dans le dossier du CSE. Chaque résultat montre le dossier où il est rangé.", "👁️ Lecteur intégré : bouton « Lire » (ou clic sur le nom) pour lire le document dans l'appli sans l'ouvrir dans un autre onglet (PDF, photos, Google Docs et Sheets ; Word et Excel par l'aperçu Google), avec ◀ ▶ pour passer au suivant, Télécharger, Ouvrir dans Drive et Convertir (envoie le fichier dans le Convertisseur)."] },
   { v: "V.11.14.85", date: "2026-12-22", items: ["🔁 Convertisseur : 8 nouveaux outils, tout se fait dans l'ordinateur. ⬛ Cacher des infos (noms, n° de sécurité sociale, IBAN, téléphones, montants… retirés pour de bon du fichier). ✍️ Signer et tamponner un PDF (signature dessinée ou tampon du CSE, gardés dans cet ordinateur). 🖊️ Remplir un PDF (vraies cases du formulaire, ou texte, coches et date posés où on veut).", "🔢 Numéros de page et filigrane (« Page 1 / 5 », « COPIE », « CONFIDENTIEL »…). 🔍 Comparer deux versions d'un devis ou d'un contrat (PDF, Word, Excel) : enlevé en rouge, ajouté en vert. 📋 Copier le texte d'une photo ou d'un scan. 🗜️ Photos légères pour les mails, plusieurs d'un coup, sans position GPS. 🖼️ Récupérer les images d'un PDF telles quelles."] },
   { v: "V.11.14.84", date: "2026-12-22", items: ["🔁 Convertisseur › PDF vers Word : nouveau choix « Word classique » qui refait de vrais paragraphes, des tabulations et de vrais tableaux (pratique pour retravailler le texte). Le mode « Identique et modifiable » reste celui par défaut.", "🔎 Les PDF scannés (pages en photo) sont maintenant lus : leur texte devient modifiable dans Word et rangé en colonnes dans Excel. La première fois, l'outil de lecture (~5 Mo) se télécharge ; vos documents, eux, ne quittent jamais l'ordinateur.", "📷 Photo de document vers PDF : le texte de la photo est lu et le PDF devient cherchable (Ctrl+F) et copiable."] },
@@ -57992,5 +57993,257 @@ var qrcode = function() {
 })();
 
 </script>
+<script id="recup-111487">
+/* V.11.14.87 : « 🩹 Retrouver des données disparues ».
+   1) Cherche dans l'historique GitHub QUAND des ventes / mouvements / clôtures de caisse d'un mois ont disparu, et QUI a envoyé cette version.
+   2) Compare une ancienne version (GitHub ou sauvegarde du Drive) avec les données actuelles et remet SEULEMENT ce qui manque,
+      sans rien effacer ni remplacer. Les éléments mis volontairement à la Corbeille ne sont pas proposés. */
+(function () {
+  var TYPES = [
+    ['sales', 'Ventes'], ['cashMovements', 'États des lieux / dépôts de caisse'], ['cashClosures', 'Clôtures de permanence (états de caisse)'],
+    ['registrations', 'Inscriptions aux sorties'], ['outings', 'Sorties'], ['loans', 'Prêts'], ['chequesVacances', 'Chèques vacances'],
+    ['budgetEntries', 'Lignes du budget'], ['socialRequests', 'Demandes de prestation'], ['socialBenefits', 'Prestations sociales'],
+    ['otherBenefits', 'Autres prestations'], ['employees', 'Salariés'], ['tickets', 'Billets'], ['equipment', 'Matériel'],
+    ['suppliers', 'Fournisseurs'], ['supplierInvoices', 'Factures fournisseurs'], ['meetings', 'Réunions'], ['calendarEvents', 'Événements du calendrier'],
+    ['chequeRemits', 'Remises de chèques'], ['distributions', 'Colis']
+  ];
+  var CAISSE = ['sales', 'cashMovements', 'cashClosures'];
+  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var eur = function (n) { try { return formatEuro(Number(n) || 0); } catch (e) { return (Number(n) || 0).toFixed(2) + ' €'; } };
+  var iso = function (d) { try { var x = ccIso(String(d || '').slice(0, 10)); if (x) return x; } catch (e) { } var s = String(d || ''); var m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? m[3] + '-' + m[2] + '-' + m[1] : s.slice(0, 10); };
+  var dfr = function (d) { var s = iso(d); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (d || ''); };
+  var dateOf = function (x) { return x && (x.date || x.dateISO || x.settledDate || x.createdAt || x.at || ''); };
+  var R = { src: null, data: null, label: '', manque: null };
+
+  function admin() { try { return !(rbacEnabled() && rbacRole() !== 'admin'); } catch (e) { return true; } }
+  function enCorbeille(arr, id) {
+    return (db.trash || []).some(function (t) { return t && t.data && String(t.data.id) === String(id) && (TRASH_TYPE_ARRAY[t.type] === arr); });
+  }
+  function nomSal(id, src) {
+    var e = (db.employees || []).find(function (x) { return x.id === id; }) || ((src && src.employees) || []).find(function (x) { return x.id === id; });
+    return e ? (String(e.lastname || '').toUpperCase() + ' ' + (e.firstname || '')) : '';
+  }
+  function libelle(arr, x, src) {
+    if (arr === 'sales') return dfr(x.date) + ' · ' + nomSal(x.employeeId, src) + ' · ' + (x.items || []).map(function (i) { return i.ticketTitle + ' ×' + i.qty; }).join(', ') + ' · ' + eur(x.totalPaid) + ' · ' + (x.paymentMethod || '');
+    if (arr === 'cashClosures') return 'Clôture n° ' + (x.number || '?') + ' du ' + dfr(x.date) + (x.employeeName ? ' · ' + x.employeeName : '') + '';
+    if (arr === 'cashMovements') return dfr(x.date || x.dateISO) + ' · ' + (x.type || 'mouvement') + (x.total != null ? ' · ' + eur(x.total) : '') + (x.employeeId ? ' · ' + nomSal(x.employeeId, src) : '');
+    if (arr === 'employees') return (String(x.lastname || '').toUpperCase() + ' ' + (x.firstname || ''));
+    var t = x.title || x.label || x.name || x.nom || x.description || x.ref || ('n° ' + x.id);
+    var d = dateOf(x); var a = x.amount != null ? x.amount : (x.total != null ? x.total : null);
+    return (d ? dfr(d) + ' · ' : '') + t + (a != null ? ' · ' + eur(a) : '') + (x.employeeId ? ' · ' + nomSal(x.employeeId, src) : '');
+  }
+  // Ce qui est dans la sauvegarde mais plus dans l'appli (ni dans la Corbeille).
+  function manquants(src) {
+    var out = [];
+    TYPES.forEach(function (t) {
+      var arr = t[0], a = src[arr], cur = db[arr] || [];
+      if (!Array.isArray(a)) return;
+      var ids = new Set(cur.map(function (x) { return x && String(x.id); }));
+      var l = a.filter(function (x) { return x && x.id != null && !ids.has(String(x.id)) && !enCorbeille(arr, x.id); });
+      if (l.length) out.push({ arr: arr, titre: t[1], items: l.sort(function (p, q) { return iso(dateOf(p)).localeCompare(iso(dateOf(q))); }) });
+    });
+    return out;
+  }
+  function compteMois(src, mois) {
+    var n = {}; CAISSE.forEach(function (arr) { n[arr] = (src[arr] || []).filter(function (x) { return iso(dateOf(x)).slice(0, 7) === mois; }).length; });
+    n.tot = n.sales + n.cashMovements + n.cashClosures; return n;
+  }
+
+  function modal() {
+    var m = document.getElementById('recup-modal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'recup-modal';
+      m.className = 'fixed inset-0 flex items-start justify-center p-4 overflow-y-auto';
+      m.style.cssText = 'z-index:96;background:rgba(15,23,42,.55)';
+      m.innerHTML = '<div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full my-6 p-5 space-y-4">'
+        + '<div class="flex items-start justify-between gap-3"><div><h3 class="font-extrabold text-slate-900 text-lg">🩹 Retrouver des données disparues</h3>'
+        + '<p class="text-xs text-slate-500 mt-0.5">Rien n\'est effacé ni remplacé : on remet seulement ce qui manque, après votre accord.</p></div>'
+        + '<button type="button" onclick="cseRecupFermer()" class="text-slate-400 hover:text-slate-600 p-1" title="Fermer"><i class="fa-solid fa-xmark text-lg"></i></button></div>'
+        + '<div id="recup-body"></div></div>';
+      document.body.appendChild(m);
+    }
+    m.style.display = 'flex';
+    return document.getElementById('recup-body');
+  }
+  window.cseRecupFermer = function () { var m = document.getElementById('recup-modal'); if (m) m.style.display = 'none'; };
+
+  window.cseRecupOuvrir = function () {
+    var b = modal(), now = new Date(), mois = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var c = compteMois(db, mois);
+    b.innerHTML = '<div class="rounded-xl border border-slate-200 p-4 space-y-3">'
+      + '<h4 class="font-bold text-slate-800 text-sm">1. Quand ont-elles disparu ?</h4>'
+      + '<p class="text-xs text-slate-600">L\'appli relit les versions envoyées sur GitHub et trouve celle où des ventes, mouvements ou clôtures de caisse du mois choisi ont disparu, avec le nom de la personne et l\'heure.</p>'
+      + '<div class="flex flex-wrap items-center gap-2 text-xs"><label for="recup-mois" class="font-semibold text-slate-600">Mois</label><input type="month" id="recup-mois" value="' + mois + '" class="p-2 border border-slate-300 rounded-lg">'
+      + '<button type="button" onclick="cseRecupChercher()" class="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg"><i class="fa-solid fa-magnifying-glass"></i> Chercher</button></div>'
+      + '<p class="text-[11px] text-slate-500">Dans l\'appli en ce moment, pour ' + mois.slice(5) + '/' + mois.slice(0, 4) + ' : ' + c.sales + ' vente(s), ' + c.cashMovements + ' mouvement(s) de caisse, ' + c.cashClosures + ' clôture(s).</p>'
+      + '<div id="recup-quand" class="text-xs"></div></div>'
+      + '<div class="rounded-xl border border-slate-200 p-4 space-y-3">'
+      + '<h4 class="font-bold text-slate-800 text-sm">2. Comparer avec une sauvegarde du Drive</h4>'
+      + '<p class="text-xs text-slate-600">Les sauvegardes du jour et « après permanence » de Mon Drive › CSE › CSE - Sauvegardes.</p>'
+      + '<button type="button" onclick="cseRecupDrive()" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-xs"><i class="fa-brands fa-google-drive"></i> Voir les sauvegardes du Drive</button>'
+      + '<div id="recup-drive" class="text-xs"></div></div>'
+      + '<div id="recup-res"></div>';
+  };
+
+  // ---------- 1. Historique GitHub : trouver la version où le mois a perdu des éléments ----------
+  async function commits(maxPages) {
+    var all = [];
+    for (var p = 1; p <= maxPages; p++) {
+      var r = await fetch('https://api.github.com/gists/' + currentGistId() + '/commits?per_page=100&page=' + p, { headers: ghHeaders(), cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status === 403 ? 'limite de consultation GitHub atteinte, réessayez dans une heure' : 'GitHub HTTP ' + r.status);
+      var l = await r.json(); all = all.concat(l);
+      if (l.length < 100) break;
+    }
+    return all; // du plus récent au plus ancien
+  }
+  var quandTxt = function (c) { var d = new Date(c.committed_at); return d.toLocaleString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+  window.cseRecupChercher = async function () {
+    var box = document.getElementById('recup-quand'), mois = (document.getElementById('recup-mois') || {}).value;
+    if (!mois) return;
+    var say = function (h) { box.innerHTML = h; };
+    try {
+      say('Lecture de l\'historique GitHub…');
+      var debut = mois + '-01T00:00:00Z';
+      var list = await commits(10);
+      // On ne garde que les versions envoyées depuis le début du mois (+ celle d'avant).
+      var k = list.findIndex(function (c) { return String(c.committed_at) < debut; });
+      if (k >= 0) list = list.slice(0, k + 1);
+      if (list.length < 2) { say('Pas assez de versions sur GitHub pour ce mois.'); return; }
+      var cache = {};
+      var lire = async function (i) {
+        if (cache[i]) return cache[i];
+        say('Ouverture de la version du ' + quandTxt(list[i]) + '… (' + Object.keys(cache).length + ' lue(s))');
+        var d = await ghRevisionData(list[i].version);
+        delete ghState.cache[list[i].version]; // pas de 6 Mo gardés en mémoire pour chaque version
+        return (cache[i] = { n: compteMois(d.data, mois), meta: d.meta, data: null, sha: list[i].version });
+      };
+      var cur = await lire(0);
+      // Version la plus récente qui avait PLUS d'éléments du mois que maintenant : recherche par sauts puis dichotomie.
+      var lo = 0, hi = -1, step = 1;
+      while (true) {
+        var j = Math.min(lo + step, list.length - 1);
+        var v = await lire(j);
+        if (v.n.tot > cur.n.tot) { hi = j; break; }
+        if (j === list.length - 1) break;
+        lo = j; step *= 2;
+      }
+      if (hi < 0) {
+        say('<div class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-amber-800">Aucune version GitHub depuis le début du mois n\'en contient plus que maintenant (' + cur.n.tot + '). Les éléments n\'ont donc sans doute jamais été envoyés sur GitHub depuis le poste où ils ont été saisis. Essayez la partie 2 avec une sauvegarde « après permanence » du Drive.</div>');
+        return;
+      }
+      while (hi - lo > 1) { var mid = (lo + hi) >> 1; var vm = await lire(mid); if (vm.n.tot > cur.n.tot) hi = mid; else lo = mid; }
+      var av = cache[hi], ap = cache[lo], cA = list[hi], cP = list[lo];
+      var ligne = function (n) { return n.sales + ' vente(s), ' + n.cashMovements + ' mouvement(s), ' + n.cashClosures + ' clôture(s)'; };
+      say('<div class="rounded-lg bg-rose-50 border border-rose-200 p-3 space-y-1.5 text-rose-900">'
+        + '<div><b>Trouvé.</b> Version du <b>' + E(quandTxt(cA)) + '</b>' + (av.meta.by ? ' (envoyée par ' + E(av.meta.by) + ')' : '') + ' : ' + ligne(av.n) + '.</div>'
+        + '<div>Version suivante, du <b>' + E(quandTxt(cP)) + '</b>' + (ap.meta.by ? ' (envoyée par <b>' + E(ap.meta.by) + '</b>' + (ap.meta.appVersion ? ', appli ' + E(ap.meta.appVersion) : '') + ')' : '') + ' : ' + ligne(ap.n) + '.</div>'
+        + '<div>C\'est cet envoi qui a retiré les éléments. Regardez dans le Journal des actions ce qui a été fait sur ce poste juste avant.</div>'
+        + '<button type="button" onclick="cseRecupGit(\'' + E(cA.version) + '\',\'' + E(quandTxt(cA)) + '\')" class="mt-1 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg"><i class="fa-solid fa-code-compare"></i> Voir ce qui manque par rapport à cette version</button></div>');
+    } catch (e) {
+      say('<span class="text-rose-600">Recherche impossible : ' + E(e && e.code === 'NEED_PASSWORD' ? 'mot de passe des données non saisi' : e.message) + '</span>');
+    }
+  };
+  window.cseRecupGit = async function (sha, quand) {
+    try { var d = await ghRevisionData(sha); comparer(d.data, 'la version GitHub du ' + quand); }
+    catch (e) { alert('Ouverture impossible : ' + e.message); }
+  };
+
+  // ---------- 2. Sauvegardes du Drive ----------
+  window.cseRecupDrive = async function () {
+    var box = document.getElementById('recup-drive');
+    box.innerHTML = 'Chargement de la liste…';
+    try {
+      var l = (await cseScriptPost('sauvegardes', {})).liste || [];
+      if (!l.length) { box.innerHTML = 'Aucune sauvegarde trouvée.'; return; }
+      box.innerHTML = '<div class="max-h-64 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100">' + l.map(function (s) {
+        return '<div class="flex items-center gap-2 px-3 py-2"><span class="flex-1">' + E(s.nom || s.name) + (s.at ? ' <span class="text-slate-400">· ' + E(new Date(s.at).toLocaleString('fr-FR')) + '</span>' : '') + '</span>'
+          + '<button type="button" onclick="cseRecupDriveLire(\'' + E(s.id) + '\',\'' + E(s.nom || s.name) + '\')" class="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg font-semibold">Comparer</button></div>';
+      }).join('') + '</div>';
+    } catch (e) { box.innerHTML = '<span class="text-rose-600">' + E(/inconnue|ancienne version/i.test(e.message) ? 'Installez la dernière version du script Google.' : e.message) + '</span>'; }
+  };
+  window.cseRecupDriveLire = async function (id, nom) {
+    var res = document.getElementById('recup-res'); res.innerHTML = '<p class="text-xs text-slate-500">Ouverture de ' + E(nom) + '…</p>';
+    try {
+      var j = await cseScriptPost('sauvegarde-lire', { id: id });
+      var p = await cloudParseText(j.contenu, true);
+      if (!p.data) throw new Error('contenu non reconnu');
+      comparer(p.data, 'la sauvegarde ' + nom);
+    } catch (e) { res.innerHTML = '<p class="text-xs text-rose-600">Ouverture impossible : ' + E(e && e.code === 'NEED_PASSWORD' ? 'mot de passe des données non saisi' : e.message) + '</p>'; }
+  };
+
+  // ---------- Comparer et remettre ----------
+  function comparer(src, label) {
+    R.data = src; R.label = label; R.manque = manquants(src);
+    var res = document.getElementById('recup-res'); if (!res) { modal(); res = document.getElementById('recup-res'); }
+    if (!R.manque.length) { res.innerHTML = '<div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">Rien ne manque : tout ce qui est dans ' + E(label) + ' est encore dans l\'appli (ou a été mis à la Corbeille volontairement).</div>'; return; }
+    var tot = R.manque.reduce(function (t, g) { return t + g.items.length; }, 0);
+    res.innerHTML = '<div class="rounded-xl border border-brand-200 p-4 space-y-3">'
+      + '<h4 class="font-bold text-slate-800 text-sm">' + tot + ' élément(s) présents dans ' + E(label) + ' mais plus dans l\'appli</h4>'
+      + '<p class="text-[11px] text-slate-500">Cochés par défaut : ventes, mouvements et clôtures de caisse. Les autres sont à cocher seulement si vous êtes sûr qu\'ils n\'ont pas été supprimés exprès.</p>'
+      + R.manque.map(function (g, gi) {
+        var coche = CAISSE.indexOf(g.arr) >= 0;
+        return '<details ' + (coche ? 'open' : '') + ' class="border border-slate-200 rounded-lg"><summary class="px-3 py-2 cursor-pointer text-xs font-bold text-slate-700">'
+          + '<input type="checkbox" ' + (coche ? 'checked' : '') + ' onclick="event.stopPropagation();cseRecupTout(' + gi + ',this.checked)" class="mr-2">' + E(g.titre) + ' (' + g.items.length + ')</summary>'
+          + '<div class="px-3 pb-2 space-y-1">' + g.items.map(function (x, xi) {
+            return '<label class="flex items-start gap-2 text-[11.5px] text-slate-700"><input type="checkbox" class="recup-cb mt-0.5" data-g="' + gi + '" data-i="' + xi + '" ' + (coche ? 'checked' : '') + '><span>' + E(libelle(g.arr, x, src)) + '</span></label>';
+          }).join('') + '</div></details>';
+      }).join('')
+      + '<label class="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" id="recup-stock" checked> Retirer du stock des billets les billets des ventes remises</label>'
+      + '<div class="flex justify-end gap-2"><button type="button" onclick="cseRecupFermer()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">Fermer</button>'
+      + '<button type="button" onclick="cseRecupRemettre()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm"><i class="fa-solid fa-rotate-left"></i> Remettre les éléments cochés</button></div></div>';
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  window.cseRecupComparer = comparer;
+  window.cseRecupTout = function (gi, on) { document.querySelectorAll('.recup-cb[data-g="' + gi + '"]').forEach(function (c) { c.checked = on; }); };
+  window.cseRecupRemettre = async function () {
+    if (!admin()) { alert('Seul un administrateur peut remettre des données.'); return; }
+    var sel = [].slice.call(document.querySelectorAll('.recup-cb:checked')).map(function (c) { var g = R.manque[+c.dataset.g]; return { arr: g.arr, x: g.items[+c.dataset.i] }; });
+    if (!sel.length) { alert('Cochez au moins un élément.'); return; }
+    if (!(await uiConfirm('Remettre ' + sel.length + ' élément(s) venant de ' + R.label + ' ?\n\nRien n\'est effacé : ils sont seulement ajoutés. Un point de restauration est pris avant.', { title: 'Remettre les éléments' }))) return;
+    try { await verSnapshot(JSON.stringify(db), new Date().toISOString(), 'Avant « Retrouver des données disparues »'); } catch (e) { }
+    var stock = (document.getElementById('recup-stock') || {}).checked, n = {}, ajout = 0;
+    sel.forEach(function (s) {
+      if (!db[s.arr]) db[s.arr] = [];
+      if (db[s.arr].some(function (y) { return String(y.id) === String(s.x.id); })) return;
+      db[s.arr].push(JSON.parse(JSON.stringify(s.x))); ajout++;
+      n[s.arr] = (n[s.arr] || 0) + 1;
+      if (s.arr === 'sales' && stock) (s.x.items || []).forEach(function (i) { var t = (db.tickets || []).find(function (t) { return t.id === i.ticketId; }); if (t) t.stock -= i.qty; });
+    });
+    var resume = Object.keys(n).map(function (k) { var t = TYPES.find(function (t) { return t[0] === k; }); return n[k] + ' ' + (t ? t[1].toLowerCase() : k); }).join(', ');
+    try { logAction('Restauration', 'settings', 'Données retrouvées depuis ' + R.label + ' : ' + resume); } catch (e) { }
+    saveDB();
+    try { refreshUI(); } catch (e) { }
+    toast(ajout + ' élément(s) remis : ' + resume + '.', 'success', { ms: 8000 });
+    comparer(R.data, R.label);
+  };
+
+  // ---------- Points d'entrée ----------
+  function bouton() {
+    var b = document.querySelector('button[onclick="openGistHistory()"]');
+    if (!b || document.getElementById('recup-btn')) return;
+    var n = document.createElement('button'); n.type = 'button'; n.id = 'recup-btn';
+    n.className = 'px-3 py-2 bg-white border border-rose-300 hover:bg-rose-50 text-rose-700 font-semibold text-xs rounded-xl transition flex items-center gap-2';
+    n.innerHTML = '🩹 Retrouver des données disparues'; n.onclick = function () { cseRecupOuvrir(); };
+    b.parentNode.insertBefore(n, b.nextSibling);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouton); else bouton();
+  // Dans l'historique GitHub, à côté de « Restaurer cette version » : comparer sans rien remplacer.
+  if (typeof window.ghPreview === 'function') {
+    var gp0 = window.ghPreview;
+    window.ghPreview = async function (sha) {
+      await gp0.apply(this, arguments);
+      var box = document.getElementById('gh-detail-' + sha); if (!box || box.querySelector('.recup-gh')) return;
+      var row = box.querySelector('.flex.flex-wrap.gap-2'); if (!row) return;
+      var c = (ghState.commits || []).find(function (x) { return x.version === sha; });
+      var q = c ? quandTxt(c) : sha.slice(0, 7);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'recup-gh px-3 py-1.5 bg-white border border-brand-300 hover:bg-brand-50 text-brand-700 font-semibold rounded-lg text-[11px]';
+      b.innerHTML = '<i class="fa-solid fa-code-compare"></i> Remettre seulement ce qui manque';
+      b.onclick = function () { closeGistHistory(); modal(); cseRecupOuvrir(); cseRecupGit(sha, q); };
+      row.appendChild(b);
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
