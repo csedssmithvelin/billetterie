@@ -1569,13 +1569,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var h = $('dg-h'); h.value = '0:00'; h.dataset.edit = 1;
     say('dg-msg', 'Délégation à 0 h : seule l\'absence autorisée sera sur la feuille. Indiquez son horaire.', 'info');
   };
+  // 11.14.43 : jour suivant (délégation de nuit) ; changer un horaire recalcule toujours le total
+  function dgLendemain(iso) { if (!iso) return ''; var d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  document.addEventListener('change', function (ev) { var t = ev.target; if (t && /^dg-(de|a)[23]?$/.test(t.id || '') && $('dg-h')) delete $('dg-h').dataset.edit; }, true);
+  function dgTotalHoraires(du, au, PL) { if (!PL.length) return null; var nuit = PL.some(function (x) { return dgMins(x.a) <= dgMins(x.de); }); if (au && au !== du && !(nuit && au === dgLendemain(du))) return null; return PL.reduce(function (s, x) { return s + dgPlMin(x); }, 0) / 60; }
   window.cseDgCalc = function (force) {
     var PL = dgPlagesForm(), du = $('dg-du').value, hEl = $('dg-h');
     var nuit = PL.some(function (x) { return dgMins(x.a) <= dgMins(x.de); });
     if (nuit && du && (!$('dg-au').value || $('dg-au').value === du)) { var dd = new Date(du + 'T12:00'); dd.setDate(dd.getDate() + 1); $('dg-au').value = dd.toISOString().slice(0, 10); $('dg-au').dataset.auto = 1; }
     else if (!nuit && $('dg-au').dataset.auto) { $('dg-au').value = ''; delete $('dg-au').dataset.auto; }
     if ($('dg-au').value && $('dg-au').value < du) $('dg-au').value = du;
-    var au = $('dg-au').value || du, unJour = !au || au === du || $('dg-au').dataset.auto;
+    var au = $('dg-au').value || du, unJour = !au || au === du || $('dg-au').dataset.auto || (nuit && au === dgLendemain(du));
     try { $('dg-jour').textContent = du ? '📅 ' + new Date(du + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (au && au !== du ? ' → ' + new Date(au + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '') : ''; } catch (e) { }
     if ((force || !hEl.dataset.edit) && PL.length && unJour) hEl.value = dgFmtH(PL.reduce(function (s, x) { return s + dgPlMin(x); }, 0));
     try { dgAlerte(); } catch (e) { }
@@ -1611,6 +1615,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (PL[2] && $('dg-pl3')) { $('dg-pl3').style.display = ''; sv('dg-de3', PL[2].de); sv('dg-a3', PL[2].a); }
       if (g.absence > 0 && $('dg-abs-on')) { $('dg-abs-on').checked = true; sv('dg-abs-de', g.absDe); sv('dg-abs-a', g.absA); try { cseDgAbs(); } catch (e) { } sv('dg-abs-h', hFr(g.absence).replace(/\s*h\s*/, ':').replace(/:$/, ':00')); }
       try { cseDgCalc(true); } catch (e) { }
+      if ($('dg-au') && g.au && g.au === dgLendemain(g.du)) $('dg-au').dataset.auto = 1;
       var z = $('dg-du'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 80);
   };
@@ -1627,6 +1632,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (absSeule) { x.heures = 0; x.de = ''; x.a = ''; PL = []; }
     else if (!x.de || !x.a) return say('dg-msg', 'Indiquez l\'horaire (de … à …).', 'bad');
     if (PL.length > 1) x.plages = PL;
+    // 11.14.43 : le total doit correspondre aux horaires (ex. 21:00 → 02:30 = 5 h 30)
+    var hCalc = absSeule ? null : dgTotalHoraires(x.du, x.au, PL);
+    if (hCalc != null && Math.abs(hCalc - x.heures) > 0.01) {
+      if (!confirm('Les horaires (' + PL.map(function (y) { return y.de + ' → ' + y.a; }).join(', ') + ') font ' + hFr(hCalc) + ', mais le total indique ' + hFr(x.heures) + '.\n\nOK = mettre ' + hFr(hCalc) + ' sur la feuille\nAnnuler = revenir corriger')) return say('dg-msg', 'Corrigez le total ou les horaires avant d\'envoyer.', 'bad');
+      x.heures = Math.round(hCalc * 10000) / 10000; $('dg-h').value = dgFmtH(hCalc * 60);
+    }
     if (!(x.heures > 0) && !(x.absence > 0)) return say('dg-msg', 'Indiquez le nombre d\'heures.', 'bad');
     var ax = dgApres(); if (ax && ax.apres > ax.c.plafond + 1e-9 && !confirm('Avec ces heures, vous arrivez à ' + hFr(ax.apres) + ' ce mois, au-delà du maximum de ' + hFr(ax.c.plafond) + '.\n\nPoser quand même ?')) return;
     if (!sans && !p.sig) return say('dg-msg', 'Ajoutez d\'abord votre signature dans « Mes réglages » ci-dessous.', 'bad');
@@ -3469,7 +3480,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function alertBox(m) { sheet(head('Chèques vacances') + '<p>' + E(m) + '</p><button class="btn" onclick="cseClose()">OK</button>'); }
 
   // --- V.9.2 : nouvelle version de la page en ligne → « Nouvelle version, mettre à jour ? » ---
-  var PAGE_VERSION = '11.14.42', UPV = { at: 0, non: '' };
+  var PAGE_VERSION = '11.14.43', UPV = { at: 0, non: '' };
   function vCmp(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < Math.max(a.length, b.length); i++) { var d = (a[i] || 0) - (b[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
   async function majCheck() {
     if (!/^https?:$/.test(location.protocol) || DEMO || Date.now() - UPV.at < 5 * 60000) return; UPV.at = Date.now();

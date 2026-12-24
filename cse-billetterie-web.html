@@ -7021,7 +7021,7 @@ html.dark .st5-kpi.warn,html.dark .st5-kpi.bad,html.dark .st5-kpi.good{backgroun
         // une remise à zéro des données (perte de sauvegarde), sauf si explicitement retirés ou remplacés
         // dans "Paramètres" (auquel cas la valeur enregistrée dans db.config.signatures prévaut).
         // Version de l'application : fixe, non modifiable depuis l'interface.
-        const APP_VERSION = "V.11.14.93";
+        const APP_VERSION = "V.11.14.96";
         // Adresse d'expédition du CSE : rappelée à chaque ouverture de la messagerie.
         const CSE_SENDER_EMAIL = "cse.dssmith.velin@gmail.com";
 
@@ -21822,6 +21822,9 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  NOUVEAUTÉS (historique des versions) — à compléter à chaque nouvelle version
         // =====================================================================
         const CHANGELOG = [
+  { v: "V.11.14.96", date: "2026-12-24", items: ["📲 Téléphone : bouton « Mettre à jour » dans l'en-tête du menu. Il reprend les données en ligne (rien n'est envoyé depuis le téléphone), prévient s'il y a des saisies pas encore envoyées, garde une copie dans les versions locales, puis redemande votre nom et votre code.", "📲 À l'ouverture et à chaque retour sur l'appli, le téléphone vérifie la version en ligne : s'il n'a rien en attente, il se met à jour tout seul ; sinon un bandeau propose le bouton."] },
+  { v: "V.11.14.95", date: "2026-12-24", items: ["⏱️ Heures de délégation : bouton 🕒 « Corriger les heures » (administrateur) sur une feuille envoyée : le compteur et la feuille PDF du Drive sont corrigés, sans renvoyer d'e-mail (script Google v110). Quand on change un horaire (même en « Annuler et remplacer »), le total est toujours recalculé. Avant l'envoi, si le total ne correspond pas aux horaires (ex. 21:00 → 02:30 = 5 h 30), l'appli le signale et propose de corriger. Même chose dans l'espace salarié (11.14.43)."] },
+  { v: "V.11.14.94", date: "2026-12-24", items: ["🎁 Bons d'achat (Salariés › Contrôle URSSAF) : nouveau cadre « Combien puis-je donner sans événement ? ». Plafond de l'année (2027 : 204 €, 5 % de 4 075 €) avec rappel chaque décembre/janvier pour le vérifier ; liste des bons prévus avec leur valeur (Noël du salarié 100 €, Noël des enfants 60 € par enfant de 16 ans ou moins, autres) ; pour chaque salarié ce qu'il reste pour un bon sans événement ; le montant maximum d'un même bon pour tout le personnel et son coût, qui le limite et pourquoi ; « Tester un bon sans événement » (ex. Swile 100 €) montre qui serait soumis à cotisations. Le plafond est arrondi à l'euro comme l'URSSAF."] },
   { v: "V.11.14.93", date: "2026-12-23", items: ["🔑 Jeton GitHub automatique sur chaque PC : quand GitHub refuse le jeton d'un PC (au démarrage ou à une sauvegarde « Bad credentials »), l'appli reprend toute seule le jeton publié avec l'appli (relu en ligne, sans cache), demande le mot de passe des données s'il manque, puis relance la sauvegarde. Un jeton qui marche n'est jamais remplacé.", "🔑 Message clair si aucun jeton ne marche, au lieu de « Bad credentials ».", "🚀 Publication refusée si GitHub n'accepte pas le jeton du PC (il serait recopié sur tous les postes)."] },
   { v: "V.11.14.92", date: "2026-12-23", items: ["🚀 Publier une nouvelle version : l'appli envoie d'abord les saisies en attente (sinon elle refuse, avec un passage forcé « dépannage » qui télécharge une copie des données) et dépose une sauvegarde « avant-publication » dans le Drive.", "✅ Après la mise à jour, l'appli compare les ventes, clôtures, mouvements de caisse, inscriptions, chèques vacances, prêts et demandes avec juste avant la publication, et prévient s'il en manque (sans compter la Corbeille ni une clôture d'exercice).", "↩️ Nouveau bouton « Revenir à la version d'avant de l'appli » (Paramètres › Sauvegardes) : remet en ligne une version publiée avant (pas avant V.11.14.90), avec le jeton actuel, sans toucher aux données."] },
   { v: "V.11.14.91", date: "2026-12-23", items: ["🔑 Jeton GitHub : l'appli ne remplace plus jamais un jeton qui fonctionne par celui contenu dans la page publiée (une page publiée avant le changement de jeton remettait l'ancien jeton → « Bad credentials »). Celui de la page n'est pris que si le jeton du PC est refusé et que celui de la page est accepté."] },
@@ -22791,7 +22794,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         //  rattaché à un événement de la liste URSSAF, le salarié doit être concerné, et le montant par
         //  événement (par enfant pour Noël des enfants et la rentrée) ≤ 5 % du PMSS ; sinon il est soumis.
         // =====================================================================
-        const URSSAF_PMSS = { 2024: 3864, 2025: 3925, 2026: 4005 };
+        const URSSAF_PMSS = { 2024: 3864, 2025: 3925, 2026: 4005, 2027: 4075 };
         const URSSAF_EVENTS = [
             { id: 'noel_salarie', label: 'Noël des salariés' },
             { id: 'noel_enfants', label: 'Noël des enfants (par enfant, 16 ans au plus dans l\'année)', perChild: true },
@@ -22811,7 +22814,7 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
         function urssafThreshold(year) {
             const known = Object.keys(URSSAF_PMSS).map(Number);
             const p = urssafPmss(year) || URSSAF_PMSS[Math.max(...known)];
-            return Math.round(p * 5) / 100;
+            return Math.round(p * 5 / 100); // l'URSSAF publie un montant arrondi à l'euro (2026 : 200 €, 2027 : 204 €)
         }
         function urssafIsVoucherLabel(l) { return /cadeau|bon d.?achat|chequier|cheque kdo/.test(normalizeName(l || '')); }
         function urssafIsVoucherMethod(m) { return /bon d.?achat|cadeau/.test(normalizeName(m || '')); }
@@ -22852,14 +22855,16 @@ Utilisez « Inscrire » dans la liste d'attente, sous le tableau des inscription
                 const b = socBenefit(r.benefitId);
                 out.push({ src: 'social', id: r.id, date: d, label: (b ? b.name : 'Prestation') + (r.beneficiary ? ' — ' + r.beneficiary : ''), amount: Number(r.cseAmount) || 0, event: r.urssafEvent || urssafGuessEvent(b ? b.name : ''), child: r.beneficiary || '' });
             });
-            if (extra) out.push(extra);
+            if (extra) [].concat(extra).forEach(x => out.push(x));
             return out;
         }
         function urssafEvaluate(empId, year, extra) {
             const emp = db.employees.find(e => e.id === empId);
             const th = urssafThreshold(year);
             const items = urssafVouchers(empId, year, extra);
-            const total = Math.round(items.reduce((s, i) => s + i.amount, 0) * 100) / 100;
+            // Bons des enfants comptés dans le total du salarié (lecture prudente), sauf si le CSE l'a décoché.
+            const horsTot = !!(db.config && db.config.bonsEnfantsHorsTotal);
+            const total = Math.round(items.reduce((s, i) => s + ((horsTot && urssafEvent(i.event).perChild) ? 0 : i.amount), 0) * 100) / 100;
             const res = { year, threshold: th, total, items, groups: [], subject: 0, status: items.length ? 'ok-global' : 'none' };
             if (!items.length || total <= th + 0.001) return res;
             const groups = new Map();
@@ -45270,6 +45275,8 @@ var qrcode = function() {
       if (d.statut === 'annulée') { if (cur) { D.entries = D.entries.filter(function (x) { return x.id !== id; }); ch = true; } return; }
       var e = (db.employees || []).filter(function (x) { return (x.espaceToken && x.espaceToken === d.t) || String(x.id) === String(d.empId); })[0], el = eluOfEmp(e); if (!el) return;
       var o = { id: id, eluId: el.id, date: d.du, au: d.au || d.du, de: d.de, a: d.a, plages: d.plages || null, equipe: d.equipe || '', absence: Number(d.absence) || 0, absDe: d.absDe || '', absA: d.absA || '', hours: Number(d.heures) || 0, motif: d.motif || '', note: '', source: d.par === 'ancienne' ? 'ancienne' : 'feuille', sheetId: d.id, vu: d.vu ? String(d.vu.at).slice(0, 10) : '', pdfUrl: d.pdfUrl || '' };
+      if (d.heuresCorr) o.hoursCorr = d.heuresCorr;
+      if (cur && d.heuresCorr && (cur.hours !== o.hours || !cur.hoursCorr)) { cur.hours = o.hours; cur.hoursCorr = d.heuresCorr; ch = true; }   // V.11.14.95 : heures corrigées sans renvoyer la feuille
       if (!cur) { D.entries.push(o); ch = true; } else if (cur.vu !== o.vu || cur.pdfUrl !== o.pdfUrl || (o.equipe && cur.equipe !== o.equipe)) { cur.vu = o.vu; cur.pdfUrl = o.pdfUrl; if (o.equipe) cur.equipe = o.equipe; ch = true; }
     });
     if (ch) { try { saveDB(); } catch (e) { } }
@@ -45342,7 +45349,7 @@ var qrcode = function() {
         return '<tr class="border-t border-slate-100' + (me && x.eluId === me.id ? ' bg-indigo-50/40' : '') + '"><td class="p-2">' + fd(x.date) + (x.au && x.au !== x.date ? ' → ' + fd(x.au) : '') + '</td><td class="p-2">' + E(nmE(x.eluId)) + (x.type === 'transfer' ? ' → ' + E(nmE(x.toId)) : '') + '</td><td class="p-2">' + (x.equipe ? '<span class="text-slate-500">' + E(dgEqTxt(x.equipe, x.date)) + '</span><br>' : '') + (!(x.hours > 0) && x.absence > 0 ? '' : x.plages && x.plages.length ? x.plages.map(function (p) { return E(p.de) + ' – ' + E(p.a); }).join('<br>') : x.de ? E(x.de) + ' – ' + E(x.a) : '') + '</td>'
           + '<td class="p-2">' + E(x.type === 'transfer' ? 'Cession d\'heures' : (x.motif || '')) + (x.note ? ' · ' + E(x.note) : '') + '</td>'
           + '<td class="p-2"><span class="px-2 py-0.5 rounded-full ' + sr[1] + '">' + sr[0] + '</span>' + (x.vu ? ' <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">vue le ' + fd(x.vu) + '</span>' : '') + (can && x.pdfUrl ? ' <a class="text-indigo-700 underline" target="_blank" rel="noopener" href="' + E(x.pdfUrl) + '">PDF</a>' : '') + '</td>'
-          + '<td class="p-2 text-right font-semibold">' + hh(x.hours) + (x.absence > 0 ? '<div class="text-[11px] font-normal text-amber-700" title="Non déduite du crédit">+ ' + hh(x.absence) + ' abs. autorisée' + (x.absDe ? ' (' + E(x.absDe) + '–' + E(x.absA) + ')' : '') + '</div>' : '') + '</td><td class="p-2 text-right whitespace-nowrap">' + (can && x.sheetId && !cseDgPasse(x.date) ? '<button type="button" onclick="cseDgRemplacer(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-indigo-700 mr-2" title="Annuler et remplacer (nouvelle feuille corrigée)"><i class="fa-solid fa-arrows-rotate"></i></button><button type="button" onclick="cseDgAnnuler(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-rose-600" title="Annuler la feuille (les heures reviennent au compteur)"><i class="fa-solid fa-ban"></i></button>' : can && x.sheetId ? '<span class="text-[11px] text-slate-400" title="Date passée : on ne peut plus annuler ni remplacer cette feuille">🔒 date passée</span>' : can ? '<button type="button" onclick="dgDelete(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-rose-600" aria-label="Supprimer" title="Supprimer"><i class="fa-solid fa-trash-can"></i></button>' : '') + '</td></tr>';
+          + '<td class="p-2 text-right font-semibold">' + hh(x.hours) + (x.absence > 0 ? '<div class="text-[11px] font-normal text-amber-700" title="Non déduite du crédit">+ ' + hh(x.absence) + ' abs. autorisée' + (x.absDe ? ' (' + E(x.absDe) + '–' + E(x.absA) + ')' : '') + '</div>' : '') + (x.hoursCorr ? '<div class="text-[11px] font-normal text-indigo-700" title="Corrigé le ' + E(fd(String(x.hoursCorr.le).slice(0, 10))) + ' (avant : ' + hh(x.hoursCorr.avant) + ')' + (x.hoursCorr.motif ? ' : ' + E(x.hoursCorr.motif) : '') + '">✏️ corrigé (avant ' + hh(x.hoursCorr.avant) + ')</div>' : '') + '</td><td class="p-2 text-right whitespace-nowrap">' + (adm && x.sheetId ? '<button type="button" onclick="cseDgHeures(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-indigo-700 mr-2" title="Corriger les heures (compteur + feuille du Drive), sans e-mail"><i class="fa-solid fa-clock"></i></button>' : '') + (can && x.sheetId && !cseDgPasse(x.date) ? '<button type="button" onclick="cseDgRemplacer(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-indigo-700 mr-2" title="Annuler et remplacer (nouvelle feuille corrigée)"><i class="fa-solid fa-arrows-rotate"></i></button><button type="button" onclick="cseDgAnnuler(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-rose-600" title="Annuler la feuille (les heures reviennent au compteur)"><i class="fa-solid fa-ban"></i></button>' : can && x.sheetId ? '<span class="text-[11px] text-slate-400" title="Date passée : on ne peut plus annuler ni remplacer cette feuille">🔒 date passée</span>' : can ? '<button type="button" onclick="dgDelete(\'' + E(x.id) + '\')" class="text-slate-400 hover:text-rose-600" aria-label="Supprimer" title="Supprimer"><i class="fa-solid fa-trash-can"></i></button>' : '') + '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="p-2 text-slate-500">Aucune saisie ce mois-ci.</td></tr>') + '</tbody></table></div></div>';
     var absOn = document.getElementById('dg2-abs-on') && document.getElementById('dg2-abs-on').checked; var keep = {}; ['dg2-abs-de', 'dg2-abs-a', 'dg2-abs-h', 'dg2-eq', 'dg2-du', 'dg2-au', 'dg2-de', 'dg2-a', 'dg2-h', 'dg2-motif', 'dg2-note'].forEach(function (i) { var el = document.getElementById(i); if (el) keep[i] = el.value; });
     var edH = document.getElementById('dg2-h') && document.getElementById('dg2-h').dataset.edit;
@@ -45367,6 +45374,9 @@ var qrcode = function() {
     var pl = document.getElementById('dg2-plus'); if (pl) pl.style.display = [2, 3].every(function (j) { return document.getElementById('dg2-pl' + j).style.display !== 'none'; }) ? 'none' : '';
     cseDgCalc();
   };
+  // V.11.14.95 : changer un horaire recalcule toujours le total (même en « annule et remplace »)
+  document.addEventListener('change', function (ev) { var t = ev.target, h = document.getElementById('dg2-h'); if (t && h && /^dg2-(de|a)[23]?$/.test(t.id || '')) delete h.dataset.edit; }, true);
+  function dgTotalHoraires(du, au, PL) { if (!PL.length) return null; var nuit = PL.some(function (p) { return mn(p.a) <= mn(p.de); }); if (au && au !== du && !(nuit && au === addD(du, 1))) return null; return PL.reduce(function (s, p) { return s + dgPlMin(p); }, 0) / 60; }
   window.cseDgCalc = function () {
     var du = gv('dg2-du'), au = gv('dg2-au'), hEl = document.getElementById('dg2-h'); if (!hEl) return;
     if (au && au < du) { document.getElementById('dg2-au').value = du; au = du; }
@@ -45389,6 +45399,9 @@ var qrcode = function() {
     var ab = document.getElementById('dg2-abs-on'); if (ab && ab.checked) { x.absDe = gv('dg2-abs-de'); x.absA = gv('dg2-abs-a'); x.absence = Math.round(dgParseH(gv('dg2-abs-h')) * 10000) / 10000; if (!x.absDe || !x.absA || !(x.absence > 0)) { say('Absence autorisée : indiquez l\'horaire (de … à …) et les heures.', 'warning'); return; } } else { x.absence = 0; x.absDe = ''; x.absA = ''; }
     if (!x.du || !(x.heures > 0 || x.absence > 0)) { say('Indiquez la date et le nombre d\'heures.', 'warning'); return; }
     if (x.absence > 0 && !(x.heures > 0)) { x.heures = 0; x.de = ''; x.a = ''; x.plages = null; }   // V.11.14.26 : absence autorisée seule
+    else { var hCalc = dgTotalHoraires(x.du, x.au, PL); if (hCalc != null && Math.abs(hCalc - x.heures) > 0.01) {   // V.11.14.95 : total ≠ horaires
+      if (!confirm('Les horaires (' + PL.map(function (p) { return p.de + ' → ' + p.a; }).join(', ') + ') font ' + hh(hCalc) + ', mais le total indique ' + hh(x.heures) + '.\n\nOK = mettre ' + hh(hCalc) + ' sur la feuille\nAnnuler = revenir corriger')) { say('Corrigez le total ou les horaires avant d\'envoyer.', 'warning'); return; }
+      x.heures = Math.round(hCalc * 10000) / 10000; var hE = document.getElementById('dg2-h'); if (hE) hE.value = dgFmtH(hCalc * 60); } }
     if (!x.equipe) { say('Choisissez l\'horaire de travail habituel (équipe ou repos).', 'warning'); return; }
     try { localStorage.setItem('cse_dg_eq_' + el.id, x.equipe); } catch (er) { }
     var D = dgD();
@@ -45435,6 +45448,24 @@ var qrcode = function() {
     catch (er) { say(/inconnue/i.test(er.message) ? 'Installez le script Google v104 pour annuler une feuille.' : er.message, 'error'); return; }
     try { logAction('Modification', 'delegation', 'Feuille de délégation annulée : ' + fd(x.date) + ' (' + hh(x.hours) + ')' + (motif ? ' — ' + motif : '')); } catch (er) { }
     D.entries = D.entries.filter(function (y) { return y.id !== id; }); if (DG.remplace && DG.remplace.entryId === id) DG.remplace = null; try { saveDB(); } catch (er) { } DG.at = 0; try { await dgSync(true); } catch (er) { } dgRender(); try { cseEspacePublish(true); } catch (er) { }
+  };
+  // V.11.14.95 : corriger les heures d'une feuille au compteur, SANS renvoyer la feuille (admin). Script v109 : action deleg-heures.
+  window.cseDgHeures = async function (id) {
+    if (!dgAdmin()) { say('Réservé aux administrateurs.', 'warning'); return; }
+    var D = dgD(), x = D.entries.filter(function (y) { return y.id === id; })[0]; if (!x || !x.sheetId) return;
+    var PL = x.plages && x.plages.length ? x.plages : (x.de && x.a ? [{ de: x.de, a: x.a }] : []), calc = PL.reduce(function (s, p) { return s + dgPlMin(p); }, 0) / 60;
+    var v = prompt('Feuille du ' + fd(x.date) + (PL.length ? ' (' + PL.map(function (p) { return p.de + ' → ' + p.a; }).join(', ') + (calc ? ' = ' + hh(calc) : '') + ')' : '') + '\n\nAu compteur aujourd\'hui : ' + hh(x.hours) + '.\nNombre d\'heures à compter (ex. 5:30) — la feuille n\'est PAS renvoyée :', dgFmtH((calc && Math.abs(calc - x.hours) > 0.01 ? calc : x.hours) * 60));
+    if (v == null) return; var h = Math.round(dgParseH(v) * 10000) / 10000; if (!(h >= 0) || h > 24 * 31) { say('Nombre d\'heures non valable.', 'warning'); return; }
+    var refaire = Math.abs(h - x.hours) < 0.001;   // mêmes heures : on refait seulement la feuille du Drive
+    if (refaire && !x.hoursCorr) { say('Rien à changer.', 'info'); return; }
+    var motif = refaire ? (x.hoursCorr.motif || '') : prompt('Motif de la correction (facultatif) :', calc && Math.abs(calc - h) < 0.01 ? 'Total corrigé selon les horaires de la feuille' : '') || '';
+    var corr = refaire ? x.hoursCorr : { avant: x.hours, le: new Date().toISOString(), motif: motif.trim() }, avert = '', pdfOk = false;
+    try { var j = await cseEspacePost('deleg-heures', { id: x.sheetId, heures: h, motif: corr.motif }); if (j && j.deleg && j.deleg.heuresCorr) corr = j.deleg.heuresCorr; if (j && j.deleg && j.deleg.pdfUrl) x.pdfUrl = j.deleg.pdfUrl; pdfOk = !!(j && j.pdf); if (j && j.avert) avert = ' ⚠️ ' + j.avert; else if (j && !('pdf' in j)) avert = ' ⚠️ La feuille du Drive n\'est pas refaite : installez le script Google v110, puis recliquez sur 🕒 (mêmes heures).'; }
+    catch (er) { avert = /inconnue|ancienne version/i.test(er.message) ? ' ⚠️ Corrigé dans l\'appli seulement. Installez le script Google v110 puis recliquez sur 🕒 : l\'espace de l\'élu et la feuille du Drive seront mis à jour.' : ' ⚠️ Corrigé dans l\'appli, mais pas encore sur le Drive : ' + er.message; }
+    x.hours = h; x.hoursCorr = corr;
+    try { logAction('Modification', 'delegation', 'Heures de délégation corrigées (feuille du ' + fd(x.date) + ') : ' + hh(corr.avant) + ' → ' + hh(h) + (corr.motif ? ' — ' + corr.motif : '')); } catch (er) { }
+    try { saveDB(); } catch (er) { } try { cseEspacePublish(true); } catch (er) { } dgRender();
+    say('✔ Compteur corrigé : ' + hh(h) + ' au lieu de ' + hh(corr.avant) + (pdfOk ? ', feuille du Drive refaite' : '') + '. Aucun e-mail envoyé.' + avert, avert ? 'warning' : 'success');
   };
   window.cseDgRemplacer = function (id) {
     if (!id) { DG.remplace = null; dgRender(); return; }
@@ -47949,7 +47980,7 @@ var qrcode = function() {
   // 15) V.9.9 : MESSAGERIE SALARIÉ ↔ CSE, E-MAILS AUTOMATIQUES AU SALARIÉ, SERVICES EN LIGNE (santé),
   //     ALERTES URSSAF / BUDGET PAR ACTIVITÉ, RAPPEL DÉLÉGATION DU 15
   // =====================================================================
-  var SCRIPT_ATTENDU = 108;
+  var SCRIPT_ATTENDU = 110;
   function pushPret() { return !!(cfg().pushCfg && cfg().pushVapid); }
   function empTok(t) { return (db.employees || []).filter(function (e) { return e.espaceToken && e.espaceToken === t; })[0] || null; }
   function hrel(iso) { if (!iso) return ''; var d = new Date(iso), m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 && d.getDate() === new Date().getDate() ? 'à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
@@ -58595,6 +58626,398 @@ var qrcode = function() {
       row.appendChild(b);
     };
   }
+})();
+</script>
+
+<script id="bons-plafond-11494">
+/* V.11.14.94 — Bons d'achat : plafond URSSAF de l'année, bons prévus (Noël salarié, Noël enfants, autres),
+   ce qu'il reste par salarié pour un bon SANS événement, et le montant possible pour tout le personnel.
+   db.config.bonsPrevus = { "2027": [{ id, label, montant, par: 'salarie'|'enfant16'|'enfant26', ev }] }
+   db.config.bonsEnfantsHorsTotal (false = bons des enfants comptés dans le total du salarié, lecture prudente)
+   db.config.pmssVu = { "2027": "2026-12-24" } (plafond vérifié par le CSE pour l'année). */
+(function () {
+  if (typeof urssafEvaluate !== 'function') return;
+  var E = function (s) { return budgetCatEsc(s == null ? '' : String(s)); };
+  var eur = function (n) { return formatEuro(Math.round((Number(n) || 0) * 100) / 100); };
+  var URSSAF_LIEN = 'https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/plafonds-securite-sociale.html';
+  var PAR = [['salarie', 'chaque salarié'], ['enfant16', 'chaque enfant de 16 ans ou moins'], ['enfant26', 'chaque enfant de moins de 26 ans']];
+
+  function cfg() { db.config = db.config || {}; return db.config; }
+  function defauts() {
+    return [
+      { id: 'bp1', label: 'Noël du salarié', montant: 100, par: 'salarie', ev: 'noel_salarie' },
+      { id: 'bp2', label: 'Noël des enfants', montant: 60, par: 'enfant16', ev: 'noel_enfants' }
+    ];
+  }
+  function lignes(y, creer) {
+    var c = cfg(); var all = c.bonsPrevus || {};
+    if (all[y]) return all[y];
+    var d = defauts();
+    if (creer) { c.bonsPrevus = all; all[y] = d; }
+    return d;
+  }
+  window.cseBonsPrevus = function (y) { return lignes(String(y), false); };
+
+  function actif(e, y) { return !e.exitDate || String(e.exitDate) >= y + '-01-01'; }
+  function enfantsDe(e, par, y) {
+    if (par === 'enfant16') return urssafEligibleChildren(e, 'noel_enfants', y);
+    if (par === 'enfant26') return urssafEligibleChildren(e, 'rentree', y);
+    return [];
+  }
+
+  // Bons prévus pour un salarié (ceux pas encore enregistrés pour le même événement).
+  function prevusPour(e, y, avecSansEv) {
+    var deja = urssafVouchers(e.id, y);
+    var out = [];
+    lignes(String(y)).forEach(function (l) {
+      var m = Number(l.montant) || 0; if (!(m > 0)) return;
+      if (l.ev === 'aucun' && !avecSansEv) return;
+      if (l.ev !== 'aucun' && deja.some(function (i) { return i.event === l.ev; })) return; // déjà distribué : le vrai montant compte
+      if (l.par === 'salarie') out.push({ src: 'prevu', date: y + '-12-01', label: l.label || 'Bon prévu', amount: m, event: l.ev || 'aucun', child: '', prevu: l.id });
+      else enfantsDe(e, l.par, y).forEach(function (k) { out.push({ src: 'prevu', date: y + '-12-01', label: (l.label || 'Bon prévu') + ' — ' + (k.name || 'enfant'), amount: m, event: l.ev || 'aucun', child: k.name || '', prevu: l.id }); });
+    });
+    return out;
+  }
+
+  // Calcul pour tout le personnel.
+  window.cseBonsMarge = function (y) {
+    y = Number(y);
+    var th = urssafThreshold(y);
+    var rows = (db.employees || []).filter(function (e) { return actif(e, y); }).map(function (e) {
+      var deja = urssafVouchers(e.id, y);
+      var prev = prevusPour(e, y, false);
+      var r = urssafEvaluate(e.id, y, prev);               // sans les bons « sans événement » prévus
+      var reste = r.total <= th + 0.001 ? Math.max(0, Math.floor((th - r.total) * 100) / 100) : 0;
+      var sansEv = prevusPour(e, y, true).filter(function (i) { return i.event === 'aucun'; });
+      var r2 = sansEv.length ? urssafEvaluate(e.id, y, prev.concat(sansEv)) : r;
+      var dejaTot = deja.reduce(function (s, i) { return s + i.amount; }, 0);
+      var prevTot = prev.reduce(function (s, i) { return s + i.amount; }, 0);
+      var nbEnf = urssafEligibleChildren(e, 'noel_enfants', y).length;
+      return { e: e, r: r, r2: r2, reste: reste, deja: dejaTot, prevu: prevTot, sansEv: sansEv.reduce(function (s, i) { return s + i.amount; }, 0), enf: nbEnf, dejaSubj: r.subject };
+    });
+    rows.sort(function (a, b) { return (a.reste - b.reste) || empFullName(a.e).localeCompare(empFullName(b.e)); });
+    var min = rows.length ? rows[0].reste : 0;
+    var groupes = {};
+    rows.forEach(function (x) { var k = x.reste.toFixed(2); (groupes[k] = groupes[k] || []).push(x); });
+    var sansEvTot = rows.reduce(function (s, x) { return s + x.sansEv; }, 0);
+    var soumis = rows.filter(function (x) { return x.r2.subject > x.r.subject + 0.001; });
+    return {
+      y: y, th: th, rows: rows, min: min, groupes: groupes,
+      bloquants: rows.filter(function (x) { return x.reste <= min + 0.001; }),
+      sommeMax: rows.reduce(function (s, x) { return s + x.reste; }, 0),
+      sansEvTot: sansEvTot, soumis: soumis,
+      soumisMontant: soumis.reduce(function (s, x) { return s + (x.r2.subject - x.r.subject); }, 0)
+    };
+  };
+
+  function pourquoi(x) {
+    var parts = [];
+    if (x.deja > 0) parts.push('déjà reçu ' + eur(x.deja));
+    if (x.prevu > 0) parts.push('prévu ' + eur(x.prevu) + (x.enf ? ' (' + pluralFr(x.enf, 'enfant') + ' de 16 ans ou moins)' : ''));
+    var txt = parts.join(' + ') || 'aucun bon';
+    if (x.r.total > x.r.threshold + 0.001) txt += ' = ' + eur(x.r.total) + ', au-delà de ' + eur(x.r.threshold) + ' : un bon sans événement serait soumis en entier';
+    else txt += ' = ' + eur(x.r.total);
+    return txt;
+  }
+
+  // ---------- Panneau dans « Contrôle URSSAF — bons d'achat » ----------
+  function lignesHtml(y) {
+    var L = lignes(String(y));
+    var evOpts = function (sel) { return URSSAF_EVENTS.map(function (e) { return '<option value="' + e.id + '"' + (e.id === sel ? ' selected' : '') + '>' + E(e.label.replace(/ \(.*\)$/, '')) + '</option>'; }).join(''); };
+    var parOpts = function (sel) { return PAR.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === sel ? ' selected' : '') + '>' + p[1] + '</option>'; }).join(''); };
+    return L.map(function (l, i) {
+      return '<div class="flex flex-wrap items-center gap-2" data-bp-i="' + i + '">'
+        + '<input data-bp="label" value="' + E(l.label) + '" placeholder="Nom du bon" class="flex-1 min-w-[150px] p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold">'
+        + '<span class="flex items-center gap-1"><input data-bp="montant" type="number" min="0" step="1" value="' + (Number(l.montant) || 0) + '" class="w-20 p-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-right"><span class="text-xs text-slate-500">€ pour</span></span>'
+        + '<select data-bp="par" class="p-2 bg-white border border-slate-300 rounded-lg text-xs">' + parOpts(l.par) + '</select>'
+        + '<select data-bp="ev" class="p-2 bg-white border border-slate-300 rounded-lg text-xs ' + (l.ev === 'aucun' ? 'text-rose-700 font-semibold' : '') + '">' + evOpts(l.ev) + '</select>'
+        + '<button type="button" data-bp-del="' + i + '" class="px-2 py-1.5 text-slate-400 hover:text-rose-600" title="Retirer ce bon"><i class="fa-solid fa-trash"></i></button>'
+        + '</div>';
+    }).join('') || '<p class="text-xs text-slate-500">Aucun bon prévu cette année.</p>';
+  }
+
+  function resultatsHtml(y) {
+    var M = cseBonsMarge(y);
+    if (!M.rows.length) return '<p class="text-xs text-slate-500">Aucun salarié présent en ' + y + '.</p>';
+    var n = M.rows.length;
+    var card = function (titre, val, sous, cls) { return '<div class="rounded-xl border ' + cls + ' p-3"><div class="text-[11px] font-semibold">' + titre + '</div><div class="text-2xl font-extrabold">' + val + '</div><div class="text-[11px] mt-0.5">' + sous + '</div></div>'; };
+    var h = '<div class="grid grid-cols-1 md:grid-cols-3 gap-3">'
+      + card('Même bon pour tout le personnel, sans cotisations', eur(M.min) + ' <span class="text-sm font-bold">par salarié</span>',
+        M.min > 0 ? 'Coût : ' + n + ' × ' + eur(M.min) + ' = <b>' + eur(M.min * n) + '</b>' : 'Bloqué par ' + pluralFr(M.bloquants.length, 'salarié') + ' (voir ci-dessous)',
+        M.min > 0 ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-800')
+      + card('Si chacun reçoit son propre maximum', eur(M.sommeMax), 'au total pour ' + pluralFr(n, 'salarié') + ' (montant différent pour chacun)', 'border-slate-200 bg-white text-slate-700');
+    if (M.sansEvTot > 0) {
+      h += card('Vos bons sans événement prévus', M.soumis.length ? pluralFr(M.soumis.length, 'salarié') + ' soumis' : 'Tout est exonéré',
+        M.soumis.length ? 'Montant soumis à cotisations : <b>' + eur(M.soumisMontant) + '</b> (sur ' + eur(M.sansEvTot) + ' prévus). Seul le bon sans événement est soumis, Noël reste exonéré.' : eur(M.sansEvTot) + ' prévus, tous sous le plafond.',
+        M.soumis.length ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-emerald-300 bg-emerald-50 text-emerald-700');
+    } else {
+      h += card('Vos bons sans événement prévus', '—', 'Ajoutez un bon avec « Aucun événement » (ex. le bon Swile) pour voir qui serait soumis.', 'border-slate-200 bg-white text-slate-500');
+    }
+    h += '</div>';
+    // Répartition par montant restant
+    var keys = Object.keys(M.groupes).sort(function (a, b) { return Number(b) - Number(a); });
+    h += '<div class="rounded-xl border border-slate-200 bg-white p-3"><div class="text-xs font-bold text-slate-700 mb-2">Ce qu\'il reste pour un bon sans événement</div><div class="flex flex-wrap gap-2">'
+      + keys.map(function (k) { var g = M.groupes[k]; var v = Number(k); var cls = v <= 0 ? 'bg-rose-50 border-rose-200 text-rose-700' : v < M.th / 2 ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'; return '<span class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ' + cls + '"><b>' + eur(v) + '</b> pour ' + pluralFr(g.length, 'salarié') + '</span>'; }).join('')
+      + '</div></div>';
+    // Qui bloque
+    if (keys.length > 1 || M.min <= 0) {
+      var bl = M.bloquants.slice(0, 15);
+      h += '<div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3"><div class="text-xs font-bold text-amber-800 mb-1">Qui limite le montant commun à ' + eur(M.min) + ' (' + pluralFr(M.bloquants.length, 'salarié') + ')</div><ul class="text-[11px] text-slate-700 space-y-0.5">'
+        + bl.map(function (x) { return '<li><b>' + E(empFullName(x.e)) + '</b> : ' + E(pourquoi(x)) + '</li>'; }).join('')
+        + (M.bloquants.length > bl.length ? '<li class="text-slate-500">… et ' + (M.bloquants.length - bl.length) + ' autre(s), voir la liste complète.</li>' : '') + '</ul>'
+        + '<p class="text-[11px] text-amber-800 mt-1.5">Pour donner plus, liez le bon à un événement de la liste URSSAF (chaque événement a sa propre limite de ' + eur(M.th) + '), augmentez Noël, ou passez par la culture et les sorties.</p></div>';
+    }
+    // Liste complète
+    h += '<details class="rounded-xl border border-slate-200 bg-white"><summary class="cursor-pointer p-3 text-xs font-bold text-slate-700">Voir chaque salarié (' + n + ')</summary><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-100 text-slate-600 font-bold"><tr><th class="p-2">Salarié</th><th class="p-2 text-right">Enfants ≤ 16 ans</th><th class="p-2 text-right">Déjà reçu</th><th class="p-2 text-right">Prévu</th><th class="p-2 text-right">Total compté</th><th class="p-2 text-right">Reste sans événement</th>' + (M.sansEvTot > 0 ? '<th class="p-2">Bon sans événement prévu</th>' : '') + '</tr></thead><tbody class="divide-y divide-slate-100">'
+      + M.rows.map(function (x) {
+        var st = '';
+        if (M.sansEvTot > 0) st = '<td class="p-2">' + (x.sansEv > 0 ? (x.r2.subject > x.r.subject + 0.001 ? '<span class="text-rose-700 font-semibold">Soumis : ' + eur(x.r2.subject - x.r.subject) + '</span>' : '<span class="text-emerald-700 font-semibold">Exonéré</span>') : '—') + '</td>';
+        return '<tr><td class="p-2 font-semibold">' + (typeof empNameLink === 'function' ? empNameLink(x.e) : E(empFullName(x.e))) + (x.dejaSubj > 0 ? ' <span class="text-rose-600" title="Déjà des montants soumis cette année">⚠</span>' : '') + '</td><td class="p-2 text-right">' + x.enf + '</td><td class="p-2 text-right">' + eur(x.deja) + '</td><td class="p-2 text-right">' + eur(x.prevu) + '</td><td class="p-2 text-right font-bold">' + eur(x.r.total) + '</td><td class="p-2 text-right font-extrabold ' + (x.reste > 0 ? 'text-emerald-700' : 'text-rose-700') + '">' + eur(x.reste) + '</td>' + st + '</tr>';
+      }).join('') + '</tbody></table></div></details>';
+    return h;
+  }
+
+  function plafondHtml(y) {
+    var c = cfg(), p = urssafPmss(y), th = urssafThreshold(y), vu = (c.pmssVu || {})[y];
+    return '<div class="flex flex-wrap items-center gap-2 text-xs">'
+      + '<span class="px-2.5 py-1.5 rounded-lg bg-white border border-violet-200 font-semibold text-violet-800">Plafond ' + y + ' : <b>' + eur(th) + '</b> par salarié et par an' + (p ? ' (5 % de ' + eur(p) + ')' : ' <span class="text-amber-700">(provisoire : plafond de la Sécurité sociale ' + y + ' pas encore saisi)</span>') + '</span>'
+      + (vu ? '<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check"></i> Vérifié le ' + formatDateDisplay(vu) + '</span>'
+        : '<button type="button" id="bp-vu" class="px-2.5 py-1.5 font-semibold rounded-lg" style="background:#7c3aed;color:#fff">✔ J\'ai vérifié le plafond ' + y + '</button>')
+      + '<a href="' + URSSAF_LIEN + '" target="_blank" rel="noopener noreferrer" class="text-violet-700 underline">Voir le chiffre officiel sur urssaf.fr</a>'
+      + '<span class="text-slate-500">Pour le changer : modifiez « Plafond mensuel de la Sécurité sociale » ci-dessus et cliquez sur Enregistrer.</span>'
+      + '</div>';
+  }
+
+  function panneau() {
+    var sel = document.getElementById('urssaf-year'); if (!sel) return;
+    var y = parseInt(sel.value, 10) || new Date().getFullYear();
+    var box = document.getElementById('bp-panel');
+    if (!box) {
+      var sum = document.getElementById('urssaf-summary'); if (!sum) return;
+      box = document.createElement('div'); box.id = 'bp-panel';
+      box.className = 'rounded-2xl border-2 border-violet-200 bg-violet-50/40 p-4 space-y-3';
+      sum.parentNode.insertBefore(box, sum);
+      box.addEventListener('change', surChange);
+      box.addEventListener('click', surClic);
+    }
+    var horsTot = !!cfg().bonsEnfantsHorsTotal;
+    box.dataset.y = y;
+    box.innerHTML = '<div><h4 class="font-bold text-slate-800 text-sm">🎁 Combien puis-je donner en ' + y + ' sans événement ?</h4>'
+      + '<p class="text-[11px] text-slate-600">Tous les bons d\'un salarié dans l\'année sont additionnés. Tant que ce total reste sous le plafond, tout est exonéré. Au-delà, un bon sans événement est soumis en entier ; les bons liés à un événement (Noël…) restent exonérés.</p></div>'
+      + plafondHtml(y)
+      + '<div class="rounded-xl border border-slate-200 bg-white/70 p-3 space-y-2"><div class="text-xs font-bold text-slate-700">Bons prévus en ' + y + ' <span class="font-normal text-slate-500">(mettez la valeur de chaque bon ; un bon déjà enregistré pour un salarié n\'est pas compté deux fois)</span></div>'
+      + '<div id="bp-lignes" class="space-y-2">' + lignesHtml(y) + '</div>'
+      + '<div class="flex flex-wrap items-center gap-3"><button type="button" id="bp-add" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-xs"><i class="fa-solid fa-plus"></i> Ajouter un bon prévu</button>'
+      + '<button type="button" id="bp-add-sans" class="px-3 py-1.5 bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 font-semibold rounded-lg text-xs"><i class="fa-solid fa-plus"></i> Tester un bon sans événement</button>'
+      + '<label class="text-[11px] text-slate-600 flex items-center gap-1.5"><input type="checkbox" id="bp-enf" ' + (horsTot ? '' : 'checked') + '> Compter les bons des enfants dans le total du salarié (prudent, conseillé)</label></div></div>'
+      + '<div id="bp-res" class="space-y-3">' + resultatsHtml(y) + '</div>';
+  }
+  window.cseBonsPanneau = panneau;
+
+  var tSave = null;
+  function enregistrer(msg) {
+    clearTimeout(tSave);
+    tSave = setTimeout(function () { try { logAction('Modification', 'paramètres', msg || 'Bons d\'achat prévus modifiés'); } catch (e) { } saveDB(); }, 600);
+  }
+  function majResultats() {
+    var box = document.getElementById('bp-panel'); if (!box) return;
+    var r = document.getElementById('bp-res'); if (r) r.innerHTML = resultatsHtml(Number(box.dataset.y));
+  }
+  function surChange(ev) {
+    var t = ev.target, box = document.getElementById('bp-panel'); var y = box.dataset.y;
+    if (t.id === 'bp-enf') { cfg().bonsEnfantsHorsTotal = !t.checked; enregistrer('Bons d\'achat : bons des enfants ' + (t.checked ? 'comptés' : 'non comptés') + ' dans le total du salarié'); renderUrssafReport(); return; }
+    var k = t.getAttribute('data-bp'); if (!k) return;
+    var row = t.closest('[data-bp-i]'); var i = Number(row.getAttribute('data-bp-i'));
+    var L = lignes(y, true); var l = L[i]; if (!l) return;
+    if (k === 'montant') l.montant = Math.max(0, Number(t.value) || 0);
+    else l[k] = t.value;
+    if (k === 'ev') t.classList.toggle('text-rose-700', t.value === 'aucun');
+    enregistrer('Bons d\'achat prévus ' + y + ' : « ' + (l.label || 'bon') + ' » ' + eur(l.montant));
+    majResultats();
+  }
+  function surClic(ev) {
+    var t = ev.target.closest('button'); if (!t) return;
+    var box = document.getElementById('bp-panel'); var y = box.dataset.y;
+    if (t.id === 'bp-vu') {
+      var c = cfg(); c.pmssVu = c.pmssVu || {}; c.pmssVu[y] = todayLocalISO();
+      enregistrer('Plafond URSSAF des bons d\'achat ' + y + ' vérifié (' + eur(urssafThreshold(Number(y))) + ')'); panneau(); return;
+    }
+    if (t.id === 'bp-add' || t.id === 'bp-add-sans') {
+      var L = lignes(y, true);
+      L.push(t.id === 'bp-add-sans' ? { id: 'bp' + Date.now(), label: 'Bon sans événement (ex. Swile)', montant: 100, par: 'salarie', ev: 'aucun' } : { id: 'bp' + Date.now(), label: '', montant: 0, par: 'salarie', ev: 'noel_salarie' });
+      enregistrer(); panneau(); return;
+    }
+    var d = t.getAttribute('data-bp-del');
+    if (d != null) { var L2 = lignes(y, true); var x = L2.splice(Number(d), 1)[0]; enregistrer('Bon d\'achat prévu retiré : ' + ((x && x.label) || '')); panneau(); }
+  }
+
+  // ---------- Branchements ----------
+  if (typeof renderUrssafReport === 'function') {
+    var r0 = renderUrssafReport;
+    renderUrssafReport = function () { var out = r0.apply(this, arguments); try { panneau(); } catch (e) { console.warn('bons-plafond', e); } return out; };
+    window.renderUrssafReport = renderUrssafReport;
+  }
+  if (typeof urssafYears === 'function') {
+    var y0 = urssafYears;
+    urssafYears = function () { var ys = y0.apply(this, arguments) || []; var n = new Date().getFullYear() + 1; if (ys.indexOf(n) < 0) ys.unshift(n); return ys.sort(function (a, b) { return b - a; }); };
+    window.urssafYears = urssafYears;
+  }
+  if (typeof openUrssafReport === 'function') {
+    var o0 = openUrssafReport;
+    // Sans année demandée : en novembre et décembre on prépare l'année suivante.
+    openUrssafReport = function (year) { if (!year) { var d = new Date(); year = d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear(); } return o0.call(this, year); };
+    window.openUrssafReport = openUrssafReport;
+  }
+  // Rappel chaque année : vérifier le plafond (du 1er décembre de l'année d'avant au 31 janvier).
+  if (typeof computeTodoItems === 'function') {
+    var c0 = computeTodoItems;
+    computeTodoItems = function () {
+      var items = c0.apply(this, arguments) || [];
+      try {
+        var d = new Date(), m = d.getMonth(), y = m === 11 ? d.getFullYear() + 1 : (m === 0 ? d.getFullYear() : 0);
+        if (y && !((db.config || {}).pmssVu || {})[y]) items.push({ level: 'surveiller', icon: 'fa-gift', title: 'Bons d\'achat : vérifier le plafond URSSAF ' + y, detail: 'Le plafond change chaque année (5 % du plafond de la Sécurité sociale). L\'appli prévoit ' + formatEuro(urssafThreshold(y)) + ' par salarié pour ' + y + '.', actionLabel: 'Vérifier', action: 'openUrssafReport(' + y + ')' });
+      } catch (e) { }
+      return items;
+    };
+    window.computeTodoItems = computeTodoItems;
+  }
+})();
+</script>
+
+<script id="maj-tel-11496">
+/* V.11.14.96 — « 📲 Mettre ce téléphone à jour » : un seul bouton sur téléphone.
+   • Reprend les données en ligne (rien n'est envoyé depuis le téléphone).
+   • Prévient s'il y a des saisies pas encore envoyées sur ce téléphone.
+   • Garde l'état actuel dans les versions locales, puis redemande qui vous êtes + votre code.
+   • À l'ouverture / au retour sur l'appli : si le téléphone n'est pas à jour et rien n'est en attente,
+     il se met à jour tout seul ; sinon un bandeau propose le bouton. */
+(function () {
+  var MT = { busy: false, lastCheck: 0, ban: null };
+  function estTel() { try { return matchMedia('(max-width: 900px)').matches || matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
+  function dirty() { try { return syncIsDirty(); } catch (e) { return false; } }
+  function quand(iso) { try { var d = new Date(iso); if (isNaN(d)) return ''; return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function setSt(t) { var st = document.getElementById('sync-status'); if (st) st.innerText = t; }
+  function bloquerEnvoi(on) { try { __liveBusy = !!on; } catch (e) {} try { if (on) clearTimeout(__livePushTimer); } catch (e) {} }
+
+  function appliquer(cr) {
+    var data = cr.data;
+    if (!data || !data.employees) throw new Error("Le contenu en ligne ne semble pas valide.");
+    if (isSeedData(data) && !isSeedData(db)) throw new Error("La version en ligne ne contient que des données de démonstration : rien n'a été changé.");
+    var prev = db;
+    db = data;
+    rbacCarryOver(prev);
+    ensureDbShape();
+    delete db.config.githubToken;
+    rbacRebase();
+    localStoreSave();
+    if (cr.rev) syncSetBase(cr.rev, data);
+    syncSetDirty(false);
+    try { __liveEtag = ''; } catch (e) {}
+    try { refreshUI(); } catch (e) { console.error(e); }
+    try { hideDataWarning(); } catch (e) {}
+    MT.lastCheck = Date.now();
+    cacherBandeau();
+  }
+
+  window.cseMajTelephone = async function () {
+    if (MT.busy) return;
+    if (!navigator.onLine) { alert("Pas de connexion internet : reconnectez le téléphone (Wi-Fi ou 4G) puis réessayez."); return; }
+    var d = dirty();
+    var msg = d
+      ? "⚠️ Ce téléphone a des saisies pas encore envoyées" + (db && db.lastModified ? " (dernière modification le " + quand(db.lastModified) + ")" : "") + ".\n\n" +
+        "Si vous continuez, elles seront remplacées par la version en ligne (celle du PC). Une copie est gardée dans Paramètres › Sauvegardes › Versions locales.\n\n" +
+        "Si vous avez fait une vente ou un encaissement sur ce téléphone qui n'est pas sur le PC, appuyez sur Annuler."
+      : "Le téléphone va reprendre les dernières données en ligne. Rien n'est envoyé depuis ce téléphone.\n\nEnsuite, choisissez votre nom et tapez votre code.";
+    var ok = await uiConfirm(msg, { title: '📲 Mettre ce téléphone à jour', okLabel: d ? 'Remplacer quand même' : 'Mettre à jour', tone: d ? 'warning' : undefined });
+    if (!ok) return;
+    MT.busy = true; bloquerEnvoi(true);
+    setSt('Mise à jour du téléphone…');
+    try {
+      await syncSerial(async function () {
+        try { await verSnapshot(JSON.stringify(db), new Date().toISOString(), 'Avant mise à jour du téléphone'); } catch (e) {}
+        var cr = await cloudRead({ askPassword: true });
+        appliquer(cr);
+      });
+      setSt('Téléphone à jour (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')');
+      try { logAction('Synchronisation', 'settings', 'Téléphone mis à jour depuis la version en ligne'); } catch (e) {}
+      try { toast('Téléphone à jour : il affiche les mêmes données que le PC.', 'success'); } catch (e) {}
+      try { closeUserSession('Données à jour. Choisissez votre nom puis tapez votre code.'); } catch (e) {}
+    } catch (err) {
+      console.error(err);
+      if (err && err.code === 'NEED_PASSWORD') setSt('Mise à jour annulée (mot de passe non saisi)');
+      else { setSt('Erreur de mise à jour'); alert("La mise à jour n'a pas pu se faire : " + (err && err.message || err) + "\n\nRien n'a été changé sur le téléphone."); }
+    } finally { bloquerEnvoi(false); MT.busy = false; }
+  };
+
+  function cacherBandeau() { if (MT.ban) { MT.ban.remove(); MT.ban = null; } }
+  function bandeau(texte) {
+    cacherBandeau();
+    var b = document.createElement('div');
+    b.id = 'maj-tel-ban';
+    b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:84px;z-index:9990;background:#1e293b;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;display:flex;gap:10px;align-items:center';
+    b.innerHTML = '<div style="flex:1;line-height:1.3">' + texte + '</div>' +
+      '<button type="button" style="background:#4f46e5;color:#fff;font-weight:700;border-radius:10px;padding:10px 12px;white-space:nowrap">📲 Mettre à jour</button>' +
+      '<button type="button" aria-label="Fermer" style="color:#94a3b8;font-size:20px;padding:0 4px">×</button>';
+    var bt = b.querySelectorAll('button');
+    bt[0].onclick = function () { window.cseMajTelephone(); };
+    bt[1].onclick = cacherBandeau;
+    document.body.appendChild(b); MT.ban = b;
+  }
+
+  // Vérification automatique (téléphone seulement), au plus toutes les 2 minutes.
+  async function verifier() {
+    if (!estTel() || MT.busy || !window.__dbLoaded || !navigator.onLine || document.hidden) return;
+    if (Date.now() - MT.lastCheck < 120000) return;
+    try { if (!db || appOutdated()) return; } catch (e) { return; }
+    MT.lastCheck = Date.now();
+    var cr;
+    try { cr = await cloudRead({ askPassword: false }); }
+    catch (e) {
+      if (e && e.code === 'NEED_PASSWORD') bandeau("<b>Ce téléphone n'est peut-être pas à jour.</b> Le mot de passe des données n'est pas enregistré ici : appuyez sur le bouton, il vous sera demandé une fois.");
+      return;
+    }
+    if (!cr || !cr.rev || !cr.data || cr.rev === syncBaseRev()) { cacherBandeau(); return; }
+    if (cr.data.minAppVersion && verCmp(APP_VERSION, cr.data.minAppVersion) < 0) return; // version de l'appli trop ancienne : le bandeau de version s'en occupe
+    var quoi = cr.meta && cr.meta.lastModified ? ' (modifiée le ' + quand(cr.meta.lastModified) + (cr.meta.by ? ' par ' + uiEsc(cr.meta.by) : '') + ')' : '';
+    if (dirty()) { bandeau('<b>Une version plus récente est en ligne' + quoi + '.</b> Ce téléphone a aussi des saisies pas encore envoyées : appuyez sur le bouton pour choisir.'); return; }
+    // Rien en attente ici : on se met à jour tout seul, quand l'écran est libre.
+    try { if (!liveScreenFree()) { bandeau('<b>Une version plus récente est en ligne' + quoi + '.</b>'); return; } } catch (e) {}
+    MT.busy = true; bloquerEnvoi(true);
+    try {
+      await syncSerial(async function () {
+        if (dirty()) throw new Error('saisie entre-temps');
+        try { await verSnapshot(JSON.stringify(db), new Date().toISOString(), 'Avant mise à jour automatique du téléphone'); } catch (e) {}
+        appliquer(cr);
+      });
+      setSt('Téléphone à jour (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')');
+      try { toast('Téléphone mis à jour avec les dernières données' + (cr.meta && cr.meta.by ? ' de ' + cr.meta.by : '') + '.', 'info'); } catch (e) {}
+    } catch (e) { MT.lastCheck = 0; }
+    finally { bloquerEnvoi(false); MT.busy = false; }
+  }
+  window.cseMajTelVerifier = function () { MT.lastCheck = 0; return verifier(); };
+
+  // Bouton dans l'en-tête du menu (à côté du numéro de version), visible sur téléphone.
+  function poserBouton() {
+    if (document.getElementById('maj-tel-btn')) return;
+    var v = document.getElementById('cse-display-version'); if (!v || !v.parentNode) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'maj-tel-btn';
+    b.title = 'Reprendre les données en ligne sur ce téléphone';
+    b.className = 'text-[11px] font-bold text-white px-2 py-0.5 rounded transition';
+    b.style.background = '#4f46e5';
+    b.textContent = '📲 Mettre à jour';
+    b.onclick = function () { window.cseMajTelephone(); };
+    v.parentNode.insertBefore(b, v);
+    var maj = function () { b.style.display = estTel() ? '' : 'none'; };
+    maj(); try { matchMedia('(max-width: 900px)').addEventListener('change', maj); } catch (e) {}
+  }
+  function demarrer() {
+    poserBouton();
+    var essais = 0, t = setInterval(function () { if (window.__dbLoaded || ++essais > 60) { clearInterval(t); setTimeout(verifier, 6000); } }, 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(verifier, 1500); });
+    window.addEventListener('online', function () { setTimeout(verifier, 2000); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
 </script>
 
